@@ -1,0 +1,691 @@
+{
+  "format": "openexplora/1",
+  "record": {
+    "id": "e36bae45-43a2-4d1c-a5f9-1eeae74b6d42",
+    "created": "2026-12-18T23:56:00.931Z",
+    "revision": "d67cd5f077808effff4bc98259c2b15275fe1d37fa8255fb47521f51d53232f9",
+    "environment": {
+      "node": "v26.13.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": {
+        "id": "6a3a6faed765640ab7ffb5bfc92185484a25e8c1df289b34a7fb9b4667adfd5b",
+        "name": "openexplora-kernel/1"
+      }
+    },
+    "visibility": "local",
+    "parent": "9eefc323-aa51-4600-b40d-c23b9c11ebee",
+    "question": "Does packing the heaviest items first always use the fewest boxes? Find the smallest counterexample.",
+    "plan": {
+      "method": "packing",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "once",
+      "seconds": 60
+    },
+    "sources": [],
+    "rules": [
+      "First available box after descending sort",
+      "An alternative partition uses fewer boxes",
+      "First failure size, explicit list or size budget, then independent check"
+    ],
+    "evaluator": "packing/1",
+    "model": null,
+    "imported": {
+      "revision": "d67cd5f077808effff4bc98259c2b15275fe1d37fa8255fb47521f51d53232f9",
+      "sha256": "778e338a0fdb779dfdd2ecc5d376b4a39896ffc618266de9d75116aadc50578a",
+      "observations": 7
+    },
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "0 failures in 10 1-item lists.",
+        "next": "The rule survived. Add one item and exhaust size 2.",
+        "artifact": {
+          "size": 1,
+          "cases": 10,
+          "failures": [],
+          "witness": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 11.207,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 11
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "0 failures in 55 2-item lists.",
+        "next": "The rule survived. Add one item and exhaust size 3.",
+        "artifact": {
+          "size": 2,
+          "cases": 55,
+          "failures": [],
+          "witness": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.943,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 2
+        }
+      },
+      {
+        "id": 3,
+        "because": 2,
+        "observation": "0 failures in 220 3-item lists.",
+        "next": "The rule survived. Add one item and exhaust size 4.",
+        "artifact": {
+          "size": 3,
+          "cases": 220,
+          "failures": [],
+          "witness": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.594,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 2
+        }
+      },
+      {
+        "id": 4,
+        "because": 3,
+        "observation": "0 failures in 715 4-item lists.",
+        "next": "The rule survived. Add one item and exhaust size 5.",
+        "artifact": {
+          "size": 4,
+          "cases": 715,
+          "failures": [],
+          "witness": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.626,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 2
+        }
+      },
+      {
+        "id": 5,
+        "because": 4,
+        "observation": "0 failures in 2,002 5-item lists.",
+        "next": "The rule survived. Add one item and exhaust size 6.",
+        "artifact": {
+          "size": 5,
+          "cases": 2002,
+          "failures": [],
+          "witness": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.665,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 2
+        }
+      },
+      {
+        "id": 6,
+        "because": 5,
+        "observation": "4 failures in 5,005 6-item lists.",
+        "next": "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "artifact": {
+          "size": 6,
+          "cases": 5005,
+          "failures": [
+            {
+              "list": [
+                6,
+                5,
+                3,
+                2,
+                2,
+                2
+              ],
+              "baseline": [
+                [
+                  6,
+                  3
+                ],
+                [
+                  5,
+                  2,
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "optimal": [
+                [
+                  6,
+                  2,
+                  2
+                ],
+                [
+                  5,
+                  3,
+                  2
+                ]
+              ]
+            },
+            {
+              "list": [
+                5,
+                4,
+                4,
+                3,
+                2,
+                2
+              ],
+              "baseline": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  4,
+                  3,
+                  2
+                ],
+                [
+                  2
+                ]
+              ],
+              "optimal": [
+                [
+                  5,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  4,
+                  2
+                ]
+              ]
+            },
+            {
+              "list": [
+                5,
+                4,
+                3,
+                3,
+                3,
+                2
+              ],
+              "baseline": [
+                [
+                  5,
+                  4
+                ],
+                [
+                  3,
+                  3,
+                  3
+                ],
+                [
+                  2
+                ]
+              ],
+              "optimal": [
+                [
+                  5,
+                  3,
+                  2
+                ],
+                [
+                  4,
+                  3,
+                  3
+                ]
+              ]
+            },
+            {
+              "list": [
+                4,
+                4,
+                3,
+                3,
+                3,
+                3
+              ],
+              "baseline": [
+                [
+                  4,
+                  4
+                ],
+                [
+                  3,
+                  3,
+                  3
+                ],
+                [
+                  3
+                ]
+              ],
+              "optimal": [
+                [
+                  4,
+                  3,
+                  3
+                ],
+                [
+                  4,
+                  3,
+                  3
+                ]
+              ]
+            }
+          ],
+          "witness": {
+            "list": [
+              6,
+              5,
+              3,
+              2,
+              2,
+              2
+            ],
+            "baseline": [
+              [
+                6,
+                3
+              ],
+              [
+                5,
+                2,
+                2
+              ],
+              [
+                2
+              ]
+            ],
+            "optimal": [
+              [
+                6,
+                2,
+                2
+              ],
+              [
+                5,
+                3,
+                2
+              ]
+            ]
+          }
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.678,
+          "peakKiB": null,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 2
+        }
+      },
+      {
+        "id": 7,
+        "because": 6,
+        "observation": "The smallest failure needs 6 items. Heaviest first uses 3 boxes. Only 2 are needed.",
+        "next": "Change the item limit to test whether spare room still matters.",
+        "artifact": {
+          "checker": "subset-dp/1",
+          "totals": [
+            {
+              "cases": 10,
+              "hits": 0
+            },
+            {
+              "cases": 55,
+              "hits": 0
+            },
+            {
+              "cases": 220,
+              "hits": 0
+            },
+            {
+              "cases": 715,
+              "hits": 0
+            },
+            {
+              "cases": 2002,
+              "hits": 0
+            },
+            {
+              "cases": 5005,
+              "hits": 4
+            }
+          ],
+          "count": 8007
+        },
+        "done": true,
+        "usage": {
+          "ms": 7.174,
+          "peakKiB": 55024,
+          "kernel": "openexplora-kernel/1",
+          "wallMs": 68
+        }
+      }
+    ],
+    "status": "complete"
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "e36bae45-43a2-4d1c-a5f9-1eeae74b6d42",
+    "question": "Does packing the heaviest items first always use the fewest boxes? Find the smallest counterexample.",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "packing",
+    "title": "The same six items fit in two boxes. Heaviest first uses three.",
+    "lead": "The rule puts each item in the first box with room. That early choice can leave usable space split across boxes.",
+    "caption": "Follow the letters between the two arrangements. The striped space is unused capacity.",
+    "turn": "4 failures in 5,005 6-item lists.",
+    "action": "What changes if only two items fit in each box?",
+    "exhibits": [
+      {
+        "id": "search",
+        "claim": "finding-search",
+        "name": "Search record",
+        "kind": "Enumeration",
+        "location": "Observations 1–6",
+        "body": "0 failures in 10 1-item lists.\n0 failures in 55 2-item lists.\n0 failures in 220 3-item lists.\n0 failures in 715 4-item lists.\n0 failures in 2,002 5-item lists.\n4 failures in 5,005 6-item lists.\n8007 total. Independently checked by subset dynamic programming.",
+        "scope": "Whole weights from 1 to 10 kg, with repeats. Every ordering gives the same sorted input."
+      },
+      {
+        "id": "box-0-0",
+        "claim": "finding-box-0-0",
+        "name": "Heaviest first · box 1",
+        "kind": "Calculation",
+        "location": "Observation 6",
+        "body": "A (6 kg) + C (3 kg) = 9 kg. 1 kg spare.",
+        "scope": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it."
+      },
+      {
+        "id": "box-0-1",
+        "claim": "finding-box-0-1",
+        "name": "Heaviest first · box 2",
+        "kind": "Calculation",
+        "location": "Observation 6",
+        "body": "B (5 kg) + D (2 kg) + E (2 kg) = 9 kg. 1 kg spare.",
+        "scope": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it."
+      },
+      {
+        "id": "box-0-2",
+        "claim": "finding-box-0-2",
+        "name": "Heaviest first · box 3",
+        "kind": "Calculation",
+        "location": "Observation 6",
+        "body": "F (2 kg) = 2 kg. 8 kg spare.",
+        "scope": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it."
+      },
+      {
+        "id": "box-1-0",
+        "claim": "finding-box-1-0",
+        "name": "Optimal · box 1",
+        "kind": "Calculation",
+        "location": "Observation 6",
+        "body": "A (6 kg) + D (2 kg) + E (2 kg) = 10 kg. 0 kg spare.",
+        "scope": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it."
+      },
+      {
+        "id": "box-1-1",
+        "claim": "finding-box-1-1",
+        "name": "Optimal · box 2",
+        "kind": "Calculation",
+        "location": "Observation 6",
+        "body": "B (5 kg) + C (3 kg) + F (2 kg) = 10 kg. 0 kg spare.",
+        "scope": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it."
+      },
+      {
+        "id": "minimum",
+        "claim": "finding-minimum",
+        "name": "Why this is optimal",
+        "kind": "Proof",
+        "location": "Observation 7",
+        "body": "6 + 5 + 3 + 2 + 2 + 2 = 20 kg. 20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it.",
+        "scope": "Testing whole weights from 1 to 10 kg, with repeats, we found no failures in the 3,002 shorter lists. There were 4 failures among 5,005 lists of this size."
+      }
+    ],
+    "cues": [],
+    "proof": "20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement reaches it.",
+    "scope": "Testing whole weights from 1 to 10 kg, with repeats, we found no failures in the 3,002 shorter lists. There were 4 failures among 5,005 lists of this size.",
+    "weights": [
+      6,
+      5,
+      3,
+      2,
+      2,
+      2
+    ],
+    "capacity": 10,
+    "limit": 10,
+    "layout": [
+      {
+        "name": "Heaviest first",
+        "bins": [
+          {
+            "key": "box-0-0",
+            "items": [
+              {
+                "weight": 6,
+                "id": "A"
+              },
+              {
+                "weight": 3,
+                "id": "C"
+              }
+            ],
+            "total": 9,
+            "spare": 1
+          },
+          {
+            "key": "box-0-1",
+            "items": [
+              {
+                "weight": 5,
+                "id": "B"
+              },
+              {
+                "weight": 2,
+                "id": "D"
+              },
+              {
+                "weight": 2,
+                "id": "E"
+              }
+            ],
+            "total": 9,
+            "spare": 1
+          },
+          {
+            "key": "box-0-2",
+            "items": [
+              {
+                "weight": 2,
+                "id": "F"
+              }
+            ],
+            "total": 2,
+            "spare": 8
+          }
+        ]
+      },
+      {
+        "name": "Optimal",
+        "bins": [
+          {
+            "key": "box-1-0",
+            "items": [
+              {
+                "weight": 6,
+                "id": "A"
+              },
+              {
+                "weight": 2,
+                "id": "D"
+              },
+              {
+                "weight": 2,
+                "id": "E"
+              }
+            ],
+            "total": 10,
+            "spare": 0
+          },
+          {
+            "key": "box-1-1",
+            "items": [
+              {
+                "weight": 5,
+                "id": "B"
+              },
+              {
+                "weight": 3,
+                "id": "C"
+              },
+              {
+                "weight": 2,
+                "id": "F"
+              }
+            ],
+            "total": 10,
+            "spare": 0
+          }
+        ]
+      }
+    ]
+  },
+  "challenge": {
+    "version": "sensitivity/1",
+    "question": "When does heaviest first waste space?",
+    "summary": "The rule uses an extra box in 2 of 10 settings for this list. Each bar counts excess boxes.",
+    "method": "Keep the same items. Compare first-fit decreasing with the exact subset minimum under each constraint.",
+    "reference": "minimum",
+    "focus": 4,
+    "rows": [
+      {
+        "label": "6 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 4 (6) (5) (3 + 2) (2 + 2). The minimum is 4.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 6,
+          "limit": 10
+        }
+      },
+      {
+        "label": "7 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 3 (6) (5 + 2) (3 + 2 + 2). The minimum is 3.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 7,
+          "limit": 10
+        }
+      },
+      {
+        "label": "8 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 3 (6 + 2) (5 + 3) (2 + 2). The minimum is 3.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 8,
+          "limit": 10
+        }
+      },
+      {
+        "label": "9 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 3.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 9,
+          "limit": 10
+        }
+      },
+      {
+        "label": "10 kg · any count",
+        "value": 1,
+        "detail": "Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 2 (6 + 2 + 2) (5 + 3 + 2).",
+        "changed": false,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 10,
+          "limit": 10
+        }
+      },
+      {
+        "label": "11 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 2 (6 + 5) (3 + 2 + 2 + 2). The minimum is 2.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 11,
+          "limit": 10
+        }
+      },
+      {
+        "label": "12 kg · any count",
+        "value": 0,
+        "detail": "Heaviest first uses 2 (6 + 5) (3 + 2 + 2 + 2). The minimum is 2.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 12,
+          "limit": 10
+        }
+      },
+      {
+        "label": "10 kg · 1 max",
+        "value": 0,
+        "detail": "Heaviest first uses 6 (6) (5) (3) (2) (2) (2). The minimum is 6.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 10,
+          "limit": 1
+        }
+      },
+      {
+        "label": "10 kg · 2 max",
+        "value": 0,
+        "detail": "Heaviest first uses 3 (6 + 3) (5 + 2) (2 + 2). The minimum is 3.",
+        "changed": true,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 10,
+          "limit": 2
+        }
+      },
+      {
+        "label": "10 kg · 3 max",
+        "value": 1,
+        "detail": "Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 2 (6 + 2 + 2) (5 + 3 + 2).",
+        "changed": false,
+        "ref": "minimum",
+        "variant": {
+          "capacity": 10,
+          "limit": 3
+        }
+      }
+    ]
+  },
+  "sha256": "298da76cf9c08de4cf2f933fed16f66322ebf4c7dff933f5620a0b93b6a00d21"
+}

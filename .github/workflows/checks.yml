@@ -1,0 +1,28 @@
+name: Checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the published examples with the portable checker
+        run: |
+          npm run verify
+          for file in examples/*.zip; do
+            unzip -p "$file" record.json > "$RUNNER_TEMP/record.json"
+            npm run verify -- "$RUNNER_TEMP/record.json"
+          done
+      - name: Test the portable engine
+        run: npm test
+      - name: Build the native kernel and cross-check both implementations
+        run: |
+          npm run kernel
+          npm test
+      - name: Test public archive and local continuation
+        run: npm run example

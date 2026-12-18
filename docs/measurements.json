@@ -1,0 +1,296 @@
+{
+  "device": "Apple M4 Pro",
+  "ram": 51539607552,
+  "node": "v26.13.0",
+  "kernel": {
+    "id": "6a3a6faed765640ab7ffb5bfc92185484a25e8c1df289b34a7fb9b4667adfd5b",
+    "name": "openexplora-kernel/1"
+  },
+  "date": "2026-12-18T23:27:43.087Z",
+  "nativeSearch": {
+    "n": 20,
+    "medianMs": 1.5231250000000003,
+    "p95Ms": 1.7308340000000015
+  },
+  "nativeEval": {
+    "n": 20,
+    "medianMs": 2.9865000000000066,
+    "p95Ms": 3.1544999999999987
+  },
+  "jsSearch": {
+    "n": 20,
+    "medianMs": 2.7832500000000095,
+    "p95Ms": 3.2452920000000063
+  },
+  "jsEval": {
+    "n": 20,
+    "medianMs": 4.606457999999975,
+    "p95Ms": 4.914832999999987
+  },
+  "durableRun": {
+    "n": 20,
+    "medianMs": 73.07562500000017,
+    "p95Ms": 82.22433300000012
+  },
+  "retrieval": {
+    "id": 4,
+    "because": 3,
+    "observation": "Shorter context lost evidence. Keep full context.",
+    "next": "A model trial needs fresh human-labeled documents.",
+    "artifact": {
+      "baseline": {
+        "k": 4,
+        "recall": 1,
+        "missed": 0,
+        "whitespaceTokens": 45,
+        "citations": [
+          {
+            "q": "trail access",
+            "ids": [
+              "p1 ¶1",
+              "p1 ¶2",
+              "p2 ¶1",
+              "p2 ¶2"
+            ]
+          },
+          {
+            "q": "ferry fare",
+            "ids": [
+              "p1 ¶2",
+              "p1 ¶1",
+              "p2 ¶1",
+              "p2 ¶2"
+            ]
+          },
+          {
+            "q": "library loans",
+            "ids": [
+              "p2 ¶1",
+              "p2 ¶2",
+              "p1 ¶1",
+              "p1 ¶2"
+            ]
+          }
+        ]
+      },
+      "chosen": {
+        "k": 2,
+        "recall": 0.8333333333333334,
+        "missed": 1,
+        "whitespaceTokens": 28,
+        "citations": [
+          {
+            "q": "trail access",
+            "ids": [
+              "p1 ¶1",
+              "p1 ¶2"
+            ]
+          },
+          {
+            "q": "ferry fare",
+            "ids": [
+              "p1 ¶2",
+              "p1 ¶1"
+            ]
+          },
+          {
+            "q": "library loans",
+            "ids": [
+              "p2 ¶1",
+              "p2 ¶2"
+            ]
+          }
+        ]
+      },
+      "random": {
+        "k": 2,
+        "recall": 0.3333333333333333,
+        "missed": 2,
+        "whitespaceTokens": 20,
+        "citations": [
+          {
+            "q": "trail access",
+            "ids": [
+              "p2 ¶1",
+              "p2 ¶2"
+            ]
+          },
+          {
+            "q": "ferry fare",
+            "ids": [
+              "p2 ¶1",
+              "p1 ¶2"
+            ]
+          },
+          {
+            "q": "library loans",
+            "ids": [
+              "p1 ¶2",
+              "p2 ¶2"
+            ]
+          }
+        ]
+      },
+      "passed": false,
+      "seed": 17,
+      "corpus": [
+        [
+          "dev",
+          "harbor hours",
+          [
+            "The harbor opens at nine.",
+            "Maps are free.",
+            "Harbor hours exclude holidays.",
+            "Tides vary."
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        [
+          "dev",
+          "garden entry",
+          [
+            "Local bus times vary.",
+            "Garden entry is free.",
+            "Members receive seeds.",
+            "Garden entry costs extra on weekends."
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          "test",
+          "trail access",
+          [
+            "Trail access begins in May.",
+            "No trail access during repairs.",
+            "The cafe serves tea.",
+            "Bring sturdy boots."
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        [
+          "test",
+          "ferry fare",
+          [
+            "There are six benches.",
+            "Ferry fare is five dollars.",
+            "Cards accepted.",
+            "Children pay nothing."
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        [
+          "test",
+          "library loans",
+          [
+            "Reading room upstairs.",
+            "Free parking.",
+            "Library loans last two weeks.",
+            "Library loans exclude maps."
+          ],
+          [
+            2,
+            3
+          ]
+        ]
+      ]
+    },
+    "done": true,
+    "usage": {
+      "ms": 0.312,
+      "peakKiB": 47088,
+      "kernel": null,
+      "wallMs": 46
+    }
+  },
+  "holdout": [
+    {
+      "capacity": 7,
+      "limit": 10,
+      "space": 1715,
+      "firstFailureSize": 6,
+      "adaptiveCases": 1715,
+      "feedbackOffCases": 1715,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.03
+    },
+    {
+      "capacity": 8,
+      "limit": 10,
+      "space": 3002,
+      "firstFailureSize": 6,
+      "adaptiveCases": 3002,
+      "feedbackOffCases": 3002,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.03
+    },
+    {
+      "capacity": 9,
+      "limit": 10,
+      "space": 5004,
+      "firstFailureSize": 6,
+      "adaptiveCases": 5004,
+      "feedbackOffCases": 5004,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.06
+    },
+    {
+      "capacity": 11,
+      "limit": 10,
+      "space": 12375,
+      "firstFailureSize": 6,
+      "adaptiveCases": 12375,
+      "feedbackOffCases": 12375,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.1
+    },
+    {
+      "capacity": 12,
+      "limit": 10,
+      "space": 18563,
+      "firstFailureSize": 6,
+      "adaptiveCases": 18563,
+      "feedbackOffCases": 18563,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.06
+    },
+    {
+      "capacity": 10,
+      "limit": 2,
+      "space": 8007,
+      "firstFailureSize": null,
+      "adaptiveCases": 8007,
+      "feedbackOffCases": 8007,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0
+    },
+    {
+      "capacity": 8,
+      "limit": 3,
+      "space": 3002,
+      "firstFailureSize": 6,
+      "adaptiveCases": 3002,
+      "feedbackOffCases": 3002,
+      "budget": 100,
+      "fixedHit": false,
+      "randomHitRate": 0.7
+    }
+  ]
+}

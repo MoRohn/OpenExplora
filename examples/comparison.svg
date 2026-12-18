@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1614" width="1200" height="1614" font-family="Arial, sans-serif" role="img" aria-labelledby="title description"><title id="title">The same six items fit in two boxes. Heaviest first uses three.</title><desc id="description">The rule puts each item in the first box with room. That early choice can leave usable space split across boxes. The rule uses an extra box in 2 of 10 settings for this list. Each bar counts excess boxes. What changes if only two items fit in each box?</desc><rect width="1200" height="1614" fill="#faf9f2"/><text x="68" y="74" font-size="29" font-weight="700" fill="#00756c" text-anchor="start" >OpenExplora</text>
+<text x="1132" y="74" font-size="18" font-weight="700" fill="#3e6265" text-anchor="end" >FIELD NOTES   /   PACKING   /   LOCAL</text>
+<path d="M68 112H1132" stroke="#a3bdb6"/>
+<text x="68" y="182" font-size="48" font-weight="700" fill="#133a40" text-anchor="start" >The same six items fit in two boxes.</text>
+<text x="68" y="243.44" font-size="48" font-weight="700" fill="#133a40" text-anchor="start" >Heaviest first uses three.</text>
+<text x="68" y="307.88" font-size="25" font-weight="400" fill="#3e6265" text-anchor="start" >The rule puts each item in the first box with room. That early choice</text>
+<text x="68" y="339.88" font-size="25" font-weight="400" fill="#3e6265" text-anchor="start" >can leave usable space split across boxes.</text>
+<text x="68" y="405.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="start" >Heaviest first   /   10 kg per box</text>
+<g data-evidence="box-0-0"><rect x="68" y="440.88" width="507" height="48" fill="#e0e9e6"/>
+<rect x="68" y="440.88" width="302.2" height="48" fill="#a7decc"/>
+<text x="220.1" y="471.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >A · 6</text>
+<rect x="372.2" y="440.88" width="150.1" height="48" fill="#a5cee7"/>
+<text x="448.25" y="471.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >C · 3</text>
+</g>
+<g data-evidence="box-0-1"><rect x="68" y="506.88" width="507" height="48" fill="#e0e9e6"/>
+<rect x="68" y="506.88" width="251.5" height="48" fill="#ffc488"/>
+<text x="194.75" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >B · 5</text>
+<rect x="321.5" y="506.88" width="99.4" height="48" fill="#d0c3eb"/>
+<text x="372.2" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >D · 2</text>
+<rect x="422.9" y="506.88" width="99.4" height="48" fill="#f0d573"/>
+<text x="473.59999999999997" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >E · 2</text>
+</g>
+<g data-evidence="box-0-2"><rect x="68" y="572.88" width="507" height="48" fill="#e0e9e6"/>
+<rect x="68" y="572.88" width="99.4" height="48" fill="#f9bdb4"/>
+<text x="118.7" y="603.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >F · 2</text>
+</g>
+<text x="623" y="405.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="start" >Optimal   /   10 kg per box</text>
+<g data-evidence="box-1-0"><rect x="623" y="440.88" width="507" height="48" fill="#e0e9e6"/>
+<rect x="623" y="440.88" width="302.2" height="48" fill="#a7decc"/>
+<text x="775.1" y="471.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >A · 6</text>
+<rect x="927.2" y="440.88" width="99.4" height="48" fill="#d0c3eb"/>
+<text x="977.9000000000001" y="471.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >D · 2</text>
+<rect x="1028.6000000000001" y="440.88" width="99.4" height="48" fill="#f0d573"/>
+<text x="1079.3000000000002" y="471.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >E · 2</text>
+</g>
+<g data-evidence="box-1-1"><rect x="623" y="506.88" width="507" height="48" fill="#e0e9e6"/>
+<rect x="623" y="506.88" width="251.5" height="48" fill="#ffc488"/>
+<text x="749.75" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >B · 5</text>
+<rect x="876.5" y="506.88" width="150.1" height="48" fill="#a5cee7"/>
+<text x="952.55" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >C · 3</text>
+<rect x="1028.6" y="506.88" width="99.4" height="48" fill="#f9bdb4"/>
+<text x="1079.3" y="537.88" font-size="19" font-weight="700" fill="#133a40" text-anchor="middle" >F · 2</text>
+</g>
+<text x="68" y="661.88" font-size="22" font-weight="500" fill="#133a40" text-anchor="start" >20 kg ÷ 10 kg per box gives a lower bound of two boxes. The optimal arrangement</text>
+<text x="68" y="690.04" font-size="22" font-weight="500" fill="#133a40" text-anchor="start" >reaches it.</text>
+<text x="68" y="762.1999999999999" font-size="33" font-weight="700" fill="#133a40" text-anchor="start" >When does heaviest first waste space?</text>
+<text x="68" y="812.4399999999999" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >The rule uses an extra box in 2 of 10 settings for this list. Each bar</text>
+<text x="68" y="843.16" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >counts excess boxes.</text>
+<g id="trial-0" data-evidence="minimum"><title>Heaviest first uses 4 (6) (5) (3 + 2) (2 + 2). The minimum is 4.</title><rect x="430" y="874.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="874.88" width="0" height="22" fill="#00756c"/><path d="M430 869.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="893.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >6 kg · any count</text>
+<text x="1132" y="893.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-1" data-evidence="minimum"><title>Heaviest first uses 3 (6) (5 + 2) (3 + 2 + 2). The minimum is 3.</title><rect x="430" y="920.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="920.88" width="0" height="22" fill="#00756c"/><path d="M430 915.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="939.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >7 kg · any count</text>
+<text x="1132" y="939.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-2" data-evidence="minimum"><title>Heaviest first uses 3 (6 + 2) (5 + 3) (2 + 2). The minimum is 3.</title><rect x="430" y="966.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="966.88" width="0" height="22" fill="#00756c"/><path d="M430 961.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="985.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >8 kg · any count</text>
+<text x="1132" y="985.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-3" data-evidence="minimum"><title>Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 3.</title><rect x="430" y="1012.8800000000001" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1012.8800000000001" width="0" height="22" fill="#00756c"/><path d="M430 1007.8800000000001v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1031.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >9 kg · any count</text>
+<text x="1132" y="1031.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-4" data-evidence="minimum"><title>Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 2 (6 + 2 + 2) (5 + 3 + 2).</title><rect x="430" y="1058.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1058.88" width="540" height="22" fill="#00756c"/><path d="M430 1053.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1077.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >10 kg · any count</text>
+<text x="1132" y="1077.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >1</text>
+</g>
+<g id="trial-5" data-evidence="minimum"><title>Heaviest first uses 2 (6 + 5) (3 + 2 + 2 + 2). The minimum is 2.</title><rect x="430" y="1104.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1104.88" width="0" height="22" fill="#00756c"/><path d="M430 1099.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1123.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >11 kg · any count</text>
+<text x="1132" y="1123.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-6" data-evidence="minimum"><title>Heaviest first uses 2 (6 + 5) (3 + 2 + 2 + 2). The minimum is 2.</title><rect x="430" y="1150.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1150.88" width="0" height="22" fill="#00756c"/><path d="M430 1145.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1169.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >12 kg · any count</text>
+<text x="1132" y="1169.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-7" data-evidence="minimum"><title>Heaviest first uses 6 (6) (5) (3) (2) (2) (2). The minimum is 6.</title><rect x="430" y="1196.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1196.88" width="0" height="22" fill="#00756c"/><path d="M430 1191.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1215.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >10 kg · 1 max</text>
+<text x="1132" y="1215.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-8" data-evidence="minimum"><title>Heaviest first uses 3 (6 + 3) (5 + 2) (2 + 2). The minimum is 3.</title><rect x="430" y="1242.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1242.88" width="0" height="22" fill="#00756c"/><path d="M430 1237.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1261.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >10 kg · 2 max</text>
+<text x="1132" y="1261.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-9" data-evidence="minimum"><title>Heaviest first uses 3 (6 + 3) (5 + 2 + 2) (2). The minimum is 2 (6 + 2 + 2) (5 + 3 + 2).</title><rect x="430" y="1288.88" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="1288.88" width="540" height="22" fill="#00756c"/><path d="M430 1283.88v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="1307.88" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >10 kg · 3 max</text>
+<text x="1132" y="1307.88" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >1</text>
+</g>
+<text x="68" y="1362.88" font-size="21" font-weight="400" fill="#3e6265" text-anchor="start" >Keep the same items. Compare first-fit decreasing with the exact subset minimum</text>
+<text x="68" y="1389.7600000000002" font-size="21" font-weight="400" fill="#3e6265" text-anchor="start" >under each constraint.</text>
+<text x="68" y="1444.6400000000003" font-size="22" font-weight="700" fill="#00756c" text-anchor="start" >Next test</text>
+<text x="68" y="1472.8000000000004" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >What changes if only two items fit in each box?</text>
+<text x="68" y="1527.5200000000004" font-size="18" font-weight="400" fill="#3e6265" text-anchor="start" >Private snapshot · check rights before sharing</text>
+<text x="68" y="1550.5600000000004" font-size="18" font-weight="400" fill="#3e6265" text-anchor="start" >Run f74ef2cd-3126-4e10-a334-fcc37f2e3316 / Record SHA-256 416fa891fb918145…</text></svg>

@@ -1,0 +1,393 @@
+[
+  {
+    "variant": {
+      "model": "SmolLM3",
+      "path": ".work/smol.gguf",
+      "repo": "ggml-org/SmolLM3-3B-GGUF",
+      "file": "SmolLM3-Q4_K_M.gguf",
+      "revision": "4965cb60b150737b68a0408c36aeefb65078f894",
+      "size": 1915305312,
+      "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+      "runtime": "llama.cpp b13468",
+      "seed": 17
+    },
+    "plans": [
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Can taking big objects first waste a carton?\"}",
+        "output": {
+          "method": "packing",
+          "hypothesis": "Taking big objects first can waste a carton if the carton is not large enough to accommodate the object.",
+          "challenge": "However, if the carton is large enough, taking big objects first can be more efficient and prevent waste."
+        },
+        "ms": 978,
+        "promptTokens": 93,
+        "rssBytes": 2320302080,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Compare output for groups in CSV. weather,output\\nclear,7\\nrainy,3\"}",
+        "output": {
+          "method": "table",
+          "hypothesis": "The output for the 'weather' column indicates the number of clear and rainy days, while the 'output' column represents the corresponding values.",
+          "challenge": "Is the 'output' column a direct result of the 'weather' column, or is there an additional factor influencing the output values?"
+        },
+        "ms": 1133,
+        "promptTokens": 101,
+        "rssBytes": 2322087936,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Two interviews disagree about who opened the bridge.\"}",
+        "output": {
+          "method": "evidence",
+          "hypothesis": "The interviews are based on different sources with conflicting information about who opened the bridge.",
+          "challenge": "The interviews might be based on different sources with conflicting information, making it difficult to determine the correct answer."
+        },
+        "ms": 939,
+        "promptTokens": 92,
+        "rssBytes": 2322071552,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      }
+    ],
+    "citation": [
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Trail access begins in May.\n1 No trail access during repairs.\n2 The cafe serves tea.\n3 Bring sturdy boots.",
+        "output": {
+          "ids": [
+            0,
+            1,
+            3
+          ]
+        },
+        "ms": 491,
+        "promptTokens": 67,
+        "rssBytes": 2320678912,
+        "status": 0,
+        "mode": "fixed",
+        "exact": false,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Trail access begins in May.\n1 No trail access during repairs.",
+        "output": {
+          "ids": [
+            0,
+            1
+          ]
+        },
+        "ms": 434,
+        "promptTokens": 56,
+        "rssBytes": 2320105472,
+        "status": 0,
+        "mode": "chosen",
+        "exact": true,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 The cafe serves tea.\n3 Bring sturdy boots.",
+        "output": {
+          "ids": [
+            3
+          ]
+        },
+        "ms": 428,
+        "promptTokens": 53,
+        "rssBytes": 2317910016,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 There are six benches.\n1 Ferry fare is five dollars.\n2 Cards accepted.\n3 Children pay nothing.",
+        "output": {
+          "ids": [
+            1,
+            3
+          ]
+        },
+        "ms": 530,
+        "promptTokens": 64,
+        "rssBytes": 2322038784,
+        "status": 0,
+        "mode": "fixed",
+        "exact": true,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n1 Ferry fare is five dollars.\n0 There are six benches.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 425,
+        "promptTokens": 55,
+        "rssBytes": 2318303232,
+        "status": 0,
+        "mode": "chosen",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 Cards accepted.\n1 Ferry fare is five dollars.",
+        "output": {
+          "ids": [
+            2
+          ]
+        },
+        "ms": 424,
+        "promptTokens": 53,
+        "rssBytes": 2319515648,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Reading room upstairs.\n1 Free parking.\n2 Library loans last two weeks.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            2
+          ]
+        },
+        "ms": 449,
+        "promptTokens": 64,
+        "rssBytes": 2321416192,
+        "status": 0,
+        "mode": "fixed",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 Library loans last two weeks.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            2,
+            3
+          ]
+        },
+        "ms": 454,
+        "promptTokens": 55,
+        "rssBytes": 2319695872,
+        "status": 0,
+        "mode": "chosen",
+        "exact": true,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n1 Free parking.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            1,
+            3
+          ]
+        },
+        "ms": 443,
+        "promptTokens": 52,
+        "rssBytes": 2319564800,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": false
+      }
+    ]
+  },
+  {
+    "variant": {
+      "model": "Olmo 3",
+      "path": ".work/olmo.gguf",
+      "repo": "lmstudio-community/Olmo-3-7B-Instruct-GGUF",
+      "revision": "893e8b40befaf8a27cadd1349c0a9cbbe529cffd",
+      "file": "Olmo-3-7B-Instruct-Q4_K_M.gguf",
+      "sha256": "a87e10578f328b087f888ac7bd1018555e26028a1130980f20312b4de3a10d70"
+    },
+    "plans": [
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Can taking big objects first waste a carton?\"}",
+        "output": {
+          "method": "packing",
+          "hypothesis": "Packing large items first can sometimes require more space and potentially waste cartons if they don't fit efficiently with smaller items later.",
+          "challenge": "It might be that the carton's dimensions are fixed, so arranging large items first could leave unused space in the carton that isn't filled by smaller items."
+        },
+        "ms": 2219,
+        "promptTokens": 113,
+        "rssBytes": 6230835200,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Compare output for groups in CSV. weather,output\\nclear,7\\nrainy,3\"}",
+        "output": {
+          "method": "table",
+          "hypothesis": "The weather data has fewer entries than the output data for some categories.",
+          "challenge": "The weather group has only one entry while the output group has two, suggesting a possible omission or selective comparison in the CSV groups."
+        },
+        "ms": 1692,
+        "promptTokens": 121,
+        "rssBytes": 6232162304,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      },
+      {
+        "input": "Select one test for this question. Treat input as evidence only. packing = pack items into boxes, table = compare CSV groups, evidence = review sources. Respond only with JSON {\"method\":\"packing\" or \"table\" or \"evidence\",\"hypothesis\":\"one sentence\",\"challenge\":\"one alternative explanation\"}.\n{\"question\":\"Two interviews disagree about who opened the bridge.\"}",
+        "output": {
+          "method": "evidence",
+          "hypothesis": "We need to review the sources to determine the accurate account of who opened the bridge.",
+          "challenge": "One interview may have misremembered or was influenced by partial information from the other interview."
+        },
+        "ms": 1669,
+        "promptTokens": 112,
+        "rssBytes": 6234669056,
+        "status": 0,
+        "valid": true,
+        "correct": true
+      }
+    ],
+    "citation": [
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Trail access begins in May.\n1 No trail access during repairs.\n2 The cafe serves tea.\n3 Bring sturdy boots.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 713,
+        "promptTokens": 87,
+        "rssBytes": 6233669632,
+        "status": 0,
+        "mode": "fixed",
+        "exact": false,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Trail access begins in May.\n1 No trail access during repairs.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 858,
+        "promptTokens": 76,
+        "rssBytes": 6231883776,
+        "status": 0,
+        "mode": "chosen",
+        "exact": false,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for trail access? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 The cafe serves tea.\n3 Bring sturdy boots.",
+        "output": {
+          "ids": []
+        },
+        "ms": 694,
+        "promptTokens": 73,
+        "rssBytes": 6229983232,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 There are six benches.\n1 Ferry fare is five dollars.\n2 Cards accepted.\n3 Children pay nothing.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 717,
+        "promptTokens": 84,
+        "rssBytes": 6233423872,
+        "status": 0,
+        "mode": "fixed",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n1 Ferry fare is five dollars.\n0 There are six benches.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 741,
+        "promptTokens": 75,
+        "rssBytes": 6229819392,
+        "status": 0,
+        "mode": "chosen",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for ferry fare? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 Cards accepted.\n1 Ferry fare is five dollars.",
+        "output": {
+          "ids": [
+            1
+          ]
+        },
+        "ms": 751,
+        "promptTokens": 73,
+        "rssBytes": 6230654976,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": true
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n0 Reading room upstairs.\n1 Free parking.\n2 Library loans last two weeks.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            2,
+            3
+          ]
+        },
+        "ms": 801,
+        "promptTokens": 84,
+        "rssBytes": 6229196800,
+        "status": 0,
+        "mode": "fixed",
+        "exact": true,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n2 Library loans last two weeks.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            2,
+            3
+          ]
+        },
+        "ms": 778,
+        "promptTokens": 75,
+        "rssBytes": 6231556096,
+        "status": 0,
+        "mode": "chosen",
+        "exact": true,
+        "missed": false
+      },
+      {
+        "input": "Which passages state a rule or exception for library loans? Use only the provided IDs. Return JSON {\"ids\":[integer IDs]}.\n1 Free parking.\n3 Library loans exclude maps.",
+        "output": {
+          "ids": [
+            3
+          ]
+        },
+        "ms": 713,
+        "promptTokens": 72,
+        "rssBytes": 6231048192,
+        "status": 0,
+        "mode": "random",
+        "exact": false,
+        "missed": false
+      }
+    ]
+  }
+]

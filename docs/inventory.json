@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "software": "Apache-2.0",
+  "originalResearch": "CC-BY-4.0",
+  "runtime": {
+    "node": ">=24.14",
+    "source": "https://github.com/nodejs/node",
+    "license": "MIT and bundled notices",
+    "mac": "24.24.0",
+    "macArchiveSHA256": "a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14"
+  },
+  "optional": {
+    "planner": {
+      "repo": "ggml-org/SmolLM3-3B-GGUF",
+      "file": "SmolLM3-Q4_K_M.gguf",
+      "revision": "4965cb60b150737b68a0408c36aeefb65078f894",
+      "size": 1915305312,
+      "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+      "runtime": "llama.cpp b13468",
+      "seed": 17
+    },
+    "weights": "Apache-2.0",
+    "source": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/tree/4965cb60b150737b68a0408c36aeefb65078f894",
+    "llamaCpp": {
+      "source": "https://github.com/ggml-org/llama.cpp/tree/b13468",
+      "license": "MIT",
+      "macArchiveSHA256": "933d0ac3a2725b55c5a672f616f2169a35ef071d559323f1de818e7eaeb99b3e"
+    },
+    "rattle": {
+      "source": "https://github.com/anthropics/rattle",
+      "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+      "license": "Apache-2.0 and upstream notices"
+    }
+  },
+  "dependencies": [
+    {
+      "name": "@axe-core/playwright",
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "source": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.1.tgz",
+      "integrity": "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg=="
+    },
+    {
+      "name": "@fontsource-variable/dm-sans",
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz",
+      "integrity": "sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg=="
+    },
+    {
+      "name": "@fontsource-variable/manrope",
+      "version": "5.3.2",
+      "license": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/manrope/-/manrope-5.3.2.tgz",
+      "integrity": "sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw=="
+    },
+    {
+      "name": "@fontsource-variable/space-grotesk",
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/space-grotesk/-/space-grotesk-5.3.1.tgz",
+      "integrity": "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="
+    },
+    {
+      "name": "@napi-rs/canvas",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-1.2.1.tgz",
+      "integrity": "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA=="
+    },
+    {
+      "name": "@napi-rs/canvas-android-arm64",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-1.2.1.tgz",
+      "integrity": "sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw=="
+    },
+    {
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-1.2.1.tgz",
+      "integrity": "sha512-DazlaWwTa1xIdROpA8e95ttU4yNedl6brXbqBm+upoQ/1WIpmDu4zwanYp6ftGIbrjMld/OjJK15kFrDPWLoEQ=="
+    },
+    {
+      "name": "@napi-rs/canvas-darwin-x64",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-1.2.1.tgz",
+      "integrity": "sha512-XU9zFjeRusfeP49/Dk4CNqvMzxOiBtrl6Qoyndp2Wxk0LhJxgiUhhSMGLIripipZZKfKJOo1h/k8FswMVk0PuA=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-arm-gnueabihf",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm-gnueabihf/-/canvas-linux-arm-gnueabihf-1.2.1.tgz",
+      "integrity": "sha512-24R1MI8ZcWSrqU5rD+hRelWsoExMc4Bo8vRbIIge4f5X97P4pvrPMIMV0e5szSyU9y5aF8gA+CCXwWWRwFthYg=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-arm64-gnu",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.2.1.tgz",
+      "integrity": "sha512-2pxxAlQ3wTYxqZnuqXhQbE4sTvLC1/dYkuPpudggCgvQXRb6KYm6K01UAL2kWqpkTqFmy6kHfIjLJ/86vQhOnQ=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-arm64-musl",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-musl/-/canvas-linux-arm64-musl-1.2.1.tgz",
+      "integrity": "sha512-+Ksk8ilbmbA4oMu+BfOL/WZMeDY0Z40TblthqS8Ssr6K7MFXh9707O1H3uJcVx3H7plXWsDuycGai20FBRO0sg=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-riscv64-gnu",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-riscv64-gnu/-/canvas-linux-riscv64-gnu-1.2.1.tgz",
+      "integrity": "sha512-B7Y0cljUn/kTmDiSJ7q94axEvQMJLoJZX8FDf8+JdvAkQiUR2tHnDomGIxtHsvXGmzf3UE736YdtvNLEfCDjdg=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-x64-gnu",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-1.2.1.tgz",
+      "integrity": "sha512-1/7y8Yx589PcQE8Xuvc0ZLRwEsjA1FonfV+ZWUS4s+pwI6Aa5i+VHUhAv+pR1692A+mIjuaH5FpH89+CFK0Nng=="
+    },
+    {
+      "name": "@napi-rs/canvas-linux-x64-musl",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-musl/-/canvas-linux-x64-musl-1.2.1.tgz",
+      "integrity": "sha512-fiO90vFdt9Kq3v+sPHSczzbpRi2CTMx6NQdfD31zfJFeouXVR8EeiGyHpXuV5wwE6ui7IQLmVTHq7Uz3V0xq/w=="
+    },
+    {
+      "name": "@napi-rs/canvas-win32-arm64-msvc",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-win32-arm64-msvc/-/canvas-win32-arm64-msvc-1.2.1.tgz",
+      "integrity": "sha512-COZrzxhGGpWwP+3xMtppDz3J7ycLKsIZfClKxAmJRZFR5sVmiujy+ShnMyzmQtzTzpFInxkzQ35maAxYjR88kA=="
+    },
+    {
+      "name": "@napi-rs/canvas-win32-x64-msvc",
+      "version": "1.2.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-1.2.1.tgz",
+      "integrity": "sha512-oPzPLrFlox/NAcqVVT8mHaXF0FsQ2XXX3nWy/l5yV/NksxBf9V/nnCes+O5fz+xzzwDNVjL5EOk7+siz5HmfCA=="
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.1",
+      "license": "MPL-2.0",
+      "source": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+      "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ=="
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.4",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ=="
+    },
+    {
+      "name": "lucide",
+      "version": "1.94.0",
+      "license": "ISC",
+      "source": "https://registry.npmjs.org/lucide/-/lucide-1.94.0.tgz",
+      "integrity": "sha512-6a4rhydWOAAtbpOF2hZ8ngxpKsTk7Cy6M7KUcDVp+FZgSp13HvSsOAr8DMZoboFz4rwC/PnDe2A8LCsLkiV53A=="
+    },
+    {
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA=="
+    },
+    {
+      "name": "playwright",
+      "version": "1.66.1",
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/playwright/-/playwright-1.66.1.tgz",
+      "integrity": "sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw=="
+    },
+    {
+      "name": "playwright-core",
+      "version": "1.66.1",
+      "license": "Apache-2.0",
+      "source": "https://registry.npmjs.org/playwright-core/-/playwright-core-1.66.1.tgz",
+      "integrity": "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg=="
+    },
+    {
+      "name": "prettier",
+      "version": "3.10.3",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz",
+      "integrity": "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA=="
+    }
+  ],
+  "files": {
+    "engine/challenges.mjs": "681f7562d0647c4fd5cbc6ea3d82119c02724c3953216406f37e21c0b377b71f",
+    "engine/check.mjs": "dcbbfcbd41961d504041c294158d1c619ca1278adc4927d073b782814110d145",
+    "engine/field.mjs": "61ff5ca64bde18bf99e121db6ca933e5992ecd85394ec465c6cb7e81c5927938",
+    "engine/kernel.mjs": "72888e90077ac121e786b2538142605d97989a32f191af6465497f230a6940fa",
+    "engine/links.mjs": "1fb300ba94f2ca706ed05d11373da9aa739213858058cb67fa7ab9342eea7483",
+    "engine/model.mjs": "da7b08e9abe193943bb45e8da41bd207aa80049a90756953e589c6d780d9bb21",
+    "engine/observe.mjs": "d5cefa0fe873fb1d16703b224ab821787eafecbbaac4677ef0f18c4b15772691",
+    "engine/packing.mjs": "3a261ba37834b8236647dbfc3f0b70d877bbcf44c94022091f74725abc4654c7",
+    "engine/portable.mjs": "f699cc33415d3bef9c629e984863db23ee93e90542edc3a8c436c9dbfaef1bff",
+    "engine/queue.mjs": "c1f2ef5ebc07f3cb499c74fdc2e3bcdc40437e40c7376f003b284402b6cdde3a",
+    "engine/record.mjs": "21707d0aae9067282c8034c5db0088f59cf1a965d730f4ed9ccf6ff0827134cb",
+    "engine/retrieval.mjs": "dc5e786701f07581f53c06ccf7f39b93f0a9a77e9984044a7e0246329d8ae401",
+    "engine/worker.mjs": "cc5229c92d0a707f771cf8c369aabf63298219979c5bb68d8cd78e8e6003f7a0",
+    "evals/models.mjs": "3095c2dac4f8ca80a34580111e92db4fafc65d266cf55b9cd5063d50ed324426",
+    "evals/run.mjs": "f60c20c9d2e60bdc22b6b76753143dca786ef530179e8e1e368c7210cf0c5944",
+    "mac/Info.plist": "a5bbb57c688d18da557ae07a5a8ddf6483c1530341ad0f68975970b0a7027213",
+    "mac/Launcher.swift": "a9ecd736177c4d3f0827da1d3c19b15ad6096b836193c145d8b5a0d650d282d2",
+    "mac/Vision.swift": "852110df95532b4b789ecbfcd030f1a49fa42dc644259c6d0e5cec65d221b7a1",
+    "mac/build.sh": "e8bed38377d39f1de3bd432caeb43cf4f67b7ab4227128340f55695710743caa",
+    "package-lock.json": "33fe265373d5d5224d14f921bafa0de6a09449692e20987239bcfb0c97830c59",
+    "rattle/BUILD.bazel": "3c79ad26b838bfe256ae55e32ea265a0091e92e4c0d3168b2d87420bec5dc8c9",
+    "rattle/expected.txt": "77c163da18653ab4b8d8c92559d59943ce3b6e34f9fd770a5828f30de4d39e96",
+    "rattle/src/main.rs": "d63d0e284896c77b6f5005a2a35d6e62b084358bf1241a0915076ece41ff43a1",
+    "server.mjs": "538c02a48becb89328ffe0b6ac5fdcabc730993e172d2eeb3854d56b109b3b26",
+    "web/app.js": "879682f1191f3562e63aa4821c102ca10902073f544dd7e1a09544833c4a4a25",
+    "web/brand/city.svg": "ac5e5403de46e51cbf3b131a67a2bafa13f64b0351cf6562cd80f3cefab19ea7",
+    "web/brand/library.svg": "8d114e61cd147aa46edd2192679cbd6172f063ef213a7ed516e2d0b02e892814",
+    "web/brand/orbit-inverse.svg": "fb1e2132cf6795180564266daa4176ee835e56142d05f0d9cb8e811c859bb4b4",
+    "web/brand/orbit.png": "914a3a6ea6674c70f7653fe1006eeb77551976518548913bf56570b94aeb9e9f",
+    "web/brand/orbit.svg": "97b91b39803b147309c86e8a030a686755ef4e98124706a4fde447600e23d665",
+    "web/brand/roof.svg": "8716f67f521724b08864c74cd16fc8612305f54f5537009ff7eaf0b0b489530a",
+    "web/brand/transit.svg": "1dfd8801f612f50c15349beb24d3c637d42d326f7599db4bd918f0d9c7907b17",
+    "web/brand/valley.png": "b0a994f4263ad3053a9f5c3588d7138a83cc5dc4fc8a14ce10b206afee760e79",
+    "web/brand/voyage.svg": "9646730de843ec51d55637407fc9dca37129db26287c95907a22a9959fc8bcbc",
+    "web/brand/wordmark-inverse.png": "7dfed8e0531ff5bf889e675e77dcf9908aed5a2f716cc1f71a7e7b5303c62e57",
+    "web/brand/wordmark-inverse.svg": "d0c4588d4742f54eb477c3c058c42595c376280f6b7fed4728214c66bd272e27",
+    "web/brand/wordmark.png": "63c68b901cf547b916fdcce4af74405482c541522b6e1d9766341b6e0a536acf",
+    "web/brand/wordmark.svg": "e053358b758fb0ac5a23399351af38ed4e65cf49879919a17b8134d717ef84a9",
+    "web/dossier.js": "dc386d64b2791e0b6a4b7e87997ba545255ca4ccff73f94f13025672fc68c418",
+    "web/exhibit.js": "b0ed1ead353a542fcb923d6ffd41164870113463c5910f0ef56d2beae107f734",
+    "web/index.html": "62f6e73ef2f305eba7bf62462c42ec10e4056dd84b38d2fb98e55ee22aea71a1",
+    "web/intake.js": "f266206c6446169d42b24a7454b5d19ceb135ffca4ce3d66011cfa31add633d8",
+    "web/outputs.js": "b8b0fe6d3f15b36daff26f2402fed0eefc6ceb18ed04bb8b541de6c93af10a4d",
+    "web/plans.js": "758510e0fefceb2d1beda4ca82e0a2dd1e9f0032d78df84229fb709764aaf3af",
+    "web/story.css": "999ce2c560a8bf8d8b2b8ee8b6c1c1f1f554629a302ad944d73dc75835f5e0e2",
+    "web/story.js": "e81c4853fb26f76e8e9679a4928860fa25f5940371be31891b4f3df3a69208f5",
+    "web/style.css": "55e4ddd428af8d37049369d6e921919d7b26b5d6c8491c81042deba32c9d5d7f",
+    "web/vendor/dm-sans-LICENSE.txt": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7",
+    "web/vendor/dm-sans.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+    "web/vendor/fflate-LICENSE.txt": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+    "web/vendor/icons.js": "e31d0cb5511cb613d3ddaab4286fc79a9f4f92dc624ef3f000089bbd3ce05377",
+    "web/vendor/lucide-LICENSE.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "web/vendor/manrope-LICENSE.txt": "638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21",
+    "web/vendor/manrope.woff2": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e",
+    "web/vendor/pdf.mjs": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+    "web/vendor/pdf.worker.mjs": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+    "web/vendor/pdfjs-dist-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "web/vendor/space-grotesk-LICENSE.txt": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+    "web/vendor/space-grotesk.woff2": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+    "web/vendor/zip.js": "5b481cfde32ce03ade6f88e8be3561ffacb56962ae4451da4506b0ed3a6c378c"
+  },
+  "blockers": [
+    "AI model training information and transformations incompletely audited",
+    "Proprietary host OCR and hardware acceleration optional on Mac",
+    "Generated landscape provenance does not establish open training data",
+    "Redistribution of third-party inputs requires owner review"
+  ]
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 188">
+<title>Illustrated solar installation</title>
+<rect width="640" height="188" rx="15" fill="#dcefe9"/>
+<circle fill="#efa850" cx="443" cy="61" r="36"/>
+<path fill="#fff" d="M396 92q-6-19 13-19a29 29 0 0 1 56-2q28-6 28 21Z"/>
+<path fill="#a6d4c7" d="m0 161 84-73 60 36 90-73 132 111 185-52 89 37v41H0"/>
+<path fill="#fbfbf4" d="M75 188v-44l86-69 90 57v56"/>
+<path fill="#0a4c4a" d="m60 157 101-88h186l98 88H239l-78-72-83 72z"/>
+<path fill="#e38956" d="M240 157h188v31H240z"/>
+<g stroke="#def5ee" stroke-width="2" transform="matrix(1 0 1 1 188 80)"><rect width="154" height="62" fill="#307a83"/><path d="M0 31h154M38 0v62M77 0v62m39-62v62"/></g>
+<g fill="none" stroke="#0a4c4a" stroke-width="1.5"><path d="M293 102V30H122"/><circle cx="293" cy="102" r="4" fill="#faf9f3"/></g>
+<text x="122" y="23" font-family="sans-serif" font-size="15" fill="#154345">Site unknown</text></svg>

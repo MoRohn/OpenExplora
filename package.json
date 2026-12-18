@@ -1,0 +1,37 @@
+{
+  "name": "openexplora",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "demo": "node server.mjs --public",
+    "test": "node --test tests/*.test.mjs",
+    "build": "node tools/assets.mjs",
+    "mac": "bash mac/build.sh",
+    "example": "node tools/example.mjs",
+    "audit:open": "node tools/inventory.mjs --gate",
+    "kernel": "mkdir -p .work && rustc --edition=2024 -C opt-level=3 -C overflow-checks=yes -C panic=abort rattle/src/main.rs -o .work/oe-kernel",
+    "rattle": "bash tools/rattle.sh",
+    "eval": "node evals/run.mjs",
+    "eval:models": "node evals/models.mjs",
+    "verify": "node tools/verify.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "fflate": "0.8.4",
+    "lucide": "1.94.0",
+    "pdfjs-dist": "6.5.438",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/MoRohn/OpenExplora.git",
+  "description": "Local-first investigations with evidence you can inspect, replay and verify."
+}

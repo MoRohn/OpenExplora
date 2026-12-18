@@ -1,0 +1,378 @@
+// One signed scale for screen, print and the editable figure.
+const clean = (x) =>
+  String(x ?? '')
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g, '')
+    .toWellFormed()
+const escape = (x) =>
+  clean(x)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+const show = (x) => (x && Math.abs(x) < 0.001 ? x.toExponential(2) : String(+x.toFixed(3)))
+const md = (x) =>
+  escape(x)
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/([\\`*_{}[\]()#|~])/g, '\\$1')
+const table = (rows) =>
+  rows
+    .map((row) =>
+      row
+        .map((cell) => {
+          if (typeof cell === 'number') return String(cell)
+          const value = clean(cell)
+            .replace(/[\r\n\t]/g, ' ')
+            .replaceAll('"', '""')
+          return '"' + (/^\s*[=+@-]/.test(value) ? "'" : '') + value + '"'
+        })
+        .join(','),
+    )
+    .join('\r\n') + '\r\n'
+function scale(rows) {
+  const values = rows.map((r) => r.value)
+  const lo = Math.min(0, ...values),
+    hi = Math.max(0, ...values),
+    range = hi - lo || 1
+  const zero = -lo / range
+  return rows.map((row) => ({
+    ...row,
+    zero,
+    left: Math.min(zero, (row.value - lo) / range),
+    width: Math.abs(row.value) / range,
+  }))
+}
+export function sensitivity(c, canFork = false) {
+  if (!c) return ''
+  return `<section id="challenge"><div class="tag">Challenge the finding</div><h2>${escape(c.question)}</h2>
+ <p>${escape(c.summary)}</p><p class="how">${escape(c.method)}</p>
+ <div class="trials">${scale(c.rows)
+   .map(
+     (x, i) => `<details name="trial" ${i === c.focus ? 'open' : ''}>
+ <summary><span>${escape(x.label)}</span><span class="measure" aria-hidden="true"><i style="left:${x.left * 100}%;width:${x.width * 100}%"></i><b style="left:${x.zero * 100}%"></b></span><strong>${show(x.value)}</strong></summary>
+ <p>${escape(x.detail)} <a class="cite" data-evidence="${x.ref}" href="#e-${x.ref}">Inspect evidence</a></p>
+ ${canFork && x.variant ? '<button class="outline no-print" data-do="variant:' + i + '">Fork with this change</button>' : ''}
+ </details>`,
+   )
+   .join(
+     '',
+   )}</div><small>These checks reuse the recorded evidence. Open any row to follow the calculation.</small></section>`
+}
+export function draft({ record: r, story: s, challenge: c, sha256 }) {
+  const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (s.quote) body.push('> ' + md(s.quote) + ' — ' + md(s.time) + ' [Source](#clip)')
+  if (s.layout)
+    body.push(
+      ...s.layout.map(
+        (side) =>
+          '**' +
+          side.name +
+          '**\n\n' +
+          side.bins
+            .map(
+              (b, i) =>
+                '- [Box ' +
+                (i + 1) +
+                '](#' +
+                b.key +
+                ') · ' +
+                b.items.map((t) => t.id + ' ' + t.weight).join(' + ') +
+                ' = ' +
+                b.total +
+                ' kg',
+            )
+            .join('\n'),
+      ),
+      md(s.proof),
+      md(s.scope),
+    )
+  if (s.scores)
+    body.push(
+      s.scores
+        .map(
+          (v, i) =>
+            '- [' +
+            ['Full context', 'Selected', 'Random'][i] +
+            '](#score-' +
+            i +
+            ') · ' +
+            Math.round(v.recall * s.denominator) +
+            '/' +
+            s.denominator +
+            ' labels recovered in ' +
+            v.whitespaceTokens +
+            ' whitespace tokens',
+        )
+        .join('\n'),
+    )
+  if (s.caption && !s.layout) body.push(md(s.caption.split(' Select ')[0]))
+  if (!s.layout && s.turn !== s.title && s.turn !== s.lead) body.push(md(s.turn))
+  if (s.missing) body.push('> ' + md(s.missing.text) + ' [Omitted evidence](#lost)')
+  if (c)
+    body.push(
+      '## ' + md(c.question),
+      md(c.summary),
+      md(c.method),
+      '| Setting | Result | Calculation |\n| --- | ---: | --- |\n' +
+        c.rows
+          .map(
+            (x) =>
+              '| [' +
+              md(x.label) +
+              '](#' +
+              x.ref +
+              ') | ' +
+              show(x.value) +
+              ' | ' +
+              md(x.detail) +
+              ' |',
+          )
+          .join('\n'),
+    )
+  body.push(
+    '## Next test',
+    md(s.action),
+    '## Decision trail',
+    r.steps.map((x) => x.id + '. ' + md(x.observation) + ' ' + md(x.next)).join('\n'),
+  )
+  if (s.exhibits.length)
+    body.push(
+      '## Evidence',
+      ...s.exhibits.map(
+        (e) =>
+          '<a id="' +
+          e.id +
+          '"></a>\n\n### ' +
+          md(e.name) +
+          '\n\n' +
+          md(e.kind) +
+          ' · ' +
+          md(e.location) +
+          '\n\n' +
+          clean(e.body)
+            .split(/\r\n?|\n/)
+            .map((l) => '    ' + l)
+            .join('\n') +
+          '\n\n' +
+          md(e.scope),
+      ),
+    )
+  return (
+    [
+      ...body,
+      md(s.rights) + ' · ' + md(s.visibility),
+      'OpenExplora · ' + r.id + ' · ' + r.evaluator + ' · ' + md(r.created),
+      'Record SHA-256 · `' + sha256 + '`',
+    ].join('\n\n') + '\n'
+  )
+}
+// Text stays editable. Bound line widths even for long unbroken identifiers.
+export function plate({ story: s, challenge: c, sha256 }) {
+  const parts = []
+  const ink = '#133a40',
+    muted = '#3e6265',
+    teal = '#00756c',
+    rust = '#ad451d'
+  let y = 74
+  function text(x, str, size, color = ink, weight = 400, anchor = 'start', max = 1064) {
+    const label = clean(str)
+    const length =
+      Array.from(label).reduce(
+        (n, ch) =>
+          n +
+          (/[il ,.!’]/.test(ch)
+            ? 0.29
+            : /[A-Zmw]/.test(ch)
+              ? 0.74
+              : ch.codePointAt(0) > 255
+                ? 1
+                : 0.56),
+        0,
+      ) * size
+    parts.push(
+      `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${color}" text-anchor="${anchor}" ${length > max ? 'textLength="' + max + '" lengthAdjust="spacingAndGlyphs"' : ''}>${escape(label)}</text>`,
+    )
+  }
+  function wrap(str, size, weight = 400, color = ink) {
+    const n = Math.floor(1750 / size)
+    let line = ''
+    for (const word of clean(str).trim().split(/\s+/)) {
+      if (line && line.length + word.length >= n) {
+        text(68, line, size, color, weight)
+        y += size * 1.28
+        line = ''
+      }
+      line += (line ? ' ' : '') + word
+    }
+    if (line) {
+      text(68, line, size, color, weight)
+      y += size * 1.28
+    }
+  }
+  text(68, 'OpenExplora', 29, teal, 700)
+  text(
+    1132,
+    'FIELD NOTES   /   ' + s.type.toUpperCase() + '   /   ' + s.visibility.toUpperCase(),
+    18,
+    muted,
+    700,
+    'end',
+  )
+  y += 38
+  parts.push(`<path d="M68 ${y}H1132" stroke="#a3bdb6"/>`)
+  y += 70
+  wrap(s.title, 48, 700)
+  y += 3
+  wrap(s.lead, 25, 400, muted)
+  if (s.layout) {
+    y += 34
+    const start = y
+    const colors = [
+      '#a7decc',
+      '#ffc488',
+      '#a5cee7',
+      '#d0c3eb',
+      '#f0d573',
+      '#f9bdb4',
+      '#c7dba0',
+      '#dfcede',
+      '#aacada',
+    ]
+    for (const [i, side] of s.layout.entries()) {
+      y = start
+      const x = 68 + i * 555
+      text(x, side.name + '   /   ' + s.capacity + ' kg per box', 22, ink, 700)
+      for (const bin of side.bins) {
+        y += 66
+        let cursor = x
+        parts.push(
+          '<g data-evidence="' +
+            bin.key +
+            '"><rect x="' +
+            x +
+            '" y="' +
+            (y - 31) +
+            '" width="507" height="48" fill="#e0e9e6"/>',
+        )
+        for (const t of bin.items) {
+          const w = (t.weight / s.capacity) * 507
+          parts.push(
+            '<rect x="' +
+              cursor +
+              '" y="' +
+              (y - 31) +
+              '" width="' +
+              (w - 2) +
+              '" height="48" fill="' +
+              colors[t.id.charCodeAt(0) - 65] +
+              '"/>',
+          )
+          text(cursor + w / 2, t.id + ' · ' + t.weight, w < 60 ? 13 : 19, ink, 700, 'middle', w - 4)
+          cursor += w
+        }
+        parts.push('</g>')
+      }
+    }
+    y = start + Math.max(...s.layout.map((z) => z.bins.length)) * 66 + 58
+    wrap(s.proof, 22, 500)
+  } else if (s.scores) {
+    y += 26
+    s.scores.forEach((m, i) => {
+      text(68, ['Full context', 'Selected passages', 'Random selection'][i], 23, teal, 700)
+      text(
+        425,
+        Math.round(m.recall * s.denominator) +
+          ' / ' +
+          s.denominator +
+          ' labels   ·   ' +
+          m.whitespaceTokens +
+          ' whitespace tokens',
+        23,
+      )
+      y += 40
+    })
+    if (s.missing) wrap('Missing from the selection — “' + s.missing.text + '”', 23, 700, rust)
+  } else if (s.type === 'solar' || s.type === 'transit') {
+    y += 24
+    wrap(s.caption.split(' Select ')[0], 24, 700, teal)
+    wrap(s.turn, 22)
+  }
+  if (c) {
+    y += 44
+    wrap(c.question, 33, 700)
+    y += 8
+    wrap(c.summary, 24)
+    y += 20
+    for (const [i, row] of scale(c.rows).entries()) {
+      const origin = 430 + 540 * row.zero
+      parts.push(
+        `<g id="trial-${i}" data-evidence="${row.ref}"><title>${escape(row.detail)}</title><rect x="430" y="${y - 19}" width="540" height="22" fill="#e1e9e3"/><rect x="${430 + 540 * row.left}" y="${y - 19}" width="${540 * row.width}" height="22" fill="${row.value < 0 ? rust : teal}"/><path d="M${origin} ${y - 24}v32" stroke="${ink}" stroke-width="2"/>`,
+      )
+      text(
+        68,
+        Array.from(row.label).length > 30
+          ? Array.from(row.label).slice(0, 29).join('') + '…'
+          : row.label,
+        21,
+        ink,
+        500,
+        'start',
+        338,
+      )
+      text(1132, show(row.value), 22, ink, 700, 'end', 142)
+      parts.push('</g>')
+      y += 46
+    }
+    y += 9
+    wrap(c.method, 21, 400, muted)
+  }
+  y += 28
+  wrap('Next test', 22, 700, teal)
+  wrap(s.action, 24)
+  y += 24
+  wrap(s.rights, 18, 400, muted)
+  wrap('Run ' + s.id + '   /   Record SHA-256 ' + sha256.slice(0, 16) + '…', 18, 400, muted)
+  const h = Math.ceil(y + 40)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 ${h}" width="1200" height="${h}" font-family="Arial, sans-serif" role="img" aria-labelledby="title description"><title id="title">${escape(s.title)}</title><desc id="description">${escape(s.lead + ' ' + (c?.summary || '') + ' ' + s.action)}</desc><rect width="1200" height="${h}" fill="#faf9f2"/>${parts.join('\n')}</svg>`
+}
+export function documents(pkg) {
+  const { record: r, challenge: c, story: s } = pkg
+  const files = {
+    'finding.md': draft(pkg),
+    'comparison.svg': plate(pkg),
+    'timeline.csv': table([
+      ['step', 'observation', 'decision'],
+      ...r.steps.map((x) => [x.id, x.observation, x.next]),
+    ]),
+  }
+  if (c)
+    files['sensitivity.csv'] = table([
+      ['setting', 'value', 'calculation', 'evidence', 'measure'],
+      ...c.rows.map((x) => [x.label, x.value, x.detail, x.ref, c.method]),
+    ])
+  for (const e of s.exhibits)
+    files['evidence/' + e.id + '.txt'] = [
+      e.name,
+      e.kind,
+      e.location,
+      e.body,
+      e.scope,
+      s.rights,
+      s.visibility,
+      s.id,
+    ].join('\n\n')
+  if (s.cues.length) {
+    let t = 0
+    const stamp = (sec) => new Date(sec * 1000).toISOString().slice(11, 23)
+    files['transcript.vtt'] =
+      'WEBVTT\n\n' +
+      s.cues
+        .map((c) => {
+          const start = t
+          t += c.seconds
+          return stamp(start) + ' --> ' + stamp(t) + '\n' + c.title + '\n' + c.text + '\n\n'
+        })
+        .join('')
+  }
+  return files
+}

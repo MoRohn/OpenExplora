@@ -1,0 +1,1490 @@
+import { story, report, bindPlayer, evidence } from './exhibit.js'
+import paths from './vendor/icons.js'
+import { samples, methods, infer } from './plans.js'
+import { extract } from './intake.js'
+const $ = (q) => document.querySelector(q),
+  main = $('main'),
+  dialog = $('dialog')
+const esc = (s) =>
+  String(s ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const icon = (n) =>
+  n
+    ? '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      paths[n] +
+      '</svg>'
+    : ''
+const btn = (id, name, n = '', cls = 'outline') =>
+  '<button type="button" data-do="' + id + '" class="' + cls + '">' + icon(n) + name + '</button>'
+const round = (id, name, n) =>
+  '<button type="button" class="round" data-do="' +
+  id +
+  '" title="' +
+  name +
+  '" aria-label="' +
+  name +
+  '">' +
+  icon(n) +
+  '</button>'
+const primary = (id, name) =>
+  '<button class="primary" data-do="' + id + '">' + name + icon('ArrowRight') + '</button>'
+const json = (x) => '<pre>' + esc(JSON.stringify(x, null, 2)) + '</pre>'
+const detail = (label, content) =>
+  '<details><summary>' + label + '</summary>' + content + '</details>'
+const field = (label, id, value, type = 'text', extra = '') =>
+  '<label>' +
+  label +
+  '<input id="' +
+  id +
+  '" type="' +
+  type +
+  '" value="' +
+  esc(value) +
+  '" ' +
+  extra +
+  '></label>'
+const area = (label, id, value, rows = 3) =>
+  '<label>' +
+  label +
+  '<textarea rows="' +
+  rows +
+  '" id="' +
+  id +
+  '">' +
+  esc(value) +
+  '</textarea></label>'
+const select = (label, id, value, entries) =>
+  '<label>' +
+  label +
+  '<select id="' +
+  id +
+  '">' +
+  entries
+    .map(
+      ([k, name]) =>
+        '<option value="' + k + '" ' + (k === value ? 'selected' : '') + '>' + name + '</option>',
+    )
+    .join('') +
+  '</select></label>'
+let toastTimer,
+  poll,
+  info,
+  question = '',
+  sources = [],
+  plan,
+  parent = null,
+  draft = null,
+  current,
+  recorder,
+  stream,
+  replay = -1
+function toast(s) {
+  const el = dialog.open ? $('#message') : $('#toast')
+  el.textContent = s
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    el.textContent = ''
+  }, 5200)
+}
+async function api(path, body) {
+  const res = await fetch(
+    '/api/' + path,
+    body === undefined
+      ? {}
+      : {
+          method: 'POST',
+          headers: { 'X-OpenExplora': '1' },
+          body: body instanceof Blob ? body : JSON.stringify(body),
+        },
+  )
+  const data = await res.json()
+  if (!res.ok) throw Error(data.error)
+  return data
+}
+const { demo } = (info = await api('info'))
+const visibility = demo ? 'Public demo' : 'Local only'
+$('header').innerHTML =
+  '<a class="logo" href="#home"><img src="/brand/wordmark.svg" alt="OpenExplora"></a><div class="row">' +
+  btn(
+    'library',
+    '<span class="hide-sm">' + (demo ? 'Public archive' : 'Library') + '</span>',
+    'History',
+    'library',
+  ) +
+  '<div class="sep"></div><button class="pill" data-do="settings"><i class="dot"></i>' +
+  visibility +
+  icon('ChevronDown') +
+  '</button>' +
+  round('help', 'Help', 'CircleHelp') +
+  '</div>'
+$('.library').setAttribute('aria-label', demo ? 'Public archive' : 'Library')
+function modal(title, content) {
+  dialog.classList.remove('inspection')
+  dialog.innerHTML =
+    '<div class="stack"><div class="spread"><h2>' +
+    title +
+    '</h2>' +
+    round('close', 'Close', 'X') +
+    '</div>' +
+    content +
+    '<div id="message" class="error" role="alert"></div></div>'
+  if (!dialog.open) dialog.showModal()
+}
+function home(reset = true) {
+  clearTimeout(poll)
+  dialog.close()
+  if (reset) {
+    question = ''
+    sources.forEach((s) => s.url && URL.revokeObjectURL(s.url))
+    sources = []
+    parent = draft = null
+    plan = null
+  }
+  main.className = ''
+  document.body.className = 'home'
+  main.innerHTML =
+    '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>explore?</em></h1>' +
+    (demo
+      ? '<div class="notice">Public archive · Your question and reviewed extracts will be public. Only use material cleared for reuse. Review before you submit.</div>'
+      : '') +
+    '<div class="composer"><div class="chips" id="chips"></div><textarea id="question" aria-label="Exploration question" placeholder="Ask a question, paste links, or drop files here…" rows="2">' +
+    esc(question) +
+    '</textarea><div class="spread"><div class="row">' +
+    btn('attach', 'Add sources', 'Paperclip', 'attach') +
+    '<span class="sep"></span>' +
+    round('record', 'Record a voice note', 'Mic') +
+    '</div>' +
+    primary('explore', 'Explore') +
+    '</div></div>' +
+    '<div class="try">Try an example</div><div class="examples">' +
+    [3, 4, 5]
+      .map((i) => {
+        const s = samples[i]
+        return (
+          '<button data-do="sample:' +
+          i +
+          '"><img src="/brand/' +
+          s.art +
+          '.svg" alt=""><span><small>' +
+          s.subject +
+          '</small> ' +
+          s.title +
+          '</span></button>'
+        )
+      })
+      .join('') +
+    '</div><div class="more">' +
+    btn('all', 'All examples', 'ArrowRight', '') +
+    '</div>'
+  $('#question').oninput = (e) => {
+    question = e.target.value
+    plan = draft = null
+  }
+  $('#question').onkeydown = (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter')
+      act('explore').catch((err) => toast(err.message))
+  }
+  chips()
+}
+function chips() {
+  if (!$('#chips')) return
+  $('#chips').innerHTML = sources
+    .map((s, i) =>
+      btn(
+        'source:' + i,
+        '<span>' +
+          esc(s.label) +
+          ' · ' +
+          (s.busy ? 'Reading…' : s.error || !s.text ? 'Review' : 'Ready') +
+          '</span>',
+        s.error ? 'TriangleAlert' : 'FileText',
+        '',
+      ),
+    )
+    .join('')
+  $('#chips').hidden = !sources.length
+}
+function filePicker(callback, accept = '', multiple = false) {
+  const el = document.createElement('input')
+  el.type = 'file'
+  el.accept = accept
+  el.multiple = multiple
+  el.onchange = () => Promise.resolve(callback([...el.files])).catch((e) => toast(e.message))
+  el.click()
+}
+async function add(files, replace = -1) {
+  for (const file of files) {
+    if (replace < 0 && sources.length >= 10) {
+      toast('Ten sources per investigation')
+      break
+    }
+    const s = {
+      file,
+      label: demo ? 'Source ' + (sources.length + 1) : file.name.slice(0, 150),
+      text: '',
+      kind: 'Text',
+      locator: 'Document',
+      busy: true,
+    }
+    if (replace >= 0) sources[replace] = s
+    else sources.push(s)
+    chips()
+    try {
+      await extract(file, s, api, demo)
+    } catch (e) {
+      s.error = e.message
+    }
+    s.busy = false
+    plan = draft = null
+    chips()
+    if (files.length === 1 && sources.includes(s)) edit(sources.indexOf(s))
+  }
+}
+function edit(i) {
+  const s = sources[i]
+  const tag = s.media === 'image' ? 'img' : s.media
+  modal(
+    'Inspect source',
+    '<p class="sub">' +
+      esc(s.kind) +
+      ' · ' +
+      esc(s.error || 'Check the extraction against the original.') +
+      '</p>' +
+      (tag
+        ? '<' +
+          tag +
+          ' class="preview" id="media" controls src="' +
+          s.url +
+          '">' +
+          (tag === 'img' ? '' : '</' + tag + '>')
+        : '') +
+      (s.media && s.media !== 'image' ? btn('stamp', 'Use current timestamp', 'Clock3') : '') +
+      (tag === 'img' || tag === 'video'
+        ? detail(
+            'Crop a region' + (tag === 'video' ? ' from this frame' : ''),
+            '<div class="grid">' +
+              ['Left', 'Top', 'Width', 'Height']
+                .map((x, j) => field(x + ' %', 'crop' + j, j < 2 ? 0 : 100, 'number'))
+                .join('') +
+              '</div>' +
+              btn('crop:' + i, 'Use region', 'Crop'),
+          )
+        : '') +
+      field('Source title', 'label', s.label) +
+      field('Page, cell, region or timestamp', 'locator', s.locator) +
+      area('Evidence · edit to correct or transcribe', 'extract', s.text, 6) +
+      '<div class="actions">' +
+      btn('remove:' + i, 'Remove', 'Trash2', 'warn') +
+      (s.file ? btn('retry:' + i, 'Retry', 'RefreshCw') : '') +
+      btn('replace:' + i, 'Replace') +
+      primary('save:' + i, 'Save') +
+      '</div>',
+  )
+}
+function review() {
+  main.className = ''
+  document.body.className = ''
+  const m = plan.method
+  const params =
+    m === 'transit' || m === 'matched'
+      ? '<p class="sub">' +
+        (m === 'transit'
+          ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+          : 'Use four columns for ID, group, measurement with units and matching condition.') +
+        ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+      : m === 'packing'
+        ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+          field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+          select('Item limit per box', 'limit', plan.limit, [
+            [10, 'No extra limit'],
+            [2, 'At most two'],
+            [3, 'At most three'],
+            [1, 'One only'],
+          ]) +
+          field('Search through size · 1–7', 'max', plan.max, 'number') +
+          field(
+            'Specific weights (optional)',
+            'weights',
+            plan.weights.join(', '),
+            'text',
+            'placeholder="e.g. 4, 3, 2"',
+          ) +
+          '</div>'
+        : m === 'table'
+          ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+            field('Group column', 'group', plan.group, 'number') +
+            field('Measurement column', 'value', plan.value, 'number') +
+            '</div>'
+          : m === 'retrieval'
+            ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+            : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+  main.innerHTML =
+    '<div class="stack"><div class="spread">' +
+    btn('back', 'Edit inputs', 'ArrowLeft', '') +
+    '<span class="tag">' +
+    icon(demo ? 'Globe' : 'LockKeyhole') +
+    visibility +
+    '</span></div><h1>Review your investigation</h1><div class="card stack">' +
+    area('Your question', 'directive', question, 2) +
+    select(
+      'How to test it',
+      'method',
+      m,
+      Object.entries(methods).map(([k, v]) => [k, v[0]]),
+    ) +
+    '<p>' +
+    methods[m][1] +
+    ' ' +
+    methods[m][2] +
+    '</p>' +
+    params +
+    (sources.length
+      ? '<div><b>Source snapshots</b><p class="sub">Only the reviewed text, title, type and locator are saved. Original files stay in your browser.</p></div><div id="chips" class="chips"></div>'
+      : '') +
+    (draft
+      ? '<div class="result card"><b>Local model hypothesis</b><p>' +
+        esc(draft.output.hypothesis) +
+        '</p><p>' +
+        esc(draft.output.challenge) +
+        '</p></div>'
+      : '') +
+    (!demo
+      ? '<div class="grid">' +
+        select('Schedule', 'mode', plan.mode, [
+          ['once', 'Run once'],
+          ['idle', 'Work while idle'],
+          ['keep', 'Keep exploring'],
+        ]) +
+        field('Time limit in seconds', 'seconds', plan.seconds, 'number') +
+        '</div><small>One worker. Background work yields on battery and stops at saturation. Add new evidence in a fork.</small>'
+      : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
+    '<div class="spread actions">' +
+    (info.model?.installed ? btn('suggest', 'Suggest a test', 'Sparkles') : '<span></span>') +
+    primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start investigation') +
+    '</div></div></div>'
+  chips()
+  $('#method').onchange = (e) => {
+    readPlan()
+    plan.method = e.target.value
+    review()
+  }
+}
+function readPlan() {
+  if (!$('#directive')) return
+  question = $('#directive').value.trim()
+  for (const k of ['capacity', 'limit', 'max', 'group', 'value', 'seconds'])
+    if ($('#' + k)) plan[k] = Number($('#' + k).value)
+  if ($('#weights'))
+    plan.weights = $('#weights')
+      .value.trim()
+      .split(/[,\s]+/)
+      .filter(Boolean)
+      .map(Number)
+  if ($('#mode')) plan.mode = $('#mode').value
+}
+function payload() {
+  readPlan()
+  return {
+    question,
+    sources: sources.map(({ text, label, kind, locator }) => ({ text, label, kind, locator })),
+    plan,
+    parent,
+    draft: draft?.id,
+  }
+}
+function comparison(w, p) {
+  const colors = [
+    '#99d5be',
+    '#fac17e',
+    '#b9ccec',
+    '#e9b6ae',
+    '#d0c3ed',
+    '#d2d994',
+    '#9ce0ec',
+    '#edcae5',
+    '#b4cec7',
+  ]
+  const draw = (title, boxes) => {
+    const ids = w.list.map((n, i) => ({ n, i }))
+    return (
+      '<div><h3>' +
+      title +
+      '</h3><small>' +
+      boxes.length +
+      ' boxes</small>' +
+      boxes
+        .map((b) => {
+          const sum = b.reduce((s, x) => s + x, 0)
+          return (
+            '<div class="box">' +
+            b
+              .map((n) => {
+                const { i } = ids.splice(
+                    ids.findIndex((x) => x.n === n),
+                    1,
+                  )[0],
+                  letter = String.fromCharCode(65 + i)
+                return (
+                  '<span tabindex="0" data-item="' +
+                  letter +
+                  '" style="width:' +
+                  (n * 100) / p.capacity +
+                  '%;background:' +
+                  colors[i] +
+                  '">' +
+                  n +
+                  '<small>' +
+                  letter +
+                  '</small></span>'
+                )
+              })
+              .join('') +
+            '</div><small>' +
+            sum +
+            ' kg · ' +
+            (p.capacity - sum) +
+            ' kg spare</small>'
+          )
+        })
+        .join('') +
+      '</div>'
+    )
+  }
+  const total = w.list.reduce((a, b) => a + b, 0)
+  const bound = Math.max(Math.ceil(total / p.capacity), Math.ceil(w.list.length / p.limit))
+  return (
+    '<section class="card stack"><div class="spread"><b>' +
+    p.capacity +
+    ' kg boxes · ' +
+    (p.limit === 10 ? 'unlimited items' : 'up to ' + p.limit + ' items each') +
+    '</b><small>Each letter tracks one item</small></div><div class="grid packing">' +
+    draw('Heaviest first', w.baseline) +
+    draw('Optimal', w.optimal) +
+    '</div><p>' +
+    total +
+    ' kg across ' +
+    w.list.length +
+    ' items requires at least ' +
+    bound +
+    ' boxes under these limits. ' +
+    (bound === w.optimal.length
+      ? 'The second packing reaches that bound.'
+      : 'Exhaustive partitions establish the minimum.') +
+    '</p>' +
+    btn(
+      'two',
+      p.limit === 2 ? 'Remove the two-item limit' : 'Try at most two items per box',
+      'GitFork',
+    ) +
+    '</section>'
+  )
+}
+function visualize(r, steps) {
+  const w = steps.findLast((s) => s.artifact.witness)?.artifact.witness
+  if (w) return comparison(w, r.plan)
+  const a = steps[0]?.artifact
+  if (a?.groups) {
+    const scale = Math.max(...a.groups.map((g) => Math.abs(g.mean)), 1)
+    return (
+      '<div class="stack card"><b>' +
+      esc(a.column) +
+      '</b>' +
+      a.groups
+        .map(
+          (g) =>
+            '<div>' +
+            esc(g.label) +
+            ' · ' +
+            Number(g.mean.toFixed(3)) +
+            '<div class="bar" style="width:' +
+            (100 * Math.abs(g.mean)) / scale +
+            '%"></div><small>' +
+            g.points.length +
+            ' observations</small></div>',
+        )
+        .join('') +
+      '</div>'
+    )
+  }
+  if (a?.refs)
+    return (
+      '<div class="stack card"><h3>Passages to compare</h3>' +
+      a.refs
+        .slice(0, 5)
+        .map(
+          (x) =>
+            '<div><small>' +
+            esc(r.sources[x.source - 1].label) +
+            ' · ' +
+            esc(x.location) +
+            '</small><p>' +
+            esc(x.text) +
+            '</p></div>',
+        )
+        .join('') +
+      '</div>'
+    )
+  return ''
+}
+function finished(r, s) {
+  main.className = 'reading'
+  main.innerHTML =
+    '<div class="spread">' +
+    btn('new', 'New', 'Plus', '') +
+    '<div class="row">' +
+    btn('outputs', 'Outputs', 'Download', 'primary') +
+    btn('actions', 'Actions', 'Menu') +
+    '</div>' +
+    '</div>' +
+    (r.parent
+      ? '<div class="row">' +
+        btn('parent', 'Parent investigation', 'GitFork', '') +
+        '<small id="changes"></small></div>'
+      : '') +
+    story(s, current.pkg.challenge, !demo) +
+    '<div class="record"><div class="actions">' +
+    (s.type === 'packing' && !demo
+      ? btn(
+          'two',
+          r.plan.limit === 2 ? 'Remove item limit' : 'Try two items per box',
+          'GitFork',
+          'primary',
+        )
+      : '') +
+    (demo ? btn('export', 'Continue on my Mac', 'Download') : btn('fork', 'Fork', 'GitFork')) +
+    btn('replay', 'Replay', 'RotateCcw') +
+    btn('verify', 'Verify', 'ShieldCheck') +
+    btn('outputs', 'Outputs', 'Download') +
+    '</div>' +
+    detail(
+      'Full investigation record',
+      '<div class="timeline">' +
+        r.steps
+          .map(
+            (t) =>
+              '<section><b>' +
+              esc(t.observation) +
+              '</b><p>' +
+              esc(t.next) +
+              '</p>' +
+              detail('Calculation', json(t.artifact)) +
+              '</section>',
+          )
+          .join('') +
+        '</div>' +
+        detail(
+          'Sources and rules',
+          json({
+            sources: r.sources,
+            rules: r.rules,
+            plan: r.plan,
+            environment: r.environment,
+            model: r.model,
+          }),
+        ) +
+        '<p>Revision ' +
+        esc(r.revision) +
+        '</p>',
+    ) +
+    '<small>' +
+    esc(s.rights) +
+    ' · ' +
+    r.steps.length +
+    ' observations · ' +
+    r.steps.reduce((a, t) => a + t.usage.wallMs, 0) +
+    ' ms</small></div>'
+  bindPlayer()
+  if (r.parent)
+    api('runs/' + r.parent)
+      .then(({ pkg }) => {
+        if ($('#changes'))
+          $('#changes').textContent =
+            pkg.record.plan.limit !== r.plan.limit
+              ? 'Item limit changed to ' + (r.plan.limit === 10 ? 'unlimited' : r.plan.limit)
+              : pkg.record.plan.capacity !== r.plan.capacity
+                ? 'Capacity changed to ' + r.plan.capacity + ' kg'
+                : JSON.stringify(pkg.record.sources.map((z) => z.sha256)) !==
+                    JSON.stringify(r.sources.map((z) => z.sha256))
+                  ? 'Source snapshots changed'
+                  : 'Original preserved'
+      })
+      .catch(() => {
+        if ($('#changes')) $('#changes').textContent = 'Imported from ' + r.parent.slice(0, 8)
+      })
+  const key = location.hash.split('/')[2]
+  if (key) inspect(key)
+}
+function inspect(id) {
+  const s = current.pkg.story,
+    e = s.exhibits.find((e) => e.id === id)
+  if (!e) return
+  modal(
+    'Evidence',
+    evidence(e, s) +
+      btn('piece:' + id, 'Download with context', 'Download') +
+      btn('permalink:' + id, 'Copy evidence link', 'Link'),
+  )
+
+  dialog.classList.add('inspection')
+}
+function renderRun() {
+  const {
+    pkg: { record: r },
+    canEdit,
+  } = current
+  if (current.pkg.story && replay < 0) return finished(r, current.pkg.story)
+  main.className = ''
+  const steps = replay < 0 ? r.steps : r.steps.slice(0, replay + 1),
+    last = steps.at(-1),
+    done = last?.done
+  const running = ['queued', 'waiting'].includes(r.status)
+  const total = steps.reduce((a, s) => a + s.usage.wallMs, 0)
+  const controls =
+    canEdit && replay < 0
+      ? (running
+          ? btn('pause', 'Pause', 'Pause')
+          : ['paused', 'failed'].includes(r.status)
+            ? btn('resume', 'Resume', 'Play')
+            : '') + (running || r.status === 'paused' ? btn('stop', 'Stop', 'Square') : '')
+      : ''
+  main.innerHTML =
+    '<div class="stack"><div class="spread">' +
+    btn('new', 'New investigation', 'Plus', '') +
+    '<span class="tag">' +
+    visibility +
+    ' · ' +
+    (replay < 0 ? esc(r.status) : 'Replay') +
+    '</span></div>' +
+    '<h2>' +
+    esc(r.question) +
+    '</h2>' +
+    (replay >= 0
+      ? '<div class="spread">' +
+        btn('prev', 'Previous', 'ArrowLeft') +
+        '<span>Step ' +
+        (replay + 1) +
+        ' of ' +
+        r.steps.length +
+        '</span>' +
+        btn('next', replay === r.steps.length - 1 ? 'End replay' : 'Next', 'ArrowRight') +
+        '</div>'
+      : '') +
+    (r.parent
+      ? '<div class="row">' +
+        btn('parent', 'Parent investigation', 'GitFork', '') +
+        '<small id="changes"></small></div>'
+      : '') +
+    '<div class="card stack ' +
+    (done ? 'result' : '') +
+    '"><div class="tag">' +
+    icon(done ? 'CircleCheck' : 'FlaskConical') +
+    (done
+      ? r.plan.method === 'packing'
+        ? 'Independently checked'
+        : 'Finding'
+      : 'Latest observation') +
+    '</div><h2>' +
+    esc(last?.observation || 'Preparing the first test…') +
+    '</h2><p><b>Next </b> ' +
+    esc(r.reason || last?.next || r.rules[1]) +
+    '</p>' +
+    '<small>' +
+    steps.length +
+    ' observations · ' +
+    (total / 1000).toFixed(3) +
+    ' of ' +
+    r.plan.seconds +
+    ' s used' +
+    (last?.artifact.count
+      ? ' · ' +
+        last.artifact.count.toLocaleString('en-US') +
+        (last.artifact.count === 1 ? ' list' : ' lists') +
+        ' checked'
+      : '') +
+    '</small>' +
+    (!done ? '<progress value="' + total + '" max="' + r.plan.seconds + '"></progress>' : '') +
+    '<div class="actions">' +
+    controls +
+    (replay < 0
+      ? btn('fork', running ? 'Redirect' : 'Fork', 'GitFork') +
+        (steps.length
+          ? btn('replay', 'Replay', 'RotateCcw') + btn('verify', 'Verify', 'ShieldCheck')
+          : '')
+      : '') +
+    '</div></div>' +
+    visualize(r, steps) +
+    '<section class="card stack"><h3>Investigation history</h3><div class="timeline">' +
+    steps
+      .map(
+        (s) =>
+          '<section><b>' +
+          esc(s.observation) +
+          '</b><p class="sub">' +
+          esc(s.next) +
+          '</p>' +
+          detail('See calculation', json(s.artifact)) +
+          '</section>',
+      )
+      .join('') +
+    '</div>' +
+    detail(
+      'Rules and source snapshots',
+      json({
+        plan: r.plan,
+        rules: r.rules,
+        sources: r.sources,
+        model: r.model,
+        revision: r.revision,
+        environment: r.environment,
+      }),
+    ) +
+    '</section>' +
+    '<div class="actions">' +
+    btn('report', 'Report', 'FileText') +
+    btn('export', demo ? 'Continue on my Mac' : 'Export package', 'Download') +
+    (demo ? '' : btn('share', 'Prepare public copy', 'Globe')) +
+    '</div><small>Revision ' +
+    esc(r.revision.slice(0, 12)) +
+    ' · ' +
+    esc(r.evaluator) +
+    '</small></div>'
+  if (r.parent)
+    api('runs/' + r.parent)
+      .then(({ pkg }) => {
+        const p = pkg.record.plan
+        if ($('#changes'))
+          $('#changes').textContent =
+            Object.keys(p)
+              .filter((k) => String(p[k]) !== String(r.plan[k]))
+              .map((k) =>
+                k === 'weights'
+                  ? 'Testing selected weights'
+                  : k === 'limit'
+                    ? 'Item limit changed to ' + (r.plan.limit === 10 ? 'unlimited' : r.plan.limit)
+                    : k + ' changed from ' + p[k] + ' to ' + r.plan[k],
+              )
+              .join(' · ') || 'Linked branch'
+      })
+      .catch(() => {
+        if ($('#changes')) $('#changes').textContent = 'External record · ' + r.parent.slice(0, 8)
+      })
+}
+async function loadRun(id, first = false) {
+  clearTimeout(poll)
+  const data = await api('runs/' + id)
+  if (location.hash.split('/')[1] !== id) return
+  document.body.className = ''
+  if (first || data.pkg.sha256 !== current?.pkg.sha256) {
+    current = data
+    renderRun()
+    if (first) {
+      const seen = localStorage.getItem(id)
+      if (seen !== null && data.pkg.record.steps.length > Number(seen))
+        toast(
+          'While you were away · ' +
+            (data.pkg.record.steps.length - Number(seen)) +
+            ' new observations',
+        )
+    }
+    if (!document.hidden) localStorage.setItem(id, data.pkg.record.steps.length)
+  }
+  if (['queued', 'waiting'].includes(data.pkg.record.status))
+    poll = setTimeout(() => loadRun(id).catch((e) => toast(e.message)), 350)
+}
+async function library() {
+  modal(
+    demo ? 'Public archive' : 'Library',
+    '<input id="search" type="search" aria-label="Search investigations" placeholder="Search questions and findings"><div id="entries"></div>' +
+      (!demo ? btn('import', 'Import a package', 'Upload') : ''),
+  )
+  const refresh = async () => {
+    const runs = await api('runs?q=' + encodeURIComponent($('#search').value))
+    if ($('#entries'))
+      $('#entries').innerHTML =
+        runs
+          .map((r) =>
+            btn(
+              'open:' + r.id,
+              '<span><b>' +
+                esc(r.question) +
+                '</b><small>' +
+                esc(r.status) +
+                ' · ' +
+                new Date(r.updated).toLocaleString() +
+                '</small></span>' +
+                icon('ChevronRight'),
+              r.parent ? 'GitFork' : 'NotebookTabs',
+              'entry',
+            ),
+          )
+          .join('') || '<p>No matching investigations yet.</p>'
+  }
+  $('#search').oninput = refresh
+  await refresh()
+}
+function download(name, data) {
+  const a = document.createElement('a')
+  a.download = name
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }))
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}
+async function settings() {
+  info = await api('info')
+  if (demo)
+    return modal(
+      'Public demo',
+      '<p>One public investigation per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. For a correction or removal, send the record ID to the host operator.</p>' +
+        btn('library', 'Public archive', 'Library'),
+    )
+  const h = info.hardware,
+    m = info.model
+  modal(
+    'Local workspace',
+    '<p>Runs stay on this device. No telemetry. You can use the exact solvers without a model.</p><p class="sub">' +
+      esc(h.cpu) +
+      ' · ' +
+      esc(h.platform) +
+      ' · ' +
+      h.ram +
+      ' GB memory · ' +
+      h.disk +
+      ' GB free<br>' +
+      esc(h.power) +
+      '</p><h3>Optional local planner</h3><p>SmolLM3 3B · Q4_K_M · 1.92 GB download. Allow 4 GB free memory. One worker, three threads. ' +
+      (h.ram <= 8 ? 'On this device, start without a model.' : 'Start with a 60-second limit.') +
+      '</p><small>' +
+      (!m.runtime
+        ? 'Install the bundled llama.cpp runtime first. '
+        : m.busy
+          ? 'Working… ' + Math.round(m.bytes / 1e6) + ' MB'
+          : m.installed
+            ? 'Installed · ' + (m.verified ? 'Checked' : 'Check on first use')
+            : 'Download from Hugging Face or import a matching GGUF.') +
+      '</small><p class="error">' +
+      esc(m.error) +
+      '</p>' +
+      (m.runtime && !m.busy
+        ? '<div class="actions">' +
+          btn('install', m.installed ? 'Check model' : 'Download or resume', 'Download') +
+          btn('gguf', 'Offline import', 'Upload') +
+          btn('uninstall', 'Remove', 'Trash2') +
+          '</div>'
+        : '') +
+      btn('settings', 'Refresh status', 'RefreshCw') +
+      btn('close', 'Continue to workspace', 'ArrowRight', 'primary') +
+      btn('import', 'Import investigation', 'FolderOpen'),
+  )
+}
+function go(id) {
+  dialog.close()
+  if (location.hash === '#run/' + id) route()
+  else location.hash = 'run/' + id
+}
+function route() {
+  clearTimeout(poll)
+  dialog.close()
+  replay = -1
+  window.scrollTo(0, 0)
+  if (/^#run\/[\da-f-]{36}(?:\/[a-z0-9-]+)?$/.test(location.hash))
+    loadRun(location.hash.split('/')[1], true).catch((e) => {
+      home()
+      toast(e.message)
+    })
+  else home()
+}
+async function act(id) {
+  const [action, x] = id.split(':'),
+    i = Number(x),
+    r = current?.pkg.record
+  switch (action) {
+    case 'close':
+      dialog.close()
+      break
+    case 'new':
+      location.hash = 'home'
+      home()
+      break
+    case 'back':
+      readPlan()
+      home(false)
+      break
+    case 'library':
+      await library()
+      break
+    case 'open':
+      go(x)
+      break
+    case 'settings':
+      await settings()
+      break
+    case 'help':
+      modal(
+        'How to explore',
+        '<p>Ask a question or pick an example. Explore opens an editable test plan. Check assumptions and source extracts before starting.</p><p>Open any calculation to see the data. Replay walks the saved timeline. Verify recomputes it. Fork keeps both versions.</p><small>Use ⌘ or Ctrl + Enter to review. Open Library to return to a run.</small>' +
+          btn('benchmark', 'Test citation retrieval', 'FlaskConical'),
+      )
+      break
+    case 'benchmark':
+      home()
+      question = 'Can a retrieval experiment preserve citations with fewer tokens?'
+      plan = infer(question, [])
+      review()
+      break
+    case 'all':
+      modal(
+        'Explore the examples',
+        '<p class="sub">Open a question and edit the evidence before running it. All datasets and accounts here are illustrative.</p><div>' +
+          [3, 4, 6, 5, 1, 0, 2]
+            .map((j) => {
+              const s = samples[j]
+              return btn(
+                'sample:' + j,
+                '<span><b>' +
+                  esc(s.subject || s.title) +
+                  '</b><small>' +
+                  esc(s.question) +
+                  '</small></span>' +
+                  icon('ChevronRight'),
+                s.icon || 'FlaskConical',
+                'entry',
+              )
+            })
+            .join('') +
+          '</div>',
+      )
+      break
+    case 'sample':
+      question = samples[i].question
+      sources = structuredClone(samples[i].sources)
+      draft = parent = plan = null
+      home(false)
+      $('#question').focus()
+
+      break
+    case 'attach':
+      modal(
+        'Add sources',
+        '<p class="sub">Drop up to ten files or paste a screenshot. Review every extraction. For deleted posts or private pages, paste a permitted excerpt or export.</p>' +
+          btn('files', 'Choose files', 'FilePlus') +
+          btn('paste', 'Paste text or a public post', 'FileText') +
+          (!demo
+            ? btn('import', 'Import investigation', 'FolderOpen')
+            : btn('shared', 'Open a reviewed input file', 'Upload')),
+      )
+      break
+    case 'paste':
+      dialog.close()
+      sources.push({ label: 'Pasted excerpt', kind: 'Text', text: '', locator: 'Passage 1' })
+      chips()
+      edit(sources.length - 1)
+      break
+    case 'files':
+      dialog.close()
+      filePicker(add, '', true)
+      break
+    case 'source':
+      readPlan()
+      edit(i)
+      break
+    case 'save': {
+      const s = sources[i]
+      s.label = $('#label').value
+      s.locator = $('#locator').value
+      if (s.text !== $('#extract').value) s.kind = 'User edited'
+      s.text = $('#extract').value
+      s.error = ''
+      draft = null
+      dialog.close()
+      chips()
+      break
+    }
+    case 'replace':
+      dialog.close()
+      filePicker((files) => add(files, i))
+      break
+    case 'retry':
+      dialog.close()
+      await add([sources[i].file], i)
+      break
+    case 'remove':
+      dialog.close()
+      sources.splice(i, 1)
+      draft = null
+      chips()
+      break
+    case 'stamp':
+      $('#locator').value = $('#media').currentTime.toFixed(2) + ' s'
+      break
+    case 'crop': {
+      const m = $('#media'),
+        w = m.videoWidth || m.naturalWidth,
+        h = m.videoHeight || m.naturalHeight
+      const [a, b, c, d] = [0, 1, 2, 3].map(
+        (j) => Math.max(0, Math.min(100, +$('#crop' + j).value)) / 100,
+      )
+      if (!w || !c || !d || a + c > 1 || b + d > 1) throw Error('Choose a region within the frame.')
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.min(w * c, 1800)
+      canvas.height = (h * d * canvas.width) / (w * c)
+      canvas
+        .getContext('2d')
+        .drawImage(m, w * a, h * b, w * c, h * d, 0, 0, canvas.width, canvas.height)
+      const blob = await new Promise((ok) => canvas.toBlob(ok))
+      $('#locator').value =
+        (m.videoWidth ? m.currentTime.toFixed(2) + ' s · ' : '') +
+        'region ' +
+        [a, b, c, d].map((t) => Math.round(100 * t) + '%').join(', ')
+      if (!demo) $('#extract').value = (await api('ocr', blob)).text
+      break
+    }
+    case 'record': {
+      if (recorder?.state === 'recording') {
+        recorder.stop()
+        break
+      }
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const chunks = []
+      recorder = new MediaRecorder(stream)
+      recorder.ondataavailable = (e) => chunks.push(e.data)
+      const button = $('[data-do=record]')
+      button.innerHTML = icon('Square') + ' Stop'
+      button.classList.add('on')
+      const mic = recorder,
+        tracks = stream
+      mic.onstop = () => {
+        tracks.getTracks().forEach((t) => t.stop())
+        button.innerHTML = icon('Mic')
+        button.classList.remove('on')
+        add([new File(chunks, 'Voice note', { type: mic.mimeType })])
+      }
+      mic.start()
+      setTimeout(() => {
+        if (mic.state === 'recording') mic.stop()
+      }, 120000)
+      break
+    }
+    case 'skiplinks':
+      plan = infer(question, sources)
+      dialog.close()
+      return act('explore')
+    case 'link': {
+      const url = question.match(/https?:\/\/[^\s]+/g)[i]
+      const articles = await api('link', { url })
+      if (!articles.length || !articles[0])
+        throw Error('No public text found. Paste an excerpt instead.')
+      modal(
+        'Choose passages',
+        '<p class="sub">Partial page text · select the posts or passages you need.</p>' +
+          articles
+            .map(
+              (text, j) =>
+                '<label class="row"><input type="checkbox" name="article" value="' +
+                j +
+                '" ' +
+                (j === 0 ? 'checked' : '') +
+                '>' +
+                esc(text.slice(0, 240)) +
+                '</label>',
+            )
+            .join('') +
+          '<button id="keep" class="primary">Add selected</button>',
+      )
+      $('#keep').onclick = () => {
+        for (const el of dialog.querySelectorAll('input:checked'))
+          if (sources.length < 10)
+            sources.push({
+              label: new URL(url).hostname + ' · ' + (+el.value + 1),
+              text: articles[+el.value],
+              kind: 'Web extract',
+              locator: url,
+            })
+        dialog.close()
+        chips()
+      }
+      break
+    }
+    case 'explore': {
+      if (recorder?.state === 'recording') throw Error('Stop the recording to review it first.')
+      if (sources.some((s) => s.busy)) throw Error('Wait for source processing.')
+      const links = question.match(/https?:\/\/[^\s]+/g) || []
+      if (
+        !demo &&
+        links.length &&
+        !links.every((url) => sources.some((s) => s.locator === url)) &&
+        !plan
+      ) {
+        return modal(
+          'Review external links',
+          '<p>Loading contacts the selected site from this device. Only public HTTPS text is supported. For unavailable or restricted posts, paste a permitted excerpt.</p>' +
+            links
+              .slice(0, 10)
+              .map((url, j) =>
+                btn('link:' + j, '<span class="clip">' + esc(url) + '</span>', 'Link'),
+              )
+              .join('') +
+            btn('paste', 'Paste an excerpt', 'FileText') +
+            btn('skiplinks', 'Continue with current evidence', 'ArrowRight'),
+        )
+      }
+      if (!question.trim() && !sources.length) {
+        $('#question').focus()
+        throw Error('Enter a question or choose an example.')
+      }
+      if (!question.trim()) question = 'What do these sources establish?'
+      if (sources.some((s) => !s.text.trim())) return edit(sources.findIndex((s) => !s.text.trim()))
+      plan ??= infer(question, sources)
+      review()
+      break
+    }
+    case 'suggest': {
+      const { question, sources } = payload()
+      toast('Checking local model…')
+      draft = await api('model', {
+        action: 'propose',
+        input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
+      })
+      plan.method = draft.output.method
+      toast('Local proposal ready')
+      review()
+      break
+    }
+    case 'preview':
+      modal(
+        'Publication preview',
+        '<p>The archive will include these inputs, all resulting steps and the runtime revision. Check every field for identifying information.</p>' +
+          json(payload()) +
+          '<label class="row"><input type="checkbox" id="consent">I cleared this material for public reuse and want to publish it.</label>' +
+          primary('run', 'Publish and run'),
+      )
+      break
+    case 'run': {
+      const input = payload()
+      if (demo && !$('#consent')?.checked) throw Error('Public consent required.')
+      const data = await api('run', { ...input, consent: demo })
+      go(data.id)
+      break
+    }
+    case 'pause':
+    case 'stop':
+    case 'resume':
+      await api('control', { id: r.id, action })
+      await loadRun(r.id)
+      break
+    case 'parent':
+      go(r.parent)
+      break
+    case 'fork':
+    case 'variant':
+    case 'two': {
+      clearTimeout(poll)
+      question = r.question
+      plan = structuredClone(r.plan)
+      sources = structuredClone(r.sources)
+      parent = r.id
+      draft = null
+      if (action === 'variant') {
+        const change = current.pkg.challenge.rows[i].variant
+        if (change.omit) {
+          const src = sources[change.source - 1]
+          src.text = src.text
+            .trim()
+            .split('\n')
+            .filter((_, j) => j + 1 !== change.omit)
+            .join('\n')
+          src.locator = src.locator.slice(0, 240) + ' · omitted original row ' + change.omit
+          src.kind = 'User edited'
+          delete src.sha256
+        } else {
+          Object.assign(plan, change, { weights: current.pkg.story.weights })
+          question =
+            'Does heaviest first reach the minimum for ' +
+            plan.weights.join(', ') +
+            ' in ' +
+            plan.capacity +
+            ' kg boxes' +
+            (plan.limit === 10 ? '?' : ' with at most ' + plan.limit + ' items per box?')
+        }
+      }
+      if (action === 'two') {
+        plan.weights = r.steps.find((s) => s.artifact.witness).artifact.witness.list
+        plan.limit = plan.limit === 2 ? 10 : 2
+        question =
+          'Does heaviest first use the fewest boxes for ' +
+          plan.weights.join(', ') +
+          ' kg ' +
+          (plan.limit === 2 ? 'with at most two items per box?' : 'without an item limit?')
+      }
+      review()
+      window.scrollTo(0, 0)
+      break
+    }
+    case 'replay':
+      replay = 0
+      renderRun()
+      break
+    case 'prev':
+      replay = Math.max(0, replay - 1)
+      renderRun()
+      break
+    case 'next':
+      replay = replay + 1 === r.steps.length ? -1 : replay + 1
+      renderRun()
+      break
+    case 'verify': {
+      const v = await api('verify', { id: r.id })
+      toast(
+        'Verified ' +
+          v.verified +
+          ' observations' +
+          (v.cases ? ' and ' + v.cases + ' lists.' : '.'),
+      )
+      break
+    }
+    case 'outputs': {
+      const { story: s, challenge: c } = current.pkg
+      const choice = (id, title, description) =>
+        '<button class="publication" data-do="' +
+        id +
+        '"><span><strong>' +
+        title +
+        '</strong><small>' +
+        description +
+        '</small></span>' +
+        icon('Download') +
+        '</button>'
+      modal(
+        'Exploration outputs',
+        '<div class="editions"><p class="edition-title">' +
+          esc(s.title) +
+          '</p><small>' +
+          esc(s.visibility) +
+          ' · ' +
+          esc(s.rights) +
+          '</small>' +
+          choice(
+            'bundle',
+            'Evidence package · ZIP',
+            'Complete run, exhibits, all editions and a replay checker',
+          ) +
+          choice(
+            'html',
+            'Offline report · HTML',
+            'Read the result and inspect the evidence without a connection',
+          ) +
+          choice(
+            'draft',
+            'Final draft · Markdown',
+            'Edit the argument, calculations and source notes',
+          ) +
+          choice(
+            'figure',
+            'Editable figure · SVG',
+            c ? esc(c.question) : 'Finding, limitation and next test',
+          ) +
+          (c
+            ? choice(
+                'trials',
+                'Sensitivity table · CSV',
+                c.rows.length + ' comparisons with supporting calculations',
+              )
+            : '') +
+          choice('export', 'Replay record · JSON', 'Reopen this investigation in OpenExplora') +
+          '</div><small>Downloads stay on this device. The ZIP and JSON include every submitted extract. Review before sharing.</small>',
+      )
+      break
+    }
+    case 'bundle': {
+      const pkg = current.pkg
+      await api('verify', { id: r.id })
+      const { dossier } = await import('./dossier.js')
+      download('OpenExplora-' + r.id + '.zip', await dossier(pkg, await api('checker')))
+      break
+    }
+    case 'draft':
+    case 'trials':
+    case 'figure': {
+      const { documents } = await import('./outputs.js')
+      const file = { draft: 'finding.md', trials: 'sensitivity.csv', figure: 'comparison.svg' }[
+        action
+      ]
+      download(r.id + '-' + file, documents(current.pkg)[file])
+      break
+    }
+    case 'actions':
+      modal(
+        'Investigation actions',
+        '<div class="actions">' +
+          btn('html', 'Offline report', 'FileText') +
+          btn('print', 'Print', 'BookOpen') +
+          btn('export', demo ? 'Continue on my Mac' : 'JSON package', 'Download') +
+          (demo ? '' : btn('share', 'Prepare public copy', 'Globe')) +
+          '</div>' +
+          btn('history', 'Full record', 'History'),
+      )
+      break
+    case 'history':
+      dialog.close()
+      $('.record details').open = true
+      $('.record').scrollIntoView()
+      break
+    case 'print':
+      dialog.close()
+      window.print()
+      break
+    case 'permalink':
+      await navigator.clipboard.writeText(location.origin + '/#run/' + r.id + '/' + x)
+      toast('Link copied')
+      break
+    case 'piece':
+    case 'html': {
+      const s = current.pkg.story
+      download(
+        r.id + (x ? '-' + x : '') + '.html',
+        await report(s, r, x ? s.exhibits.find((e) => e.id === x) : null, current.pkg.challenge),
+      )
+      break
+    }
+    case 'report':
+      download(
+        r.id + '.txt',
+        [
+          r.question,
+          r.status,
+          ...r.rules,
+          ...r.steps.map((s) => s.observation + ' ' + s.next + '\n' + JSON.stringify(s.artifact)),
+          ...r.sources.map((s) => s.label + ' ' + s.locator + '\n' + s.text),
+          r.revision,
+        ].join('\n\n'),
+      )
+      break
+    case 'export':
+      download(r.id + '.json', JSON.stringify(current.pkg, null, 2))
+      break
+    case 'shared':
+      filePicker(async ([f]) => {
+        if (f.size > 500000) throw Error('File too large')
+        const d = JSON.parse(await f.text())
+        question = String(d.question)
+        sources = d.sources.map((s) => ({
+          label: String(s.label),
+          text: String(s.text),
+          kind: String(s.kind),
+          locator: String(s.locator),
+        }))
+        plan = { ...infer(question, sources), ...d.plan, mode: 'once', seconds: 60 }
+        if (!Object.hasOwn(methods, plan.method)) throw Error('Unknown test')
+        parent = draft = null
+        dialog.close()
+        review()
+      }, '.json')
+      break
+    case 'share':
+      modal(
+        'Prepare public copy',
+        '<p>Edit the question and extracts below. This creates a separate input file for a new public run. Private history and model prompts stay here.</p>' +
+          area(
+            'Outgoing JSON',
+            'outgoing',
+            JSON.stringify(
+              {
+                question: r.question,
+                plan: { ...r.plan, mode: 'once' },
+                sources: r.sources.map(({ text, kind, locator }, i) => ({
+                  text,
+                  kind,
+                  locator,
+                  label: 'Source ' + (i + 1),
+                })),
+              },
+              null,
+              2,
+            ),
+            10,
+          ) +
+          btn('copyfile', 'Download reviewed copy', 'Download'),
+      )
+      break
+    case 'copyfile':
+      download('openexplora-input.json', JSON.stringify(JSON.parse($('#outgoing').value), null, 2))
+      dialog.close()
+      break
+    case 'import':
+      filePicker(async ([file]) => {
+        if (file.size > 5e6) throw Error('Package too large')
+        const pkg = JSON.parse(await file.text())
+        go((await api('import', pkg)).id)
+      }, '.json')
+      break
+    case 'install':
+    case 'uninstall':
+      await api('model', { action: action === 'install' ? 'install' : 'remove' })
+      await settings()
+      break
+    case 'gguf':
+      filePicker(async ([f]) => {
+        if (f.size !== info.model.spec.size) throw Error('Wrong model size')
+        for (let offset = 0; offset < f.size; offset += 4000000) {
+          await api('chunk?offset=' + offset, f.slice(offset, offset + 4000000))
+          toast('Copying ' + Math.round((offset / f.size) * 100) + '%')
+        }
+        await api('model', { action: 'import' })
+        await settings()
+      }, '.gguf')
+      break
+  }
+}
+document.addEventListener('click', async (e) => {
+  const link = e.target.closest('[data-evidence]')
+  if (link) {
+    e.preventDefault()
+    inspect(link.dataset.evidence)
+    return
+  }
+  const button = e.target.closest('[data-do]')
+  if (!button) return
+  button.disabled = true
+  try {
+    await act(button.dataset.do)
+  } catch (e) {
+    toast(e.message)
+  } finally {
+    button.disabled = false
+  }
+})
+for (const event of ['focusin', 'mouseover'])
+  document.addEventListener(event, (e) =>
+    document
+      .querySelectorAll('[data-item]')
+      .forEach((el) => el.classList.toggle('active', el.dataset.item === e.target.dataset.item)),
+  )
+document.addEventListener('paste', (e) => {
+  if ($('#question') && e.clipboardData.files.length) {
+    e.preventDefault()
+    add([...e.clipboardData.files])
+  }
+})
+document.ondragover = (e) => {
+  e.preventDefault()
+  document.body.classList.add('drag')
+}
+document.ondragleave = () => document.body.classList.remove('drag')
+document.ondrop = (e) => {
+  e.preventDefault()
+  document.body.classList.remove('drag')
+  if ($('#question')) add([...e.dataTransfer.files])
+}
+$('.logo').onclick = (e) => {
+  if (location.hash === '#home') {
+    e.preventDefault()
+    home()
+  }
+}
+window.onhashchange = route
+route()
+if (!demo && info.firstRun) {
+  await settings()
+  api('onboard', {}).catch((e) => toast(e.message))
+}

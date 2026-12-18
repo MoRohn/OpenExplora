@@ -1,0 +1,531 @@
+// One representation for the live reading order, print and portable exhibits.
+// Pure projection: never persist hand-edited numbers or generated claims.
+import { samples } from './plans.js'
+const fmt = (n) => String(+n.toFixed(2))
+const names = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+const number = (n) => names[n] ?? String(n)
+const boxes = (n) => number(n) + (n === 1 ? ' box' : ' boxes')
+const sum = (a) => a.reduce((x, y) => x + y, 0)
+function requireRef(ok) {
+  if (!ok) throw Error('Evidence incomplete. Verify the record before exporting.')
+}
+export function compose(r) {
+  const last = r.steps.at(-1)
+  if (!last?.done || r.status !== 'complete') return null
+  const p = r.plan,
+    first = r.steps[0].artifact
+  const result = {
+    version: 'exploration/1',
+    id: r.id,
+    question: r.question,
+    visibility: r.visibility,
+    rights:
+      r.visibility === 'public'
+        ? 'Public extract · reuse terms depend on the source'
+        : 'Private snapshot · check rights before sharing',
+    type: 'review',
+    title: last.observation,
+    lead: last.next,
+    caption: '',
+    turn: last.observation,
+    action: last.next,
+    exhibits: [],
+    cues: [],
+  }
+  function exhibit(id, name, kind, location, body, scope) {
+    result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
+  }
+  if (p.method === 'transit' && last.artifact.flux) {
+    const a = last.artifact
+    result.type = 'transit'
+    result.label =
+      'Photometry · ' + (r.sources[0].label.includes('synthetic') ? 'synthetic data' : 'comparison')
+    result.title = !a.confirmed
+      ? 'The predicted dips did not repeat.'
+      : a.shared.length
+        ? 'Two stars dim on the same nights.'
+        : 'The dips repeat in the target alone.'
+    result.lead =
+      last.observation +
+      ' ' +
+      (a.shared.length
+        ? 'Shared timing weakens the case for an isolated transit. A detector effect is still possible.'
+        : 'Timing alone cannot establish the cause.')
+    result.turn =
+      'The early readings suggested a ' +
+      a.period +
+      '-day cycle. It predicted dips on ' +
+      a.predictions.join(' and ') +
+      '.'
+    result.flux = a.flux
+    result.cut = a.cut
+    result.caption =
+      'Normalized brightness by day. The last ' +
+      (a.flux.length - a.cut) +
+      ' days were reserved before fitting the interval. Select a night for both readings.'
+    exhibit(
+      'forecast',
+      'Frozen prediction',
+      'Exact timing check',
+      'Observation 2',
+      result.turn,
+      'A strict threshold of 99% and perfect cadence are simplifying assumptions.',
+    )
+    for (const f of a.flux)
+      exhibit(
+        'night-' + f.day,
+        'Night ' + f.day,
+        'Photometry',
+        r.sources[0].label + ' · row ' + f.row,
+        'Target ' + f.target + '% · comparison ' + f.control + '%',
+        f.day > a.cut ? 'Reserved observation' : 'Development observation',
+      )
+  } else if (p.method === 'matched' && last.artifact.groups) {
+    const a = last.artifact
+    result.type = 'matched'
+    result.label =
+      'Matched comparison' + (r.sources[0].label.includes('synthetic') ? ' · synthetic data' : '')
+    result.title = a.reversed
+      ? 'The pattern flips in every subgroup.'
+      : 'The pattern does not reverse consistently.'
+    result.lead =
+      'The pooled average puts ' +
+      a.groups[0] +
+      ' ' +
+      (a.pooled.delta === 0
+        ? 'level with '
+        : fmt(Math.abs(a.pooled.delta)) + (a.pooled.delta > 0 ? ' above ' : ' below ')) +
+      a.groups[1] +
+      ' for ' +
+      a.unit +
+      '. ' +
+      (a.reversed
+        ? 'Uneven sampling masks the opposite result within each condition.'
+        : 'Check the group sizes before drawing a conclusion.')
+    result.comparisons = [a.pooled, ...a.matched]
+    result.groups = a.groups
+    result.unit = a.unit
+    result.caption = 'Means by group. Select a comparison for the source rows and sample sizes.'
+    result.turn =
+      a.matched
+        .map((m) => m.name + ' · ' + a.groups[0] + ' minus ' + a.groups[1] + ' = ' + fmt(m.delta))
+        .join('. ') + '. The data cannot establish cause.'
+    const lines = r.sources[0].text.trim().split('\n')
+    result.comparisons.forEach((v, i) =>
+      exhibit(
+        'match-' + i,
+        v.name,
+        'Group means',
+        r.sources[0].label,
+        lines[0] +
+          '\n' +
+          v.stats
+            .map(
+              (x) =>
+                x.rows.map((n) => lines[n - 1]).join('\n') +
+                '\nMean = ' +
+                fmt(x.mean) +
+                ' (n = ' +
+                x.rows.length +
+                ')',
+            )
+            .join('\n\n'),
+        'Difference = ' + fmt(v.delta) + ' in ' + a.unit,
+      ),
+    )
+  } else if (p.method === 'packing') {
+    const levels = r.steps.slice(0, -1),
+      level = levels.at(-1).artifact,
+      w = level.witness
+    const totals = last.artifact.totals
+    requireRef(
+      totals?.length === levels.length &&
+        levels.every(
+          (s, i) =>
+            s.artifact.cases === totals[i].cases && s.artifact.failures.length === totals[i].hits,
+        ),
+    )
+    const count = last.artifact.count,
+      earlier = count - level.cases
+    result.turn = levels.at(-1).observation
+    exhibit(
+      'search',
+      'Search record',
+      'Enumeration',
+      'Observations 1–' + levels.length,
+      levels.map((s) => s.observation).join('\n') +
+        '\n' +
+        count +
+        ' total. Independently checked by subset dynamic programming.',
+      p.weights.length
+        ? 'Only the specified list was tested.'
+        : 'Whole weights from 1 to ' +
+            p.capacity +
+            ' kg, with repeats. Every ordering gives the same sorted input.',
+    )
+    if (w) {
+      const a = w.baseline.length,
+        b = w.optimal.length,
+        n = w.list.length,
+        total = sum(w.list),
+        byWeight = Math.ceil(total / p.capacity),
+        byCount = Math.ceil(n / p.limit)
+      const bound = Math.max(byWeight, byCount)
+      const limited = byCount > byWeight
+      const check = (arr) =>
+        arr
+          .flat()
+          .sort((a, b) => b - a)
+          .join() === w.list.join() && arr.every((x) => sum(x) <= p.capacity && x.length <= p.limit)
+      requireRef(check(w.baseline) && check(w.optimal) && b >= bound && a >= b)
+      result.type = 'packing'
+      result.title =
+        a === b
+          ? 'Both packings need ' + boxes(b) + '.'
+          : 'The same ' +
+            number(n) +
+            ' items fit in ' +
+            boxes(b) +
+            '. Heaviest first uses ' +
+            number(a) +
+            '.'
+      result.lead = limited
+        ? 'Each box can hold only ' +
+          number(p.limit) +
+          ' items. Any arrangement with more per box is now invalid.'
+        : a > b
+          ? 'The rule puts each item in the first box with room. That early choice can leave usable space split across boxes.'
+          : 'For these weights the rule reaches the minimum. This one case cannot settle the general claim.'
+      result.caption = limited
+        ? 'Even with spare weight capacity, ' +
+          number(b - 1) +
+          ' boxes can take only ' +
+          number((b - 1) * p.limit) +
+          ' items.'
+        : a > b
+          ? 'Follow the letters between the two arrangements. The striped space is unused capacity.'
+          : 'Both arrangements meet the same capacity and item limits.'
+      result.proof =
+        (limited
+          ? n + ' items ÷ ' + p.limit + ' per box'
+          : total + ' kg ÷ ' + p.capacity + ' kg per box') +
+        ' gives a lower bound of ' +
+        boxes(bound) +
+        '. ' +
+        (bound === b
+          ? 'The optimal arrangement reaches it.'
+          : 'Checking every feasible partition establishes the minimum.')
+      result.scope = earlier
+        ? 'Testing whole weights from 1 to ' +
+          p.capacity +
+          ' kg, with repeats, we found no failures in the ' +
+          earlier.toLocaleString('en-US') +
+          ' shorter lists. There were ' +
+          level.failures.length +
+          ' failures among ' +
+          level.cases.toLocaleString('en-US') +
+          ' lists of this size.'
+        : 'Only this exact list was compared.'
+      result.weights = w.list
+      result.capacity = p.capacity
+      result.limit = p.limit
+      result.layout = [w.baseline, w.optimal].map((arr, index) => {
+        const ids = w.list.map((weight, i) => ({ weight, id: String.fromCharCode(i + 65) }))
+        return {
+          name: index ? 'Optimal' : 'Heaviest first',
+          bins: arr.map((x, i) => {
+            const items = x.map(
+              (v) =>
+                ids.splice(
+                  ids.findIndex((t) => t.weight === v),
+                  1,
+                )[0],
+            )
+            const key = 'box-' + index + '-' + i
+            exhibit(
+              key,
+              (index ? 'Optimal' : 'Heaviest first') + ' · box ' + (i + 1),
+              'Calculation',
+              'Observation ' + levels.length,
+              items.map((t) => t.id + ' (' + t.weight + ' kg)').join(' + ') +
+                ' = ' +
+                sum(x) +
+                ' kg. ' +
+                (p.capacity - sum(x)) +
+                ' kg spare.',
+              result.proof,
+            )
+            return { key, items, total: sum(x), spare: p.capacity - sum(x) }
+          }),
+        }
+      })
+      exhibit(
+        'minimum',
+        'Why this is optimal',
+        'Proof',
+        'Observation ' + last.id,
+        w.list.join(' + ') + ' = ' + total + ' kg. ' + result.proof,
+        result.scope,
+      )
+      result.action =
+        p.limit === 2
+          ? 'Test this list without an item limit.'
+          : 'What changes if only two items fit in each box?'
+    } else {
+      result.type = 'null'
+      result.title = 'The rule survived every list tested.'
+      result.lead =
+        'No smaller packing surfaced in ' +
+        count +
+        ' cases through size ' +
+        level.size +
+        '. Larger lists may still fail.'
+    }
+  } else if (p.method === 'table' && first.groups) {
+    const src = r.sources[first.source - 1]
+    requireRef(src)
+    const lines = src.text.trim().split('\n'),
+      header = lines[0].split(',')
+    const days = []
+    for (const group of first.groups) {
+      requireRef(sum(group.points.map((v) => v.value)) / group.points.length === group.mean)
+      for (const v of group.points) {
+        const fields = lines[v.row - 1]?.split(',')
+        requireRef(
+          fields &&
+            fields[p.group - 1].trim() === group.label &&
+            Number(fields[p.value - 1]) === v.value,
+        )
+        const id = 'row-' + v.row
+        days.push({ id, row: v.row, label: fields[0], value: v.value, group: group.label })
+        exhibit(
+          id,
+          fields[0] + ' · ' + v.value + ' ' + first.column,
+          'Recorded row',
+          src.label + ' · ' + src.locator + ' · row ' + v.row,
+          lines[0] + '\n' + lines[v.row - 1],
+          'Supplied values. Calibration and sampling are unverified.',
+        )
+      }
+    }
+    const [a, b] = first.groups,
+      delta = a.mean - b.mean
+    result.type = 'table'
+    result.days = days.sort((a, b) => a.row - b.row)
+    result.unit = first.column
+    result.groups = first.groups
+    result.title =
+      delta === 0
+        ? 'The group means match.'
+        : a.label +
+          ' averaged ' +
+          fmt(Math.abs(delta)) +
+          (delta > 0 ? ' more' : ' less') +
+          ' than ' +
+          b.label +
+          ' in ' +
+          first.column +
+          '.'
+    result.lead =
+      'This comparison covers ' +
+      days.length +
+      ' observations. The difference alone cannot establish cause.'
+    result.caption = last.artifact.overlap
+      ? 'The groups overlap. The averages hide day-to-day variation.'
+      : 'The ranges separate in this sample. The next observation may differ.'
+    result.turn = r.steps[0].observation
+    exhibit(
+      'means',
+      'How the means compare',
+      'Calculation',
+      src.label + ' · ' + first.column,
+      first.groups
+        .map(
+          (g) =>
+            g.label +
+            '  (' +
+            g.points.map((t) => t.value).join(' + ') +
+            ') ÷ ' +
+            g.points.length +
+            ' = ' +
+            fmt(g.mean),
+        )
+        .join('\n'),
+      result.caption,
+    )
+    const fixture = samples[1].sources[1]
+    const clip = r.sources.find(
+      (s) =>
+        ['Fixture transcript', 'Manual transcript', 'User edited'].includes(s.kind) &&
+        /^\d+[:.]/.test(s.locator) &&
+        s.text,
+    )
+    if (clip) {
+      result.quote = clip.text.slice(0, 270)
+      result.time = clip.locator
+      exhibit(
+        'clip',
+        clip.label,
+        clip.kind,
+        clip.locator,
+        clip.text,
+        'The transcript supplies no verified link to this installation or measurement period.',
+      )
+    }
+    if (
+      clip &&
+      clip.label === fixture.label &&
+      clip.text === fixture.text &&
+      clip.kind === fixture.kind &&
+      clip.locator === fixture.locator &&
+      src.text === samples[1].sources[0].text &&
+      p.group === 2 &&
+      p.value === 3
+    ) {
+      result.type = 'solar'
+      result.rights = 'Illustrated fixture and sample measurements · OpenExplora · CC BY 4.0'
+      result.title = 'Lower average output on cloudy days. The cause is still open.'
+      result.lead =
+        'The log covers six June days. The clip gives no date or site, so we cannot match it to this roof.'
+      const pct = fmt((100 * delta) / a.mean)
+      result.caption =
+        b.label +
+        ' days averaged ' +
+        fmt(b.mean) +
+        ' kWh versus ' +
+        fmt(a.mean) +
+        ' kWh on ' +
+        a.label.toLowerCase() +
+        ' days. That’s ' +
+        pct +
+        '% less in this sample.'
+      const brightest = Math.max(...b.points.map((x) => x.value)),
+        lowest = Math.min(...a.points.map((x) => x.value))
+      result.compare = [
+        b.points.find((t) => t.value === brightest),
+        a.points.find((t) => t.value === lowest),
+      ]
+      result.turn =
+        'One cloudy day produced ' +
+        brightest +
+        ' kWh, more than the ' +
+        lowest +
+        ' kWh recorded on a clear day.'
+      result.action =
+        'Match the site and dates. Compare hourly sunlight, cloud cover, panel temperature and any inverter outages.'
+      result.cues = [
+        [
+          'A claim about one roof',
+          'Illustrated fixture · ' + clip.locator,
+          '“' + clip.text + '”',
+          'clip',
+        ],
+        ['What the log shows', 'Six sample days · kWh', result.caption, 'means'],
+        [
+          'What the log cannot show',
+          'Cause unresolved',
+          result.lead + ' ' + result.action,
+          'row-' + b.points.find((t) => t.value === brightest).row,
+        ],
+      ].map(([title, label, text, id]) => ({
+        title,
+        label,
+        text,
+        id,
+        seconds: Math.max(6, Math.ceil(text.split(' ').length / 2.5)),
+      }))
+    }
+  } else if (p.method === 'retrieval') {
+    const { baseline, chosen, random, corpus } = last.artifact
+    requireRef(baseline && chosen && random && corpus)
+    const pass =
+      chosen.recall >= baseline.recall &&
+      chosen.missed <= baseline.missed &&
+      chosen.whitespaceTokens < baseline.whitespaceTokens
+    requireRef(pass === last.artifact.passed)
+    result.type = 'retrieval'
+    result.scores = [baseline, chosen, random]
+    result.title = pass
+      ? 'The shorter selection kept every labeled passage.'
+      : chosen.missed > baseline.missed
+        ? 'A shorter excerpt dropped an exception.'
+        : 'The shorter selection missed its target.'
+    result.lead =
+      (pass
+        ? 'The selection passed a small retrieval test.'
+        : 'Keep the full context. The rule required no loss of labeled evidence.') +
+      ' This experiment measures retrieval on synthetic passages. Model accuracy needs a separate test.'
+    result.caption =
+      'Selected and random each kept ' +
+      chosen.k +
+      ' passages per document. Passage lengths differ. Counts use whitespace tokens across ' +
+      chosen.citations.length +
+      ' evaluation documents.'
+    result.denominator = corpus.filter((x) => x[0] === 'test').reduce((n, x) => n + x[3].length, 0)
+    result.turn =
+      'Development recall was ' +
+      fmt(100 * r.steps[1].artifact.recall) +
+      '%. The selected method recovered ' +
+      fmt(100 * chosen.recall) +
+      '% on separate documents.'
+    const miss = corpus
+      .filter((x) => x[0] === 'test')
+      .flatMap(([, q, text, gold]) =>
+        gold
+          .filter(
+            (i) =>
+              !chosen.citations
+                .find((c) => c.q === q)
+                ?.ids.includes('p' + (1 + Math.floor(i / 2)) + ' ¶' + (1 + (i % 2))),
+          )
+          .map((i) => ({
+            q,
+            text: text[i],
+            context: text[gold[0]],
+            id: 'p' + (1 + Math.floor(i / 2)) + ' ¶' + (1 + (i % 2)),
+          })),
+      )[0]
+    if (miss) {
+      result.missing = miss
+      exhibit(
+        'lost',
+        'Missing evidence',
+        'Labeled passage',
+        miss.q + ' · ' + miss.id,
+        miss.context + ' ' + miss.text,
+        'Absent from the chosen context. The labels are synthetic.',
+      )
+    }
+    result.scores.forEach((s, i) =>
+      exhibit(
+        'score-' + i,
+        ['Full context', 'Selected', 'Random'][i],
+        'Retrieval proxy',
+        'Observation ' + last.id,
+        JSON.stringify(s, null, 2),
+        'Compare against all labeled targets before accepting a lower cost.',
+      ),
+    )
+  } else if (first.refs) {
+    result.title = last.artifact.dispute
+      ? 'The accounts disagree. The question is open.'
+      : 'The evidence is still incomplete.'
+    result.lead = last.observation
+    result.turn = r.steps[0].observation
+    for (const [i, ref] of first.refs.entries()) {
+      const src = r.sources[ref.source - 1]
+      requireRef(src?.text.includes(ref.text))
+      exhibit(
+        'passage-' + i,
+        src.label,
+        src.kind,
+        ref.location,
+        ref.text,
+        'Reported passage. ' +
+          ref.copies.length +
+          ' duplicate copies excluded. Verify the original date and author.',
+      )
+    }
+  }
+  return result
+}

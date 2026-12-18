@@ -1,0 +1,18 @@
+OpenExplora
+Copyright 2026 OpenExplora contributors
+
+The first-party software is licensed under Apache-2.0. Original shareable
+research material in examples/ and the measurement and editorial notes in
+docs/ is licensed under Creative Commons Attribution 4.0 International
+(https://creativecommons.org/licenses/by/4.0/). Credit OpenExplora
+contributors, link to the source and license, and indicate changes.
+Third-party materials retain their own terms. No trademark license is granted.
+
+The user-directed OpenExplora emblem and wordmark identify this project.
+Wordmark letterforms are outlined from Space Grotesk. The landscape was
+generated with OpenAI ImageGen. See docs/OPENNESS.md for provenance and
+scope. None of these terms grants rights in evidence supplied by a user.
+
+Web assets include DM Sans, Manrope and Space Grotesk under SIL OFL 1.1,
+Lucide and Feather icons under ISC and MIT, fflate under MIT and PDF.js
+under Apache-2.0. See web/vendor/*-LICENSE.txt for the upstream notices.

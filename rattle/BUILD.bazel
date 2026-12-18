@@ -1,0 +1,10 @@
+load("//tests:defs.bzl", "program_test")
+
+[program_test(
+    name = name,
+    arguments = [argument],
+    output = "expected.txt",
+    interpret = False,
+    o3 = True,
+    deps = ["//library/std"],
+) for name, argument in [("search", "AKKG"), ("evaluate", "BKKG")]]

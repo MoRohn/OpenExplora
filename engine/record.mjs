@@ -1,0 +1,133 @@
+import { challenge } from './challenges.mjs'
+import { compose } from '../web/story.js'
+import { createHash } from 'node:crypto'
+import { isDeepStrictEqual as equal } from 'node:util'
+import { methods } from '../web/plans.js'
+import { observe } from './observe.mjs'
+export const hash = (data) => createHash('sha256').update(data).digest('hex')
+export function requireThat(ok, msg = 'Invalid record') {
+  if (!ok) throw Error(msg)
+}
+const int = (x, max) => Number.isInteger(x) && x > 0 && x <= max
+const str = (s, n) => typeof s === 'string' && s.length <= n
+export function directive(d) {
+  const { question: q, plan: p, sources } = d
+  requireThat(
+    str(q, 2000) && q.trim() && typeof p.method === 'string' && Object.hasOwn(methods, p.method),
+    'Enter a question and choose a test.',
+  )
+  requireThat(
+    int(p.capacity, 12) &&
+      int(p.limit, 10) &&
+      int(p.max, 7) &&
+      int(p.group, 200) &&
+      int(p.value, 200) &&
+      int(p.seconds, 3600) &&
+      ['once', 'idle', 'keep'].includes(p.mode),
+    'Check the budget and numeric limits.',
+  )
+  requireThat(
+    Array.isArray(p.weights) && p.weights.length <= 9 && p.weights.every((x) => int(x, p.capacity)),
+    'Use up to nine whole weights from 1 to the box capacity.',
+  )
+  requireThat(Array.isArray(sources) && sources.length <= 10, 'Use up to ten sources.')
+  const snapshots = sources.map(({ text, label, locator, kind }) => {
+    requireThat(
+      str(text, 30000) && str(label, 180) && str(locator, 300) && str(kind, 60),
+      'Check the source preview. Limit each extract to 30,000 characters.',
+    )
+    return { text, label, locator, kind, sha256: hash(text) }
+  })
+  const { capacity, limit, max, group, value, seconds, mode, method } = p
+  const plan = {
+    method,
+    capacity,
+    limit,
+    weights: [...p.weights].sort((a, b) => b - a),
+    max,
+    group,
+    value,
+    mode,
+    seconds,
+  }
+  const rules = {
+    transit: [
+      'Dips below 99% of normalized brightness',
+      'A shared instrumental effect',
+      'Require three development dips and one exact 2–15 day interval. Evaluate the reserved third once.',
+    ],
+    matched: [
+      'Pooled group difference',
+      'Imbalanced sampling by condition',
+      'Compare both groups within every observed condition. No causal inference.',
+    ],
+    packing: [
+      'First available box after descending sort',
+      'An alternative partition uses fewer boxes',
+      'First failure size, explicit list or size budget, then independent check',
+    ],
+    table: [
+      'Equal sample averages',
+      'Group means differ',
+      'Report means and check ranges. No causal claim',
+    ],
+    evidence: [
+      'Accounts agree',
+      'A denial or incompatible units',
+      'Inspect up to 20 distinct passages',
+    ],
+    retrieval: [
+      'All passages',
+      'Shorter selection loses an exception',
+      'Zero recall loss, no new missed objections and fewer whitespace tokens',
+    ],
+  }[method]
+  return { question: q, plan, sources: snapshots, rules, evaluator: method + '/1' }
+}
+export const pack = (record) => {
+  const story = compose(record)
+  return {
+    format: 'openexplora/1',
+    record,
+    story,
+    challenge: challenge(record, story),
+    sha256: hash(JSON.stringify(record)),
+  }
+}
+export function verify(pkg) {
+  const r = pkg.record
+  requireThat(
+    pkg.format === 'openexplora/1' && hash(JSON.stringify(r)) === pkg.sha256,
+    'Package checksum mismatch',
+  )
+  const d = directive(r)
+  for (const k in d) requireThat(equal(d[k], r[k]), 'Source hash or rules changed')
+  requireThat(Array.isArray(r.steps) && r.steps.length <= 8 && /^[a-f0-9-]{36}$/.test(r.id))
+  const prior = []
+  for (const s of r.steps) {
+    requireThat(!prior.at(-1)?.done)
+    const next = observe({ ...d, steps: prior })
+    const { usage, ...body } = s
+    if (usage !== undefined)
+      requireThat(
+        Number.isFinite(usage.ms) &&
+          usage.ms >= 0 &&
+          Number.isSafeInteger(usage.wallMs) &&
+          usage.wallMs >= 0 &&
+          usage.wallMs < 86400000,
+        'Invalid usage',
+      )
+    requireThat(equal(next, body), 'Experiment differs at observation ' + next.id)
+    prior.push(next)
+  }
+  requireThat(
+    ['complete', 'paused', 'stopped', 'queued', 'failed', 'waiting'].includes(r.status) &&
+      Boolean(prior.at(-1)?.done) === (r.status === 'complete'),
+    'Incorrect final state',
+  )
+  if (pkg.story !== undefined)
+    requireThat(equal(pkg.story, compose(r)), 'Presentation differs from checked evidence')
+  if (pkg.challenge !== undefined)
+    requireThat(equal(pkg.challenge, challenge(r, compose(r))), 'Sensitivity analysis differs')
+  return { verified: prior.length, cases: prior.at(-1)?.artifact.count || 0 }
+}

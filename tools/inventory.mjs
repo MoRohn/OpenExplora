@@ -1,0 +1,64 @@
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { hash } from '../engine/record.mjs'
+import { spec } from '../engine/model.mjs'
+const packages = JSON.parse(readFileSync('package-lock.json')).packages
+const files = (dir) =>
+  readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => e.parentPath + '/' + e.name)
+const report = {
+  version: 1,
+  software: 'Apache-2.0',
+  originalResearch: 'CC-BY-4.0',
+  runtime: {
+    node: '>=24.14',
+    source: 'https://github.com/nodejs/node',
+    license: 'MIT and bundled notices',
+    mac: '24.24.0',
+    macArchiveSHA256: 'a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14',
+  },
+  optional: {
+    planner: spec,
+    weights: 'Apache-2.0',
+    source: 'https://huggingface.co/' + spec.repo + '/tree/' + spec.revision,
+    llamaCpp: {
+      source: 'https://github.com/ggml-org/llama.cpp/tree/b13468',
+      license: 'MIT',
+      macArchiveSHA256: '933d0ac3a2725b55c5a672f616f2169a35ef071d559323f1de818e7eaeb99b3e',
+    },
+    rattle: {
+      source: 'https://github.com/anthropics/rattle',
+      revision: '3237c1496bb7566637d2bacf51c67d8c984d4e56',
+      license: 'Apache-2.0 and upstream notices',
+    },
+  },
+  dependencies: Object.entries(packages)
+    .filter(([k]) => k)
+    .map(([k, p]) => ({
+      name: k.slice(13),
+      version: p.version,
+      license: p.license,
+      source: p.resolved,
+      integrity: p.integrity,
+    })),
+  files: Object.fromEntries(
+    [
+      'server.mjs',
+      'package-lock.json',
+      ...['web', 'engine', 'rattle', 'mac', 'evals'].flatMap(files),
+    ]
+      .sort()
+      .map((p) => [p, hash(readFileSync(p))]),
+  ),
+  blockers: [
+    'AI model training information and transformations incompletely audited',
+    'Proprietary host OCR and hardware acceleration optional on Mac',
+    'Generated landscape provenance does not establish open training data',
+    'Redistribution of third-party inputs requires owner review',
+  ],
+}
+writeFileSync('docs/inventory.json', JSON.stringify(report, null, 2) + '\n')
+if (process.argv.includes('--gate') && report.blockers.length) {
+  console.error(report.blockers)
+  process.exitCode = 1
+}

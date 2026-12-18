@@ -1,0 +1,233 @@
+// Post-run sensitivity analysis. These calculations never select a winner.
+// Limit output and exclude user paths from filenames.
+import { minimum } from './check.mjs'
+import { firstFit, partition } from './packing.mjs'
+import { score } from './retrieval.mjs'
+const fmt = (n) => String(+n.toFixed(3))
+const sign = (n) => (n > 0 ? '+' + fmt(n) : fmt(n))
+export function challenge(r, s) {
+  if (!s) return null
+  const rows = []
+  let question = '',
+    method = '',
+    reference = '',
+    summary = ''
+  function add(label, value, detail, changed, ref) {
+    rows.push({ label, value, detail, changed, ref })
+  }
+  if (s.type === 'packing') {
+    question = 'When does heaviest first waste space?'
+    method =
+      'Keep the same items. Compare first-fit decreasing with the exact subset minimum under each constraint.'
+    reference = 'minimum'
+    const base = s.layout[0].bins.length - s.layout[1].bins.length
+    const variants = []
+    for (let c = Math.max(...s.weights); c <= 12; c++) variants.push([c, s.limit])
+    for (const k of [1, 2, 3, 10]) if (k !== s.limit) variants.push([s.capacity, k])
+    for (const [c, k] of variants) {
+      const b = firstFit(s.weights, c, k),
+        n = minimum(s.weights, c, k),
+        gap = b.length - n
+      const best = partition(s.weights, c, k)
+      if (best.length !== n) throw Error('Independent minimum differs')
+      const list = (bins) => bins.map((bin) => '(' + bin.join(' + ') + ')').join(' ')
+      add(
+        c + ' kg · ' + (k === 10 ? 'any count' : k + ' max'),
+        gap,
+        'Heaviest first uses ' +
+          b.length +
+          ' ' +
+          list(b) +
+          '. The minimum is ' +
+          n +
+          (gap ? ' ' + list(best) : '') +
+          '.',
+        gap !== base,
+        reference,
+      )
+      rows.at(-1).variant = { capacity: c, limit: k }
+    }
+    const failed = rows.filter((x) => x.value > 0).length
+    summary =
+      'The rule uses an extra box in ' +
+      failed +
+      ' of ' +
+      rows.length +
+      ' settings for this list. Each bar counts excess boxes.'
+  } else if (s.days && s.days.length > 2) {
+    question = 'Could a single reading reverse the result?'
+    reference = 'means'
+    const [a, b] = s.groups
+    const base = a.mean - b.mean
+    method =
+      'Remove one row at a time and recompute ' +
+      a.label +
+      ' minus ' +
+      b.label +
+      ' for ' +
+      s.unit +
+      '. Original gap ' +
+      sign(base) +
+      '.'
+    for (const d of s.days.slice(0, 30)) {
+      const means = s.groups.map((g) =>
+        g.label !== d.group
+          ? g.mean
+          : g.points.length > 1
+            ? (g.mean * g.points.length - d.value) / (g.points.length - 1)
+            : null,
+      )
+      if (means.includes(null)) continue
+      const delta = means[0] - means[1]
+      add(
+        'Skip ' + d.label,
+        delta,
+        'Remove ' +
+          d.value +
+          ' from ' +
+          d.group +
+          '. The new averages are ' +
+          means.map(fmt).join(' and ') +
+          '.',
+        Math.sign(delta) !== Math.sign(base),
+        d.id,
+      )
+      rows.at(-1).variant = { source: r.steps[0].artifact.source, omit: d.row }
+    }
+    const flips = rows.filter((x) => x.changed).length
+    summary =
+      (flips
+        ? flips + ' of ' + rows.length + ' omissions change the sign.'
+        : 'The sign holds across all ' + rows.length + ' valid omissions.') +
+      ' These checks cannot establish cause.' +
+      (s.days.length > 30 ? ' Limited to the first 30 rows.' : '')
+  } else if (s.type === 'transit') {
+    question = 'How much does the dip threshold matter?'
+    reference = 'forecast'
+    method =
+      'Count nights below each brightness threshold for the target and comparison together. The bars count shared dips. This reuses the observations for diagnosis only.'
+    const shared = r.steps.at(-1).artifact.shared.length
+    for (const t of [97.5, 98, 98.25, 98.5, 99, 99.5, 99.9, 100]) {
+      const dips = s.flux.filter((d) => d.target < t)
+      const both = dips.filter((d) => d.control < t)
+      add(
+        'Below ' + t + '%',
+        both.length,
+        dips.length +
+          ' target dips. ' +
+          (both.length
+            ? 'Shared on nights ' + both.map((d) => d.day).join(', ') + '.'
+            : 'No coincident dips.'),
+        both.length !== shared,
+        both.length ? 'night-' + both[0].day : reference,
+      )
+    }
+    summary =
+      'At 99%, ' +
+      shared +
+      ' dips coincide. ' +
+      rows.filter((x) => !x.changed).length +
+      ' of ' +
+      rows.length +
+      ' cutoffs give that same count.'
+  } else if (s.type === 'matched') {
+    question = 'Which comparison changes the direction?'
+    reference = 'match-0'
+    const [pool, ...groups] = s.comparisons
+    method =
+      'Subtract ' +
+      s.groups[1] +
+      ' from ' +
+      s.groups[0] +
+      ' in ' +
+      s.unit +
+      '. Give each condition equal weight.'
+    const average = groups.reduce((a, x) => a + x.delta, 0) / groups.length
+    for (const [i, c] of s.comparisons.entries()) {
+      add(
+        c.name,
+        c.delta,
+        c.stats
+          .map((t) => t.group + ' ' + fmt(t.mean) + ' (n = ' + t.rows.length + ')')
+          .join(' versus ') + '.',
+        Math.sign(c.delta) !== Math.sign(pool.delta),
+        'match-' + i,
+      )
+    }
+    add(
+      'Equal weights',
+      average,
+      'Add the ' + groups.length + ' matched differences, then divide by ' + groups.length + '.',
+      Math.sign(average) !== Math.sign(pool.delta),
+      reference,
+    )
+    summary =
+      'Balancing the conditions moves the gap from ' +
+      sign(pool.delta) +
+      ' to ' +
+      sign(average) +
+      '.'
+  } else if (s.type === 'retrieval') {
+    reference = 'score-1'
+    question = 'How short can the context get?'
+    method =
+      'Rank passages by shared query words. Compare how many of the ' +
+      s.denominator +
+      ' labels are retained at each length on the same three documents. This is an exploratory audit after the test.'
+    for (let k = 1; k <= 4; k++) {
+      const a = score('test', k)
+      add(
+        k + ' per document',
+        Math.round(a.recall * s.denominator),
+        a.whitespaceTokens +
+          ' whitespace tokens. ' +
+          a.missed +
+          (a.missed === 1 ? ' exception missing. ' : ' exceptions missing. ') +
+          a.citations.map((t) => t.q + ' (' + t.ids.join(', ') + ')').join(' · ') +
+          '.',
+        a.recall !== 1,
+        reference,
+      )
+    }
+    summary =
+      'The first complete selection uses ' +
+      rows.find((x) => !x.changed).label +
+      '. Fresh documents are needed before changing the default.'
+  } else if (s.type === 'review' && s.exhibits.length) {
+    question = 'How much reporting is repeated?'
+    method =
+      'Count duplicate excerpts after case and punctuation normalization. Reworded quotations can escape this test.'
+    reference = s.exhibits[0].id
+    for (const [i, x] of r.steps[0].artifact.refs.entries()) {
+      add('Passage ' + (i + 1), x.copies.length, x.text, x.copies.length > 0, s.exhibits[i].id)
+    }
+    summary =
+      rows.reduce((a, t) => a + t.value, 0) +
+      ' repeated copies appear in the review. Repetition cannot establish independent corroboration.'
+  } else if (s.type === 'null') {
+    question = 'How much of the search came last?'
+    reference = 'search'
+    method = 'Count newly tested lists at each size.'
+    for (const x of r.steps.slice(0, -1))
+      add(x.artifact.size + ' items', x.artifact.cases, x.observation, false, reference)
+    summary = 'These counts describe coverage within the tested range only.'
+  }
+  return rows.length
+    ? {
+        version: 'sensitivity/1',
+        question,
+        summary,
+        method,
+        reference,
+        focus: Math.max(
+          0,
+          s.type === 'packing'
+            ? rows.findIndex(
+                (x) => x.variant.limit === s.limit && x.variant.capacity === s.capacity,
+              )
+            : rows.findIndex((x) => x.changed),
+        ),
+        rows,
+      }
+    : null
+}

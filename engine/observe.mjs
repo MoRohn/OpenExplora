@@ -1,0 +1,181 @@
+import { transit, stratify } from './field.mjs'
+import { search } from './packing.mjs'
+import { checkLevel } from './check.mjs'
+import { experiment } from './retrieval.mjs'
+function citations(run) {
+  const seen = new Map(),
+    lines = []
+  for (const [index, s] of run.sources.entries()) {
+    for (const [i, raw] of s.text.split(/\n|(?<=[.!?])\s+/).entries()) {
+      const text = raw.trim()
+      if (!text) continue
+      const key = text.toLowerCase().replace(/[^\p{L}\p{N}.]+/gu, ' ')
+      const ref = {
+        source: index + 1,
+        location: s.locator + ' · passage ' + (i + 1),
+        text: text.slice(0, 600),
+      }
+      if (seen.has(key)) {
+        seen.get(key).copies.push([index + 1, i + 1])
+        continue
+      }
+      ref.copies = []
+      seen.set(key, ref)
+      lines.push(ref)
+    }
+  }
+  const words = run.question.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []
+  const rank = (s) => words.reduce((a, w) => a + Number(s.text.toLowerCase().includes(w)), 0)
+  return lines.sort((a, b) => rank(b) - rank(a)).slice(0, 20)
+}
+function table(run) {
+  const { group: g, value: v } = run.plan
+  const index = run.sources.findIndex((s) => s.text.includes(',') && s.text.includes('\n'))
+  const lines = (run.sources[index]?.text || '').trim().split('\n')
+  const [head, ...rows] = lines.map((l) => l.split(',').map((x) => x.trim()))
+  const data = new Map()
+  if (g === v || !head[g - 1] || !head[v - 1] || lines.some((l) => l.includes('"'))) return null
+  for (const [i, r] of rows.entries()) {
+    const label = r[g - 1],
+      n = r[v - 1]
+    if (
+      !label ||
+      r.length !== head.length ||
+      !/^[-+]?\d+(\.\d+)?$/.test(n) ||
+      !Number.isFinite(+n) ||
+      Math.abs(+n) > 1e12
+    )
+      return null
+    if (!data.has(label)) data.set(label, [])
+    data.get(label).push({ row: i + 2, value: +n })
+  }
+  if (data.size !== 2) return null
+  return {
+    source: index + 1,
+    column: head[v - 1],
+    groups: Array.from(data, ([label, points]) => ({
+      label,
+      points,
+      mean: points.reduce((a, p) => a + p.value, 0) / points.length,
+    })),
+  }
+}
+export function observe(run, precomputed) {
+  const { plan: p, steps } = run,
+    i = steps.length
+  const event = (observation, next, artifact, done = false) => ({
+    id: i + 1,
+    because: i || null,
+    observation,
+    next,
+    artifact,
+    done,
+  })
+  if (p.method === 'transit') return transit(run, event)
+  if (p.method === 'matched') return stratify(run, event)
+  if (p.method === 'packing') {
+    if (i && steps[i - 1].artifact.cases) {
+      const levels = steps.map((x) => x.artifact),
+        last = levels.at(-1)
+      if (last.failures.length || p.weights.length || i >= p.max) {
+        const totals = levels.map((l) => checkLevel(p, l)),
+          count = totals.reduce((s, t) => s + t.cases, 0)
+        const w = last.witness,
+          h = last.failures.length
+        const statement = h
+          ? (p.weights.length
+              ? 'This list breaks the rule.'
+              : `The smallest failure needs ${last.size} items.`) +
+            ` Heaviest first uses ${w.baseline.length} boxes. Only ${w.optimal.length} are needed.`
+          : w
+            ? `Both methods use ${w.optimal.length} boxes for this list.`
+            : `No failure in ${count.toLocaleString('en-US')} lists through ${i} items.`
+        return event(
+          statement,
+          h
+            ? 'Change the item limit to test whether spare room still matters.'
+            : 'Try a different capacity or extend the search. This result only covers the tested lists.',
+          { checker: 'subset-dp/1', totals, count },
+          true,
+        )
+      }
+    }
+    const size = p.weights.length || i + 1,
+      level = precomputed ?? search(p, size)
+    const h = level.failures.length
+    return event(
+      `${h} ${h === 1 ? 'failure' : 'failures'} in ${level.cases.toLocaleString('en-US')} ${size}-item ${level.cases === 1 ? 'list' : 'lists'}.`,
+      h
+        ? 'A smaller packing challenges the rule. Check every list again using subset dynamic programming.'
+        : size >= p.max || p.weights.length
+          ? 'Reached the limit. Independently check the minimum.'
+          : `The rule survived. Add one item and exhaust size ${size + 1}.`,
+      level,
+    )
+  }
+  if (p.method === 'retrieval') return experiment(i, steps, event)
+  if (p.method === 'table') {
+    const t = table(run)
+    if (!t)
+      return event(
+        'The rows cannot support this comparison.',
+        'Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells.',
+        {},
+        true,
+      )
+    const [a, b] = t.groups,
+      fmt = (x) => Number(x.toFixed(3))
+    if (!i)
+      return event(
+        `Mean ${t.column} was ${fmt(a.mean)} for ${a.label} and ${fmt(b.mean)} for ${b.label}.`,
+        a.mean === b.mean
+          ? 'Check whether equal averages hide different ranges.'
+          : 'Check for overlap before generalizing.',
+        t,
+      )
+    const [low, high] = a.mean <= b.mean ? [a, b] : [b, a]
+    const overlap =
+      Math.max(...low.points.map((x) => x.value)) >= Math.min(...high.points.map((x) => x.value))
+    return event(
+      `${low.label} averaged ${fmt(high.mean - low.mean)} less than ${high.label} in ${t.column}. ${overlap ? 'Individual values overlap.' : 'These samples separate.'}`,
+      'Check the units and repeat with fresh, matched observations. Other conditions could explain the difference.',
+      { overlap },
+      true,
+    )
+  }
+  const refs = citations(run)
+  if (!refs.length)
+    return event(
+      'There is no source to check yet.',
+      'Add a dated primary account or a table of observations. Specify an outcome and what would count against it.',
+      {},
+      true,
+    )
+  if (!i)
+    return event(
+      `Found ${refs.length} distinct passages in the review and ${refs.reduce((s, r) => s + r.copies.length, 0)} repeated copies.`,
+      'Look for a denial or a change of units in the leading passages.',
+      { refs },
+    )
+  const negative = (r) => /\b(no|not|never|false|cannot|denied)\b/i.test(r.text)
+  const units = [
+    ...new Set(
+      refs.flatMap(
+        (r) => r.text.toLowerCase().match(/\b(?:kg|lbs?|kwh|mwh|wh|km|miles?)\b/g) || [],
+      ),
+    ),
+  ]
+  const dispute = refs.some(negative) && refs.some((r) => !negative(r))
+  return event(
+    (units.length > 1
+      ? 'Different units need review. '
+      : dispute
+        ? 'The sources may disagree. '
+        : 'No clear contradiction surfaced. ') + 'The claim remains unresolved.',
+    units.length > 1
+      ? 'Normalize units and check decimal points against the original.'
+      : 'Check dates and common origins. Request a dated record from the person who measured or decided this.',
+    { units, dispute },
+    true,
+  )
+}

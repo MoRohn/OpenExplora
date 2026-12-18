@@ -1,0 +1,10 @@
+# Replay and file manifests use UTF-8 with LF on all platforms.
+* text=auto eol=lf
+*.zip binary
+*.png binary
+*.woff2 binary
+*.mp4 binary
+*.pdf binary
+web/vendor/** linguist-vendored -whitespace
+examples/*.html linguist-generated -whitespace
+docs/renders/** linguist-generated

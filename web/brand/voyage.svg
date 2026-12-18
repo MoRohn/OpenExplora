@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 112" fill="none">
+<title>OpenExplora field flight</title>
+<defs>
+ <linearGradient id="body" x1=".3" x2=".7" y2="1"><stop stop-color="#3bbaa4"/><stop offset="1" stop-color="#08514e"/></linearGradient>
+ <linearGradient id="glass" x1=".5" x2=".5" y2="1"><stop stop-color="#f3fff7"/><stop offset="1" stop-color="#80d6c0"/></linearGradient>
+</defs>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#87afa6" stroke-dasharray="3 5" d="M10 85C74 108 260 12 220 17 182 19 45 67 73 67s161-20 191-42"/>
+<g fill="#e1efeb" stroke="#b6d6cc"><path d="M31 55h56q-2-8-10-7c-2-15-24-15-27-2q-12-3-13 5z"/><path d="M187 76h57q-2-9-14-8c-4-17-21-14-23 0q-9-4-14 5z"/></g>
+<path stroke="#a0c2b8" d="M36 60h20m8 0h7m131 21h20m5 0h9"/>
+<circle cx="45" cy="83" r="3" fill="#dd733b"/>
+<circle cx="243" cy="35" r="3" fill="#09645a"/>
+<path d="m84 14 1.9 6.1L92 22l-6.1 1.9L84 30l-1.9-6.1L76 22l6.1-1.9Z" fill="#16826f"/>
+<path d="m177 81 1.5 4.5L183 87l-4.5 1.5L177 93l-1.5-4.5L171 87l4.5-1.5Z" fill="#f38945"/>
+<path d="M128 72l6 21m14-21-6 21m-4-18v18" stroke="#124648" stroke-width="2"/>
+<path d="M130 90h16l-3 12h-10z" fill="#13534e"/><path d="M132 92h6v8h-4z" fill="#ef8f49"/>
+<path d="M128 78c-8-12-27-22-27-40a37 34 0 0 1 74 0c0 18-19 28-27 40z" fill="url(#body)"/>
+<path d="M138 4c-29 5-40 35-8 72h16c32-37 21-67-8-72" fill="url(#glass)"/>
+<path d="M138 4c-16 5-22 35-5 72h10c17-37 11-67-5-72" fill="#ff9c54"/>
+<path d="M138 4c16 5 22 35 5 72h-5z" fill="#e26b31"/>
+<path d="M101 39q36 17 74 0m-70 12q33 12 66 0" stroke="#0b524f" stroke-width="1" opacity=".42"/>
+<path d="M126 74h24l-3 6h-18Z" fill="#0b4544"/>
+<path stroke="#f9faf4" opacity=".76" stroke-width="2.6" d="M108 32q2-10 10-15"/>
+<path d="M94 67q37-1 91-27" stroke="#faf9f3" stroke-width="4"/>
+<path d="M94 67q37-1 91-27" stroke="#158574" stroke-width="1.4"/>
+<circle cx="165" cy="49" r="4" fill="#0a534e" stroke="#faf9f3" stroke-width="2"/>
+</g></svg>

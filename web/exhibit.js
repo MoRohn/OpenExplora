@@ -1,0 +1,492 @@
+import { sensitivity } from './outputs.js'
+const esc = (x) =>
+  String(x ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  )
+const fmt = (n) => String(+n.toFixed(2))
+const proof = (id, label, cls = 'cite') =>
+  '<a class="' + cls + '" href="#e-' + id + '" data-evidence="' + id + '">' + label + '</a>'
+export function evidence(e, s) {
+  return (
+    '<section class="source" id="e-' +
+    e.id +
+    '"><span class="tag">' +
+    esc(e.kind) +
+    '</span><h3>' +
+    esc(e.name) +
+    '</h3><p>' +
+    esc(e.location) +
+    '</p><pre><mark>' +
+    esc(e.body) +
+    '</mark></pre><p>' +
+    esc(e.scope) +
+    '</p><small>' +
+    esc(s.rights) +
+    ' · ' +
+    esc(s.visibility) +
+    '</small></section>'
+  )
+}
+function bins(s) {
+  return (
+    '<div class="bins">' +
+    s.layout
+      .map(
+        (set, i) =>
+          '<div><h3>' +
+          set.name +
+          ' <span>' +
+          set.bins.length +
+          ' boxes</span></h3>' +
+          set.bins
+            .map(
+              (b, j) =>
+                '<div class="carton"><div class="weights">' +
+                b.items
+                  .map(
+                    (t) =>
+                      '<button data-item="' +
+                      t.id +
+                      '" aria-label="Follow item ' +
+                      t.id +
+                      ', ' +
+                      t.weight +
+                      ' kg" style="width:' +
+                      (t.weight / s.capacity) * 100 +
+                      '%"><b>' +
+                      t.weight +
+                      '</b><small>' +
+                      t.id +
+                      '</small></button>',
+                  )
+                  .join('') +
+                '</div>' +
+                proof(
+                  b.key,
+                  'Box ' + (j + 1) + ' · ' + b.total + ' kg · ' + b.spare + ' kg spare',
+                  'box-link',
+                ) +
+                '</div>',
+            )
+            .join('') +
+          '</div>',
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function chart(s) {
+  const max = Math.max(...s.days.map((d) => d.value), 0),
+    min = Math.min(...s.days.map((d) => d.value), 0),
+    span = max - min || 1
+  const start = (-min / span) * 100
+  return (
+    '<div class="day-chart"><div class="spread"><b>' +
+    esc(s.unit) +
+    '</b><small>n = ' +
+    s.days.length +
+    '</small></div>' +
+    s.days
+      .map((d) =>
+        proof(
+          d.id,
+          '<span>' +
+            esc(d.label) +
+            '</span><span>' +
+            esc(d.group) +
+            '</span><span class="track"><i style="left:' +
+            Math.min(start, start + (d.value / span) * 100) +
+            '%;width:' +
+            (Math.abs(d.value) / span) * 100 +
+            '%"></i><strong style="left:' +
+            start +
+            '%"></strong></span><b>' +
+            fmt(d.value) +
+            '</b>',
+          'day ' + (d.group === s.groups[0].label ? 'a' : 'b'),
+        ),
+      )
+      .join('') +
+    '<small>Scale from ' +
+    min +
+    ' to ' +
+    max +
+    ' · select a row to inspect</small></div>'
+  )
+}
+function score(s) {
+  return (
+    '<div class="score"><div class="scores"><b>Method</b><b>Tokens</b><b>Recall</b><b>Missed<br>exceptions</b></div>' +
+    s.scores
+      .map((m, i) =>
+        proof(
+          'score-' + i,
+          '<span>' +
+            ['Full context', 'Selected', 'Random'][i] +
+            '</span><span>' +
+            m.whitespaceTokens +
+            '</span><span>' +
+            Math.round(m.recall * s.denominator) +
+            ' / ' +
+            s.denominator +
+            '</span><b>' +
+            m.missed +
+            '</b>',
+          'scores',
+        ),
+      )
+      .join('') +
+    '</div>'
+  )
+}
+function still(s, i) {
+  const cue = s.cues[i]
+  return (
+    '<div class="frame f' +
+    i +
+    '" data-slide="' +
+    i +
+    '"><div class="spread"><small>OpenExplora · Illustrated fixture</small><small>0' +
+    (i + 1) +
+    ' / 03</small></div><h3>' +
+    esc(cue.title) +
+    '</h3>' +
+    (i === 0
+      ? '<img src="/brand/roof.svg" alt="Illustrated rooftop panels beneath a cloud. Site and date unknown.">'
+      : i === 1
+        ? chart(s)
+        : '<div class="missing"><b>Same roof?</b><b>Same dates?</b><b>Sunlight data?</b></div>') +
+    '<p><small>' +
+    esc(cue.label) +
+    '</small><br>' +
+    proof(cue.id, esc(cue.text)) +
+    '</p></div>'
+  )
+}
+function player(s) {
+  return (
+    '<section id="sequence"><h2>From claim to open question</h2><div class="film">' +
+    s.cues.map((_, i) => still(s, i)).join('') +
+    '</div><div class="actions no-print"><button class="primary" data-show="play">Play explanation</button><button class="outline" data-show="all">All stills</button><div class="row">' +
+    s.cues
+      .map((_, i) => '<button class="outline" data-show="' + i + '">' + (i + 1) + '</button>')
+      .join('') +
+    '</div></div><details><summary>Transcript and timing</summary>' +
+    s.cues
+      .map(
+        (cue, i) =>
+          '<p>' +
+          proof(
+            cue.id,
+            '<b>' +
+              s.cues.slice(0, i).reduce((a, c) => a + c.seconds, 0) +
+              ' s</b> · ' +
+              esc(cue.text),
+          ) +
+          '</p>',
+      )
+      .join('') +
+    '</details><small>Silent reconstruction · ' +
+    esc(s.rights) +
+    '</small></section>'
+  )
+}
+export function bindPlayer() {
+  const frames = [...document.querySelectorAll('.frame')]
+  if (!frames.length) return
+  const play = document.querySelector('[data-show=play]')
+  const cues = JSON.parse(document.querySelector('#sequence').dataset.timing)
+  let i = 0,
+    clock
+  function show() {
+    frames.forEach((f, j) => (f.hidden = i !== -1 && i !== j))
+  }
+  function pause() {
+    clearTimeout(clock)
+    clock = null
+    play.textContent = 'Play explanation'
+  }
+  function advance() {
+    if (!play.isConnected) return
+    show()
+    play.textContent = 'Pause'
+    clock = setTimeout(() => {
+      if (i === frames.length - 1) {
+        pause()
+        i = 0
+        play.textContent = 'Replay'
+      } else {
+        i++
+        advance()
+      }
+    }, cues[i] * 1000)
+  }
+  document.querySelectorAll('[data-show]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const action = b.dataset.show
+        if (action === 'play') {
+          if (clock) pause()
+          else {
+            i = Math.max(0, i)
+            advance()
+          }
+        } else {
+          pause()
+          i = action === 'all' ? -1 : Number(action)
+          show()
+        }
+      }),
+  )
+  show()
+}
+export function story(s, c = null, canFork = false) {
+  const pack = s.type === 'packing',
+    solar = s.type === 'solar',
+    bench = s.type === 'retrieval'
+  const label = pack
+    ? 'Packing proof'
+    : solar
+      ? 'Rooftop solar · example'
+      : bench
+        ? 'Citation experiment'
+        : s.type === 'table'
+          ? 'Measured comparison'
+          : 'Evidence review'
+  const quote = s.quote
+    ? proof(
+        'clip',
+        '<small>' +
+          esc(s.time) +
+          ' · ' +
+          (solar ? 'Fixture transcript' : 'Source statement') +
+          '</small><br>“' +
+          esc(s.quote) +
+          '”',
+        'quote',
+      )
+    : ''
+  const head =
+    '<div class="opening"><span class="tag">' +
+    esc(s.label || label) +
+    '</span><p class="context">' +
+    esc(s.question) +
+    '</p><h1>' +
+    esc(s.title) +
+    '</h1>' +
+    quote +
+    '<p>' +
+    esc(s.lead) +
+    '</p></div>'
+  let visual = '',
+    more = ''
+  if (s.type === 'transit') {
+    const values = s.flux.flatMap((x) => [x.target, x.control])
+    const min = Math.floor(Math.min(...values, 99)),
+      max = Math.ceil(Math.max(...values, 100))
+    visual =
+      '<div class="lightcurve">' +
+      ['target', 'control']
+        .map(
+          (key, j) =>
+            '<b>' +
+            (j ? 'Comparison star' : 'Target star') +
+            '</b><div class="spread"><small>' +
+            min +
+            '–' +
+            max +
+            '% brightness</small><small>Day 1–' +
+            s.flux.length +
+            '</small></div><div class="nights">' +
+            s.flux
+              .map((x) =>
+                proof(
+                  'night-' + x.day,
+                  '<span style="bottom:' +
+                    (100 * (x[key] - min)) / (max - min) +
+                    '%"></span><small>' +
+                    x.day +
+                    '</small>',
+                  'night ' + (x.day > s.cut ? 'reserved ' : '') + (x[key] < 99 ? 'dip' : ''),
+                ),
+              )
+              .join('') +
+            '</div>',
+        )
+        .join('') +
+      '</div>'
+    more = '<h2>Could we predict the next dip?</h2><p>' + proof('forecast', esc(s.turn)) + '</p>'
+  } else if (s.type === 'matched') {
+    visual =
+      '<b>' +
+      esc(s.unit) +
+      '</b><div class="score"><div class="scores"><b>Sample</b><b>' +
+      esc(s.groups[0]) +
+      '</b><b>' +
+      esc(s.groups[1]) +
+      '</b><b>Gap</b></div>' +
+      s.comparisons
+        .map((c, i) =>
+          proof(
+            'match-' + i,
+            '<span>' +
+              esc(c.name) +
+              '</span>' +
+              c.stats.map((t) => '<span>' + fmt(t.mean) + '</span>').join('') +
+              '<b>' +
+              (c.delta > 0 ? '+' : '') +
+              fmt(c.delta) +
+              '</b>',
+            'scores',
+          ),
+        )
+        .join('') +
+      '</div>'
+    more = '<h2>What matching reveals</h2><p>' + esc(s.turn) + '</p>'
+  } else if (pack) {
+    visual =
+      '<div class="spread"><b>' +
+      s.capacity +
+      ' kg per box</b><small>' +
+      (s.limit === 10 ? 'No extra item limit' : s.limit + ' items maximum') +
+      '</small></div>' +
+      bins(s)
+    more =
+      '<h2>Why the minimum holds</h2><p>' +
+      proof('minimum', esc(s.proof)) +
+      '</p><p>' +
+      proof('search', esc(s.scope)) +
+      '</p>'
+  } else if (s.days) {
+    visual = chart(s)
+    more =
+      '<h2>Look past the averages</h2><p>' +
+      (s.compare
+        ? 'One cloudy day produced ' +
+          proof('row-' + s.compare[0].row, s.compare[0].value + ' kWh') +
+          ', more than the ' +
+          proof('row-' + s.compare[1].row, s.compare[1].value + ' kWh') +
+          ' recorded on a clear day.'
+        : proof('means', esc(s.turn))) +
+      '</p>'
+  } else if (bench) {
+    visual = score(s)
+    more =
+      '<h2>Where the test changed</h2><p>' +
+      proof('score-1', esc(s.turn)) +
+      '</p>' +
+      (s.missing
+        ? proof(
+            'lost',
+            '<small>Omitted · ' +
+              esc(s.missing.q) +
+              ' · ' +
+              s.missing.id +
+              '</small><br>' +
+              esc(s.missing.context) +
+              '<br>“' +
+              esc(s.missing.text) +
+              '”',
+            'quote',
+          )
+        : '')
+  } else if (s.type === 'null') {
+    more = '<p>' + proof('search', esc(s.turn)) + '</p>'
+  } else if (s.exhibits.length)
+    visual = s.exhibits
+      .slice(0, 3)
+      .map((e) =>
+        proof(
+          e.id,
+          '<small>' + esc(e.name) + ' · ' + esc(e.location) + '</small><br>' + esc(e.body),
+          'quote',
+        ),
+      )
+      .join('')
+  return (
+    '<article class="story ' +
+    s.type +
+    '"><section class="lead ' +
+    (!visual ? 'solo' : '') +
+    '">' +
+    head +
+    (visual
+      ? '<figure id="exhibit">' +
+        visual +
+        '<figcaption>' +
+        (s.days ? proof('means', esc(s.caption)) : esc(s.caption)) +
+        '</figcaption></figure>'
+      : '') +
+    '</section><div class="prose">' +
+    more +
+    (s.cues.length
+      ? player(s).replace(
+          'id="sequence"',
+          'id="sequence" data-timing="[' + s.cues.map((c) => c.seconds) + ']"',
+        )
+      : '') +
+    sensitivity(c, canFork) +
+    '<h2>Next test</h2><p>' +
+    esc(s.action) +
+    '</p></div></article>'
+  )
+}
+export async function report(s, r, one = null, c = null) {
+  async function asset(path) {
+    const response = await fetch(path)
+    if (!response.ok) throw Error('Missing report asset ' + path)
+    return response.text()
+  }
+  const [base, storyCss, image] = await Promise.all([
+    asset('/style.css'),
+    asset('/story.css'),
+    s.cues.length ? asset('/brand/roof.svg') : '',
+  ])
+  return renderReport(s, r, one, c, base + '\n' + storyCss, image)
+}
+export function renderReport(s, r, one, c, styles, image) {
+  const css = styles.replace(/@font-face\s*\{[^}]+\}/g, '').replace(/url\([^)]+\)/g, 'none')
+  const trail =
+    '<section class="prose"><h2>Decision trail</h2><ol>' +
+    r.steps.map((t) => '<li><b>' + esc(t.observation) + '</b> ' + esc(t.next) + '</li>').join('') +
+    '</ol></section>'
+  let html = one
+    ? '<h1>' +
+      esc(s.title) +
+      '</h1><p>' +
+      esc(s.question) +
+      '</p><p>' +
+      esc(s.lead) +
+      '</p>' +
+      evidence(one, s)
+    : story(s, c)
+        .replace(/<img [^>]+>/, () => image)
+        .replace(
+          /<button data-item="[^"]+"[^>]*style="([^"]+)">(.+?)<\/button>/g,
+          '<span class="fixed-item" style="$1">$2</span>',
+        ) +
+      trail +
+      s.exhibits.map((e) => evidence(e, s) + '<a href="#top">Back to the finding ↑</a>').join('')
+  return (
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+    esc(s.title) +
+    '</title><style>' +
+    css +
+    'body{font-family:system-ui,sans-serif}.no-print{display:none}.frame{display:grid}.frame svg{width:100%}.source{margin:32px 0}main{max-width:1100px}.fixed-item{background:#12685d;color:white;display:grid;place-content:center;text-align:center;border-right:2px solid white}.fixed-item small{color:white}.source:target{outline:2px solid #14645b;outline-offset:6px}.frame svg{max-height:280px}</style><main id="top" class="reading"><p>OpenExplora · ' +
+    esc(s.visibility) +
+    ' · ' +
+    esc(r.created) +
+    '</p>' +
+    html +
+    '<p>' +
+    esc(s.rights) +
+    '</p><p>Exploration ' +
+    esc(r.id) +
+    ' · ' +
+    esc(r.evaluator) +
+    '</p><p>Revision ' +
+    esc(r.revision) +
+    '</p></main></html>'
+  )
+}

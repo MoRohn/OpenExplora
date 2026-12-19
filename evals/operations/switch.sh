@@ -2,6 +2,7 @@
 # Exercise the actual Linux switch on a disposable hosted runner. Synthetic Mac
 # files and test manifests stay outside the signed bundle. No SSH or public ports.
 set -euo pipefail
+trap 'echo "Switch rehearsal failed at line $LINENO" >&2' ERR
 test "${GITHUB_ACTIONS:-}" = true
 test "${RUNNER_ENVIRONMENT:-}" = github-hosted
 test "$RUNNER_OS" = Linux
@@ -21,17 +22,19 @@ root=/opt/openexplora
 sudo mkdir "$root"
 sudo chown "$(id -u):$(id -g)" "$root"
 mkdir "$root/releases" "$root/vol"
-sudo mount -t tmpfs -o size=8m,mode=755 "$root/fixture" "$root/vol"
+sudo mount -t tmpfs -o "size=8m,mode=0755,uid=$(id -u),gid=$(id -g)" "$root/fixture" "$root/vol"
 cleanup(){
  docker compose -p openexplora -f "$sourceDir/compose.launch.yaml" down --volumes || true
  sudo umount "$root/vol"
 }
 trap cleanup EXIT
-mkdir "$root/vol/pair"
+test -w "$root/vol"
+mkdir -m 755 "$root/vol/pair"
 printf 'OE_VOLUME=%s/vol\nOE_DEVICE=%s/fixture\nOE_DOWNLOAD_DIR=%s/vol/pair\n' "$root" "$root" "$root" >"$root/.env"
 for edition in Lite Standard;do
  f=OpenExplora-$edition-arm64.zip
  (cd "$root/vol/pair"; dd if=/dev/zero of="$f" bs=4096 count=8;echo "$edition" >>"$f";sha256sum "$f" >"$f.sha256"
+ chmod 644 "$f" "$f.sha256"
  echo "OE_${edition^^}_SHA256=$(cut -d' ' -f1 "$f.sha256")") >>"$root/.env"
 done
 for id in "$prior" "$sha" "$broken"; do
@@ -56,7 +59,7 @@ PY
  sha256sum * >SHA256SUMS
  echo "$id" >ATTESTED
 done
-activate(){ bash "$root/releases/$2/activate.sh" "$1" "$2"; }
+activate(){ bash -x "$root/releases/$2/activate.sh" "$1" "$2"; }
 active(){ test "$(basename "$(readlink -f "$root/current")")" = "$1"; }
 activate empty "$prior"
 active "$prior"

@@ -13,6 +13,11 @@ from PIL import Image
 SPEC = json.loads(Path(__file__).with_name("bases.json").read_text())
 
 
+# Smaller eligible Macs use a shorter KV cache, with the same request checks.
+if sys.platform == "darwin" and os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") < 48 * 2**30:
+    SPEC["context"] = min(SPEC["context"], 8192)
+
+
 def sha(path):
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()

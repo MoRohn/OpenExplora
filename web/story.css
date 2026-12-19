@@ -1056,3 +1056,100 @@ dialog.inspection {
     font-size: clamp(30px, 9vw, 40px);
   }
 }
+
+/* Measured field study and printable comparison */
+.hour-chart {
+  padding: 20px 0;
+}
+.hour-chart + .hour-chart {
+  border-top: 1px solid var(--line);
+}
+.hour-chart h3 {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+.hour-chart h3 span {
+  color: #944017;
+}
+.hour-chart + .hour-chart h3 span {
+  color: #095e56;
+}
+.hour-chart > div {
+  display: grid;
+  grid-template-columns: 4em 1fr 4.6em;
+  gap: 10px;
+  font-size: 15px;
+  align-items: center;
+  margin: 6px 0;
+}
+.hour-chart > div > b {
+  text-align: right;
+}
+.hour-chart > div span {
+  background: #edeae0;
+  border-radius: 3px;
+}
+.hour-chart i {
+  display: block;
+  height: 21px;
+  background: #ba5b30;
+  border-radius: 3px;
+  print-color-adjust: exact;
+}
+.hour-chart + .hour-chart i {
+  background: #0d7468;
+}
+.hour-scroll {
+  overflow: auto;
+  max-height: 365px;
+}
+.hour-scroll table {
+  min-width: 430px;
+  font-size: 14px;
+}
+.ride-clock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  font-size: 15px;
+  color: #08665f;
+}
+.ride-clock b::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  margin: 0 7px 4px 0;
+  border-top: 3px solid;
+}
+.ride-clock b + b {
+  color: #ab431b;
+}
+.ride-clock b + b::before {
+  border-top-style: dashed;
+}
+.ride-clock + svg {
+  width: 100%;
+  display: block;
+  fill: #3c5753;
+  font:
+    16px DM,
+    sans-serif;
+}
+.coverage .lead figure {
+  padding: clamp(12px, 2vw, 32px);
+  background: #fffefa;
+  border: 1px solid #dfded2;
+  border-radius: 18px;
+}
+.coverage .lead figure figcaption {
+  margin: 0;
+}
+@media print {
+  .hour-scroll {
+    max-height: none;
+  }
+}

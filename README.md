@@ -39,6 +39,22 @@ Open [Studio on your computer](http://127.0.0.1:4331). Pick **Did pottery import
 
 [Build the Mac app](docs/OPERATIONS.md#apple-silicon) · [Run the public demo](docs/OPERATIONS.md#separate-public-demo) · [Check a saved result](#verify-a-result)
 
+## One question, from the web to your Mac
+
+[![An illustrated Han River ride and a question about how cycling changed Seoul.](docs/product/demo.png)](docs/PRODUCT.md)
+
+**How has Seoul’s cycling culture changed the city?** Start with a small puzzle. On weekdays, 16.2% of rentals in the April sample took place between 7 and 10 in the morning. On weekends it was 7.1%. Afternoon rides tell a different story. Inspect the hourly curve, remove any one day and ask whether the pattern holds in a second month.
+
+How much of the apparent change was simply a change in service? Total rentals fell 9.4% in the second week. Matching the 144 hours open in both weeks turns that decline into an 11.9% increase. The system can check when rentals occurred. It cannot tell us who rode to work or whether anyone left a car at home.
+
+Choose **Demo** above the question box in the [web Studio](docs/product/web.png) or either Mac edition. Switch **Match open hours** on and off to see why the answer changes. The walkthrough uses the included observations and spends no public run. Choose **Try this Exploration** to inspect the log and test another time window.
+
+For a web rehearsal, run `npm run demo` and open the [Seoul Demo](http://127.0.0.1:4332/#demo). Review exactly what will be shared before publishing. This local rehearsal has a separate archive and one public run per session. There is no live website release yet.
+
+**Own the discovery engine.** Save the [portable record](docs/product/Seoul.openexplora), then choose **Open Exploration** on the Mac. Test both ideas on November’s log. The weekday morning pattern repeats, but the weekly reversal disappears. Choose **Keep exploring** to follow corrections privately and compare revisions from the Library.
+
+[Review the evidence and installation guide](docs/PRODUCT.md) · [Check the development trials](docs/product/REPORT.md) · [Read the Covenant](#the-covenant)
+
 ## Field studies
 
 ![Three illustrated studies. A clay jar with broken pieces, a capsule entering the atmosphere and two young fish among kelp.](docs/readme/field-studies.webp)
@@ -156,9 +172,11 @@ Across 21,555 predictions on six datasets, the adaptive trial beat the shipped s
 
 </details>
 
-### Optional AI review on Apple silicon
+### Local readers on Apple silicon
 
-Meta’s [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9) can review text and images, challenge an objective and propose competing explanations. Independent tools check the result. On a [supported Mac](docs/LEARNING.md#install-and-run), choose **Local only → Download or resume**. The pinned weights are available under [Apache 2.0](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/blob/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/LICENSE).
+**Standard** includes Glimmer and its runtime. **Lite** includes Google’s [Gemma 4 E4B IT](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) for local text review. Both are development builds with an offline first run. The public engine runs the calculations without either model.
+
+Meta’s [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9) can review text and images, challenge an objective and propose competing explanations. Independent tools check the result. The [source build](docs/LEARNING.md#install-and-run) also offers **Local only → Download or resume**. The pinned weights are available under [Apache 2.0](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/blob/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/LICENSE).
 
 <details>
 <summary><strong>What did Glimmer and the four specialists contribute?</strong></summary>
@@ -186,7 +204,7 @@ npm test
 
 - **What verification establishes.** The [checker](docs/RECORDS.md) can reproduce a calculation from saved inputs. It cannot authenticate the author or establish that a measurement was accurate. Use your own trusted checker with someone else’s record.
 - **What to review before sharing.** Exports can include full extracts from earlier work. Check transcripts, OCR and every source. The service listens on loopback. Opening external links, searching Crossref and downloading models use the network.
-- **What remains open.** The engine works within supported methods and can miss connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of one decision. Field benefit, low-memory hardware, day-long endurance and first-time reader usability remain unproven.
+- **What remains open.** The engine works within supported methods and can miss connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of one decision. Field benefit, low-memory hardware and day-long endurance remain unproven. See the [first-use checks](docs/ACCESSIBILITY.md).
 
 ## The Covenant
 

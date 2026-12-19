@@ -14,6 +14,7 @@
     "build:covenant": "node tools/covenant.mjs",
     "mac": "bash mac/build.sh",
     "example": "node tools/example.mjs",
+    "audit:public": "node tools/public-rights.mjs",
     "audit:open": "node tools/inventory.mjs --gate",
     "kernel": "mkdir -p .work && rustc --edition=2024 -C opt-level=3 -C overflow-checks=yes -C panic=abort rattle/src/main.rs -o .work/oe-kernel",
     "rattle": "bash tools/rattle.sh",

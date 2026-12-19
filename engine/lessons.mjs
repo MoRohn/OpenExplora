@@ -112,6 +112,8 @@ export function lessons(db, dir, off) {
     let state = 'pending',
       note = 'Waiting for a complete checked result.'
     if (
+      r.environment?.edition === 'lite' ||
+      r.model?.policy === 'lite/1' ||
       r.imported ||
       r.parent ||
       r.lineage ||

@@ -122,6 +122,29 @@ const kelp = {
 
 export const featuredStudies = [port, thermal, kelp]
 
+// Only compare against a named, shipped table. Never infer missing IDs from a
+// gap in a visitor's own naming convention.
+export function coverageNotice(source) {
+  const reference = featuredStudies
+    .flatMap((s) => [s.sources[0], s.more])
+    .find((x) => x.label === source.label && x.locator === source.locator)
+  if (!reference) return ''
+  const keys = (text) =>
+    text
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(',')[0].trim())
+  const original = keys(reference.text),
+    current = new Set(keys(source.text))
+  const missing = original.filter((k) => !current.has(k))
+  return missing.length
+    ? 'Missing from the original sample: ' +
+        missing.join(', ') +
+        '. Only submitted rows will be checked.'
+    : ''
+}
+
 export function studyInputs(study, followup = false) {
   const sources = study.sources.slice()
   if (followup) sources[0] = study.more

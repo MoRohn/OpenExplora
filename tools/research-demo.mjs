@@ -111,6 +111,8 @@ try {
   await click('sample:9')
   await click('explore')
   const no = await run()
+  assert.equal(no.record.plan.lesson, false)
+  assert.equal(no.record.steps[0].artifact.policy, 'direct-links/1')
   assert.equal(no.story.analysis.status, 'unavailable')
   console.log('Rollback returned to unresolved.')
 } finally {

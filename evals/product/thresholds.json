@@ -1,0 +1,6 @@
+{
+ "target":"Local rehearsal only. No production host access. Node 24 on Apple silicon with 128 MiB old-space and 96 MiB step workers. Proposed dedicated Linux service with one CPU and 1 GiB hard memory limit.",
+ "acceptance":"Verified result in under 60 s per accepted job including queue, warm sequential p95 under 3 s, zero duplicate publications or privacy leaks. At most four pending, one executing, 12 admissions per minute, 24 h public retention. Zero unverified claims or mismatched records. No automatic private enrollment.",
+ "experience":"Zero serious or critical automated accessibility violations on the primary path. Complete keyboard and 390 px journeys. First meaningful result under 15 s after consent. Four of five unfamiliar people complete without coaching and five of five understand publication.",
+ "selection":"From the Seoul archive use days 1 to 14 of each month with at least one non-functioning hour in those days. Offer every eligible month in chronological order except the last, reserved for offline transfer. Compare counts, matching weekday and hour, and omit each weekday in turn."
+}

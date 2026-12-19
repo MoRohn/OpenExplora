@@ -1,6 +1,8 @@
+import { learningScores, assemblyReceipt, caseUnit, verificationReceipt } from './metrics.js'
+import { fieldDesk, studySource, studyQuestion } from './field-desk.js'
 import { roleOf, traceOf } from './provenance.js'
 import { directions, tierFor, withDirection, routePlan, guidance, directionNote } from './guide.js'
-import { featuredStudies, studyInputs, studyStage } from './featured-studies.js'
+import { coverageNotice, featuredStudies, studyInputs, studyStage } from './featured-studies.js'
 import { showStudy, studyPrompt } from './study-view.js'
 import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
@@ -8,7 +10,7 @@ import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
-import { samples, methods, problemFor, prepared } from './plans.js'
+import { samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
 import { extract } from './intake.js'
 const $ = (q) => document.querySelector(q),
   main = $('main'),
@@ -129,7 +131,38 @@ const studyStart = featuredStart - fieldStudies.length
 let suggestedMode = null
 let searchResults = []
 let archiveReview = null
-let glimmerPreference = null
+function readerState() {
+  const lite = info.readerMode === 'lite'
+  const active = lite ? info.lite : info.model
+  return {
+    active,
+    name: lite ? 'Gemma 4 E4B' : 'Glimmer',
+    lite,
+    ready: active?.installed && !active?.busy && (lite || info.hardware?.device?.capable),
+  }
+}
+function readerBar() {
+  const { active, name, lite, ready } = readerState()
+  return (
+    '<div class="reader-bar">' +
+    btn(
+      'settings',
+      esc(
+        ready
+          ? name + (info.edition ? '' : ' · Local reader')
+          : active?.busy
+            ? 'Setting up ' + name
+            : !lite && info.hardware?.device?.reason
+              ? 'Core tools · Reader options'
+              : 'Set up ' + name,
+      ),
+      'Sparkles',
+      '',
+    ) +
+    '</div>'
+  )
+}
+
 let toastTimer,
   poll,
   info,
@@ -141,10 +174,53 @@ let toastTimer,
   recorder,
   stream,
   replay = -1
+// Keep feedback and the return target outside content that gets replaced by polling.
+function screenTitle(label) {
+  document.title =
+    label + ' · ' + (!demo && info.readerMode === 'lite' ? 'OpenExplora Lite' : 'OpenExplora')
+}
+function enterScreen(label, target = main) {
+  screenTitle(label)
+  if (dialog.open) return
+  if (target.tabIndex < 0) target.tabIndex = -1
+  target.focus({ preventScroll: true })
+}
+function invalid(field, message) {
+  if (field.hasAttribute('aria-invalid')) return field.focus()
+  field.setAttribute('aria-invalid', 'true')
+  const note = dialog.open ? $('#message') : document.createElement('div')
+  if (!dialog.open) {
+    note.id = 'field-error'
+    note.className = 'error'
+    note.setAttribute('role', 'alert')
+    $('#field-error')?.remove()
+    field.closest('.review-question, .composer, label')?.after(note)
+  }
+  const previous = field.getAttribute('aria-describedby')
+  field.setAttribute('aria-describedby', [previous, note.id].filter(Boolean).join(' '))
+  note.textContent = message
+  field.focus()
+  field.addEventListener(
+    'input',
+    () => {
+      field.removeAttribute('aria-invalid')
+      if (previous) field.setAttribute('aria-describedby', previous)
+      else field.removeAttribute('aria-describedby')
+      if (note.id === 'message') note.textContent = ''
+      else note.remove()
+    },
+    { once: true },
+  )
+}
 function toast(s) {
   const el = dialog.open ? $('#message') : $('#toast')
   el.textContent = s
   clearTimeout(toastTimer)
+  if (dialog.open && $('#consent')) {
+    el.tabIndex = -1
+    el.focus()
+    return
+  }
   toastTimer = setTimeout(() => {
     el.textContent = ''
   }, 5200)
@@ -161,11 +237,13 @@ async function api(path, body) {
         },
   )
   const data = await res.json()
+  if (res.status === 503 && res.headers.has('Retry-After'))
+    throw Error('The public queue is full. Keep this preview open and try again in one minute.')
   if (!res.ok) throw Error(data.error)
   return data
 }
 const { demo } = (info = await api('info'))
-const visibility = demo ? 'Public demo' : 'Local only'
+const visibility = demo ? 'Public web' : 'Local only'
 const covenantLink =
   '<a class="covenant-link" href="/covenant/" target="_blank" rel="noopener" title="Read the OpenExplora Covenant in a new tab">' +
   icon('BookOpen') +
@@ -185,25 +263,151 @@ $('header').innerHTML =
   '</button>' +
   round('help', 'Help', 'CircleHelp') +
   '</div>'
+function syncWordmark() {
+  const lite = !demo && info.readerMode === 'lite'
+  const logo = $('.logo')
+  logo.querySelector('.lite-mark')?.remove()
+  if (lite) logo.insertAdjacentHTML('beforeend', '<span class="lite-mark">Lite</span>')
+  document.title =
+    (location.hash === '#demo' ? 'Demo · ' : '') + (lite ? 'OpenExplora Lite' : 'OpenExplora')
+}
+syncWordmark()
 $('.library').setAttribute('aria-label', demo ? 'Public archive' : 'Library')
 function modal(title, content) {
   dialog.classList.remove('inspection')
+  dialog.setAttribute('aria-labelledby', 'dialog-title')
   dialog.innerHTML =
-    '<div class="stack"><div class="spread"><h2>' +
+    '<div class="stack"><div class="spread"><h2 id="dialog-title">' +
     title +
     '</h2>' +
     round('close', 'Close', 'X') +
     '</div>' +
     content +
     '<div id="message" class="error" role="alert"></div></div>'
+  if ($('#publication-notice')) dialog.setAttribute('aria-describedby', 'publication-notice')
+  else dialog.removeAttribute('aria-describedby')
+  dialog.scrollTop = 0
   if (!dialog.open) dialog.showModal()
+  else dialog.querySelector('[data-do=close]').focus({ preventScroll: true })
+}
+const desk = fieldDesk({ btn, primary, esc, detail, json, area, demo, info, readerState })
+let publication = null
+function preview(data) {
+  if (data.plan.method === 'evidence' && !data.sources.length)
+    throw Error(
+      'Add a source to check this question, or choose a field study. Your public run is unused.',
+    )
+  if (data.plan.method === 'figure' || data.plan.study)
+    throw Error('This method needs the private Studio. Your public run is unused.')
+  const body = { ...data, consent: true, ticket: crypto.randomUUID() }
+  if (new Blob([JSON.stringify(body)]).size > 262144)
+    throw Error('Reduce the public extracts to under 256 KiB.')
+  if (
+    !publication ||
+    JSON.stringify({ ...publication, ticket: null }) !== JSON.stringify({ ...body, ticket: null })
+  )
+    publication = body
+  modal(
+    'Publication preview',
+    '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. The archive removes them after 24 hours. Saved copies may remain. This is your one public run.</p>' +
+      '<div class="public-summary"><strong>' +
+      esc(data.question) +
+      '</strong><p>' +
+      (data.sources.length
+        ? esc(data.sources.map((s) => s.label).join(' · '))
+        : 'No attached sources') +
+      '</p></div>' +
+      coverageWarnings(sources) +
+      detail('Exact outgoing material', json(publication)) +
+      '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and want to publish it.</label>' +
+      primary('publish-confirm', 'Publish and run') +
+      btn('close', 'Keep editing'),
+  )
+}
+async function showReturn(node, d) {
+  const { pkg, standing } = await api('runs/' + d.current)
+  if (!node.isConnected || !standing) return
+  const r = pkg.record,
+    a = pkg.story?.decision?.artifact
+  node.innerHTML =
+    '<div class="visit"><strong>Since your last visit · ' +
+    esc(d.state) +
+    '</strong><p>' +
+    esc(pkg.story?.title || d.question) +
+    '</p><small>' +
+    esc(d.revision > 1 ? d.decision : d.reason) +
+    ' · ' +
+    standing.spent +
+    ' ms used · ' +
+    (standing.settings.maxRevisions - d.revision) +
+    ' revisions left</small>' +
+    (a?.transfer === false
+      ? '<p>' +
+        (a.city?.repeats ? 'The daily timing pattern held. ' : '') +
+        'The weekly prediction failed when the available hours changed.</p>'
+      : '') +
+    btn(
+      'open:' + d.current,
+      d.revision > 1 ? 'Read revision ' + d.revision : 'Reopen question',
+      'History',
+    ) +
+    '</div>'
+}
+// Even reading the browser storage object can throw. Navigation and polling
+// must work without it. Explicit draft saves still report write failures.
+function optionalStorage(store, method, ...args) {
+  try {
+    return window[store][method](...args)
+  } catch {
+    return null
+  }
+}
+let expiryTimer
+const draftKey = 'oe-local-question-v1'
+function draftText() {
+  if (demo) return ''
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey))
+    if (draft?.expires > Date.now() && typeof draft.text === 'string') {
+      clearTimeout(expiryTimer)
+      expiryTimer = setTimeout(draftText, draft.expires - Date.now() + 10)
+      return draft.text
+    }
+    optionalStorage('sessionStorage', 'removeItem', draftKey)
+  } catch {}
+  return ''
+}
+function sessionLabel(receipt) {
+  const action = receipt?.withdrawn
+    ? btn('settings', 'Publication withdrawn', 'Globe', '')
+    : receipt?.run
+      ? btn('open:' + esc(receipt.run), 'Reopen my Exploration', 'History', '')
+      : btn('settings', 'One public run', 'Globe', '')
+  return (
+    '<div class="session-bar">' +
+    action +
+    '</div><div class="privacy">' +
+    (receipt?.withdrawn || receipt?.run
+      ? 'You’ve used this session’s public run. Explore privately in the Mac app.'
+      : 'No account or Mac needed. Your question, sources and results will be public. Download a copy to keep.') +
+    '</div>'
+  )
+}
+function refreshPublication(node, render) {
+  api('info')
+    .then(({ publication }) => {
+      if (!node.isConnected || JSON.stringify(info.publication) === JSON.stringify(publication))
+        return
+      info.publication = publication
+      node.innerHTML = render(publication)
+    })
+    .catch(() => {})
 }
 function home(reset = true) {
   clearTimeout(poll)
   dialog.close()
   archiveReview = null
   if (reset) {
-    glimmerPreference = null
     suggestedMode = null
     question = ''
     sources.forEach((s) => s.url && URL.revokeObjectURL(s.url))
@@ -212,26 +416,46 @@ function home(reset = true) {
     plan = null
   }
   main.className = ''
+  syncWordmark()
+  $('#run-status').textContent = ''
   document.body.className = 'home'
+  main.onchange = null
   main.innerHTML =
-    '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>understand, solve or improve?</em></h1>' +
+    '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>understand, solve or improve?</em></h1><div class="actions studio-start">' +
+    btn('ask', 'Ask a question', 'Plus', '') +
     (demo
-      ? '<div class="notice">Public archive · Your question and reviewed extracts will be public. Only use material cleared for reuse. Review before you submit.</div>'
-      : '<div id="changes-home"></div>') +
+      ? btn('mac', 'Get the Mac app', 'Download')
+      : btn('import', 'Open Exploration', 'FolderOpen')) +
+    '<a class="outline demo-link" href="#demo">' +
+    icon('Play') +
+    'Demo</a></div>' +
+    (demo
+      ? ''
+      : '<div id="changes-home"></div><div class="actions" id="draft-choice">' +
+        (draftText()
+          ? btn('recover-draft', 'Restore question', 'History', '') +
+            btn('discard-draft', 'Discard draft', 'Trash2', '')
+          : '') +
+        '</div>') +
     '<div class="composer"><div class="chips" id="chips"></div><textarea id="question" aria-label="Exploration question" placeholder="Describe a problem, ask a question or drop your evidence here…" rows="2">' +
     esc(question) +
     '</textarea><div class="spread"><div class="row">' +
-    btn('attach', 'Add sources', 'Paperclip', 'attach') +
-    (!info.archiveSearch ? '' : btn('archive-search', 'Search Library', 'Search', 'attach')) +
+    btn('attach', '<span>Add sources</span>', 'Paperclip', 'attach') +
+    (demo
+      ? btn('search-public', '<span>Search archive</span>', 'Search', 'attach')
+      : info.archiveSearch
+        ? btn('archive-search', '<span>Search Library</span>', 'Search', 'attach')
+        : '') +
     '<span class="sep"></span>' +
     round('record', 'Record a voice note', 'Mic') +
     '</div>' +
     primary('explore', 'Explore') +
     '</div></div>' +
     (demo
-      ? ''
-      : '<div class="privacy">Private by default · your work stays in the local archive</div>') +
-    '<div class="try">Try an example</div><div class="examples">' +
+      ? '<div id="public-session" aria-live="polite">' + sessionLabel(info.publication) + '</div>'
+      : readerBar() +
+        '<div class="privacy">Private by default · your work stays in the local archive</div>') +
+    '<div class="try">Simulated field studies</div><div class="examples">' +
     featuredStudies
       .map(
         (s, i) =>
@@ -252,6 +476,7 @@ function home(reset = true) {
     btn('all', 'All examples', 'ArrowRight', '') +
     covenantLink +
     '</div>'
+  if (demo) refreshPublication($('#public-session'), sessionLabel)
   if (!demo)
     api('continuity')
       .then((data) => {
@@ -259,20 +484,22 @@ function home(reset = true) {
           (d) =>
             d.current &&
             d.revision > 1 &&
-            Number(localStorage.getItem('revision-' + d.root) || 0) < d.revision,
+            Number(optionalStorage('localStorage', 'getItem', 'revision-' + d.root) || 0) <
+              d.revision,
         )
         const node = $('#changes-home')
-        if (node && fresh)
-          node.innerHTML = btn(
-            'open:' + fresh.current,
-            'New finding · ' + esc(fresh.question.slice(0, 85)),
-            'History',
-          )
+        const d = fresh || data.directives.find((d) => d.current && d.state !== 'stopped')
+        if (node && d) return showReturn(node, d)
       })
       .catch(() => {})
   $('#question').oninput = (e) => {
     suggestedMode = null
     question = e.target.value
+    if (!demo)
+      $('#draft-choice').innerHTML =
+        (question.trim()
+          ? btn('save-draft', 'Save question in this tab for 30 minutes', 'FileText', '')
+          : '') + (draftText() ? btn('discard-draft', 'Discard draft', 'Trash2', '') : '')
     plan = null
   }
   $('#question').onkeydown = (e) => {
@@ -506,6 +733,19 @@ function edit(i) {
               btn('crop:' + i, 'Use region', 'Crop'),
           )
         : '') +
+      (s.sheets
+        ?.map((sheet, j) =>
+          detail(
+            'Sheet ' + (j + 1) + ' · ' + esc(sheet.name),
+            '<pre style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+              esc(sheet.review) +
+              '</pre>' +
+              (sheet.text
+                ? btn('sheet:' + i + ':' + j, 'Use this table', 'Check')
+                : '<p>Manual review required. No values selected.</p>'),
+          ),
+        )
+        .join('') || '') +
       field('Source title', 'label', s.label) +
       scopeFields(s) +
       field('Page, cell, region or timestamp', 'locator', s.locator) +
@@ -645,6 +885,13 @@ function reconsider() {
     plan = withDirection(next, tier, demo)
   }
 }
+function coverageWarnings(inputs) {
+  return inputs
+    .map(coverageNotice)
+    .filter(Boolean)
+    .map((x) => '<p class="notice" role="status">' + esc(x) + '</p>')
+    .join('')
+}
 function deeperFinding(pkg) {
   const note = directionNote(pkg)
   return note
@@ -660,6 +907,25 @@ function deeperFinding(pkg) {
     : ''
 }
 function review() {
+  if (plan.method === 'coverage') {
+    document.body.className = ''
+    main.className = 'field-review'
+    main.onchange = null
+    main.innerHTML = desk.review(question, sources, plan)
+    enterScreen('Review Exploration', main.querySelector('h1'))
+    const period = $('input[name=period]')
+    if (period)
+      main.onchange = (e) => {
+        if (e.target.name === 'period') {
+          const src = studySource(e.target.value)
+          const box = $('.field-plan details')
+          box.querySelector('summary').textContent = 'Inspect ' + src.label
+          box.querySelector('pre').textContent = src.text
+        }
+      }
+    window.scrollTo(0, 0)
+    return
+  }
   const entering = !$('#directive')
   main.className = 'review-page'
   document.body.className = ''
@@ -709,6 +975,7 @@ function review() {
   main.innerHTML =
     hero +
     (archiveReview ? archiveCard(archiveReview) : '') +
+    coverageWarnings(sources) +
     '<div id="review-visual"></div>' +
     cards +
     (demo
@@ -719,7 +986,7 @@ function review() {
         esc(plan.focus || '') +
         '</textarea></label></details>'
       : '') +
-    '<div class="review-footer"><div id="review-assist"></div>' +
+    '<details class="project-brief"><summary>Scope and limits</summary><p id="scope-budget"></p></details><div class="review-footer"><div id="review-assist"></div>' +
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start Exploration') +
     '</div>'
   chips()
@@ -730,12 +997,25 @@ function review() {
     input.style.height = Math.ceil(input.scrollHeight + 2) + 'px'
   }
   const describe = () => {
+    $('#scope-budget').textContent =
+      problemFor(question, plan, sources).check +
+      ' ' +
+      (demo ? 'Public once approved. ' : 'Private on this Mac. ') +
+      plan.seconds +
+      ' seconds per result. ' +
+      (plan.mode === 'once' ? 'One result. ' : 'Up to eight results while the app is open. ') +
+      'Only reviewed evidence. Stop on failure, cancellation or budget. No automatic web requests.'
     const changed = archiveReview && question !== archiveReview.question
     $('#route-tip').textContent = !question
       ? 'Add a question so I can choose what to check.'
       : changed
         ? 'Your question changed. Check the originals again to update the evidence.'
-        : studyPrompt(question, sources) || guidance(question, plan, sources)
+        : (studyPrompt(question, sources) || guidance(question, plan, sources)) +
+          (plan.recheck && plan.method === 'matched'
+            ? ' With multiple conditions, I’ll also leave each one out and recompute the balanced gap.'
+            : plan.recheck && problemFor(question, plan, sources).proposal?.goal === 'estimate'
+              ? ' With four or more pairs, I’ll also test every two-pair omission.'
+              : '')
     $('#review-goals').innerHTML = goalOptions()
     $('#review-visual').innerHTML =
       plan.method === 'figure' && sources[0]?.kind === 'Plot region'
@@ -745,12 +1025,10 @@ function review() {
             ? '<label class="row"><input type="checkbox" id="color-review">Let Glimmer inspect this crop in colour at 384 × 384. Only the monochrome sample is archived.</label>'
             : '')
         : ''
-    const enabled = glimmerPreference ?? plan.depth !== 'focused'
+    const { name, ready, lite } = readerState()
     $('#review-assist').innerHTML =
-      (!demo && info.model?.installed && !['figure', 'handling', 'retrieval'].includes(plan.method)
-        ? '<label class="review-toggle"><input type="checkbox" id="glimmer" ' +
-          (enabled ? 'checked' : '') +
-          '><span aria-hidden="true"></span>Let Glimmer lead</label>'
+      (!demo && ready && plan.method !== 'figure'
+        ? '<span class="quiet-check">' + icon('Sparkles') + name + ' · Local review</span>'
         : '<span class="quiet-check">' +
           icon(demo ? 'Globe' : 'ShieldCheck') +
           (demo ? 'Review before sharing' : 'Checks run on this device') +
@@ -805,11 +1083,13 @@ function review() {
     } else if (el.name === 'priority' || el.name === 'required') {
       plan[el.name] = el.name === 'required' ? el.value === 'yes' : el.value
       $('#route-tip').textContent = guidance(question, plan, sources)
-    } else if (el.id === 'glimmer') glimmerPreference = el.checked
-    else if (el.id === 'when-idle') plan.mode = el.checked ? 'idle' : 'keep'
+    } else if (el.id === 'when-idle') plan.mode = el.checked ? 'idle' : 'keep'
     else if (el.id === 'use-lesson') plan.lesson = el.checked
   }
-  if (entering) window.scrollTo(0, 0)
+  if (entering) {
+    window.scrollTo(0, 0)
+    enterScreen('Plan your Exploration', $('.review-back'))
+  }
 }
 function readPlan() {
   if (!$('#directive')) return
@@ -829,7 +1109,11 @@ function payload() {
     throw Error('Check originals again to refresh the evidence for this question.')
   return prepared({
     question,
-    sources: sources.map(({ text, label, kind, locator }) => ({ text, label, kind, locator })),
+    sources: sources.map((source) => {
+      const { text, label, kind, locator } = source
+      const notice = coverageNotice(source)
+      return { text, label, kind, locator: notice ? locator + ' · ' + notice : locator }
+    }),
     plan,
     parent,
     recall: archiveReview?.token,
@@ -1071,7 +1355,8 @@ async function updates() {
   const { coverage: c, directives, connections } = await api('continuity')
   const active = directives.filter((d) => d.state !== 'stopped')
   const rows = active.map((d) => {
-    const fresh = d.revision > Number(localStorage.getItem('revision-' + d.root) || 0)
+    const fresh =
+      d.revision > Number(optionalStorage('localStorage', 'getItem', 'revision-' + d.root) || 0)
     return btn(
       'open:' + (d.current || d.root),
       '<span><b>' +
@@ -1267,15 +1552,19 @@ function finished(r, s) {
     btn('actions', 'Actions', 'Menu') +
     '</div>' +
     '</div>' +
-    (r.parent
+    (r.parent && !r.imported
       ? '<div class="row">' +
         btn('parent', 'Parent Exploration', 'GitFork', '') +
         '<small id="changes"></small></div>'
       : '') +
-    timeline(r) +
+    (s.type === 'coverage' ? desk.trail(r, s, current) : timeline(r)) +
     editionPanel(current.dated, { id: r.id }) +
     (current.recall ? archiveCard(current.recall) : '') +
     story(s, current.pkg.challenge, !demo) +
+    (s.type === 'coverage'
+      ? desk.challenge(s.decision.artifact) + desk.keep(r, current) + timeline(r)
+      : '') +
+    desk.stewardship(current.canEdit) +
     studyPanel(r) +
     (current.graph
       ? '<div class="record">' +
@@ -1306,6 +1595,10 @@ function finished(r, s) {
           : '') +
         '</div>'
       : '') +
+    r.sources
+      .filter((s) => s.locator.includes(' · Missing from the original sample: '))
+      .map((s) => '<p class="notice">' + esc(s.locator) + '</p>')
+      .join('') +
     deeperFinding(current.pkg) +
     (!demo && roleOf(r)
       ? '<div class="record">' +
@@ -1402,7 +1695,11 @@ function finished(r, s) {
           'primary',
         )
       : '') +
-    (demo ? btn('export', 'Continue on my Mac', 'Download') : btn('fork', 'Fork', 'GitFork')) +
+    (demo
+      ? s.type === 'coverage'
+        ? ''
+        : btn('carry', 'Continue on my Mac', 'Download')
+      : btn('fork', 'Fork', 'GitFork')) +
     btn('replay', 'Replay', 'RotateCcw') +
     btn('verify', 'Verify', 'ShieldCheck') +
     btn('outputs', 'Outputs', 'Download') +
@@ -1428,6 +1725,7 @@ function finished(r, s) {
           json({
             sources: r.sources,
             rules: r.rules,
+            accepted: r.accepted,
             plan: r.plan,
             environment: r.environment,
             model: r.model,
@@ -1443,10 +1741,12 @@ function finished(r, s) {
     r.steps.length +
     ' observations · ' +
     r.steps.reduce((a, t) => a + t.usage.wallMs, 0) +
-    ' ms</small></div>'
+    ' ms of work' +
+    (r.waitMs !== undefined ? ' · ' + r.waitMs + ' ms queued' : '') +
+    '</small></div>'
   showStudy(main, r, demo)
   bindPlayer()
-  if (r.parent)
+  if (r.parent && !r.imported)
     api('runs/' + r.parent)
       .then(({ pkg }) => {
         if ($('#changes'))
@@ -1491,8 +1791,11 @@ function renderRun() {
     done = last?.done
   const running = ['queued', 'waiting'].includes(r.status)
   const total = steps.reduce((a, s) => a + s.usage.wallMs, 0)
-  const controls =
-    canEdit && replay < 0
+  const controls = demo
+    ? canEdit && running
+      ? btn('stop', 'Stop', 'Square')
+      : ''
+    : canEdit && replay < 0
       ? (running
           ? btn('pause', 'Pause', 'Pause')
           : ['paused', 'failed'].includes(r.status)
@@ -1507,9 +1810,9 @@ function renderRun() {
     ' · ' +
     (replay < 0 ? esc(r.status) : 'Replay') +
     '</span></div>' +
-    '<h2>' +
+    '<h1 class="progress-title">' +
     esc(r.question) +
-    '</h2>' +
+    '</h1>' +
     (replay >= 0
       ? '<div class="spread">' +
         btn('prev', 'Previous', 'ArrowLeft') +
@@ -1545,40 +1848,57 @@ function renderRun() {
         : 'Finding'
       : 'Latest observation') +
     '</div><h2>' +
-    esc(last?.observation || 'Preparing the first test…') +
+    esc(
+      last?.observation ||
+        (demo && !running
+          ? 'No checks completed.'
+          : demo
+            ? 'Waiting for the first check…'
+            : 'Preparing the first test…'),
+    ) +
     '</h2><p><b>Next </b> ' +
     esc(r.reason || last?.next || r.rules[1]) +
     '</p>' +
     '<small>' +
+    (r.waitMs !== undefined ? r.waitMs + ' ms queued · ' : '') +
     steps.length +
     ' observations · ' +
     (total / 1000).toFixed(3) +
     ' of ' +
     r.plan.seconds +
     ' s used' +
-    (last?.artifact.count
-      ? ' · ' +
-        last.artifact.count.toLocaleString('en-US') +
-        (r.plan.method === 'discovery' && steps[0].artifact.design.type === 'timing'
-          ? ' schedules'
-          : last.artifact.count === 1
-            ? ' list'
-            : ' lists') +
-        ' checked'
-      : '') +
+    (r.plan.method === 'coverage'
+      ? ' · ' + steps.length + ' of 4 checks recorded'
+      : last?.artifact.count
+        ? ' · ' +
+          last.artifact.count.toLocaleString('en-US') +
+          ' ' +
+          caseUnit(r, last.artifact.count) +
+          ' checked'
+        : '') +
     '</small>' +
     (!done
-      ? '<progress value="' + total + '" max="' + r.plan.seconds * 1000 + '"></progress>'
+      ? '<progress aria-label="Time allowance used" value="' +
+        total +
+        '" max="' +
+        r.plan.seconds * 1000 +
+        '"></progress>'
+      : '') +
+    (demo && !running && !done && replay < 0
+      ? '<div role="status"><p>This attempt used the session’s publication. Save the partial record or report the problem below. Include this reference if you need help.</p><code style="overflow-wrap:anywhere">' +
+        esc(r.id) +
+        '</code></div>'
       : '') +
     '<div class="actions">' +
     controls +
     (replay < 0
-      ? btn('fork', running ? 'Redirect' : 'Fork', 'GitFork') +
+      ? (demo ? '' : btn('fork', running ? 'Redirect' : 'Fork', 'GitFork')) +
         (steps.length
           ? btn('replay', 'Replay', 'RotateCcw') + btn('verify', 'Verify', 'ShieldCheck')
           : '')
       : '') +
     '</div></div>' +
+    desk.stewardship(canEdit) +
     visualize(r, steps) +
     '<section class="card stack"><h3>Exploration history</h3><div class="timeline">' +
     steps
@@ -1608,7 +1928,7 @@ function renderRun() {
     '</section>' +
     '<div class="actions">' +
     btn('report', 'Report', 'FileText') +
-    btn('export', demo ? 'Continue on my Mac' : 'Export package', 'Download') +
+    btn('export', demo ? 'Save partial record' : 'Export package', 'Download') +
     (demo ? '' : btn('share', 'Prepare public copy', 'Globe')) +
     '</div><small>Revision ' +
     esc(r.revision.slice(0, 12)) +
@@ -1648,11 +1968,41 @@ async function loadRun(id, first = false) {
     JSON.stringify(data.standing) !== JSON.stringify(current?.standing)
   ) {
     if (data.standing?.current === id && !document.hidden)
-      localStorage.setItem('revision-' + data.standing.root, data.standing.revision)
+      optionalStorage(
+        'localStorage',
+        'setItem',
+        'revision-' + data.standing.root,
+        data.standing.revision,
+      )
+    const focused = main.contains(document.activeElement) && document.activeElement
+    const action = focused?.dataset?.do
     current = data
     renderRun()
+    const { record, story } = data.pkg
+    const target = main.querySelector('h1') || main
+    const retained = action && main.querySelector('[data-do="' + CSS.escape(action) + '"]')
+    if (!first && retained && !dialog.open) retained.focus({ preventScroll: true })
+    else if (first || (focused && !focused.isConnected && !dialog.open)) {
+      enterScreen(story ? 'Finding' : 'Exploration ' + record.status, target)
+      if (
+        target.getBoundingClientRect().bottom > innerHeight ||
+        target.getBoundingClientRect().top < 0
+      )
+        target.scrollIntoView({ block: 'start' })
+    }
+    if (!first && (!focused || retained))
+      screenTitle(story ? 'Finding' : 'Exploration ' + record.status)
+    const message = story
+      ? 'Exploration complete. ' + story.title
+      : 'Exploration ' +
+        record.status +
+        '. ' +
+        record.steps.length +
+        ' observations recorded. ' +
+        (record.reason || '')
+    if ($('#run-status').textContent !== message) $('#run-status').textContent = message
     if (first) {
-      const seen = localStorage.getItem(id)
+      const seen = optionalStorage('localStorage', 'getItem', id)
       if (seen !== null && data.pkg.record.steps.length > Number(seen))
         toast(
           'While you were away · ' +
@@ -1660,7 +2010,8 @@ async function loadRun(id, first = false) {
             ' new observations',
         )
     }
-    if (!document.hidden) localStorage.setItem(id, data.pkg.record.steps.length)
+    if (!document.hidden)
+      optionalStorage('localStorage', 'setItem', id, data.pkg.record.steps.length)
   }
   if (['queued', 'waiting'].includes(data.pkg.record.status))
     poll = setTimeout(() => loadRun(id).catch((e) => toast(e.message)), 350)
@@ -1717,7 +2068,15 @@ async function learningPanel() {
   const m = s.last
   const result = m?.details
   const outcome =
-    m?.state === 'quarantined' && Number.isInteger(result?.probes)
+    m?.state === 'quarantined' &&
+    typeof result?.role === 'string' &&
+    !['annual', 'sensor'].includes(result.role) &&
+    [result.probes, result.retained, result.gain].every(Number.isSafeInteger) &&
+    result.probes > 0 &&
+    result.retained >= 0 &&
+    result.retained <= result.probes &&
+    result.retained - result.gain >= 0 &&
+    result.retained - result.gain <= result.probes
       ? '<div class="notice"><b>Private ' +
         esc(result.role) +
         ' trial</b><p>' +
@@ -1755,27 +2114,8 @@ async function learningPanel() {
       ' eligible · ' +
       Number(s.counts.used || 0) +
       ' used</span></div></div>' +
-      (result?.feedback
-        ? detail(
-            'Learning across six-hour series',
-            '<p>Last series held back for ' +
-              result.feedback.probes +
-              ' predictions. Lower scores are better. The next private trial keeps only updates that improve this series and preserve earlier checks.</p>' +
-              ['Scaled value error', 'Direction score']
-                .map(
-                  (label, j) =>
-                    '<p>' +
-                    label +
-                    ' · ' +
-                    result.feedback.prior[j].toFixed(4) +
-                    ' → ' +
-                    result.feedback.candidate[j].toFixed(4) +
-                    ' · ' +
-                    (result.feedback.accepted[j] ? 'Retained for replay' : 'Earlier rule kept') +
-                    '</p>',
-                )
-                .join(''),
-          )
+      (['annual', 'sensor'].includes(result?.role) || result?.feedback
+        ? '<p>' + esc(learningScores(result)) + '</p>'
         : '') +
       (s.inspection ? detail('Inspection order · private trial', json(s.inspection)) : '') +
       (s.inquiry
@@ -1879,11 +2219,11 @@ function modelCredit(spec) {
     ' · ' +
     link(file + spec.licenseFile, spec.license) +
     '</p>' +
-    '<p>Optional local text and image review for adults. AI can misread evidence or miss corrections. Check originals before relying on a result.</p>' +
+    '<p>Primary local text and image review for adults. AI can misread evidence or miss corrections. Check originals before relying on a result.</p>' +
     '<details class="model-terms"><summary>Model details and usage</summary><p>' +
     link(file + spec.usageFile, 'Meta’s usage policy') +
     ' covers model use. Use only material you have the right to process. Do not present generated output as human work or use this review to operate safety-critical equipment.</p>' +
-    '<p>Requires Apple silicon, macOS 26.2 or later, uv and at least 24 GiB of memory. The checkpoint download is 17.95 GB. Allow a minute for a cold start.</p>' +
+    '<p>Requires Apple silicon, macOS 26.2 or later and at least 24 GiB of memory. The checkpoint is 17.95 GB. Allow a minute for a cold start.</p>' +
     '<small>' +
     esc(spec.variant) +
     ' · ' +
@@ -1895,17 +2235,55 @@ function modelCredit(spec) {
 }
 async function settings() {
   info = await api('info')
+  syncWordmark()
   if (demo)
     return modal(
-      'Public demo',
-      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. For a correction or removal, send the record ID to the host operator.</p>' +
+      'Public web',
+      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. Records expire after 24 hours. Use Report publication or withdraw your own from its result. Copies can remain with recipients.</p>' +
         btn('library', 'Public archive', 'Library'),
     )
   const h = info.hardware,
     m = info.model
+  if (info.edition) {
+    const { active, name, lite, ready } = readerState()
+    return modal(
+      lite ? 'OpenExplora Lite' : 'OpenExplora Standard',
+      '<p class="model-credit">' +
+        esc(name) +
+        '</p><p>' +
+        esc(h.cpu) +
+        ' · ' +
+        h.ram +
+        ' GiB · macOS ' +
+        esc(h.device.os) +
+        ' · ' +
+        h.disk +
+        ' GiB free</p>' +
+        (lite
+          ? '<p>Google DeepMind’s <a href="https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf" target="_blank" rel="noreferrer">Gemma 4 E4B IT</a> · Apache 2.0. Local text proposals with a 3,072 token context. Visual AI and Glimmer training are unavailable in Lite.</p>'
+          : modelCredit(m.spec)) +
+        '<p>' +
+        (ready
+          ? 'Your model runs locally. The first use checks the bundled weights and can take a minute.'
+          : active.busy
+            ? 'Checking the local reader…'
+            : esc(h.device.reason || 'The model needs attention.')) +
+        ' The independent calculations work offline. No setup download.</p><p>Your Library is stored separately in Application Support. Quit this app before switching editions. Reinstall the edition to repair its model.</p>' +
+        (active.error ? '<p class="error">' + esc(active.error) + '</p>' : '') +
+        (active.verified ? '<p>Verified on this Mac</p>' : '') +
+        '<div class="actions">' +
+        (ready ? btn(lite ? 'reader:install' : 'install', 'Check reader', 'ShieldCheck') : '') +
+        (!lite ? btn('learning', 'Local learning', 'Sparkles') : '') +
+        btn('settings', 'Refresh status', 'RefreshCw') +
+        '</div>' +
+        btn('close', 'Back to workspace', 'ArrowRight', 'primary'),
+    )
+  }
   modal(
     'Local workspace',
-    btn('learning', 'Local learning', 'Sparkles') +
+    (info.readerMode === 'lite'
+      ? '<p>Lite is selected for local text proposals. Glimmer learning is paused.</p>'
+      : btn('learning', 'Local learning', 'Sparkles')) +
       '<p>Runs stay on this device. No telemetry. You can use the exact solvers without a model.</p><p class="sub">' +
       esc(h.cpu) +
       ' · ' +
@@ -1917,6 +2295,20 @@ async function settings() {
       ' GB free<br>' +
       esc(h.power) +
       '</p>' +
+      '<p>macOS ' +
+      esc(h.device.os) +
+      ' · ' +
+      (h.device.thermal ? 'Thermal limits active' : 'No reported CPU throttle') +
+      ' · ' +
+      h.device.pressure +
+      '% memory headroom</p><p>' +
+      esc(
+        m.installed && h.device.capable
+          ? 'Local reader installed.'
+          : h.device.reason || 'Set up Glimmer for local reasoning and image review.',
+      ) +
+      ' The core tools work offline.</p>' +
+      '<h3>Glimmer · Primary reader</h3>' +
       modelCredit(m.spec) +
       '<small>' +
       (m.busy
@@ -1929,11 +2321,40 @@ async function settings() {
       '</small><p class="error">' +
       esc(m.error) +
       '</p>' +
-      (!m.busy
-        ? '<div class="actions">' +
-          btn('install', m.installed ? 'Check model' : 'Download or resume', 'Download') +
-          (m.installed || m.bytes ? btn('uninstall', 'Remove weights', 'Trash2') : '') +
-          '</div>'
+      (info.readerMode === 'lite'
+        ? btn('reader:glimmer', 'Return to Glimmer', 'Sparkles')
+        : !m.busy
+          ? '<div class="actions">' +
+            (h.device.capable && (!h.device.reason || m.installed)
+              ? btn('install', m.installed ? 'Check model' : 'Download or resume', 'Download') +
+                (m.installed ? btn('repair', 'Repair setup', 'RefreshCw') : '')
+              : '') +
+            (m.installed || m.bytes ? btn('uninstall', 'Remove weights', 'Trash2') : '') +
+            '</div>'
+          : '') +
+      (info.lite?.runtime
+        ? '<details class="lite-options" ' +
+          (info.readerMode === 'lite' || info.lite.busy || info.lite.verified || info.lite.error
+            ? 'open'
+            : '') +
+          '><summary>OpenExplora Lite · Experimental</summary><p>Use a smaller text reader on this Mac. <a href="https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf" rel="noreferrer" target="_blank">Gemma 4 E4B IT</a> by Google DeepMind · Apache 2.0 · 5.15 GB · llama.cpp. Short context, no visual model or Glimmer training. Calculations stay available. Switch back at any time.</p><p>' +
+          esc(info.lite.error) +
+          '</p><div class="actions">' +
+          (info.lite.busy
+            ? 'Checking Lite…'
+            : (info.readerMode === 'lite'
+                ? '<b>Selected</b>'
+                : info.lite.verified
+                  ? primary('reader:lite', 'Use Lite')
+                  : btn(
+                      'reader:setup',
+                      info.lite.installed ? 'Check Lite' : 'Download or resume Lite',
+                      'Download',
+                    )) +
+              (info.lite.installed || info.lite.bytes
+                ? btn('reader:remove', 'Remove Lite', 'Trash2')
+                : '')) +
+          '</div></details>'
         : '') +
       btn('settings', 'Refresh status', 'RefreshCw') +
       btn('close', 'Continue to workspace', 'ArrowRight', 'primary') +
@@ -1945,23 +2366,303 @@ function go(id) {
   if (location.hash === '#run/' + id) route()
   else location.hash = 'run/' + id
 }
+let studioDraft
+function showDemo() {
+  if ($('#question'))
+    studioDraft = { question, sources, plan, parent, suggestedMode, archiveReview }
+  main.className = 'demo-page'
+  document.body.className = 'world'
+  main.onchange = null
+  main.innerHTML = desk.hero(info.publication)
+  if (demo) refreshPublication($('#demo-actions'), desk.demoActions)
+  main.querySelector('h1').focus({ preventScroll: true })
+}
 function route() {
+  syncWordmark()
   clearTimeout(poll)
   dialog.close()
   replay = -1
   window.scrollTo(0, 0)
+  if (location.hash === '#demo') return showDemo()
+  if (studioDraft) {
+    const draft = studioDraft
+    studioDraft = null
+    if (!location.hash || location.hash === '#home') {
+      ;({ question, sources, plan, parent, suggestedMode, archiveReview } = draft)
+      home(false)
+      $('.demo-link').focus({ preventScroll: true })
+      return
+    }
+    for (const source of draft.sources) if (source.url) URL.revokeObjectURL(source.url)
+  }
   if (/^#run\/[\da-f-]{36}(?:\/[a-z0-9-]+)?$/.test(location.hash))
     loadRun(location.hash.split('/')[1], true).catch((e) => {
       home()
       toast(e.message)
     })
-  else home()
+  else if (!demo && /^#open\/[0-9a-f-]{36}$/.test(location.hash)) {
+    const token = location.hash.slice(6)
+    history.replaceState(null, '', '#home')
+    home()
+    api('open-file', { token })
+      .then(openRecord)
+      .catch((e) => toast('Could not verify this Exploration. ' + e.message))
+  } else home()
 }
+async function openRecord(pkg) {
+  if (!pkg.record?.intake) return go((await api('import', pkg)).id)
+  const { proof, title } = await api('inspect', pkg)
+  const r = pkg.record
+  modal(
+    'Read-only measurement',
+    '<p>' +
+      esc(r.question) +
+      '</p><h3>' +
+      esc(title) +
+      '</h3><p>' +
+      proof.verified +
+      ' observations replayed with the installed checker. Keep the original file. This table depends on a separate Library. Open that Library to update it.</p>' +
+      detail('Original inputs and revisions', json(r.assembly)) +
+      detail('Checked observations', json(r.steps)) +
+      '<small>' +
+      esc(pkg.sha256) +
+      '</small>',
+  )
+}
+let retryRun
 async function act(id) {
   const [action, x] = id.split(':'),
     i = Number(x),
     r = current?.pkg.record
   switch (action) {
+    case 'skip-main':
+      main.focus()
+      main.scrollIntoView({ block: 'start' })
+      break
+    case 'save-draft':
+      if (demo || !question.trim() || question.length > 2000)
+        throw Error('Keep a local draft under 2,000 characters.')
+      try {
+        sessionStorage.setItem(
+          draftKey,
+          JSON.stringify({ text: question, expires: Date.now() + 1800000 }),
+        )
+      } catch {
+        throw Error('Draft storage is unavailable. Copy your question before closing this page.')
+      }
+      setTimeout(draftText, 1800100)
+      $('#draft-choice').innerHTML = btn('discard-draft', 'Discard saved draft', 'Trash2', '')
+      toast('Saved only the question. Attachments stay out of the draft.')
+      break
+    case 'recover-draft':
+      if (!draftText()) throw Error('This draft expired.')
+      question = draftText()
+      $('#question').value = question
+      $('#question').focus()
+      plan = null
+      break
+    case 'discard-draft':
+      try {
+        sessionStorage.removeItem(draftKey)
+      } catch {
+        throw Error('Could not remove the draft. Clear site data in this browser.')
+      }
+      $('#draft-choice').innerHTML = ''
+      break
+    case 'ask':
+      $('#question').focus()
+      $('#question').scrollIntoView({ block: 'center' })
+      break
+    case 'mac':
+      modal('OpenExplora for Mac', desk.mac())
+      break
+    case 'demo-compare': {
+      const toggle = $('[data-do=demo-compare]')
+      const paired = toggle.getAttribute('aria-pressed') !== 'true'
+      toggle.setAttribute('aria-pressed', String(paired))
+      $('#demo-result').innerHTML = desk.comparison(paired)
+      break
+    }
+    case 'field':
+    case 'november': {
+      if (!demo) {
+        info = await api('info')
+        syncWordmark()
+      }
+      dialog.close()
+      const follow = action === 'november'
+      archiveReview = null
+      question = follow ? r.question : studyQuestion
+      sources = follow ? [studySource('2018-11'), r.sources[0]] : [studySource('2018-04')]
+      parent = follow ? r.id : null
+      plan = routePlan(question, sources)
+      if (!follow || r.plan.city) plan.city = seoulEvidence
+      if (follow) plan.window = r.plan.window
+      review()
+      break
+    }
+    case 'field-back':
+      if (parent) go(parent)
+      else if (location.hash === '#demo') route()
+      else {
+        location.hash = 'home'
+        home()
+      }
+      break
+    case 'field-accept': {
+      question = $('#hour-question').value.trim()
+      if (!question) return invalid($('#hour-question'), 'Enter your question.')
+      if (demo && sources.length !== 1)
+        throw Error(
+          'Choose just one two-week log for a public comparison. Keep earlier evidence on your Mac.',
+        )
+      const month = $('input[name=period]:checked')?.value
+      if (month) sources = [studySource(month)]
+      const mode = $('input[name=pursuit]:checked')?.value || 'once'
+      plan = {
+        ...plan,
+        mode,
+        depth: mode === 'once' ? 'deep' : 'ongoing',
+        window: $('input[name=window]:checked').value,
+      }
+      const data = payload()
+      if (demo) preview(data)
+      else {
+        const { ready, name } = readerState()
+        const ticket = crypto.randomUUID()
+        if (ready)
+          modal(
+            'Reviewing privately',
+            '<p>' +
+              esc(name) +
+              ' is checking the proposed comparison. The independent calculation follows.</p>' +
+              btn('cancel-field:' + ticket, 'Skip AI review', 'X'),
+          )
+        try {
+          go(
+            (await api('run', { ...data, readerMode: ready ? info.readerMode : undefined, ticket }))
+              .id,
+          )
+        } catch (e) {
+          dialog.close()
+          throw e
+        }
+      }
+      break
+    }
+    case 'cancel-field':
+      await api('model', { action: 'cancel', ticket: x })
+      break
+    case 'publish-confirm': {
+      if (!$('#consent')?.checked || !publication)
+        return invalid($('#consent'), 'Confirm this material can be published or keep editing.')
+      $('#message').textContent = ''
+      const data = await api('run', publication)
+      info.publication = { run: data.id }
+      publication = null
+      go(data.id)
+      break
+    }
+    case 'switch-hours': {
+      const a = current.pkg.story.decision.artifact
+      const el = $('[data-do=switch-hours]')
+      const reset = el.dataset.changed === 'yes'
+      el.dataset.changed = reset ? 'no' : 'yes'
+      el.textContent = reset ? 'Include every selected hour' : 'Reset to verified result'
+      const totals = ['a', 'b'].map((k) => a.slots.reduce((sum, p) => sum + p[k].n, 0))
+      $('#what-if').textContent = reset
+        ? 'Verified · ' + a.adjusted
+        : 'Exploratory · ' +
+          totals.join(' → ') +
+          ' · ' +
+          (totals[1] - totals[0]) +
+          ' events. Both weeks now include closed hours.'
+      break
+    }
+    case 'carry':
+      modal(
+        'Continue on my Mac',
+        '<p>Save one .openexplora file. It includes the public question, inputs, plan, observations, checks, limitations and original identifier. In the Mac app, choose Open Exploration. No account or sync.</p>' +
+          detail('See exactly what travels', json(current.pkg)) +
+          (r.plan.recheck
+            ? '<p>This file includes additional sensitivity checks. Use the updated Mac reader or the checker inside the evidence ZIP. Earlier development builds cannot verify this version.</p>'
+            : '') +
+          primary('portable', 'Save Exploration') +
+          btn('mac', 'Get OpenExplora for Mac', 'Download'),
+      )
+      break
+    case 'portable':
+      download(r.id + '.openexplora', JSON.stringify(current.pkg))
+      break
+    case 'flag-public':
+      await api('report', { id: r.id })
+      toast('Report recorded. Reference ' + r.id)
+      break
+    case 'withdraw-public':
+      modal(
+        'Withdraw publication?',
+        '<p>This removes the listing and record here. Earlier recipients can keep copies. The session allowance will stay used.</p>' +
+          primary('remove-public', 'Withdraw record'),
+      )
+      break
+    case 'remove-public':
+      await api('withdraw', { id: r.id })
+      info.publication = { withdrawn: true }
+      location.hash = 'home'
+      home()
+      break
+    case 'correct-hours':
+      modal(
+        'Correct the hourly log',
+        '<p>Edit a count or operating flag. Keep dates and units fixed. A one-time private check will send the corrected log to this standing question. It will recheck matching hours within your existing limits.</p>' +
+          area('Replacement log', 'correction', r.sources[0].text, 10) +
+          primary('apply-hours', 'Check correction'),
+      )
+      break
+    case 'apply-hours': {
+      const source = {
+        kind: 'Correction',
+        locator: 'Hours revision ' + r.sources[0].sha256,
+        label: 'Local revision',
+        text: $('#correction').value.trim(),
+      }
+      const data = await api('run', {
+        question: r.question,
+        sources: [source],
+        revisionOf: r.id,
+        plan: { ...r.plan, mode: 'once', depth: 'deep' },
+      })
+      dialog.close()
+      toast('Correction queued. Check the Library for updates.')
+      break
+    }
+    case 'compare-hours': {
+      const prior = (await api('runs/' + r.series.previous)).pkg
+      const changed = r.sources[0].text.split('\n')
+      const rows = prior.record.sources[0].text
+        .split('\n')
+        .flatMap((v, i) => (v === changed[i] ? [] : [v + ' → ' + changed[i]]))
+      modal(
+        'What changed?',
+        '<p>Earlier · ' +
+          esc(prior.story.title) +
+          '</p><p>Now · ' +
+          esc(current.pkg.story.title) +
+          '</p>' +
+          (r.plan.city
+            ? '<p>Earlier weekly check · ' +
+              esc(prior.story.weekly) +
+              '</p><p>Revised weekly check · ' +
+              esc(current.pkg.story.weekly) +
+              '</p>'
+            : '') +
+          '<p>Changed hours · date, hour, count, operating</p><pre>' +
+          esc(rows.join('\n')) +
+          '</pre>' +
+          btn('open:' + r.series.previous, 'Read previous result', 'History'),
+      )
+      break
+    }
     case 'edition-read': {
       const ref = await api('editions', { handle: i })
       modal(
@@ -2070,6 +2771,7 @@ async function act(id) {
       toast('Private trial queued. Reopen Search Library to check its status.')
       break
     case 'close':
+      if ($('.reader-bar')) $('.reader-bar').outerHTML = readerBar()
       dialog.close()
       break
     case 'new':
@@ -2083,6 +2785,11 @@ async function act(id) {
         plan = null
       }
       home(false)
+      $('#question').focus()
+      break
+    case 'search-public':
+      await library()
+      $('#search')?.focus()
       break
     case 'library':
       await library()
@@ -2105,8 +2812,16 @@ async function act(id) {
     case 'help':
       modal(
         'How to explore',
-        '<p>Ask a question or pick an example. OpenExplora chooses a check from your question and sources. Pick how far to explore. Check assumptions and source extracts before starting.</p><p>Open any calculation to see the data. Replay walks the saved timeline. Verify recomputes it. Fork keeps both versions.</p><small>Use ⌘ or Ctrl + Enter to review. Open Library to return to a run.</small>' +
+        '<p>Ask a question or pick an example. OpenExplora chooses a check from your question and sources. Pick how far to explore. Check assumptions and source extracts before starting.</p><p>Open a calculation to see the data. Replay walks the saved timeline. Verify recomputes it.</p>' +
+          (demo
+            ? '<p>Use Public archive to reopen a result and Outputs to download it. Anyone can keep published material, including incomplete attempts. Records leave this archive after 24 hours.</p><p>Use Report publication on a result to flag a problem. You can withdraw your own publication in this browser session.</p>' +
+              btn('library', 'Public archive', 'Library')
+            : '<p>Fork keeps both versions. Open Library to return to a run.</p>') +
+          '<small>Use ⌘ or Ctrl + Enter to review.</small>' +
           btn('benchmark', 'Test citation retrieval', 'FlaskConical') +
+          '<a class="outline demo-link" href="https://github.com/MoRohn/OpenExplora" target="_blank" rel="noopener noreferrer">View source on GitHub' +
+          icon('ExternalLink') +
+          '</a>' +
           covenantLink,
       )
       break
@@ -2116,10 +2831,63 @@ async function act(id) {
       plan = routePlan(question, [])
       review()
       break
+    case 'cohort': {
+      const result = await api('cohort', {})
+      const { current, ref } = result.summary
+      const gains = Object.values(result.indicators).filter(
+        (x) => x.current.level < x.ref.level && x.current.direction < x.ref.direction,
+      ).length
+      modal(
+        'Can ten years predict the next?',
+        '<p>Across ' +
+          result.summary.n.toLocaleString('en-US') +
+          ' historical forecasts, the frozen policy beat both baselines on ' +
+          gains +
+          ' of ' +
+          Object.keys(result.indicators).length +
+          ' indicators.</p><p>Lower scores are better. Scaled value loss changed from ' +
+          ref.level +
+          ' with the last observed value to ' +
+          current.level +
+          '. The Brier score for a rise changed from ' +
+          ref.direction +
+          ' with the historical frequency to ' +
+          current.direction +
+          '.</p><p>World Development Indicators · 2016–2022 · held-out economies. Skipped ' +
+          result.skipped +
+          ' windows with missing observations. A historical replay cannot establish future performance. No local training took place.</p>' +
+          detail(
+            'Compare value loss by indicator',
+            Object.entries(result.indicators)
+              .map(
+                ([k, x]) =>
+                  '<p>' +
+                  esc(result.sources.indicators[k].indicator) +
+                  ' · ' +
+                  x.n +
+                  ' forecasts<br>' +
+                  x.ref.level +
+                  ' → ' +
+                  x.current.level +
+                  '</p>',
+              )
+              .join(''),
+          ) +
+          btn('cohort-file', 'Save observations and scores', 'Download'),
+      )
+      dialog.querySelector('[data-do="cohort-file"]').focus()
+      dialog.querySelector('[data-do="cohort-file"]').onclick = (event) => {
+        event.stopPropagation()
+        download('annual-audit.json', JSON.stringify(result))
+      }
+      break
+    }
     case 'all':
       modal(
         'Explore the examples',
-        '<p class="sub">Open a question and edit the evidence before running it. Weather, air quality and annual series use public data. The archaeology, heat shield, marine biology, telescope and prosthetics studies are simulations. Each source opens for inspection before you start.</p><div>' +
+        '<div class="example-browser stack">' +
+          (demo ? '' : btn('cohort', 'Replay the annual forecast audit', 'History')) +
+          '<p class="sub">Open a question and edit the evidence before running it. Weather, air quality and annual series use public data. The archaeology, heat shield, marine biology, telescope and prosthetics studies are simulations. Each source opens for inspection before you start.</p><div>' +
           [
             ...featuredStudies.map((_, i) => featuredStart + i),
             ...fieldStudies.map((_, i) => studyStart + i),
@@ -2154,7 +2922,7 @@ async function act(id) {
               )
             })
             .join('') +
-          '</div>',
+          '</div></div>',
       )
       break
     case 'study-next':
@@ -2167,7 +2935,7 @@ async function act(id) {
         // A public session can publish only one run. Start with the expanded evidence there.
         const input = studyInputs(study, next || (demo && study.art === 'amphora'))
         dialog.close()
-        archiveReview = suggestedMode = glimmerPreference = null
+        archiveReview = suggestedMode = null
         question = input.question
         sources = input.sources
         parent = next ? r.id : null
@@ -2175,7 +2943,7 @@ async function act(id) {
         review()
         break
       }
-      glimmerPreference = null
+
       suggestedMode = [12, 17].includes(i) ? 'keep' : null
       question = examples[i].question
       sources = structuredClone(examples[i].sources)
@@ -2267,6 +3035,20 @@ async function act(id) {
       readPlan()
       edit(i)
       break
+    case 'sheet': {
+      const sheet = sources[i].sheets[Number(id.split(':')[2])]
+      $('#locator').value =
+        sheet.name +
+        ' · ' +
+        sheet.range +
+        ' · selected sheet ' +
+        (sources[i].sheets.indexOf(sheet) + 1) +
+        ' of ' +
+        sources[i].sheets.length
+      $('#extract').value = sheet.text
+      $('#extract').focus()
+      break
+    }
     case 'save': {
       const s = sources[i]
       s.label = $('#label').value
@@ -2343,12 +3125,14 @@ async function act(id) {
       recorder = new MediaRecorder(stream)
       recorder.ondataavailable = (e) => chunks.push(e.data)
       const button = $('[data-do=record]')
+      button.setAttribute('aria-label', 'Stop recording')
       button.innerHTML = icon('Square') + ' Stop'
       button.classList.add('on')
       const mic = recorder,
         tracks = stream
       mic.onstop = () => {
         tracks.getTracks().forEach((t) => t.stop())
+        button.setAttribute('aria-label', 'Record a voice note')
         button.innerHTML = icon('Mic')
         button.classList.remove('on')
         add([new File(chunks, 'Voice note', { type: mic.mimeType })])
@@ -2400,6 +3184,10 @@ async function act(id) {
       break
     }
     case 'explore': {
+      if (!demo) {
+        info = await api('info')
+        syncWordmark()
+      }
       if (recorder?.state === 'recording') throw Error('Stop the recording to review it first.')
       if (sources.some((s) => s.busy)) throw Error('Wait for source processing.')
       const links = question.match(/https?:\/\/[^\s]+/g) || []
@@ -2423,8 +3211,7 @@ async function act(id) {
         )
       }
       if (!question.trim() && !sources.length) {
-        $('#question').focus()
-        throw Error('Enter a question or choose an example.')
+        return invalid($('#question'), 'Enter a question or choose an example.')
       }
       if (!question.trim()) question = 'What do these sources establish?'
       if (sources.some((s) => !s.text.trim())) return edit(sources.findIndex((s) => !s.text.trim()))
@@ -2436,13 +3223,9 @@ async function act(id) {
       break
     }
     case 'preview':
-      modal(
-        'Publication preview',
-        '<p>The archive will include these inputs, all resulting steps and the runtime revision. Check every field for identifying information.</p>' +
-          json(payload()) +
-          '<label class="row"><input type="checkbox" id="consent">I cleared this material for public reuse and want to publish it.</label>' +
-          primary('run', 'Publish and run'),
-      )
+      if (!$('#directive').value.trim())
+        return invalid($('#directive'), 'Enter a question to start exploring.')
+      preview(payload())
       break
     case 'cancel-review':
       await api('model', {
@@ -2451,10 +3234,21 @@ async function act(id) {
       })
       break
     case 'run': {
+      if (!$('#directive').value.trim())
+        return invalid($('#directive'), 'Enter a question to start exploring.')
       const input = payload()
-      if (demo && !$('#consent')?.checked) throw Error('Public consent required.')
-      const glimmer = !!$('#glimmer')?.checked
-      const ticket = crypto.randomUUID()
+      if (demo) return preview(input)
+
+      const glimmer = readerState().ready && plan.method !== 'figure'
+      const fingerprint = JSON.stringify([
+        input,
+        info.readerMode,
+        $('#color-review')?.checked,
+        archiveReview?.id,
+        parent,
+      ])
+      const ticket = retryRun?.fingerprint === fingerprint ? retryRun.ticket : crypto.randomUUID()
+      retryRun = { fingerprint, ticket }
       const slot = $('#review-assist')
       const reviewing =
         glimmer ||
@@ -2476,7 +3270,7 @@ async function act(id) {
         data = await api('run', {
           ...input,
           consent: demo,
-          glimmer,
+          readerMode: glimmer ? info.readerMode : undefined,
           ticket,
           region:
             input.plan.method === 'figure' && $('#color-review')?.checked
@@ -2488,6 +3282,8 @@ async function act(id) {
         pending.remove()
         slot.hidden = false
       }
+      retryRun = null
+      if (draftText() === input.question) optionalStorage('sessionStorage', 'removeItem', draftKey)
       go(data.id)
       break
     }
@@ -2607,7 +3403,7 @@ async function act(id) {
     case 'two': {
       clearTimeout(poll)
       archiveReview = null
-      glimmerPreference = null
+
       question = r.question
       plan = structuredClone(r.plan)
       delete plan.suggestions
@@ -2652,27 +3448,27 @@ async function act(id) {
       break
     }
     case 'replay':
-      replay = 0
-      renderRun()
-      break
     case 'prev':
-      replay = Math.max(0, replay - 1)
+    case 'next': {
+      if (action === 'replay') replay = 0
+      else if (action === 'prev') replay = Math.max(0, replay - 1)
+      else replay = replay + 1 === r.steps.length ? -1 : replay + 1
       renderRun()
+      if (replay < 0) {
+        enterScreen('Finding', main.querySelector('h1') || main)
+        window.scrollTo(0, 0)
+        $('#run-status').textContent = 'Replay finished.'
+      } else {
+        screenTitle('Replay')
+        main.querySelector(action === 'prev' ? '[data-do=prev]' : '[data-do=next]').focus()
+        $('#run-status').textContent =
+          'Step ' + (replay + 1) + ' of ' + r.steps.length + '. ' + r.steps[replay].observation
+      }
       break
-    case 'next':
-      replay = replay + 1 === r.steps.length ? -1 : replay + 1
-      renderRun()
-      break
+    }
     case 'assembly': {
       const v = await api('assembly', { id: r.id })
-      toast(
-        'Rebuilt ' +
-          v.rows +
-          ' rows from ' +
-          v.inputs +
-          ' source editions.' +
-          (v.live === null ? ' Embedded evidence only.' : ' Archive references verified.'),
-      )
+      toast(assemblyReceipt(v))
       break
     }
     case 'standing':
@@ -2681,12 +3477,7 @@ async function act(id) {
       break
     case 'verify': {
       const v = await api('verify', { id: r.id })
-      toast(
-        'Verified ' +
-          v.verified +
-          ' observations' +
-          (v.cases ? ' and ' + v.cases + ' lists.' : '.'),
-      )
+      toast(verificationReceipt(r, v))
       break
     }
     case 'decision':
@@ -2880,81 +3671,163 @@ async function act(id) {
         review()
       }, '.json')
       break
-    case 'share':
+    case 'share': {
+      const derived = !!(
+        r.imported ||
+        r.parent ||
+        r.series ||
+        r.assembly ||
+        r.lineage ||
+        r.intake ||
+        current.recall
+      )
+      const items = r.sources.map((src, i) => ({
+        label: 'Source ' + (i + 1),
+        kind: 'Text',
+        locator: 'Reviewed extract',
+        text: derived ? '' : src.text,
+      }))
       modal(
         'Prepare public copy',
-        '<p>Edit the question and extracts below. This creates a separate input file for a new public run. Private history and model prompts stay here.</p>' +
-          area(
-            'Outgoing JSON',
-            'outgoing',
-            JSON.stringify(
-              {
-                question: r.question,
-                plan: {
-                  ...r.plan,
-                  study: undefined,
-                  focus: undefined,
-                  planner: undefined,
-                  depth: undefined,
-                  lesson: undefined,
-                  suggestions: undefined,
-                  mode: 'once',
-                },
-                sources: r.sources.map(({ text, kind, locator }, i) => ({
-                  text,
-                  kind,
-                  locator:
-                    r.assembly ||
-                    r.lineage ||
-                    locator.startsWith('Series revision ') ||
-                    locator.startsWith('OE1|')
-                      ? 'Reviewed extract'
-                      : locator,
-                  label: 'Source ' + (i + 1),
-                })),
-              },
-              null,
-              2,
-            ),
-            10,
-          ) +
-          btn('copyfile', 'Download reviewed copy', 'Download'),
+        '<p>This creates a new input file. The public demo will ask for consent separately. Other people may keep copies. Remove private details and retain required attribution.</p>' +
+          (derived
+            ? '<p>This result includes earlier work. Enter only the question and excerpts you have permission to redistribute. Inherited material stays out by default.</p>'
+            : '') +
+          area('Question for the public copy', 'share-question', derived ? '' : r.question, 2) +
+          items
+            .map(
+              (item, j) =>
+                area(
+                  'Source ' + (j + 1) + ' · omit by leaving blank',
+                  'share-body-' + j,
+                  item.text,
+                  4,
+                ) +
+                field('Public credit or reference', 'share-credit-' + j, '') +
+                '<label class="row"><input type="checkbox" id="rights-' +
+                j +
+                '">I can share this excerpt and its attribution.</label>',
+            )
+            .join('') +
+          primary('preview-copy', 'Preview exact file'),
       )
       break
+    }
+    case 'preview-copy': {
+      const ask = $('#share-question').value.trim()
+      const approved = r.sources.flatMap((_, j) => {
+        const text = $('#share-body-' + j).value.trim()
+        if (!text) return []
+        const locator = $('#share-credit-' + j).value.trim()
+        if (!$('#rights-' + j).checked || !locator || locator.length > 300 || text.length > 30000)
+          throw Error(
+            'Check reuse permission and supply a public reference for source ' + (j + 1) + '.',
+          )
+        return [{ text, locator, kind: 'Text', label: 'Source ' + (j + 1) }]
+      })
+      const data = { question: ask, sources: approved }
+      if (!ask || ask.length > 2000 || (r.sources.length && !approved.length))
+        throw Error(
+          'Add the question and at least one cleared excerpt when the original used sources.',
+        )
+      if (
+        /https?:\/\/|OE1\||BEGIN .*PRIVATE KEY|[\w.+-]+@[\w.-]+\.|(?:password|secret|token|api.?key)\s*[:=]|sk-[\w-]{12,}/i.test(
+          JSON.stringify(data),
+        )
+      )
+        throw Error('Use offline references and remove links, private identifiers and secrets.')
+      const bytes = JSON.stringify(data, null, 2)
+      if (new Blob([bytes]).size > 250000) throw Error('Reduce the excerpts before sharing.')
+      modal(
+        'Review exact file',
+        '<p>Only these bytes leave the workspace when you save. No automatic upload.</p><pre id="outgoing">' +
+          esc(bytes) +
+          '</pre><label class="row"><input id="clear-copy" type="checkbox">I reviewed this entire file and cleared it for public reuse.</label>' +
+          primary('copyfile', 'Download reviewed copy'),
+      )
+      break
+    }
     case 'copyfile':
-      download('openexplora-input.json', JSON.stringify(JSON.parse($('#outgoing').value), null, 2))
+      if (!$('#clear-copy')?.checked) throw Error('Confirm public reuse before downloading.')
+      download('openexplora-input.json', $('#outgoing').textContent)
       dialog.close()
       break
     case 'import':
       filePicker(async ([file]) => {
         if (file.size > 5e6) throw Error('Package too large')
         const pkg = JSON.parse(await file.text())
-        go((await api('import', pkg)).id)
-      }, '.json')
+        await openRecord(pkg)
+      }, '.openexplora,.json')
       break
+    case 'reader':
+      if (x === 'setup' && !info.lite.installed)
+        return modal(
+          'Download OpenExplora Lite?',
+          '<p>Fetch 5.15 GB from Hugging Face and verify the checkpoint locally. This does not change the primary reader. Choose Use Lite after verification.</p>' +
+            primary('reader:install', 'Download and verify'),
+        )
+      await api('reader', { action: x === 'setup' ? 'install' : x })
+      await settings()
+      if ($('.reader-bar')) $('.reader-bar').outerHTML = readerBar()
+      break
+    case 'repair':
     case 'install':
+      if (action === 'repair' || !info.model.installed)
+        return modal(
+          'Set up Glimmer?',
+          '<p>Download the Meta checkpoint (17.95 GB), uv, managed Python and the pinned runtime from Hugging Face, GitHub and PyPI. Setup verifies the files and runs a local smoke test. Your archive stays here. You can use core tools while setup runs.</p>' +
+            modelCredit(info.model.spec) +
+            primary('confirm-setup:' + action, 'Download and verify'),
+        )
+      await api('model', { action: 'install' })
+      await settings()
+      break
+    case 'confirm-setup':
+      await api('model', { action: x })
+      await settings()
+      break
     case 'uninstall':
-      await api('model', { action: action === 'install' ? 'install' : 'remove' })
+      await api('model', { action: 'remove' })
       await settings()
       break
   }
 }
+// A long collapsed extract becomes scrollable only when its details open.
+document.addEventListener(
+  'toggle',
+  (event) => {
+    const details = event.target
+    if (!details.matches('details[open]')) return
+    for (const block of details.querySelectorAll('pre')) {
+      if (block.scrollHeight <= block.clientHeight && block.scrollWidth <= block.clientWidth)
+        continue
+      block.tabIndex = 0
+      block.setAttribute('role', 'region')
+      block.setAttribute('aria-label', details.querySelector('summary').textContent)
+    }
+  },
+  true,
+)
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('[data-evidence]')
   if (link) {
     e.preventDefault()
+    link.focus({ preventScroll: true })
     inspect(link.dataset.evidence)
     return
   }
   const button = e.target.closest('[data-do]')
-  if (!button) return
-  button.disabled = true
+  if (!button || button.getAttribute('aria-disabled') === 'true') return
+  // Native disabling drops the active element before showModal can save it.
+  if (!dialog.open && !button.matches(':focus') && !button.matches('.skip'))
+    button.focus({ preventScroll: true })
+  button.setAttribute('aria-disabled', 'true')
   try {
     await act(button.dataset.do)
   } catch (e) {
     toast(e.message)
   } finally {
-    button.disabled = false
+    button.removeAttribute('aria-disabled')
   }
 })
 for (const event of ['focusin', 'mouseover'])
@@ -2987,11 +3860,4 @@ $('.logo').onclick = (e) => {
 }
 window.onhashchange = route
 route()
-if (!demo && info.firstRun) {
-  modal(
-    'What would you like to solve?',
-    '<p>Describe what happens today and what you want to improve. You can also start with a question. OpenExplora works locally and shows how to check its conclusions.</p><p>Models are optional. Review evidence and constraints before starting.</p>' +
-      primary('close', 'Start exploring'),
-  )
-  api('onboard', {}).catch((e) => toast(e.message))
-}
+if (!demo && info.firstRun) api('onboard', {}).catch((e) => toast(e.message))

@@ -1,0 +1,38 @@
+# Only the existing TLS proxy joins this internal network. No public worker ports.
+services:
+  explorer:
+    image: ${OE_RELEASE_IMAGE:?Supply the locally verified OpenExplora image tag}
+    pull_policy: never
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      OE_ORIGIN: https://openexplora.com
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4332/healthz').then(async r=>{if(!r.ok||(await r.json()).status!=='ready')process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 3s
+      timeout: 5s
+      retries: 3
+    read_only: true
+    volumes: ["public-only:/var/lib/openexplora"]
+    tmpfs: ["/tmp:size=32m"]
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1.0
+    pids_limit: 64
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "3"
+    networks:
+      private:
+        aliases: [openexplora-public]
+networks:
+  private:
+    internal: true
+volumes:
+  public-only:

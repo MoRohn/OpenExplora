@@ -18,7 +18,23 @@
       <a href="../"
         ><img src="../brand/wordmark.svg" alt="OpenExplora home" width="180" height="38"
       /></a>
-      <button hidden type="button">
+      <a class="back-home" href="../#home">
+        <svg
+          aria-hidden="true"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M20 12H4m7-7-7 7 7 7" />
+        </svg>
+        Back to Studio
+      </a>
+      <button hidden type="button" aria-label="Print or save PDF" title="Print or save PDF">
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
@@ -31,7 +47,7 @@
         >
           <path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2" />
         </svg>
-        Print or save PDF
+        <span>Print or save PDF</span>
       </button>
     </header>
     <main>
@@ -52,8 +68,8 @@
       <div class="preamble">
         <p>Discovery belongs to everyone.</p>
         <p>
-          We’re building OpenExplora, an open-source, autonomous discovery engine that turns human
-          curiosity into continuous, reproducible research.
+          We’re building an open-source, autonomous discovery engine that turns human curiosity into
+          continuous, reproducible research across science, technology and engineering.
         </p>
       </div>
 
@@ -125,7 +141,9 @@
       </div>
     </main>
     <footer>
-      <a href="../"><img src="../brand/orbit.svg" width="32" height="32" alt="" />OpenExplora</a>
+      <a href="../#home"
+        ><img src="../brand/orbit.svg" width="32" height="32" alt="" />Back to Studio</a
+      >
       <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
     </footer>
   </body>

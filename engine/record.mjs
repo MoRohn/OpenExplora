@@ -1,5 +1,7 @@
+import { splitTables } from './classifier.mjs'
 import { compileStudy } from './study.mjs'
 import { checkedReading, supportsReading } from './observation-claim.mjs'
+import { validateHours, correction, hours } from './coverage.mjs'
 import { registerData } from './register.mjs'
 import { parseInquiry } from './inquiry.mjs'
 import { parseSeries, replaces } from './outlook.mjs'
@@ -11,7 +13,7 @@ import { challenge } from './challenges.mjs'
 import { compose } from '../web/story.js'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
-import { methods, prepared, problemFor } from '../web/plans.js'
+import { methods, prepared, problemFor, seoulEvidence } from '../web/plans.js'
 import { observe } from './observe.mjs'
 export const hash = (data) => createHash('sha256').update(data).digest('hex')
 export function requireThat(ok, msg = 'Invalid record') {
@@ -75,6 +77,10 @@ export function directive(d) {
       'Select original evidence. Derived material cannot support a new study.',
     )
     plan.study = p.study
+    if (p.links === 'direct') {
+      requireThat(method === 'research' && !p.lesson, 'Conflicting reference policies.')
+      plan.links = 'direct'
+    }
     if (p.focus) {
       requireThat(str(p.focus, 600), 'Keep the brief under 600 characters.')
       plan.focus = p.focus
@@ -88,6 +94,37 @@ export function directive(d) {
       'Choose a valid exploration direction.',
     )
     plan.depth = p.depth
+  }
+  // Opt in explicitly so records created before these checks still replay.
+  if (p.recheck !== undefined) {
+    requireThat(
+      p.recheck === 'omission/1' &&
+        plan.depth === 'deep' &&
+        ['procedure', 'matched'].includes(method),
+      'Invalid sensitivity plan.',
+    )
+    plan.recheck = p.recheck
+  }
+  if (method === 'classifier') {
+    requireThat(p.brief && p.max >= 2, 'Review both prediction checks.')
+    splitTables(snapshots)
+  }
+  if (method === 'coverage') {
+    requireThat(p.brief === true && p.max >= 4, 'Review all four checks.')
+    plan.window = p.window ?? 'all'
+    validateHours(snapshots, plan.window)
+    if (p.city !== undefined) {
+      requireThat(
+        equal(p.city, seoulEvidence) &&
+          snapshots.every(
+            (source, i) =>
+              hours(source).study ||
+              (i === 0 && source.kind === 'Correction' && hours(source).unit === 'Rentals'),
+          ),
+        'Use the reviewed city reports and Seoul rental logs.',
+      )
+      plan.city = seoulEvidence
+    }
   }
   if (method === 'register') {
     requireThat(p.brief, 'Review the register first.')
@@ -184,6 +221,22 @@ export function directive(d) {
     }
   }
   const rules = {
+    classifier: [
+      'First two features may suffice.',
+      'Other features may change the predicted class.',
+      'Save both predictions for each ID and compare with held-out labels separately.',
+    ],
+    coverage: plan.city
+      ? [
+          'A larger network may serve different routines during the week and on weekends.',
+          'A larger weekday total could simply reflect the number of weekdays.',
+          'Compare shares within each day type, then omit each complete date in turn.',
+        ]
+      : [
+          'All recorded events reflect the direction of change.',
+          'Unequal operating time changes the direction.',
+          'Match weekday and hour, then omit each weekday in turn.',
+        ],
     register: [
       'Compare the means of two recorded periods',
       'Examine whether provisional observations belong in the denominator',
@@ -264,6 +317,23 @@ export function directive(d) {
     evaluator: method + '/1',
   }
 }
+export function accepted(r) {
+  const background = !r.imported && r.visibility === 'local' && r.plan.mode !== 'once'
+  return {
+    version: 'scope/1',
+    question: hash(r.question),
+    visibility: r.visibility,
+    reader: r.imported ? 'none' : r.model?.policy || 'none',
+    operation: r.imported ? 'read-only replay' : r.evaluator,
+    plan: hash(JSON.stringify(r.plan)),
+    inputs: r.sources.map((s) => s.sha256),
+    network: false,
+    seconds: r.imported ? 0 : r.plan.seconds,
+    mode: r.imported ? 'none' : r.plan.mode,
+    results: r.imported ? 0 : background ? 8 : 1,
+    stop: 'completion, failure, cancellation or budget',
+  }
+}
 export const pack = (record) => {
   const story = compose(record)
   return {
@@ -298,6 +368,14 @@ export function verify(pkg) {
     'Package checksum mismatch',
   )
   const d = directive(r)
+  if (r.accepted || r.plan.method === 'coverage')
+    requireThat(
+      equal(r.accepted, accepted(r)) &&
+        ['local', 'public'].includes(r.visibility) &&
+        (r.visibility !== 'public' ||
+          (!r.imported && r.plan.mode === 'once' && r.plan.seconds <= 60 && r.plan.max <= 6)),
+      'Accepted scope differs',
+    )
   if (r.model?.reading) {
     const x = r.model.reading
     const answer = x.unknown
@@ -331,7 +409,25 @@ export function verify(pkg) {
   let assembly
   if (r.assembly) assembly = verifyAssembly(r)
   if (r.lineage?.version === 'connection/1') assembly = verifyConnection(r)
-  else if (r.lineage?.version === 'series/1') {
+  else if (r.lineage?.version === 'hours/1') {
+    const [x] = r.lineage.inputs
+    requireThat(
+      r.series &&
+        !r.assembly &&
+        r.visibility === 'local' &&
+        r.plan.method === 'coverage' &&
+        r.lineage.inputs.length === 1 &&
+        x.access === 'local' &&
+        x.position === 0 &&
+        /^[a-f0-9]{64}$/.test(x.record) &&
+        /^[a-f0-9-]{36}$/.test(x.run) &&
+        x.run !== r.series.previous &&
+        equal(x.source, r.sources[0]) &&
+        correction(r.lineage.previous, x.source),
+      'Invalid hourly correction',
+    )
+    assembly = { verified: true, inputs: 1, version: r.lineage.version }
+  } else if (r.lineage?.version === 'series/1') {
     const [x] = r.lineage.inputs
     requireThat(
       r.series &&

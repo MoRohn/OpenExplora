@@ -7,7 +7,7 @@ import { score } from './retrieval.mjs'
 const fmt = (n) => String(+n.toFixed(3))
 const sign = (n) => (n > 0 ? '+' + fmt(n) : fmt(n))
 export function challenge(r, s) {
-  if (!s) return null
+  if (!s || s.type === 'classifier') return null
   const rows = []
   let costs
   let question = '',
@@ -17,7 +17,17 @@ export function challenge(r, s) {
   function add(label, value, detail, changed, ref) {
     rows.push({ label, value, detail, changed, ref })
   }
-  if (s.type === 'inquiry') {
+  if (s.type === 'coverage') {
+    const a = s.decision.artifact
+    if (!a.valid) return null
+    question = 'Does one weekday decide it?'
+    method =
+      'For each date, omit it and the same weekday a week later. Subtract week one from week two using only paired hours.'
+    reference = 'hours-0'
+    for (const x of a.checks)
+      add('Omit ' + x.date, x.totals[1] - x.totals[0], x.totals.join(' → '), !x.agrees, 'hours-0')
+    summary = s.turn
+  } else if (s.type === 'inquiry') {
     const a = s.decision.artifact
     if (!a.closed) return null
     question = 'Could another order have found more sooner?'
@@ -294,6 +304,72 @@ export function challenge(r, s) {
       ' of ' +
       rows.length +
       ' cutoffs give that same count.'
+  } else if (
+    s.type === 'procedure' &&
+    r.plan.recheck === 'omission/1' &&
+    s.decision.artifact.type === 'paired comparison'
+  ) {
+    const p = r.problem.proposal
+    const pairs = r.sources[p.source].text
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => {
+        const cells = line.split(',').map((x) => x.trim())
+        return { key: cells[p.id], delta: Number(cells[p.right]) - Number(cells[p.left]) }
+      })
+    if (pairs.length < 4) return null
+    const total = pairs.reduce((a, x) => a + x.delta, 0)
+    // Keep output bounded. Extremes and reversal counts cover every double omission.
+    let min,
+      max,
+      flips = 0,
+      count = 0
+    for (let i = 0; i < pairs.length; i++)
+      for (let j = i + 1; j < pairs.length; j++) {
+        const value = (total - pairs[i].delta - pairs[j].delta) / (pairs.length - 2)
+        count++
+        if (Math.sign(value) !== Math.sign(total)) flips++
+        if (!min || value < min.value) min = { value, i, j }
+        if (!max || value > max.value) max = { value, i, j }
+      }
+    reference = 'input-' + p.source
+    question = 'What if two pairs were missing?'
+    method =
+      'Leave out every combination of two pairs and recompute the mean change in ' +
+      p.unit +
+      '. These are sensitivity checks on the same observations.'
+    summary =
+      flips +
+      ' of ' +
+      count +
+      ' double omissions changed the sign or moved the mean to or from zero.'
+    add(
+      'All pairs',
+      total / pairs.length,
+      'Original mean change in ' + p.unit + '.',
+      false,
+      reference,
+    )
+    for (const [label, x] of [
+      ['Lowest mean', min],
+      ['Highest mean', max],
+    ])
+      add(
+        label,
+        x.value,
+        'Omit ' +
+          pairs[x.i].key +
+          ' and ' +
+          pairs[x.j].key +
+          ' together. Average the remaining ' +
+          (pairs.length - 2) +
+          ' pairs in ' +
+          p.unit +
+          '.',
+        Math.sign(x.value) !== Math.sign(total),
+        reference,
+      )
   } else if (s.type === 'matched') {
     question = 'Which comparison changes the direction?'
     reference = 'match-0'
@@ -331,6 +407,29 @@ export function challenge(r, s) {
       ' to ' +
       sign(average) +
       '.'
+    if (r.plan.recheck === 'omission/1' && groups.length >= 2) {
+      let changed = 0
+      const total = groups.reduce((acc, x) => acc + x.delta, 0)
+      for (const [i, g] of groups.entries()) {
+        const value = (total - g.delta) / (groups.length - 1)
+        const flip = Math.sign(value) !== Math.sign(average)
+        if (flip) changed++
+        add(
+          'Omit ' + g.name,
+          value,
+          'Recalculate the equal-weight gap without ' + g.name + ' in ' + s.unit + '.',
+          flip,
+          'match-' + (i + 1),
+        )
+      }
+      method += ' Then omit one condition at a time and compare with the equal-weight gap.'
+      summary +=
+        ' ' +
+        changed +
+        ' of ' +
+        groups.length +
+        ' condition omissions changed its sign or moved it to or from zero.'
+    }
   } else if (s.type === 'retrieval') {
     reference = 'score-1'
     question = 'How short can the context get?'

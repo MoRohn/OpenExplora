@@ -46,6 +46,8 @@ export function resident(home, revision, idle = 90000, pressure = underPressure)
       env: {
         HOME: process.env.HOME,
         PATH: '/usr/bin:/bin',
+        PYTHONNOUSERSITE: '1',
+        PYTHONDONTWRITEBYTECODE: '1',
         HF_HUB_OFFLINE: '1',
         HF_HUB_DISABLE_TELEMETRY: '1',
       },

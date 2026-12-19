@@ -7,16 +7,18 @@ import { contextFor, validateReading, coverageReview } from './context.mjs'
 import { discover, calculate } from './research.mjs'
 import fs from 'node:fs'
 import { join, resolve } from 'node:path'
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
-const exec = promisify(execFile)
+import { bootstrap, profile } from './mac-setup.mjs'
+import { totalmem } from 'node:os'
 export const spec = JSON.parse(fs.readFileSync(new URL('../learning/bases.json', import.meta.url)))
 export function museHome(dir) {
+  if (process.env.OE_BUNDLE === '1' && fs.existsSync('builtin/muse')) return resolve('builtin/muse')
   return resolve(process.env.OE_MUSE_HOME || join(dir, '../muse'))
 }
 export function assistant(dir, home = museHome(dir)) {
   const root = join(home, spec.revision)
-  const pool = resident(home, spec.revision)
+  const pool = resident(home, spec.revision, totalmem() >= 48 * 2 ** 30 ? 90000 : 15000)
+  const setup = bootstrap(home)
+  const builtin = home === resolve('builtin/muse')
   let busy = false,
     error = '',
     verified = false
@@ -24,6 +26,7 @@ export function assistant(dir, home = museHome(dir)) {
     const installed = Object.keys(spec.files).every((f) => fs.existsSync(join(root, f)))
     return {
       spec,
+      builtin,
       busy,
       error,
       installed: installed && pool.available,
@@ -55,6 +58,10 @@ export function assistant(dir, home = museHome(dir)) {
     error = ''
     try {
       if (action === 'remove' || action === 'install') {
+        if (builtin && (action === 'remove' || input?.repair || !status().installed))
+          throw Error(
+            'Reinstall this edition to repair the built-in model. The local archive stays separate.',
+          )
         await pool.stop()
         verified = false
         if (action === 'remove') {
@@ -63,11 +70,15 @@ export function assistant(dir, home = museHome(dir)) {
             for (const suffix of ['', '.part']) fs.rmSync(join(root, f + suffix), { force: true })
           return { ok: true }
         }
-        if (!status().installed)
-          await exec('/usr/bin/python3', ['learning/install.py', home], {
-            timeout: 7200000,
-            env: { HOME: process.env.HOME, PATH: '/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin' },
-          })
+        const machine = profile(dir, status().bytes)
+        if (
+          !machine.capable ||
+          machine.thermal ||
+          machine.pressure < 15 ||
+          (!status().installed && machine.reason)
+        )
+          throw Error(machine.reason)
+        if (!status().installed || input?.repair) await setup.install()
         if (
           (
             await generate(
@@ -434,7 +445,10 @@ export function assistant(dir, home = museHome(dir)) {
   }
   return {
     status,
-    close: pool.stop,
+    close: () => {
+      setup.stop()
+      return pool.stop()
+    },
     run: review,
   }
 }

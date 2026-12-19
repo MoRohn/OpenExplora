@@ -14,14 +14,21 @@ fetch() {
  echo "$3  $1" | shasum -a 256 -c -
 }
 fetch .work/node.tgz https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14
+fetch .work/llama.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13468/llama-b13468-bin-macos-arm64.tar.gz 933d0ac3a2725b55c5a672f616f2169a35ef071d559323f1de818e7eaeb99b3e
 mkdir -p "$tmp/Contents/MacOS" "$tmp/Contents/Resources/.work"
 dest="$tmp/Contents/Resources"
 tar xzf .work/node.tgz -C "$tmp" --strip-components=1 node-v24.24.0-darwin-arm64/{bin/node,LICENSE}
 mv "$tmp/bin/node" "$dest/node"
 mv "$tmp/LICENSE" "$dest/node-LICENSE"
 rmdir "$tmp/bin"
+mkdir "$dest/llama"
+tar xzf .work/llama.tgz -C "$dest/llama" --strip-components=1 'llama-b13468/llama-server' 'llama-b13468/LICENSE' 'llama-b13468/*.dylib'
+find "$dest/llama" -type f -name '*-impl.dylib' ! -name libllama-server-impl.dylib -delete
 cp .work/oe-kernel "$dest/.work/"
+/usr/bin/strip -S "$dest/.work/oe-kernel"
 cp -R web engine learning server.mjs LICENSE NOTICE "$dest/"
+mkdir -p "$dest/evals/annual"
+cp evals/annual/{external.json,external.json.gz,protocol.json} "$dest/evals/annual/"
 rm -rf "$dest/learning/__pycache__"
 # Fail before replacing an app if an optional download or private archive leaked in.
 for item in LICENSE NOTICE node-LICENSE learning/bases.json learning/requirements.lock web/vendor/{dm-sans,fflate,lucide,manrope,pdfjs-dist,space-grotesk}-LICENSE.txt; do
@@ -46,7 +53,13 @@ if [ -d "$app" ]; then
  mv "$app" "$tmp.previous"
 fi
 mv "$tmp" "$app"
+for exe in "$app/Contents/Resources/"{node,vision,.work/oe-kernel,llama/llama-server} "$app/Contents/Resources/llama/"*.dylib;do
+ test ! -L "$exe" || continue
+ codesign --force --sign - "$exe"
+ codesign --verify --strict "$exe"
+done
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
+"$app/Contents/Resources/node" --version
 if [ -d "$tmp.previous" ];then rm -rf "$tmp.previous";fi
 ditto -c -k --norsrc --noextattr --noacl --keepParent "$app" dist/OpenExplora-arm64.zip

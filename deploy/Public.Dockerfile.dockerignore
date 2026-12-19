@@ -1,0 +1,17 @@
+**
+!server.mjs
+!package.json
+!web/
+!web/**
+!engine/
+!engine/**
+!learning/
+!learning/bases.json
+!LICENSE
+!NOTICE
+
+!tools/
+!tools/public-status.mjs
+!tools/public-rights.mjs
+!deploy/
+!deploy/public-rights.json

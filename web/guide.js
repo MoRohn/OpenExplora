@@ -3,7 +3,7 @@ import { infer, problemFor } from './plans.js'
 
 export const directions = [
   ['focused', 'Quick check', 'Test the main idea and verify the answer.'],
-  ['deep', 'Deep dive', 'Explore alternatives and look for exceptions.'],
+  ['deep', 'Deep dive', 'Allow more time and test sensitivity where supported.'],
   ['ongoing', 'Keep exploring', 'Revisit the answer as you add local evidence.'],
 ]
 export const tierFor = (p, demo = false) =>
@@ -18,6 +18,8 @@ export function withDirection(p, level, demo = false) {
     directions.some(([id]) => id === level) && (!demo || level !== 'ongoing') ? level : 'deep'
   return {
     ...p,
+    recheck:
+      depth === 'deep' && ['matched', 'procedure'].includes(p.method) ? 'omission/1' : undefined,
     depth,
     mode: depth === 'ongoing' ? (p.mode === 'idle' ? 'idle' : 'keep') : 'once',
     seconds: depth === 'focused' ? 30 : demo ? 60 : 90,
@@ -169,12 +171,15 @@ export function guidance(q, p, sources) {
   if (method === 'evidence' && sources.some((s) => s.text.includes(',') && s.text.includes('\n')))
     return 'I’ll review the sources for evidence. I couldn’t identify a supported numerical comparison.'
   return {
+    classifier:
+      'I’ll compare the first two features with all features using one nearest neighbor. Keep test labels separate to score the predictions.',
     retrieval: 'I’ll shorten the sample passages and check for missing citations or exceptions.',
     research:
       'I’ll trace the claim back to the original readings and check whether any corrections change the result.',
     transit: 'I’ll predict the next dip and check whether a nearby star dims at the same time.',
     matched:
       'I’ll compare the groups under similar conditions to see if the overall pattern holds.',
+    coverage: 'Compare weekly totals with the same hours of operation.',
     register:
       'I’ll compare both treatments of provisional readings and check which edition governs the date.',
     inquiry:

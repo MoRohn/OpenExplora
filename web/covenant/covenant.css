@@ -53,6 +53,11 @@ button {
 button:hover {
   background: #e6efea;
 }
+.back-home {
+  margin-left: auto;
+  margin-right: 24px;
+  min-height: 40px;
+}
 a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -234,6 +239,15 @@ footer span {
     text-align: center;
   }
 }
+@media screen and (max-width: 520px) {
+  .back-home {
+    margin-right: 12px;
+    gap: 5px;
+  }
+  header button span {
+    display: none;
+  }
+}
 @page {
   margin: 12mm;
 }
@@ -246,6 +260,7 @@ footer span {
     width: 100%;
     padding: 0 0 7mm;
   }
+  header .back-home,
   header button:not([hidden]),
   footer {
     display: none;

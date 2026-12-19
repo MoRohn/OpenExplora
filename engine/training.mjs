@@ -62,6 +62,8 @@ export function trainer(db, dir, reader) {
         env: {
           HOME: process.env.HOME,
           PATH: '/opt/homebrew/bin:/usr/bin:/bin',
+          PYTHONNOUSERSITE: '1',
+          PYTHONDONTWRITEBYTECODE: '1',
           HF_HUB_OFFLINE: '1',
           OMP_NUM_THREADS: '2',
         },
@@ -144,7 +146,7 @@ export function trainer(db, dir, reader) {
       }
     }
   }
-  integrity()
+  if (reader.status().installed) integrity()
   async function command(action, id) {
     if (['exclude', 'rollback', 'pause'].includes(action)) {
       stop()
@@ -180,6 +182,7 @@ export function trainer(db, dir, reader) {
     integrity()
     const kind = ledger.status().policy
     if (kind === 'baseline' || !ready()) return
+    const settleActivity = db.beginActivity('plot')
     const start = performance.now()
     state = 'Checking a plot'
     try {
@@ -200,7 +203,7 @@ export function trainer(db, dir, reader) {
         ms: Math.ceil(performance.now() - start),
       }
     } finally {
-      db.charge(Math.ceil(performance.now() - start))
+      settleActivity()
       state = 'Idle'
     }
   }
@@ -221,11 +224,12 @@ export function trainer(db, dir, reader) {
     const disk = statfsSync(dir)
     if (disk.bavail * disk.bsize < 5e9) return
     if (readyForTrial && !ledger.pending()) {
+      const settleActivity = db.beginActivity('optimize')
       const start = performance.now()
       try {
         ledger.optimize()
       } finally {
-        db.charge(Math.ceil(performance.now() - start))
+        settleActivity()
       }
       return
     }
@@ -233,6 +237,7 @@ export function trainer(db, dir, reader) {
       const start = performance.now()
       const task = db.retrieval.pending()
       if (!task) return
+      const settleActivity = db.beginActivity('prefix')
       building = true
       state = 'Distilling a private source index'
       job = call(
@@ -254,7 +259,7 @@ export function trainer(db, dir, reader) {
           building = false
           state = 'Idle'
           job = null
-          db.charge(Math.ceil(performance.now() - start))
+          settleActivity()
         })
       return
     }
@@ -263,6 +268,7 @@ export function trainer(db, dir, reader) {
     active = w.id
     state = 'Checking inputs and training privately'
     const out = local(w.id)
+    const settleActivity = db.beginActivity('train', w.id)
     const start = performance.now()
     rmSync(join(out, 'pause'), { force: true })
     job = (async () => {
@@ -374,7 +380,7 @@ export function trainer(db, dir, reader) {
       .finally(() => {
         if (ledger.pending()?.id !== w.id && ledger.status().last?.state === 'revoked')
           rmSync(out, { force: true, recursive: true })
-        db.charge(Math.ceil(performance.now() - start))
+        settleActivity()
         active = null
         job = null
         state = 'Idle'

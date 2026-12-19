@@ -6,7 +6,17 @@
 <key>CFBundleExecutable</key><string>OpenExplora</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleDocumentTypes</key><array><dict>
+<key>CFBundleTypeName</key><string>OpenExplora Exploration</string>
+<key>CFBundleTypeRole</key><string>Viewer</string>
+<key>LSItemContentTypes</key><array><string>com.openexplora.record</string></array>
+</dict></array>
+<key>UTExportedTypeDeclarations</key><array><dict>
+<key>UTTypeIdentifier</key><string>com.openexplora.record</string>
+<key>UTTypeConformsTo</key><array><string>public.json</string></array>
+<key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>openexplora</string></array></dict>
+</dict></array>
 <key>CFBundleIconFile</key><string>Orbit.icns</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

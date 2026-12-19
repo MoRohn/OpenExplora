@@ -491,12 +491,15 @@ export function research(run, event) {
           'If coverage changed, a versioned flag will change the denominator.',
           'If performance changed, the difference should persist in complete readings under matched conditions.',
         ],
-        policy: plan.lesson || plan.study ? 'coverage-links/1' : 'direct-links/1',
+        policy:
+          plan.lesson || (plan.study && plan.links !== 'direct')
+            ? 'coverage-links/1'
+            : 'direct-links/1',
       },
     )
   if (i === 1) {
     const trace = discover(question, sources, {
-      learn: plan.lesson || !!plan.study,
+      learn: plan.lesson || (!!plan.study && plan.links !== 'direct'),
       integrated: !!plan.study,
       strategy: plan.planner,
       seconds: plan.seconds,

@@ -14,7 +14,7 @@ if not Path(uv).exists():
     raise SystemExit("Install uv to manage Python 3.12.")
 if tuple(map(int, platform.mac_ver()[0].split(".")[:2])) < (26, 2):
     raise SystemExit("Requires macOS 26.2+")
-if int(subprocess.check_output(["sysctl", "-n", "hw.memsize"])) < 24 * 1024**3:
+if int(subprocess.check_output(["/usr/sbin/sysctl", "-n", "hw.memsize"])) < 24 * 1024**3:
     raise SystemExit("Use at least 24 GiB of unified memory.")
 if not (home / "env/bin/python").exists():
     subprocess.run(

@@ -8,11 +8,14 @@
     <link rel="stylesheet" href="/style.css" />
     <link rel="stylesheet" href="/story.css" />
     <link rel="stylesheet" href="/studies.css" />
+    <link rel="stylesheet" href="/product.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
+    <button class="skip" data-do="skip-main">Skip to main content</button>
+    <div class="review-sr" id="run-status" role="status" aria-atomic="true"></div>
     <header></header>
-    <main></main>
+    <main tabindex="-1"></main>
     <dialog></dialog>
     <div id="toast" role="status"></div>
   </body>

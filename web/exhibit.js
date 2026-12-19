@@ -14,11 +14,15 @@ export function evidence(e, s) {
     e.id +
     '"><span class="tag">' +
     esc(e.kind) +
-    '</span><h3>' +
+    '</span><h3 id="heading-' +
+    e.id +
+    '">' +
     esc(e.name) +
     '</h3><p>' +
     esc(e.location) +
-    '</p><pre><mark>' +
+    '</p><pre tabindex="0" role="region" aria-labelledby="heading-' +
+    e.id +
+    '"><mark>' +
     esc(e.body) +
     '</mark></pre><p>' +
     esc(e.scope) +
@@ -612,6 +616,109 @@ function discoveryView(s) {
     '</p></details>'
   return { visual, more }
 }
+function rideClock(profile) {
+  if (!profile.pattern) return '<p>Daily comparison unavailable.</p>'
+  const [weekday, weekend] = profile.groups
+  const shares = ({ counts, total }) => counts.map((n) => (100 * n) / total)
+  const lines = [shares(weekday), shares(weekend)]
+  const max = Math.ceil(Math.max(...lines.flat()) / 4) * 4
+  const x = (h) => 52 + 18 * h,
+    y = (v) => 205 - (174 * v) / max
+  const colors = ['#08665f', '#ab431b']
+  return (
+    '<div class="ride-clock"><b>Weekdays</b><b>Weekends</b></div>' +
+    '<svg viewBox="0 0 490 251" role="img" aria-label="Hourly share of rentals on weekdays and weekends. The table below gives the exact counts.">' +
+    [0, max / 2, max]
+      .map(
+        (v) =>
+          '<path stroke="#d2ddd8" d="M52 ' +
+          y(v) +
+          'H466"/><text x="44" y="' +
+          (y(v) + 6) +
+          '" text-anchor="end">' +
+          v +
+          '%</text>',
+      )
+      .join('') +
+    [0, 6, 12, 18, 23]
+      .map((h) => '<text x="' + x(h) + '" y="233" text-anchor="middle">' + h + 'h</text>')
+      .join('') +
+    lines
+      .map(
+        (line, i) =>
+          '<polyline fill="none" stroke="' +
+          colors[i] +
+          '" stroke-width="4" stroke-linejoin="round" ' +
+          (i ? 'stroke-dasharray="8 4" ' : '') +
+          'points="' +
+          line.map((v, h) => x(h) + ',' + y(v)).join(' ') +
+          '"/>',
+      )
+      .join('') +
+    '</svg>'
+  )
+}
+function cityEvidence(s) {
+  const { profile, repeats } = s.decision.artifact.city
+  const [wd, we] = profile.groups
+  return (
+    '<h2>How Seoul adapted to more riders</h2><p>' +
+    esc(s.growth) +
+    ' ' +
+    proof('city-reports', 'Check the figures') +
+    '</p>' +
+    '<p>Growth brought a new problem. Around Gwanghwamun Station, rentals and returns concentrate at a few stops. Seoul reports adjusting station placement to help people find bikes. The city also introduced a three-hour pass for longer rides along the Han River and through parks.</p>' +
+    '<p>Seoul Metropolitan Government · <a target="_blank" rel="noreferrer" href="https://english.seoul.go.kr/using-public-bike-becomes-much-easier/">Early service figures</a> · <a target="_blank" rel="noreferrer" href="https://english.seoul.go.kr/ttareungi-hits-250-million-riders-in-ten-years-as-new-3-hour-pass-launches/">Ten years of Ttareungi</a></p>' +
+    '<h2>Do extra weekdays explain the gap?</h2><p>We counted ' +
+    wd.total.toLocaleString('en-US') +
+    ' weekday rentals and ' +
+    we.total.toLocaleString('en-US') +
+    ' weekend rentals. Each line divides hourly counts by its own total. Holidays stay on their calendar days. ' +
+    esc(s.turn) +
+    '</p>' +
+    (profile.excluded.length
+      ? '<p>Dates without 24 confirmed operating hours were left out of the daily chart. ' +
+        esc(profile.excluded.join(', ')) +
+        '</p>'
+      : '') +
+    (repeats === null
+      ? ''
+      : '<p><b>' +
+        (repeats
+          ? 'Both timing differences repeated.'
+          : 'The earlier timing pattern failed to repeat.') +
+        '</b> This compares the directions of the two differences with the earlier log.</p>') +
+    '<details class="advanced"><summary>See hourly counts and daily checks</summary><table class="contrast"><caption>Rentals by hour on fully open days</caption><thead><tr><th>Hour</th><th>Weekday</th><th>Weekend</th></tr></thead><tbody>' +
+    wd.counts
+      .map(
+        (n, h) =>
+          '<tr><th scope="row">' +
+          h +
+          ':00</th><td>' +
+          n +
+          '</td><td>' +
+          we.counts[h] +
+          '</td></tr>',
+      )
+      .join('') +
+    '</tbody></table>' +
+    '<p>Omitted date · both differences kept their direction</p>' +
+    profile.checks
+      .map(
+        (x) =>
+          '<div>' +
+          esc(x.date) +
+          ' · ' +
+          (x.pattern ? (x.agrees ? 'Yes' : 'No') : 'Unresolved') +
+          '</div>',
+      )
+      .join('') +
+    '</details>' +
+    '<h2>Did use change from one week to the next?</h2><p>' +
+    esc(s.weekly) +
+    '</p>'
+  )
+}
 export function story(s, c = null, canFork = false) {
   const pack = s.type === 'packing',
     solar = s.type === 'solar',
@@ -663,6 +770,114 @@ export function story(s, c = null, canFork = false) {
   } else if (s.type === 'research') {
     visual = s.analysis.current ? revision(s) : ''
     more = lineage(s)
+  } else if (s.type === 'classifier') {
+    const label = (x) =>
+      esc(x.label) + ' · row ' + x.row + (x.ties > 1 ? ' (' + x.ties + ' tied)' : '')
+    visual =
+      '<div class="hour-scroll" tabindex="0" role="region" aria-label="Test predictions"><table class="contrast"><caption>Predicted classes and nearest training rows</caption><thead><tr><th>ID</th><th>First two</th><th>All</th></tr></thead><tbody>' +
+      s.decision.artifact.predictions
+        .map(
+          (x) =>
+            '<tr><th scope="row">' +
+            esc(x.sample) +
+            '</th><td>' +
+            label(x.first) +
+            '</td><td>' +
+            label(x.all) +
+            '</td></tr>',
+        )
+        .join('') +
+      '</tbody></table></div>'
+    more =
+      '<p>' +
+      proof('train', 'Inspect training rows') +
+      ' · ' +
+      proof('test', 'Inspect test samples') +
+      '</p>'
+  } else if (s.type === 'coverage') {
+    const a = s.decision.artifact
+    const top = Math.max(1, ...a.raw, ...a.paired)
+    const chart = (label, values, change) =>
+      '<div class="hour-chart"><h3>' +
+      label +
+      ' <span>' +
+      esc(change) +
+      '</span></h3>' +
+      values
+        .map(
+          (n, i) =>
+            '<div>Week ' +
+            (i + 1) +
+            '<span><i style="width:' +
+            (100 * n) / top +
+            '%"></i></span><b>' +
+            n.toLocaleString('en-US') +
+            '</b></div>',
+        )
+        .join('') +
+      '</div>'
+    visual =
+      chart('All selected hours', a.raw, a.change) + chart('Matched hours', a.paired, a.adjusted)
+    more =
+      '<h2>What changed the comparison?</h2><p>' +
+      (a.closed.length
+        ? 'The service was marked closed during selected hours on ' +
+          esc(a.closed.join(', ')) +
+          '. Each closure also removes its partner in the other week.'
+        : 'No selected hours were marked closed.') +
+      ' A zero during service still counts. ' +
+      proof('hours-0', 'Inspect the hourly log') +
+      '</p>' +
+      (a.prediction
+        ? '<h2>Did the prediction hold?</h2><p>The earlier period starting ' +
+          esc(a.prediction.from) +
+          ' ' +
+          (a.prediction.reversal ? 'reversed' : 'did not reverse') +
+          ' direction after matching. ' +
+          proof('hours-1', 'Inspect the earlier log') +
+          '. ' +
+          (a.transfer === null
+            ? 'The new evidence is inconclusive.'
+            : a.transfer
+              ? 'The pattern repeated.'
+              : 'The prediction failed. A different distribution of closures can change which hours survive.') +
+          '</p>'
+        : '') +
+      '<details class="advanced"><summary>Inspect all ' +
+      a.eligible +
+      ' hour pairs</summary><div class="hour-scroll" tabindex="0" role="region" aria-label="Paired hours"><table class="contrast"><caption>Week one and seven days later · local time</caption><thead><tr><th>Hour</th><th>First</th><th>Second</th><th>Kept</th></tr></thead><tbody>' +
+      a.slots
+        .map(
+          (x) =>
+            '<tr><th scope="row">' +
+            esc(x.a.date) +
+            ' ' +
+            x.a.h +
+            ':00</th><td>' +
+            x.a.n +
+            ' · ' +
+            esc(x.a.flag) +
+            '</td><td>' +
+            x.b.n +
+            ' · ' +
+            esc(x.b.flag) +
+            '</td><td>' +
+            (x.keep ? 'Yes' : 'No') +
+            '</td></tr>',
+        )
+        .join('') +
+      '</tbody></table></div></details>' +
+      (a.study
+        ? '<p><a href="https://doi.org/10.24432/C5F62R" target="_blank" rel="noreferrer">Seoul Bike Sharing Demand · S. Easwaramoorthy (2020), UCI</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>. Four fields selected, dates standardized and hours paired.</p>'
+        : '')
+    if (a.city) {
+      more =
+        cityEvidence(s) +
+        visual +
+        more +
+        '<h2>What would show a change in travel habits?</h2><p>Ask riders which journey each rental replaced. Compare car trips near new stations with similar neighborhoods still waiting for stations, before and after opening.</p>'
+      visual = rideClock(a.city.profile)
+    }
   } else if (s.type === 'register') {
     const a = s.decision.artifact
     visual =

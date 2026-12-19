@@ -42,7 +42,7 @@ export function evidenceRequest(input, task = 'intake') {
     const keep = new Set([0, lines.length - 1])
     for (const [i, line] of lines.entries()) {
       if (
-        /\d|\b(no|not|only|except\w*|without|conflict\w*|replac\w*|correct\w*|unit\w*|invalid|withdraw\w*|revision|missing|unless|errat\w*)\b/i.test(
+        /\d|\b(no|not|only|except\w*|without|conflict\w*|replac\w*|correct\w*|unit\w*|invalid|withdraw\w*|detach\w*|disconnect\w*|calibrat\w*|void\w*|supersed\w*|revision|missing|unless|errat\w*)\b/i.test(
           line,
         ) ||
         line

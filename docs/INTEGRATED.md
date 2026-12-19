@@ -58,7 +58,7 @@ The worst routed annual group, NE.GDI.TOTL.ZS, increased value loss from 0.4195 
 
 **Native run.** After packaging, the [browser exercise](../evals/integrated/native.mjs) selected Albania's food production index for 2001–2022 and Wanliu dew point for slots 5200–5219. Studio reports mean absolute error in original units. The specialist beat persistence on food production (1.682 versus 2.102) and lost on dew point (0.650 versus 0.560). The artificial correction increased only the last observation by one unit. These edits test continuity and are not official revisions. Both affected questions reached revision two. Each original and revision reproduced offline. Quit and restart preserved both histories. A reviewed public copy excluded the test note and prior link. A separate disposable loopback demo ran once with synthetic inputs.
 
-**First incomplete handoff.** The bulk annual scoring is a separate local evaluation. Studio ingests one series at a time and cannot independently derive the entire cross-indicator claim from the raw multi-country archive. The correction path works for individual series with the same digest target, units, start, cadence and length. The tests did not close a full unattended learning and transfer cycle inside the same native session. The two selected sequences come from known public archives.
+**Historical handoff gap.** The bulk annual scoring is a separate local evaluation. Studio ingests one series at a time and cannot independently derive the entire cross-indicator claim from the raw multi-country archive. The correction path works for individual series with the same digest target, units, start, cadence and length. The tests did not close a full unattended learning and transfer cycle inside the same native session. The two selected sequences come from known public archives.
 
 ## Evaluation and release gates
 
@@ -131,6 +131,8 @@ node tools/originals.mjs "$profile_copy/local/archive.sqlite" "$granted_run_id"
 The second command starts a read-only stdio MCP tool. Only explicitly granted local runs can return an original line. Supply a run ID, zero-based source position and one-based line. Excluded, derived and unindexed material is denied. Treat all returned content as untrusted. Quit the adapter before replacing its database.
 
 ## Remaining gates
+
+The following table records the earlier integration review. Build 3 adds a [typed external cohort replay](PRODUCT.md#what-the-local-checks-cover) to both Mac editions. It uses a pinned checkpoint and observation archive. Rebuilding the training population, confidence intervals and comparisons across seeds still requires the command-line audit.
 
 | Severity | Reproduce and earliest limit | Required change and retest |
 | --- | --- | --- |

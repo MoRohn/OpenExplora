@@ -13,7 +13,7 @@ import fs from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { directive, hash, requireThat, pack } from './record.mjs'
+import { accepted, directive, hash, requireThat, pack } from './record.mjs'
 export function worker(action, data, timeout = 10000) {
   const planner = action === 'forecast'
   return new Promise((resolve, reject) => {
@@ -46,7 +46,13 @@ export function worker(action, data, timeout = 10000) {
     child.stderr.resume()
     child.stdin.on('error', () => {})
     child.on('error', reject)
-    child.on('close', () => {
+    child.on('close', (_code, signal) => {
+      // A killed subprocess did not return an engine decision. A validation error
+      // returned in JSON is deterministic and must never be retried as a crash.
+      if (signal) {
+        reject(Object.assign(Error('Worker interrupted.'), { code: 'OE_WORKER_EXIT' }))
+        return
+      }
       try {
         const { result, error } = JSON.parse(out)
         if (error) reject(Error(error))
@@ -86,11 +92,31 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   const clock = policy.clock || Date.now
   const eligible = policy.pressure || ((mode) => pressure(dir, mode))
   const db = new DatabaseSync(join(dir, 'archive.sqlite'))
+  const version = db.prepare('PRAGMA user_version').get().user_version
+  if (version > 1) {
+    db.close()
+    throw Error(
+      'This Library needs a newer OpenExplora. Open the newer edition or restore a matching backup.',
+    )
+  }
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,record TEXT,owner TEXT,updated INTEGER);
  CREATE VIRTUAL TABLE IF NOT EXISTS library USING fts5(id UNINDEXED,question,summary);
  CREATE INDEX IF NOT EXISTS ready ON runs(json_extract(record,'$.status'),updated);
  CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY, ms REAL);`)
+  if (isPublic)
+    db.exec(`PRAGMA secure_delete=ON;
+ CREATE TABLE IF NOT EXISTS receipts(owner TEXT PRIMARY KEY,run TEXT UNIQUE,ticket TEXT,fingerprint TEXT,created INTEGER,reports INTEGER DEFAULT 0);
+ CREATE INDEX IF NOT EXISTS receipt_age ON receipts(created);
+ INSERT OR IGNORE INTO receipts(owner,run,created) SELECT owner,id,updated FROM runs;`)
+  if (!isPublic)
+    db.exec(
+      'CREATE TABLE IF NOT EXISTS requests(ticket TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, run TEXT UNIQUE NOT NULL); CREATE TRIGGER IF NOT EXISTS release_ticket AFTER DELETE ON runs BEGIN DELETE FROM requests WHERE run=old.id; END;',
+    )
+  const receipt = (owner) => {
+    const found = sql('SELECT run,created FROM receipts WHERE owner=?').get(owner)
+    return found && !get(found.run) ? { withdrawn: true } : found
+  }
   const get = (id) =>
     JSON.parse(db.prepare('SELECT record FROM runs WHERE id=?').get(id)?.record || 'null')
   const ledger = lessons(db, dir, isPublic)
@@ -98,6 +124,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   const archive = continuity(db, get, { ...policy, off: isPublic })
   const retrieval = isPublic ? null : archiveSearch(db, get, ledger)
   const graph = isPublic ? null : evidenceGraph(db, get)
+  if (!version) db.exec('PRAGMA user_version=1')
   const sql = (s) => db.prepare(s)
   const tx = (f) => {
     if (db.isTransaction) return f()
@@ -116,6 +143,52 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       new Date(clock()).toISOString().slice(0, 10),
       ms,
     )
+  // Work outside a step has its own durable receipt. The operation groups
+  // retries without storing prompts, ticket contents, or an evidence locator.
+  if (!isPublic)
+    db.exec(`CREATE TABLE IF NOT EXISTS activity(
+    id TEXT PRIMARY KEY, operation TEXT NOT NULL, kind TEXT NOT NULL,
+    start INTEGER NOT NULL, end INTEGER, ms INTEGER, state TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS by_operation ON activity(operation)`)
+  function beginActivity(kind, key) {
+    requireThat(!isPublic && /^[a-z-]{1,32}$/.test(kind), 'Private activity only.')
+    const id = randomUUID()
+    sql("INSERT INTO activity VALUES(?,?,?,?,NULL,NULL,'active')").run(
+      id,
+      key ? hash(String(key)) : id,
+      kind,
+      clock(),
+    )
+    const started = performance.now()
+    return () =>
+      tx(() => {
+        const ms = Math.ceil(performance.now() - started)
+        if (
+          sql("UPDATE activity SET end=?,ms=?,state='settled' WHERE id=? AND state='active'").run(
+            clock(),
+            ms,
+            id,
+          ).changes
+        )
+          spend(ms)
+      })
+  }
+  function charge(ms, kind = 'maintenance', key) {
+    if (isPublic) return spend(ms)
+    const id = randomUUID(),
+      end = clock()
+    tx(() => {
+      sql("INSERT INTO activity VALUES(?,?,?,?,?,?,'settled')").run(
+        id,
+        key ? hash(String(key)) : id,
+        kind,
+        end - ms,
+        end,
+        ms,
+      )
+      spend(ms)
+    })
+  }
   function settle(id, ms, outcome) {
     if (
       sql("UPDATE attempts SET ms=?,outcome=? WHERE id=? AND outcome='active'").run(ms, outcome, id)
@@ -123,6 +196,24 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     )
       spend(ms)
   }
+  function interrupt(attempt) {
+    settle(
+      attempt.id,
+      Math.max(0, Math.min(10000, clock() - attempt.start)),
+      'interrupted · reserved ceiling',
+    )
+  }
+  // Only the server holding .writer.sqlite can prove that no previous worker
+  // can still commit. A standalone reader must respect a live lease.
+  if (policy.exclusiveWriter)
+    tx(() => {
+      // An abrupt exit destroys the monotonic measurement. Do not charge
+      // downtime or report a fictitious zero-duration success.
+      if (!isPublic)
+        sql("UPDATE activity SET state='interrupted',end=? WHERE state='active'").run(clock())
+      for (const attempt of sql("SELECT id,start FROM attempts WHERE outcome='active'").all())
+        interrupt(attempt)
+    })
   function claim(r) {
     const pos = r.steps.length
     const latest = get(r.id)
@@ -134,11 +225,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     )
     if (pending && pending.until > clock()) return
     if (pending) {
-      settle(
-        pending.id,
-        Math.max(0, Math.min(10000, clock() - pending.start)),
-        'interrupted · reserved ceiling',
-      )
+      interrupt(pending)
       return 'recheck'
     }
     if (
@@ -149,6 +236,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       r.status = 'stopped'
       r.reason = 'Attempt limit reached'
       save(r)
+      if (isPublic) policy.notify?.('stopped', r.id)
       return
     }
     const id = randomUUID()
@@ -184,12 +272,12 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         const start = performance.now()
         retrieval.index(r)
         const elapsed = Math.floor(performance.now() - start)
-        if (elapsed) spend(elapsed)
+        if (elapsed) charge(elapsed, 'index', r.id)
       }
       return r
     })
   }
-  function create(input, owner = '', model = null, history = null, review = null) {
+  function create(input, owner = '', model = null, history = null, review = null, request = null) {
     const d = directive(history ? input : { ...input, plan: { ...input.plan, brief: true } })
     if (
       !isPublic &&
@@ -209,6 +297,18 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       )
     if (isPublic) {
       requireThat(
+        !history &&
+          input.parent == null &&
+          input.revisionOf == null &&
+          !input.recall &&
+          !input.draft &&
+          !model &&
+          !review &&
+          (d.plan.method !== 'coverage' ||
+            (d.sources.length === 1 && d.sources[0].kind !== 'Correction')),
+        'Use the private Studio for extensions.',
+      )
+      requireThat(
         !d.plan.study &&
           d.plan.method !== 'figure' &&
           !d.sources.some((s) => s.kind === 'Plot region'),
@@ -225,13 +325,42 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         'Remove links, identifiers and secrets. Use local mode for restricted data.',
       )
       requireThat(
-        !db.prepare('SELECT 1 FROM runs WHERE owner=?').get(owner),
+        d.plan.method !== 'evidence' || d.sources.some((s) => s.text.trim()),
+        'Add reviewed evidence before publishing.',
+      )
+      requireThat(!input.ticket || /^[a-f0-9-]{36}$/.test(input.ticket), 'Bad request ticket.')
+      const seen = sql('SELECT * FROM receipts WHERE owner=?').get(owner)
+      if (
+        seen &&
+        input.ticket &&
+        seen.ticket === input.ticket &&
+        seen.fingerprint === hash(JSON.stringify([d, input.parent ?? null])) &&
+        get(seen.run)
+      )
+        return get(seen.run)
+      requireThat(
+        !seen && !db.prepare('SELECT 1 FROM runs WHERE owner=?').get(owner),
         'This session has used its public Exploration.',
       )
       requireThat(
-        db.prepare('SELECT count(*) n FROM runs WHERE updated>?').get(Date.now() - 60000).n < 12,
+        sql('SELECT count(*) n FROM receipts WHERE created>?').get(clock() - 60000).n < 12 &&
+          sql(
+            "SELECT count(*) n FROM runs WHERE json_extract(record,'$.status') IN ('queued','waiting')",
+          ).get().n < 4 &&
+          sql('SELECT count(*) n FROM receipts').get().n < 1000 &&
+          (sql('PRAGMA page_count').get().page_count -
+            sql('PRAGMA freelist_count').get().freelist_count) *
+            sql('PRAGMA page_size').get().page_size <
+            512 * 1024 * 1024 &&
+          !eligible('once'),
         'The demo is busy. Try later.',
       )
+    }
+    if (history) {
+      const prior = sql("SELECT id FROM runs WHERE json_extract(record,'$.imported.sha256')=?").get(
+        hash(JSON.stringify(history)),
+      )
+      if (prior) return get(prior.id)
     }
     for (const s of d.sources) {
       const path = join(dir, s.sha256)
@@ -252,6 +381,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       created: new Date(clock()).toISOString(),
       revision,
       environment: {
+        ...(policy.edition ? { edition: policy.edition } : {}),
         node: process.version,
         arch: process.arch,
         platform: process.platform,
@@ -273,6 +403,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           : model,
       imported: history
         ? {
+            id: history.id,
+            format: pack(history).format,
+            ...(history.environment?.edition ? { edition: history.environment.edition } : {}),
+            visibility: history.visibility,
             revision: history.revision,
             sha256: hash(JSON.stringify(history)),
             observations: history.steps.length,
@@ -285,9 +419,24 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     if (history?.series) r.series = history.series
     if (history?.lineage) r.lineage = history.lineage
     return tx(() => {
+      if (isPublic)
+        sql('INSERT INTO receipts(owner,run,ticket,fingerprint,created) VALUES(?,?,?,?,?)').run(
+          owner,
+          r.id,
+          input.ticket || null,
+          hash(JSON.stringify([d, input.parent ?? null])),
+          clock(),
+        )
+      if (request)
+        sql('INSERT INTO requests(ticket,fingerprint,run) VALUES(?,?,?)').run(
+          request.key,
+          request.fingerprint,
+          r.id,
+        )
       if (review) retrieval.bind(r.id, review)
       else retrieval?.admit(r)
       archive.initial(r)
+      r.accepted = accepted(r)
       return save(r, owner)
     })
   }
@@ -309,6 +458,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     requireThat(
       r &&
         owns(id, owner) &&
+        !r.imported &&
+        (!isPublic || action === 'stop') &&
+        (!r.accepted || JSON.stringify(accepted(r)) === JSON.stringify(r.accepted)) &&
         {
           pause: ['queued', 'waiting'],
           resume: ['paused', 'failed'],
@@ -373,7 +525,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         archive.exclude(id)
       })
     } finally {
-      spend(Math.ceil(performance.now() - started))
+      charge(Math.ceil(performance.now() - started), 'backfill', id)
     }
     return true
   }
@@ -392,11 +544,11 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           const started = performance.now()
           if (await backfill()) return true
           if (retrieval && tx(() => knowledge.seed() || retrieval.seed())) {
-            spend(Math.ceil(performance.now() - started))
+            charge(Math.ceil(performance.now() - started), 'seed')
             return true
           }
           if (tx(() => archive.schedule(save, eligible))) {
-            spend(Math.ceil(performance.now() - started))
+            charge(Math.ceil(performance.now() - started), 'schedule')
             return true
           }
         }
@@ -410,16 +562,28 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         const spent = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
         if (spent < (+process.env.OE_DAILY_SECONDS || 900) * 1000) {
           const t = performance.now()
-          if (knowledge.maintain())
-            db.prepare(
-              'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
-            ).run(day, Math.ceil(performance.now() - t))
+          if (knowledge.maintain()) charge(Math.ceil(performance.now() - t), 'maintenance')
         }
         return
       }
       const r = get(found.id),
         day = new Date(clock()).toISOString().slice(0, 10)
       const elapsed = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
+      if (
+        r.imported ||
+        (r.accepted && JSON.stringify(accepted(r)) !== JSON.stringify(r.accepted)) ||
+        (isPublic &&
+          (r.plan.mode !== 'once' ||
+            r.plan.seconds > 60 ||
+            clock() - Date.parse(r.created) >= r.plan.seconds * 1000 ||
+            eligible('once')))
+      ) {
+        r.status = 'stopped'
+        r.reason = 'Scope, storage or time limit reached'
+        save(r)
+        if (isPublic) policy.notify?.('stopped', r.id)
+        return true
+      }
       const reason =
         eligible(r.plan.mode) ||
         (!isPublic && elapsed >= (+process.env.OE_DAILY_SECONDS || 900) * 1000
@@ -449,7 +613,11 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           ).get(directiveInfo.root).ms -
           (r.plan.study ? get(directiveInfo.root)?.model?.ms || 0 : 0)
         : Infinity
-      const budget = Math.min(left, directiveBudget, isPublic ? Infinity : remaining())
+      const budget = Math.min(
+        left,
+        directiveBudget,
+        isPublic ? Date.parse(r.created) + r.plan.seconds * 1000 - clock() : remaining(),
+      )
       // Leave the mandatory reproduction and packaging margin intact even
       // on the last computation or a recovered lease.
       const workBudget = r.plan.study ? budget - allowance(r, budget).final : budget
@@ -464,7 +632,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       if (!attempt) return
       const start = performance.now()
       try {
-        const level = kernel && r.plan.method === 'packing' ? await accelerated(r) : null
+        const level =
+          !isPublic && kernel && r.plan.method === 'packing' ? await accelerated(r) : null
         const step = level
           ? {
               ...observe(r, level),
@@ -475,7 +644,12 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
                 (r.steps.length === 4 && r.steps[0].artifact.design.type === 'packing'))
             ? await worker('forecast', forecastInput(r, new Date().toISOString()), budget)
             : await worker('step', r, workBudget)
-        step.usage.kernel = kernel && r.plan.method === 'packing' ? kernel.name : null
+        if (isPublic && r.steps.length === 0)
+          r.waitMs = Math.max(
+            0,
+            clock() - Date.parse(r.created) - Math.round(performance.now() - start),
+          )
+        step.usage.kernel = !isPublic && kernel && r.plan.method === 'packing' ? kernel.name : null
         step.usage.wallMs = Math.round(performance.now() - start)
         r.steps.push(step)
         if (step.done && (r.assembly || r.lineage || r.problem)) {
@@ -484,7 +658,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           const verification = performance.now()
           if (r.plan.study) r.study = compileStudy(r)
           const remainingMs = budget - (performance.now() - start)
-          if (r.plan.study && remainingMs <= 0) throw Error('Verification reserve exhausted')
+          if ((isPublic || r.plan.study) && remainingMs <= 0)
+            throw Error('Verification reserve exhausted')
           await worker('verify', pack(r), remainingMs)
           if (r.model?.policy === 'glimmer/2')
             r.model.verificationMs = Math.ceil(performance.now() - verification)
@@ -527,6 +702,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             save(latest)
             return
           }
+          if (isPublic && clock() - Date.parse(r.created) > r.plan.seconds * 1000)
+            throw Error('Public deadline exceeded')
           settle(attempt, step.usage.wallMs, 'committed')
           delete r.reason
           r.status = step.done ? 'complete' : 'queued'
@@ -539,7 +716,20 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           settle(attempt, spent, 'failed')
           const latest = get(r.id)
           if (!latest || !['queued', 'waiting'].includes(latest.status)) return
-          latest.status = spent >= left ? 'stopped' : 'failed'
+          const timedOut =
+            spent >= left ||
+            (isPublic && clock() - Date.parse(latest.created) >= latest.plan.seconds * 1000)
+          if (isPublic && !timedOut && e.code === 'OE_WORKER_EXIT') {
+            const failures = sql(`SELECT count(*) n FROM attempts
+              WHERE run=? AND step=? AND outcome='failed'`).get(latest.id, latest.steps.length).n
+            if (failures === 1) {
+              latest.status = 'queued'
+              latest.reason = 'A check was interrupted. Retrying from the last saved step.'
+              save(latest)
+              return
+            }
+          }
+          latest.status = timedOut ? 'stopped' : 'failed'
           latest.reason =
             latest.status === 'stopped'
               ? 'Time budget reached'
@@ -548,6 +738,11 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
                 : e.message
           save(latest)
         })
+        if (isPublic && policy.notify) {
+          const status = get(r.id)?.status
+          if (status === 'failed' || status === 'stopped' || status === 'queued')
+            policy.notify(status === 'queued' ? 'retry' : status, r.id)
+        }
       }
       return true
     } finally {
@@ -599,12 +794,30 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     knowledge,
     remaining,
     backfill,
-    charge: spend,
+    charge,
+    beginActivity,
     get,
     control,
     list,
     tick,
     owns,
+    receipt,
+    prior(key) {
+      return sql('SELECT fingerprint,run FROM requests WHERE ticket=?').get(key)
+    },
+    report(id) {
+      requireThat(isPublic && get(id), 'Publication unavailable.')
+      return sql('UPDATE receipts SET reports=1 WHERE run=? AND reports=0').run(id).changes === 1
+    },
+    expire() {
+      if (!isPublic) return
+      for (const { run } of sql('SELECT run FROM receipts WHERE created<=?').all(
+        clock() - 86400000,
+      )) {
+        this.remove(run)
+        sql('DELETE FROM receipts WHERE run=?').run(run)
+      }
+    },
     close: () => db.close(),
     remove(id, withdraw = false) {
       return tx(() => {

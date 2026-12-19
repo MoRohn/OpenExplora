@@ -1,0 +1,91 @@
+{
+  "screens": {
+    "web": {
+      "over": 0,
+      "violations": []
+    },
+    "plan": {
+      "over": 0,
+      "violations": []
+    },
+    "consent": {
+      "over": 0,
+      "violations": []
+    },
+    "finding": {
+      "over": 0,
+      "violations": []
+    },
+    "phone-finding": {
+      "over": 0,
+      "violations": []
+    },
+    "phone": {
+      "over": 0,
+      "violations": []
+    },
+    "mac": {
+      "over": 0,
+      "violations": []
+    },
+    "import": {
+      "over": 0,
+      "violations": []
+    },
+    "followup": {
+      "over": 0,
+      "violations": []
+    },
+    "november": {
+      "over": 0,
+      "violations": []
+    },
+    "return": {
+      "over": 0,
+      "violations": []
+    },
+    "changes": {
+      "over": 0,
+      "violations": []
+    }
+  },
+  "leaks": [],
+  "errors": [],
+  "webStartMs": 148,
+  "archive": {
+    "bytes": 62823852,
+    "sha256": "57c5e7f3e5de3689eca7baa7e4f73c2a843a8651498eb44652140fdb9a7b9ecd",
+    "version": "0.1.0",
+    "development": true
+  },
+  "webMs": 836,
+  "reproduction": "Verified { verified: 4, cases: 144 } and reproduced 10 outputs.",
+  "AStartMs": 246,
+  "slowStarts": [
+    {
+      "profile": "A",
+      "ms": 61643
+    }
+  ],
+  "device": {
+    "device": {
+      "os": "26.2",
+      "pressure": 48,
+      "thermal": false,
+      "capable": true,
+      "reason": "",
+      "context": 16384,
+      "workers": 1,
+      "retention": 90
+    },
+    "cpu": "Apple M4 Pro",
+    "ram": 48,
+    "disk": 168,
+    "platform": "darwin arm64",
+    "power": "Now drawing from 'AC Power'"
+  },
+  "privateMs": 850,
+  "BStartMs": 255,
+  "withdrawn": true,
+  "journeyComplete": true
+}

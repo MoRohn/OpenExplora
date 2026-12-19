@@ -618,6 +618,48 @@ export function documents(pkg) {
         ]),
       ])
   }
+  if (s.type === 'classifier')
+    files['predictions.csv'] = table([
+      [
+        'sample',
+        'first_two',
+        'all',
+        'training_row_first',
+        'training_row_all',
+        'ties_first',
+        'ties_all',
+      ],
+      ...s.decision.artifact.predictions.map((x) => [
+        x.sample,
+        x.first.label,
+        x.all.label,
+        x.first.row,
+        x.all.row,
+        x.first.ties,
+        x.all.ties,
+      ]),
+    ])
+  if (s.type === 'coverage')
+    files['paired.csv'] = table([
+      ['date1', 'date2', 'hour', 'week1', 'week2', 'open1', 'open2', 'matched'],
+      ...s.decision.artifact.slots.map(({ a, b, keep }) => [
+        a.date,
+        b.date,
+        a.h,
+        a.n,
+        b.n,
+        a.flag,
+        b.flag,
+        keep ? 'Yes' : 'No',
+      ]),
+    ])
+  if (s.type === 'coverage' && s.decision.artifact.city) {
+    const [wd, we] = s.decision.artifact.city.profile.groups
+    files['riding-hours.csv'] = table([
+      ['hour', 'weekday_rentals', 'weekend_rentals', 'weekday_total', 'weekend_total'],
+      ...wd.counts.map((n, h) => [h, n, we.counts[h], wd.total, we.total]),
+    ])
+  }
   if (r.study) files['study.json'] = JSON.stringify(r.study, null, 2) + '\n'
   if (r.assembly || r.lineage) {
     files['assembly.json'] =

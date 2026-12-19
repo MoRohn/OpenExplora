@@ -1,0 +1,70 @@
+{
+  "LiteSHA256": "5bad1e158810e9e2ea4260ac685b444ea4d16595dad0c1b4cdb8d03c7b846610",
+  "LiteCold": {
+    "samples": 243,
+    "peakKiB": 5746192,
+    "programs": [
+      "OpenExplora",
+      "node",
+      "llama-server",
+      "(node)"
+    ],
+    "swap": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)"
+  },
+  "LiteColdStartMs": 94573,
+  "lite": {
+    "ms": 21030,
+    "policy": "lite/1",
+    "reason": null,
+    "verdict": "proposed",
+    "model": "Gemma 4 E4B IT Q4_0",
+    "observations": 4,
+    "answer": "Mornings matter more on weekdays, afternoons on weekends.",
+    "readings": [
+      "-2.50",
+      "rejected",
+      "rejected"
+    ],
+    "swapAfter": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)"
+  },
+  "StandardSHA256": "c0e29dba3bb2598b083be58ec9c04e1572c8d2271a0fc401d45a33f9fb61759c",
+  "StandardCold": {
+    "samples": 276,
+    "peakKiB": 20692816,
+    "programs": [
+      "OpenExplora",
+      "node",
+      "python",
+      "muse_glimmer_batching_worker"
+    ],
+    "swap": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)"
+  },
+  "StandardColdStartMs": 91855,
+  "glimmer": {
+    "ms": 29035,
+    "policy": "glimmer/2",
+    "reason": null,
+    "verdict": "proposed",
+    "model": "Muse Glimmer 1.5 30B",
+    "observations": 4,
+    "answer": "Mornings matter more on weekdays, afternoons on weekends.",
+    "readings": [
+      "-2.50",
+      "3",
+      "unknown"
+    ],
+    "swapAfter": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)"
+  },
+  "LiteRepeat": {
+    "samples": 1,
+    "peakKiB": 151968,
+    "programs": [
+      "OpenExplora",
+      "node",
+      "(pmset)"
+    ],
+    "swap": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)"
+  },
+  "LiteRepeatStartMs": 359,
+  "pass": true
+}

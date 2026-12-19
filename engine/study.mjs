@@ -541,7 +541,7 @@ function challengePool(r, t, c, inputs) {
         return indices.map((i, j) => (hits.includes(i) ? j : -1)).filter((j) => j >= 0)
       },
     }
-    const candidate = discover(r.question, view, { learn: true }, replay)
+    const candidate = discover(r.question, view, { learn: r.plan.links !== 'direct' }, replay)
     const result = calculate(view, candidate)
     tests.push({ name, indices, status: result.status, percent: result.current?.percent ?? null })
   }

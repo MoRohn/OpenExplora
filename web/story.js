@@ -36,6 +36,170 @@ function project(r) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
 
+  if (p.method === 'classifier') {
+    const a = last.artifact
+    result.type = 'classifier'
+    result.label = 'Nearest neighbor · separate test samples'
+    result.lead =
+      'Each rule checked ' +
+      a.comparisons.toLocaleString('en-US') +
+      ' training and test pairs. We used raw feature values. The earliest row wins an exact tie.'
+    result.caption =
+      'First two features versus all ' +
+      a.features.length +
+      ' features. Rows refer to the training file including its header.'
+    result.decision = {
+      problem: r.problem,
+      revision: 1,
+      artifact: { type: 'Independent scoring needed', ...a },
+      comparison: [
+        ['Training rows', String(first.train)],
+        ['Test samples', String(a.count)],
+        ['Identical predictions', String(a.count - a.changed)],
+      ],
+      limitation:
+        'Agreement does not measure accuracy. Hidden labels are needed to count errors. Feature units can affect raw distances.',
+    }
+    for (const source of r.sources)
+      exhibit(
+        source.text.startsWith('Class,') ? 'train' : 'test',
+        source.label,
+        source.kind,
+        source.locator,
+        source.text,
+        'Unscaled values in original row order',
+      )
+    return result
+  }
+  if (p.method === 'coverage') {
+    const a = last.artifact
+    result.type = 'coverage'
+    result.label =
+      (a.study ? 'Seoul · ' : '') +
+      a.from +
+      ' – ' +
+      a.to +
+      ' · ' +
+      { all: 'All hours', morning: '07–09', evening: '17–19' }[p.window]
+    result.lead =
+      'The full count ' +
+      a.change +
+      '. ' +
+      (a.valid
+        ? (a.reversal ? 'The direction reversed' : 'The direction did not reverse') +
+          ' when we compared the ' +
+          a.count +
+          ' hours open in both weeks.'
+        : a.unknown
+          ? 'An unknown operating flag leaves the match unresolved.'
+          : 'No comparable hours remain.')
+    if (a.valid)
+      result.lead +=
+        ' ' +
+        (a.stable === 7
+          ? 'The direction held after dropping any one weekday.'
+          : 'The direction held in ' + a.stable + ' of 7 checks that dropped one weekday.')
+    result.caption =
+      'Week one and week two · ' +
+      a.count +
+      ' of ' +
+      a.eligible +
+      ' pairs included. Both charts use the same scale.'
+    result.turn = a.valid
+      ? a.stable + ' of 7 checks kept the direction after leaving out a weekday.'
+      : 'The paired totals are provisional.'
+    result.decision = {
+      problem: r.problem,
+      revision: r.series?.number || 1,
+      comparison: [
+        ['All selected hours', a.raw.join(' → ')],
+        ['Matched hours', a.paired.join(' → ')],
+      ],
+      artifact: { type: 'Next question', ...a },
+      limitation:
+        'These counts cannot distinguish individual people or establish why activity changed.',
+    }
+    if (a.city) {
+      const { profile, growth } = a.city
+      const [wd, we] = profile.groups
+      const pct = (x) => (100 * x).toFixed(1) + '%'
+      const pairs = (k) => pct(wd[k]) + ' on weekdays and ' + pct(we[k]) + ' on weekends'
+      result.weekly =
+        { all: 'All day', morning: '7–9 am', evening: '5–7 pm' }[p.window] + ' · ' + result.lead
+      result.label = (a.study ? 'Seoul' : 'Local amendment') + ' · ' + a.from + ' – ' + a.to
+      result.lead = profile.pattern
+        ? 'the share of rentals from 7 to 9:59 am was ' +
+          pairs('morning') +
+          '. From 1 to 6:59 pm it was ' +
+          pairs('afternoon') +
+          '.'
+        : 'both groups need recorded rides on fully open days to compare timing.'
+      result.caption =
+        'Share of each group’s rentals by hour · ' +
+        wd.days +
+        ' weekdays and ' +
+        we.days +
+        ' weekend days. Seoul local time.'
+      result.turn = profile.pattern
+        ? 'Both comparisons kept their direction in ' +
+          profile.stable +
+          ' of ' +
+          profile.checks.length +
+          ' tests that removed one date.'
+        : 'No supported timing comparison.'
+      result.decision.limitation =
+        'Timing can suggest a commute or a day out. The log cannot identify trip purpose or show whether cycling replaced driving.'
+      const { early, later } = p.city
+      result.growth =
+        'Seoul expanded its public bike network from ' +
+        early.stations +
+        ' stations in ' +
+        early.year +
+        ' to about ' +
+        later.stationsApprox.toLocaleString('en-US') +
+        ' in ' +
+        later.stationYear +
+        '. Annual rentals grew from ' +
+        (early.rides / 1e6).toFixed(2) +
+        ' million in ' +
+        early.year +
+        ' to about ' +
+        (later.ridesApprox / 1e6).toFixed(2) +
+        ' million in ' +
+        later.rideYear +
+        ', roughly ' +
+        growth.rides.toFixed(1) +
+        ' times as many.'
+      result.lead =
+        'Seoul recorded about ' +
+        growth.rides.toFixed(1) +
+        ' times as many bike-share rentals in 2024 as in 2016. In this sample, ' +
+        result.lead
+      result.decision.comparison.unshift(
+        ['City reports', result.growth],
+        ['Daily pattern', result.turn],
+      )
+      exhibit(
+        'city-reports',
+        'Seoul’s public bike network',
+        'Published figures',
+        p.city.publisher,
+        JSON.stringify(p.city, null, 2),
+        'Station counts and annual rentals have different end dates. The later figures are approximate.',
+      )
+    }
+    r.sources.forEach((x, i) =>
+      exhibit(
+        'hours-' + i,
+        x.label,
+        x.kind,
+        x.locator,
+        x.text,
+        i ? 'Earlier comparison, used only for a prediction' : 'Observed hourly counts',
+      ),
+    )
+    return result
+  }
   if (p.method === 'register') {
     const a = last.artifact
     result.type = 'register'
@@ -1290,6 +1454,8 @@ export function compose(r) {
   if (
     !s ||
     !r.problem ||
+    s.type === 'classifier' ||
+    s.type === 'coverage' ||
     s.type === 'register' ||
     s.type === 'inquiry' ||
     s.type === 'outlook' ||

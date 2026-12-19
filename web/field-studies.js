@@ -11,7 +11,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'Shunyi · Ozone (µg/m³)',
         locator:
-          'Chen (2017) · UCI Beijing Multi-Site Air Quality · https://doi.org/10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
+          'Chen (2017) · UCI Beijing Multi-Site Air Quality · DOI 10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
         text: 'Hour,Ozone (µg/m³)\n0,3\n6,2\n12,47\n18,50\n24,3\n30,4\n36,59\n42,82\n48,6\n54,2\n60,49\n66,75\n72,10\n78,2\n84,4\n90,2\n96,43\n102,76\n108,73\n114,70\n120,36\n126,28\n132,30\n138,30\n144,3\n150,2\n156,75\n162,73\n168,71\n174,63\n180,71\n186,73\n192,51\n198,51\n204,73\n210,69\n216,69\n222,63',
       },
     ],
@@ -56,7 +56,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'GHA · Population using basic drinking water services (%)',
         locator:
-          'WHO and UNICEF JMP via World Bank WDI · https://data.worldbank.org/indicator/SH.H2O.BASW.ZS · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
+          'WHO and UNICEF JMP via World Bank WDI · indicator SH.H2O.BASW.ZS · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
         text: 'Year,Population using basic drinking water services (%)\n2006,71.3651562013802\n2007,72.3892820833539\n2008,73.4152138090769\n2009,74.4422077321147\n2010,75.471267939183\n2011,76.5016404793149\n2012,77.5330954898138\n2013,78.565152693679\n2014,79.5978353673804\n2015,80.631160872114\n2016,81.6651456164371\n2017,82.6995725023601\n2018,83.7344677926836\n2019,84.7696150287459\n2020,85.8052795210658\n2021,86.841252750433\n2022,87.8775520835237',
       },
     ],
@@ -70,7 +70,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'ETH · Cereal yield (kg/ha)',
         locator:
-          'FAO via World Bank WDI · https://data.worldbank.org/indicator/AG.YLD.CREL.KG · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
+          'FAO via World Bank WDI · indicator AG.YLD.CREL.KG · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
         text: 'Year,Cereal yield (kg/ha)\n2006,1563.2\n2007,1448.5\n2008,1425.6\n2009,1650.2\n2010,1760.3\n2011,1764.2\n2012,1939.8\n2013,2066.1\n2014,2227.9\n2015,2337.1\n2016,2326.6\n2017,2518.7\n2018,2521.6\n2019,2711.2\n2020,2712.8\n2021,2660.6\n2022,2690.9',
       },
     ],
@@ -84,7 +84,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'IDN · Individuals using the Internet (%)',
         locator:
-          'ITU via World Bank WDI · https://data.worldbank.org/indicator/IT.NET.USER.ZS · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
+          'ITU via World Bank WDI · indicator IT.NET.USER.ZS · CC BY 4.0 · 2006–2022 extract, 16 Dec 2026 release',
         text: 'Year,Individuals using the Internet (%)\n2006,4.7648131337\n2007,5.7862747293\n2008,7.917500019\n2009,6.92\n2010,10.92\n2011,12.28\n2012,14.52\n2013,14.94\n2014,17.1431598351\n2015,22.0627426034\n2016,25.4473537018\n2017,32.3358062507\n2018,39.9046386386\n2019,47.6906489788\n2020,53.72649449\n2021,62.10447842\n2022,66.48461277',
       },
     ],
@@ -101,7 +101,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'Tiantan · PM10 (µg/m³)',
         locator:
-          'Chen (2017) · UCI Beijing Multi-Site Air Quality · https://doi.org/10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
+          'Chen (2017) · UCI Beijing Multi-Site Air Quality · DOI 10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
         text: 'Hour,PM10 (µg/m³)\n0,81\n6,106\n12,100\n18,124\n24,200\n30,193\n36,227\n42,98\n48,149\n54,220\n60,307\n66,344\n72,369\n78,269\n84,324\n90,279\n96,781\n102,441\n108,299\n114,229\n120,124\n126,101\n132,163\n138,321\n144,236\n150,96\n156,42\n162,152\n168,29\n174,28\n180,18\n186,28\n192,12\n198,9\n204,12\n210,26\n216,36\n222,21',
       },
     ],
@@ -118,7 +118,7 @@ export const fieldStudies = [
         kind: 'Table',
         label: 'Wanliu · Temperature (°C)',
         locator:
-          'Chen (2017) · UCI Beijing Multi-Site Air Quality · https://doi.org/10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
+          'Chen (2017) · UCI Beijing Multi-Site Air Quality · DOI 10.24432/C5RK5G · CC BY 4.0 · six-hour samples from 1 March 2016, 00:00, indexed by elapsed hour',
         text: 'Hour,Temperature (°C)\n0,-3.2\n6,-2.7\n12,6.9\n18,8.7\n24,2.2\n30,-2.5\n36,15\n42,14.2\n48,3.3\n54,4.2\n60,11.8\n66,11.6\n72,3.1\n78,1.3\n84,9\n90,8.4\n96,10.7\n102,7.4\n108,11.4\n114,10.7\n120,1\n126,0.4\n132,8.9\n138,9.2\n144,2.3\n150,4\n156,10.1\n162,7.1\n168,2.1\n174,-0.3\n180,4.3\n186,4.5\n192,0.3\n198,-2.4\n204,3.4\n210,3.8\n216,0.9\n222,-4.4',
       },
     ],

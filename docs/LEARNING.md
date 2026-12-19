@@ -20,9 +20,9 @@ A [six-hour forecast trial](ADAPTATION.md) separately tracks the past performanc
 
 ## Install and run
 
-Use an Apple silicon Mac on macOS 26.2 or later with [uv](https://docs.astral.sh/uv/), Python 3 available for setup and enough space for the environment plus 17,948,662,528 bytes of model data. OpenExplora checks for at least 24 GiB of memory. Only the 48 GiB M4 Pro configuration was exercised here. Leave additional headroom for the OS and foreground apps. Smaller machines can run the portable calculations without installing Glimmer.
+The [Standard Mac edition](PRODUCT.md) contains Glimmer, its runtime and 17,948,662,528 bytes of model data. It targets Apple silicon and macOS 26.2 or later. Lite uses Gemma for text proposals and keeps Glimmer training disabled. OpenExplora checks for at least 24 GiB of memory. Only the 48 GiB M4 Pro configuration was exercised here. Leave additional headroom for the OS and foreground apps. Smaller machines can run the portable calculations without installing Glimmer.
 
-In the [Mac app](OPERATIONS.md#apple-silicon), choose **Local only → Download or resume**. In a source checkout the Web UI installs under `.data/muse`. To use a single existing Mac installation with a source checkout, set the path below. Use a dedicated directory controlled by your own account. The service runs programs installed there.
+In the [core developer build](OPERATIONS.md#apple-silicon), choose **Local only → Download or resume**. The integrated setup fetches [uv](https://docs.astral.sh/uv/) and managed Python after consent. Manual setup below assumes both Python 3 and uv. In a source checkout the Web UI installs under `.data/muse`. To use a single existing Mac installation with a source checkout, set the path below. Use a dedicated directory controlled by your own account. The service runs programs installed there.
 
 ```sh
 export OE_MUSE_HOME="$HOME/Library/Application Support/OpenExplora/muse"

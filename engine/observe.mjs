@@ -1,3 +1,5 @@
+import { classify } from './classifier.mjs'
+import { coverage } from './coverage.mjs'
 import { register } from './register.mjs'
 import { inquiry } from './inquiry.mjs'
 import { outlook } from './outlook.mjs'
@@ -79,6 +81,8 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
+  if (p.method === 'classifier') return classify(run, event)
+  if (p.method === 'coverage') return coverage(run, event)
   if (p.method === 'register') return register(run, event)
   if (p.method === 'inquiry') return inquiry(run, event)
   if (p.method === 'outlook') return outlook(run, event)

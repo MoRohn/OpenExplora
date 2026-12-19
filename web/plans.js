@@ -125,6 +125,16 @@ export const samples = [
   },
 ]
 export const methods = {
+  classifier: [
+    'Nearest neighbor comparison',
+    'Predict unlabeled samples twice.',
+    'Hold labels outside the experiment.',
+  ],
+  coverage: [
+    'Operating hours',
+    'Match hours a week apart.',
+    'Only observed hours count toward the matched comparison.',
+  ],
   register: [
     'Dated register',
     'Compare both periods under the applicable edition.',
@@ -200,6 +210,22 @@ export const methods = {
 // The review and the trusted directive use the same input contract. A proposed
 // model method cannot change limits, the objective, or a protected constraint.
 export const definitions = {
+  classifier: [
+    'A Class training table and a Sample holdout with identical feature columns',
+    'All features',
+    'Compare predictions for every held-out sample',
+    'No scaling. Same training rows and search budget. Ties use the first row.',
+    'Compare raw Euclidean nearest neighbors with the first two features and all features. Withhold accuracy until independent scoring.',
+    'measurement',
+  ],
+  coverage: [
+    'Two weeks of hourly event counts and operating flags',
+    'All recorded events',
+    'Change across comparable hours',
+    'Keep weekday, hour and units fixed.',
+    'Pair hours open in both weeks, then remove each weekday in turn.',
+    'measurement',
+  ],
   register: [
     'A dated register with two periods and any governing rules',
     'Include provisional readings',
@@ -335,7 +361,43 @@ export function monitor(text) {
     return { minutes: +duration, reads: +reads }
   return null
 }
+// Selected figures from Seoul Metropolitan Government reports. Full links in the exhibit.
+export const seoulEvidence = {
+  version: 'seoul/1',
+  publisher: 'Seoul Metropolitan Government',
+  early: {
+    report: 'Using a public bike becomes much easier (March 2018)',
+    year: 2016,
+    stations: 300,
+    rides: 1611000,
+  },
+  later: {
+    report:
+      'Ttareungi Hits 250 Million Riders in Ten Years as New 3-Hour Pass Launches (November 2025)',
+    stationYear: 2025,
+    stationsApprox: 2800,
+    rideYear: 2024,
+    ridesApprox: 43850000,
+  },
+}
 export function problemFor(q, p, sources) {
+  if (p.method === 'coverage' && p.city)
+    return {
+      version: 'problem/1',
+      request: q,
+      kind: 'measurement',
+      baseline: 'The service grew, but weekday and weekend use may follow the same daily pattern.',
+      outcome: 'Network growth and the share of rentals by hour on weekdays and weekends.',
+      fixed:
+        'Use full calendar years for rental growth and complete operating days for daily patterns.',
+      check:
+        'Compare city reports, then divide hourly counts by total rentals for each day type. Drop one day at a time. Check weekly totals against matched operating hours.',
+      needed: 'Two city reports and the selected hourly log',
+      assumptions: 'Weekdays include holidays. Timing alone cannot identify the purpose of a ride.',
+      uncertainty:
+        'These records do not establish changes in traffic, emissions or individual habits.',
+      stop: 'Finish four checks within ' + p.seconds + ' seconds.',
+    }
   if (p.method === 'procedure') {
     const proposal = propose(q, sources, p)
     const { baseline, fixed, outcome, check, issue } = proposal
@@ -478,51 +540,59 @@ export function infer(q, sources) {
           q,
         )))
   const method =
-    sources[0]?.kind === 'Plot region'
-      ? 'figure'
-      : !scoped &&
-          sources.length === 1 &&
-          /^(Year|Hour),[^,\n]+\r?\n/i.test(sources[0].text) &&
-          /forecast|backtest|predict|next (year|six|reading)/i.test(q)
-        ? 'outlook'
-        : dated
-          ? 'register'
-          : inquiry
-            ? 'inquiry'
-            : !scoped && intent(q)
-              ? 'procedure'
-              : scoped
-                ? sources[0].locator.startsWith('OE1|measure|')
-                  ? 'table'
-                  : 'evidence'
-                : /^(Cadence |Packing 6)/.test(sources[0]?.text)
-                  ? 'discovery'
-                  : timing
-                    ? 'discovery'
-                    : handling
-                      ? 'handling'
-                      : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-                        ? 'research'
-                        : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-                          ? 'transit'
-                          : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-                            ? 'matched'
-                            : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-                              ? 'packing'
-                              : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
-                                    q,
-                                  )
-                                ? 'retrieval'
-                                : sources.some(
-                                      (s) =>
-                                        s.text.split('\n')[0].includes(',') &&
-                                        s.text.includes('\n'),
-                                    )
-                                  ? 'table'
-                                  : 'evidence'
+    sources.some((s) => /^Class,/.test(s.text)) &&
+    sources.some((s) => /^Sample,/.test(s.text)) &&
+    /nearest[ -]?neighbou?r|classifier|1[- ]?nn/i.test(q)
+      ? 'classifier'
+      : /^Date,Hour,[^,]+,Operating$/.test(header)
+        ? 'coverage'
+        : sources[0]?.kind === 'Plot region'
+          ? 'figure'
+          : !scoped &&
+              sources.length === 1 &&
+              /^(Year|Hour),[^,\n]+\r?\n/i.test(sources[0].text) &&
+              /forecast|backtest|predict|next (year|six|reading)/i.test(q)
+            ? 'outlook'
+            : dated
+              ? 'register'
+              : inquiry
+                ? 'inquiry'
+                : !scoped && intent(q)
+                  ? 'procedure'
+                  : scoped
+                    ? sources[0].locator.startsWith('OE1|measure|')
+                      ? 'table'
+                      : 'evidence'
+                    : /^(Cadence |Packing 6)/.test(sources[0]?.text)
+                      ? 'discovery'
+                      : timing
+                        ? 'discovery'
+                        : handling
+                          ? 'handling'
+                          : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+                            ? 'research'
+                            : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+                              ? 'transit'
+                              : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                                ? 'matched'
+                                : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                                  ? 'packing'
+                                  : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                                        q,
+                                      )
+                                    ? 'retrieval'
+                                    : sources.some(
+                                          (s) =>
+                                            s.text.split('\n')[0].includes(',') &&
+                                            s.text.includes('\n'),
+                                        )
+                                      ? 'table'
+                                      : 'evidence'
   return {
     method,
     ...(timing ||
+    method === 'classifier' ||
+    method === 'coverage' ||
     method === 'register' ||
     method === 'inquiry' ||
     method === 'outlook' ||

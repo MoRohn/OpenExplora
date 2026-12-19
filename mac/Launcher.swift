@@ -4,7 +4,37 @@ import Foundation
 
 class Launcher: NSObject, NSApplicationDelegate {
     let server = Process()
+    let stopped = DispatchSemaphore(value: 0)
     var url: URL?
+    var inbox: URL?
+    var pending: String?
+    func application(_ sender: NSApplication, openFiles filenames: [String]) {
+        guard filenames.count == 1, pending == nil, let name = filenames.first, name.lowercased().hasSuffix(".openexplora") else {
+            sender.reply(toOpenOrPrint: .failure)
+            return
+        }
+        pending = name
+        sender.reply(toOpenOrPrint: .success)
+        if url != nil { present() }
+    }
+    func present() {
+        guard let base = url else { return }
+        guard let name = pending, let dir = inbox else { NSWorkspace.shared.open(base); return }
+        pending = nil
+        do {
+            let src = URL(fileURLWithPath:name)
+            let attrs = try src.resourceValues(forKeys:[.isRegularFileKey, .fileSizeKey])
+            guard attrs.isRegularFile == true, (attrs.fileSize ?? Int.max) <= 5000000 else { throw CocoaError(.fileReadTooLarge) }
+            let stream = try FileHandle(forReadingFrom:src)
+            defer { stream.closeFile() }
+            let bytes = stream.readData(ofLength:5000001)
+            guard bytes.count <= 5000000 else { throw CocoaError(.fileReadTooLarge) }
+            try FileManager.default.createDirectory(at:dir, withIntermediateDirectories:true, attributes:[.posixPermissions:0o700])
+            let key = UUID().uuidString.lowercased()
+            try bytes.write(to:dir.appendingPathComponent(key),options:.withoutOverwriting)
+            NSWorkspace.shared.open(URL(string:"#open/"+key,relativeTo:base)!.absoluteURL)
+        } catch { NSAlert(error:error).runModal() }
+    }
     var stopSignal: DispatchSourceSignal?
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
@@ -23,6 +53,7 @@ class Launcher: NSObject, NSApplicationDelegate {
                 stop.resume()
                 stopSignal = stop
             }
+            inbox = data.appendingPathComponent("local/inbox",isDirectory:true)
             server.currentDirectoryURL = base
             server.executableURL = base.appendingPathComponent("node")
             server.arguments = ["server.mjs"]
@@ -36,10 +67,11 @@ class Launcher: NSObject, NSApplicationDelegate {
                 guard let line = String(data:bytes, encoding:.utf8), line.hasPrefix("OpenExplora http") else { return }
                 DispatchQueue.main.async {
                     self.url = URL(string:"http://127.0.0.1:\(port)/")!
-                    if !isolated { NSWorkspace.shared.open(self.url!) }
+                    if !isolated { self.present() }
                 }
             }
             server.terminationHandler = { task in
+                self.stopped.signal()
                 if task.terminationStatus != 0 && task.terminationReason == .exit {
                     DispatchQueue.main.async { self.failed("The workspace could not start. Close other instances and reopen OpenExplora.") }
                 }
@@ -83,7 +115,12 @@ class Launcher: NSObject, NSApplicationDelegate {
     }
     @objc func openWorkspace() { if let u=url { NSWorkspace.shared.open(u) } }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows:Bool) -> Bool { openWorkspace(); return true }
-    func applicationWillTerminate(_ notification:Notification) { if server.isRunning { server.terminate() } }
+    func applicationWillTerminate(_ notification:Notification) {
+        guard server.isRunning else { return }
+        // Keep ownership until the service has closed the reader and released the Library.
+        server.terminate()
+        _ = stopped.wait(timeout: .now() + 8)
+    }
 }
 let app = NSApplication.shared
 let launcher = Launcher()

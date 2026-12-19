@@ -9,9 +9,10 @@ contributors, link to the source and license, and indicate changes.
 Third-party materials retain their own terms. No trademark license is granted.
 
 The user-directed OpenExplora emblem and wordmark identify this project.
-Wordmark letterforms are outlined from Space Grotesk. The landscape and
-Covenant illustrations were generated with OpenAI ImageGen. See
-docs/OPENNESS.md for provenance and scope.
+Wordmark letterforms are outlined from Space Grotesk. The owner confirmed permission to distribute the emblem and illustrations
+with OpenExplora, including the Seoul artwork, on 19 December 2026. Branding
+is reserved. The valley and Covenant illustrations use OpenAI ImageGen.
+No claim is made about access to upstream training materials.
 None of these terms grants rights in evidence supplied by a user.
 
 Web assets include DM Sans, Manrope and Space Grotesk under SIL OFL 1.1,
@@ -26,9 +27,34 @@ https://doi.org/10.24432/C5RK5G. Extracts are licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Dates, columns and sample
 intervals were selected by OpenExplora. No endorsement is implied.
 
-Optional local inference uses the Meta Muse Glimmer checkpoint and Muse
-Inference installed directly from upstream. The source distribution and
-standard Mac bundle contain neither the checkpoint nor the inference wheel.
-Their Apache 2.0 license text matches LICENSE. Upstream runtime notices remain
-in the separately installed wheel. Model usage guidance is available in
-Local workspace. No endorsement or affiliation is implied.
+Standard includes Meta Muse Glimmer 1.5 and Muse Inference. Lite includes
+Google Gemma 4 E4B IT Q4_0 and the MIT-licensed llama.cpp b13468 runtime.
+The source tree and public web application exclude both base checkpoints
+and both inference runtimes. See docs/OPENNESS.md for pinned versions,
+usage guidance and runtime notices. No affiliation or endorsement is implied.
+
+The public web application includes selected, reformatted annual series
+from World Development Indicators, 2006–2022, 16 December 2026 snapshot.
+WHO and UNICEF JMP, https://data.worldbank.org/indicator/SH.H2O.BASW.ZS
+FAO, https://data.worldbank.org/indicator/AG.YLD.CREL.KG
+ITU, https://data.worldbank.org/indicator/IT.NET.USER.ZS
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/.
+OpenExplora also reports counts from Seoul Metropolitan Government releases
+on public bike access (March 2018) and Ttareungi ridership (November 2025).
+
+Hourly rental extracts adapted from S. Easwaramoorthy (2020), Seoul Bike
+Sharing Demand, UCI Machine Learning Repository. https://doi.org/10.24432/C5F62R
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Selected hours and
+fields, standardized headers and dates. Additional calculations by OpenExplora.
+The independent Adelie trial derives from palmerpenguins by Horst, Hill and
+Gorman (2020), Palmer Station LTER, CC0. See docs/PRODUCT.md.
+
+The Lite runtime notice is included at Contents/Resources/llama/LICENSE.
+See the Apache 2.0 license in LICENSE for the base weights. Muse usage
+guidance is included in Standard under builtin/muse/USAGE_POLICY.md.
+
+The Mac annual audit contains an extract of World Development Indicators.
+Each series is credited to its provider in evals/annual/external.json under
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). OpenExplora grouped
+annual observations by economy and indicator, retained missing values and
+generated forecasts using the published evaluation protocol. No endorsement.

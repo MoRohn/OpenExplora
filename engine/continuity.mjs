@@ -3,7 +3,8 @@ import { replaces } from './outlook.mjs'
 import { network } from './network.mjs'
 import { randomUUID } from 'node:crypto'
 import { describe, build, digest, reference, explainRevision } from './assembly.mjs'
-import { directive } from './record.mjs'
+import { correction } from './coverage.mjs'
+import { directive, accepted } from './record.mjs'
 
 const terminal = (r) => ['complete', 'failed', 'stopped', 'paused'].includes(r.status)
 const keyOf = (a) =>
@@ -68,7 +69,7 @@ export function continuity(
     if (off || r.visibility !== 'local') return
     for (const s of originals(r))
       sql('INSERT OR IGNORE INTO source_uses VALUES(?,?)').run(r.id, s.sha256)
-    if (r.parent) link(r.id, r.parent, 'fork')
+    if (r.parent && !r.imported) link(r.id, r.parent, 'fork')
     if (r.series) link(r.id, r.series.previous, 'replaces')
     for (const ref of r.assembly?.inputs || r.lineage?.inputs || [])
       link(
@@ -147,6 +148,7 @@ export function continuity(
         )
       }
     }
+    if (r.imported) return
     if ((r.assembly || r.lineage) && (!r.intake || r.imported)) return
     if (r.status === 'complete' && !r.imported && !r.parent && r.sources.length === 2) {
       for (const [i, s] of r.sources.entries())
@@ -158,6 +160,19 @@ export function continuity(
     const inputs = r.intake ? [r.intake] : r.sources
     for (const [i, s] of inputs.entries()) {
       if (['Prior computation', 'Derived table'].includes(s.kind)) continue
+      if (
+        r.plan.method === 'coverage' &&
+        r.status === 'complete' &&
+        !r.parent &&
+        !r.imported &&
+        i === 0 &&
+        s.kind === 'Correction' &&
+        /^Hours revision [a-f0-9]{64}$/.test(s.locator)
+      ) {
+        const id = s.locator.slice(-64)
+        add(i, s, 'hours:' + id, 'replacement', 1, id)
+        continue
+      }
       const target = /^Series revision ([a-f0-9]{64})$/.exec(s.locator)
       if (
         target &&
@@ -326,33 +341,39 @@ export function continuity(
     const a = r.assembly
     const procedure = r.problem?.proposal
     const channel =
-      procedure?.goal === 'optimize' && procedure.source !== undefined
-        ? 'procedure:' + r.sources[procedure.source].sha256
-        : null
+      r.plan.method === 'coverage'
+        ? 'hours:' + r.sources[0].sha256
+        : procedure?.goal === 'optimize' && procedure.source !== undefined
+          ? 'procedure:' + r.sources[procedure.source].sha256
+          : null
     const protocol = {
       operator:
-        r.plan.study && r.plan.method === 'outlook'
-          ? 'series/1'
-          : channel
-            ? 'procedure/1'
-            : a
-              ? 'compare/1'
-              : r.plan.method === 'research'
-                ? 'register/1'
-                : 'connection/1',
+        r.plan.method === 'coverage'
+          ? 'hours/1'
+          : r.plan.study && r.plan.method === 'outlook'
+            ? 'series/1'
+            : channel
+              ? 'procedure/1'
+              : a
+                ? 'compare/1'
+                : r.plan.method === 'research'
+                  ? 'register/1'
+                  : 'connection/1',
       claim: a?.prediction.claim || r.rules[0],
       rival: a?.prediction.rival || r.rules[1],
       test: a?.prediction.rule || r.rules[2],
       trigger:
-        r.plan.study && r.plan.method === 'outlook'
-          ? 'Explicit replacement with unchanged date range and units'
-          : channel
-            ? 'The same reviewed table with a revised transition measurement'
-            : a
-              ? 'A condition or revised measurement in this collection'
-              : r.plan.method === 'research'
-                ? 'A versioned notice for the register'
-                : 'New linked evidence, conflicts or a transferable test',
+        r.plan.method === 'coverage'
+          ? 'Explicit correction to the current hourly table with unchanged units and dates'
+          : r.plan.study && r.plan.method === 'outlook'
+            ? 'Explicit replacement with unchanged date range and units'
+            : channel
+              ? 'The same reviewed table with a revised transition measurement'
+              : a
+                ? 'A condition or revised measurement in this collection'
+                : r.plan.method === 'research'
+                  ? 'A versioned notice for the register'
+                  : 'New linked evidence, conflicts or a transferable test',
       collection: a?.scope || null,
     }
     const settings = {
@@ -405,15 +426,18 @@ export function continuity(
     const t = r.steps[1]?.artifact.trace
     const dataset = t?.crosswalk?.code || t?.route?.dataset
     const series = r.plan.study && r.plan.method === 'outlook'
-    const wake = series
-      ? 'Waiting for a corrected series with the same units and dates.'
-      : r.assembly
-        ? r.assembly.conditionEdition
-          ? 'Waiting for a corrected measurement or condition.'
-          : 'Waiting for a condition per key in the same collection.'
-        : dataset
-          ? 'Waiting for a versioned correction to ' + dataset + '.'
-          : 'Watching for connected evidence. ' + r.steps.at(-1).next
+    const wake =
+      r.plan.method === 'coverage'
+        ? 'Waiting for a correction to these dates and operating hours.'
+        : series
+          ? 'Waiting for a corrected series with the same units and dates.'
+          : r.assembly
+            ? r.assembly.conditionEdition
+              ? 'Waiting for a corrected measurement or condition.'
+              : 'Waiting for a condition per key in the same collection.'
+            : dataset
+              ? 'Waiting for a versioned correction to ' + dataset + '.'
+              : 'Watching for connected evidence. ' + r.steps.at(-1).next
     sql("UPDATE work SET state='accepted' WHERE id=?").run(r.id)
     sql(
       "UPDATE standing SET state='sleeping',current=?,revision=?,reason=?,channel=coalesce(?,channel),next=? WHERE root=?",
@@ -421,7 +445,13 @@ export function continuity(
       r.id,
       w.revision,
       wake,
-      series ? 'series:' + r.sources[0].sha256 : dataset ? 'register:' + dataset : null,
+      r.plan.method === 'coverage'
+        ? 'hours:' + r.sources[0].sha256
+        : series
+          ? 'series:' + r.sources[0].sha256
+          : dataset
+            ? 'register:' + dataset
+            : null,
       clock() + 3600000,
       w.root,
     )
@@ -445,6 +475,22 @@ export function continuity(
         digest(run)
       )
         throw Error('Archive verification pending or failed.')
+    }
+    if (d.channel.startsWith('hours:')) {
+      const previous = current.sources[0]
+      const hits = unique(sources(d.channel)).filter((x) => correction(previous, x.source))
+      if (!hits.length) return
+      if (hits.length > 1)
+        throw Error('Conflicting hourly corrections. Review the source editions before continuing.')
+      const x = hits[0]
+      return {
+        token: digest([d.channel, current.id, x.source.sha256]),
+        lineage: { version: 'hours/1', previous, inputs: [x] },
+        sources: [x.source, ...current.sources.slice(1)],
+        method: 'coverage',
+        decision:
+          'Only the hourly table changed. Recheck the same comparison and preserve the earlier prediction.',
+      }
     }
     if (d.channel.startsWith('series:')) {
       const previous = current.sources[0]
@@ -626,6 +672,7 @@ export function continuity(
       'Awaiting review · ' + p.decision,
       d.root,
     )
+    child.accepted = accepted(child)
     save(child)
     return true
   }
@@ -734,6 +781,10 @@ export function continuity(
       if (
         !prev ||
         prev.visibility !== 'local' ||
+        (r.lineage?.version === 'hours/1' &&
+          (digest(r.lineage.previous) !== digest(prev.sources[0]) ||
+            digest(r.sources.slice(1)) !== digest(prev.sources.slice(1)) ||
+            r.plan.window !== prev.plan.window)) ||
         (r.lineage?.version === 'series/1' &&
           digest(r.lineage.previous) !== digest(prev.sources[0])) ||
         prev.question !== r.question ||

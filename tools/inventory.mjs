@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { hash } from '../engine/record.mjs'
+import { liteSpec } from '../engine/lite.mjs'
 import { spec } from '../engine/model.mjs'
 const packages = JSON.parse(readFileSync('package-lock.json')).packages
 const files = (dir) =>
@@ -19,6 +20,13 @@ const report = {
   },
   optional: {
     planner: spec,
+    lite: liteSpec,
+    companion: {
+      uv: '0.13.6',
+      archiveSHA256: '60fbd5c8a1ed681845eea28d9d622fcde03c51e91a43465b64a1e17db1ed3472',
+      llamaCpp: 'b13468',
+      license: 'MIT',
+    },
     dependencies: readFileSync('learning/requirements.lock', 'utf8')
       .split('\n')
       .filter((x) => x.includes('=='))
@@ -41,6 +49,11 @@ const report = {
       license: 'Apache-2.0 and upstream notices',
     },
   },
+  annualAudit: {
+    checkpoint: hash(JSON.stringify(JSON.parse(readFileSync('learning/open/annual-v2.json')))),
+    sources: JSON.parse(readFileSync('evals/annual/external.json')),
+    split: hash(readFileSync('evals/annual/protocol.json')),
+  },
   dependencies: Object.entries(packages)
     .filter(([k]) => k)
     .map(([k, p]) => ({
@@ -61,11 +74,17 @@ const report = {
       .sort()
       .map((p) => [p, hash(readFileSync(p))]),
   ),
+  publicApplication: {
+    scope: 'application files in Public.Dockerfile, excluding the base system and user submissions',
+    review: 'deploy/public-rights.json',
+    approval: hash(readFileSync('deploy/public-rights.json')),
+    check: 'npm run audit:public',
+  },
   blockers: [
-    'AI model training information and transformations incompletely audited',
+    'Full AI reproducibility remains unverified for upstream training mixtures and the Lite conversion',
     'Proprietary host OCR and hardware acceleration optional on Mac',
-    'Generated landscape provenance does not establish open training data',
-    'Redistribution of third-party inputs requires owner review',
+    'Art cleared for use with OpenExplora only. Upstream training data and independent reuse are outside the grant',
+    'Arbitrary user inputs and non-public evaluation corpora have no blanket redistribution clearance',
   ],
 }
 writeFileSync('docs/inventory.json', JSON.stringify(report, null, 2) + '\n')

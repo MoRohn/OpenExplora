@@ -1,0 +1,974 @@
+{
+  "scope": "OpenExplora Linux public application files only, 2026-12-19. Excludes the container base system, user evidence, private training, evaluation corpora and Mac packages.",
+  "groups": {
+    "code": {
+      "terms": "Apache-2.0",
+      "source": "OpenExplora contributors, https://github.com/MoRohn/OpenExplora",
+      "transform": "Original source, metadata, templates and generated project code",
+      "notice": "LICENSE"
+    },
+    "fixtures": {
+      "terms": "CC-BY-4.0",
+      "source": "OpenExplora contributors",
+      "transform": "Original illustrative scenarios, annotations and synthetic evidence embedded in source",
+      "notice": "NOTICE"
+    },
+    "brand": {
+      "terms": "Project assets reserved",
+      "source": "Owner-supplied visual direction. Owner confirmed distribution with OpenExplora 2026-12-19",
+      "transform": "Project emblem, lettering and illustrations. Trademarks reserved. No standalone grant.",
+      "notice": "NOTICE"
+    },
+    "art": {
+      "terms": "Project assets reserved",
+      "source": "ImageGen prompts in docs/art-direction.txt for valley and Covenant. Seoul artwork separately confirmed by owner 2026-12-19.",
+      "transform": "Illustrations for use with the project. Training inputs unverified. No standalone grant.",
+      "notice": "NOTICE"
+    },
+    "seoul": {
+      "terms": "CC-BY-4.0",
+      "source": "S. Easwaramoorthy (2020), UCI https://doi.org/10.24432/C5F62R",
+      "transform": "Selected columns, ISO dates, two-week hourly windows. evals/product/seoul.py",
+      "notice": "NOTICE"
+    },
+    "city": {
+      "terms": "Published facts",
+      "source": "Seoul Metropolitan Government releases cited by title and month in web/plans.js",
+      "transform": "Reported annual volumes and station counts only, no article text",
+      "notice": "NOTICE"
+    },
+    "sensor": {
+      "terms": "CC-BY-4.0",
+      "source": "Chen (2017), UCI https://doi.org/10.24432/C5RK5G",
+      "transform": "Selected Beijing Shunyi six-hour observations, evals/annual/stations.py",
+      "notice": "NOTICE"
+    },
+    "annual": {
+      "terms": "CC-BY-4.0",
+      "source": "WHO and UNICEF JMP, FAO, ITU via World Bank WDI. Indicator links in NOTICE.",
+      "transform": "Selected annual series 2006–2022. See web/field-studies.js for units and provider.",
+      "notice": "NOTICE"
+    },
+    "forecast": {
+      "terms": "Apache-2.0",
+      "source": "OpenExplora parameters, evals/annual/sources.json, protocol.json and sensor-protocol.json",
+      "transform": "Bandit optimization on historical windows. learning/annual.mjs and docs/FORECASTS.md. No underlying full corpus included.",
+      "notice": "NOTICE"
+    },
+    "inspection": {
+      "terms": "Apache-2.0",
+      "source": "OpenExplora parameters, evals/inquiry/inputs.json and protocol.json",
+      "transform": "Bounded closed episodes via evals/inquiry/prepare.py and run.mjs. See docs/INQUIRY.md. No upstream corpus grant implied.",
+      "notice": "NOTICE"
+    },
+    "fflate": {
+      "terms": "MIT",
+      "source": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+      "transform": "tools/assets.mjs copies distributed bytes and license",
+      "notice": "web/vendor/fflate-LICENSE.txt"
+    },
+    "lucide": {
+      "terms": "ISC AND MIT",
+      "source": "https://registry.npmjs.org/lucide/-/lucide-1.94.0.tgz",
+      "transform": "tools/assets.mjs selects icons and serializes paths",
+      "notice": "web/vendor/lucide-LICENSE.txt"
+    },
+    "pdfjs-dist": {
+      "terms": "Apache-2.0",
+      "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "transform": "tools/assets.mjs copies distributed bytes and license",
+      "notice": "web/vendor/pdfjs-dist-LICENSE.txt"
+    },
+    "manrope": {
+      "terms": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/manrope/-/manrope-5.3.2.tgz",
+      "transform": "tools/assets.mjs copies distributed bytes and license",
+      "notice": "web/vendor/manrope-LICENSE.txt"
+    },
+    "space-grotesk": {
+      "terms": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/space-grotesk/-/space-grotesk-5.3.1.tgz",
+      "transform": "tools/assets.mjs copies distributed bytes and license",
+      "notice": "web/vendor/space-grotesk-LICENSE.txt"
+    },
+    "dm-sans": {
+      "terms": "OFL-1.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz",
+      "transform": "tools/assets.mjs copies distributed bytes and license",
+      "notice": "web/vendor/dm-sans-LICENSE.txt"
+    }
+  },
+  "vendors": {
+    "fflate": {
+      "version": "0.8.4",
+      "source": "https://registry.npmjs.org/fflate/-/fflate-0.8.4.tgz",
+      "integrity": "sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ=="
+    },
+    "lucide": {
+      "version": "1.94.0",
+      "source": "https://registry.npmjs.org/lucide/-/lucide-1.94.0.tgz",
+      "integrity": "sha512-6a4rhydWOAAtbpOF2hZ8ngxpKsTk7Cy6M7KUcDVp+FZgSp13HvSsOAr8DMZoboFz4rwC/PnDe2A8LCsLkiV53A=="
+    },
+    "pdfjs-dist": {
+      "version": "6.5.438",
+      "source": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
+      "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA=="
+    },
+    "@fontsource-variable/manrope": {
+      "version": "5.3.2",
+      "source": "https://registry.npmjs.org/@fontsource-variable/manrope/-/manrope-5.3.2.tgz",
+      "integrity": "sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw=="
+    },
+    "@fontsource-variable/space-grotesk": {
+      "version": "5.3.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/space-grotesk/-/space-grotesk-5.3.1.tgz",
+      "integrity": "sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg=="
+    },
+    "@fontsource-variable/dm-sans": {
+      "version": "5.3.1",
+      "source": "https://registry.npmjs.org/@fontsource-variable/dm-sans/-/dm-sans-5.3.1.tgz",
+      "integrity": "sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg=="
+    }
+  },
+  "reviewInputs": {
+    "deploy/Public.Dockerfile": "0148b07d8a2077e30e9f1fbf8815b9f04f385824f96a88de1a71f88c1cedc10e",
+    "deploy/Public.Dockerfile.dockerignore": "72ac553ac2ffa70cc2c0e06a08735cbc714fec3e396212794c174c8149aeeec5",
+    "tools/public-rights.mjs": "482d9aac86f5c63ee29a78e8b8c50bfa54cdfc52024df3c4b199e17f49d2922a",
+    "tools/assets.mjs": "ff4ab479a4aae59ac49097fe154020167a5b39c90f15008b8cb2b5fe62fc1347",
+    "package-lock.json": "33fe265373d5d5224d14f921bafa0de6a09449692e20987239bcfb0c97830c59",
+    "evals/inquiry/inputs.json": "eaaf2e62b58035504f1a5f6f76985b8fdddaca23f9f21b10a645d485054a2290",
+    "evals/inquiry/protocol.json": "6557d1e77edc98a38bcc65df8fa9a576e0c3cf4e094c6f6a20122cd30b093b18",
+    "evals/inquiry/prepare.py": "1256d645130d243f5d44d424f47ced10d18bd0811c40aed7f11da2ce6778b975",
+    "evals/inquiry/run.mjs": "be06b1370c385b1e60ddc2885d33526f48db323627d27812d158b4a468ab33d3",
+    "evals/annual/sources.json": "364edece78b67868deae9222217813e479a2202a900e215a248a8e1d59f5db78",
+    "evals/annual/protocol.json": "2e400d13e340373ff09a397245293408e181b8a98987d60d0811dbae69e2cc93",
+    "evals/annual/sensor-protocol.json": "159ca5bd91190dcf59203ab6116f92c8e43a35a742e929cda8fc339585d3f9a7",
+    "evals/annual/stations.py": "7e4fd6a55bd5617a07f541a8f664d0c7af7dab917848d88b2fabf3ecb83a8199",
+    "evals/product/seoul.py": "56c610fcf67131f6fcc5eded9f8dcacc2816c57bb4adc06f4abb70944e372d22",
+    "learning/annual.mjs": "f26f92efc200a4ebf1100b22a45e0e022568da9323a2842aa570f172f869e331",
+    "docs/art-direction.txt": "1a28c9b0cee2dd7c4ee52e01282a36819201d1504ca67f9395deafb012ac7c59"
+  },
+  "files": {
+    "LICENSE": {
+      "digest": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "groups": [
+        "code"
+      ]
+    },
+    "NOTICE": {
+      "digest": "dcbf6031d4193d1bfa0e0ac048116501233953373ba0f505705f7e1eef800755",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/academic.mjs": {
+      "digest": "4926b0133e5fc26b07144c357c3328a0aaac03875841d95981ebaa818e36730a",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/adaptation.mjs": {
+      "digest": "1e85dcc4423adc6f16e94f994b17f9a1a29651e2160c4ce16ccb759b7f8fd348",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/annual-policy.mjs": {
+      "digest": "9b43f9ecf7d785cfbf427ed968d0025b01ee895d2f58c45100c58b871ac0d646",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/archive-search.mjs": {
+      "digest": "a567a8935262619ef8fa8d35ab710a3f2aeb027d6a7a9a4106a14bf8a4cbfb17",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/assembly.mjs": {
+      "digest": "556e7d4ea449d7e7cce1ed237355c257341e086f37b508d24578d3f40524f307",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/cartridge.mjs": {
+      "digest": "1a00879de3dbb39d9b203a98aac2b32a97da17c47e57781ad860d04c1992ff47",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/challenges.mjs": {
+      "digest": "339dd39b2c5f630d080b14c89a60dbef90bb77fea86d73aab635a7a6037eae2c",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/check.mjs": {
+      "digest": "6761b8034b73076a14f3804b19754adc851fb4e511bc156e015a6c8463813e6b",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/classifier.mjs": {
+      "digest": "ef62705a094f3f2488a81418a61f182d57fa7e6de25350c6c29902a6a4c6568d",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/cohort.mjs": {
+      "digest": "4a4ad6bb36f5faee934b4a016cfb46ca16909b91a6ed924275d9c8740cfbb468",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/connections.mjs": {
+      "digest": "eddbcf7c44a8b88eca2908e415369e2bb46933033cc1544446e62ef2000f1c48",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/context.mjs": {
+      "digest": "c5e02dfdd513ef0c00d9388605929cb598c32ef03bae0c50c4fdfcc48031db05",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/continuity.mjs": {
+      "digest": "d277244a1360709a42402ea49dcf6f2d6a9e948c0374c0900e76714fdbeba5bc",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/cost.mjs": {
+      "digest": "c6ea9c4a3b08ffa52818de57f97d1e769e59dcc23b46636345478f44f001d4cf",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/coverage.mjs": {
+      "digest": "5814b30f90e43305a7b7412cbf2684285d491c29e6b27ed479953d4d64b7681c",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/discovery.mjs": {
+      "digest": "7ff6fed20f29e27c90b8f2e579d82cc68e92ac5ef7a76e003403e1121ade0093",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/editions.mjs": {
+      "digest": "9e08d46f4da04edce71ca07f9afa29bd26635d2618946975706573133c793038",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/evidence-graph.mjs": {
+      "digest": "d28323046cbc557f26e73cfe2f4ca43e7a4dc3a694f834b9ba140a47577485db",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/field.mjs": {
+      "digest": "61ff5ca64bde18bf99e121db6ca933e5992ecd85394ec465c6cb7e81c5927938",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/figure.mjs": {
+      "digest": "ff8cda14bf41025a0a8d2d024f7fe8432a2dbc4a65de349b4e99c3811583c76b",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/forecast.mjs": {
+      "digest": "10dce030e19747f62bd3777936b8e7cded9055bdf4d4bfba2a6bf7face775917",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/governor.mjs": {
+      "digest": "1ad854a950a2ac9a52a14275bd63d66bb7657a593909cb19c498462c994a325a",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/hours-manifest.mjs": {
+      "digest": "15562dbe66f3c36984a3f12a359683179f59da521facc137ba36dd17a59a5742",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/inquiry-ledger.mjs": {
+      "digest": "d0964c0b606a902bfb20cb96505860629ed16cc0e08d34db92b5c7f87203cf7d",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/inquiry-policy.mjs": {
+      "digest": "3c9a4a676c837ddeac9804f6dccf1b44759d9e9a0d490150434a98d23421d323",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/inquiry-switch.mjs": {
+      "digest": "72c5c6bcec98edb9ef6f56301e2be420c3d6dbe6c264cd1c0d9dcbf1b43f2d36",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/inquiry-v1.json": {
+      "digest": "c856de51efd75d1a16dfe833aed2f86e8db91bb57ebb1db35625009c018e9d72",
+      "groups": [
+        "inspection"
+      ]
+    },
+    "engine/inquiry.mjs": {
+      "digest": "6c3f1d37af78633b635ffc46632a1b64467e9907385ff4c6261b9a40d5648b46",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/judge.mjs": {
+      "digest": "38421ae901e7be3e6384a8016696f068c7aa5b12b652d02cc116869adbc717e0",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/kernel.mjs": {
+      "digest": "72888e90077ac121e786b2538142605d97989a32f191af6465497f230a6940fa",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/learning.mjs": {
+      "digest": "83ac3a62ad91d2b7dc124d703c28418ebdd7ec2d02016a4c7ce3c0887e91a945",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/lessons.mjs": {
+      "digest": "123fe52f7752e0c077e1c804cfd1e52d0ec21094a03c3a3a5adce43dd15258eb",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/library.mjs": {
+      "digest": "de79ed853467636c9d2c392a400062eefa8ec2f7913eb7169f8bfb804d235a1f",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/links.mjs": {
+      "digest": "1fb300ba94f2ca706ed05d11373da9aa739213858058cb67fa7ab9342eea7483",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/lite-worker.mjs": {
+      "digest": "75ec50a1ab623dce72cee726737dff0d75fbffea24ec866d5dc86e3661a9d685",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/lite.mjs": {
+      "digest": "ca760b20ed8e9ca53a3508221c93e85a1574bf87e88c151fd2d4a2fe2e0b4709",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/mac-setup.mjs": {
+      "digest": "523e4fd88d4bdf6aee62f3782d9302dd4f5d550db36faba1db5ea488d2e7d787",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/model.mjs": {
+      "digest": "3d44745d7a39258f0e7747fde37ab15ec81593bc2164f21aad6c92d108662e49",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/network.mjs": {
+      "digest": "577166893839203d97e142f6eb573f9b3a50cdd521684e0d589a9f91856e5809",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/observation-claim.mjs": {
+      "digest": "031a1fcbe145bdb353fe5c968da4ac4ea2f9a7643883f3ef04aeb1e71c466dc4",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/observe.mjs": {
+      "digest": "e1ef6fa6edbf52ca16a510b9ca639bb94585593cc97ba5ece2043ffe48efe9d7",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/outlook-v1.json": {
+      "digest": "3ff08e9adff0cf231c0b8c8d0c62bc3aff4238e5b39cbb8422444a1ad7fb2ec4",
+      "groups": [
+        "forecast"
+      ]
+    },
+    "engine/outlook.mjs": {
+      "digest": "b1c94452c4f19f079862ce74e408cc955bc76b0e8ffec0347844ec4e50d552bc",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/packing.mjs": {
+      "digest": "3a261ba37834b8236647dbfc3f0b70d877bbcf44c94022091f74725abc4654c7",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/playbook.mjs": {
+      "digest": "98afcffb561e502b470fa86104a6d00b1ace5e7816fe540e4db12c3593e04c74",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/portable.mjs": {
+      "digest": "f699cc33415d3bef9c629e984863db23ee93e90542edc3a8c436c9dbfaef1bff",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/predictions.mjs": {
+      "digest": "6cb6b2db05a51b5f807a4b814e7e2fe3a270118fb7eb3c14dc75164610ea03e6",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/procedure.mjs": {
+      "digest": "cefe61aec6905b07fef6cc361d59a9b4a6a56ad484dec0215326f024ad216c81",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/queue.mjs": {
+      "digest": "ee7899a13843c30f9fb254a0427f92743c3e46b11ad567a6509be400371d454a",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/ranking.mjs": {
+      "digest": "8ae105145f1aad7c88cf47cd48c78d11358a6e776c89db5c778151f55bff2557",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/record.mjs": {
+      "digest": "35ef7a78f1acb004612142f34eb17a93da5ec3abd5ddda07e0551e690ccb7e4c",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/register.mjs": {
+      "digest": "6bb8618b6bf9a6f5d7a3d01852b820a60a8ff47b6a7e35575268c1c5c3523559",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/requests.mjs": {
+      "digest": "46f36356416663b2c5ea3674a34b8a838a5d42bd5b2d8e513a4115d9708182d5",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/research-policy.mjs": {
+      "digest": "7ce15d9a7f716e065c01c081433120d2daaf8255834b59e0282dbb90a1325ebb",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/research.mjs": {
+      "digest": "91f001d8175b0ec169f32bfae0dac0c83ff51e42fe19a4881fa686a9c24f03d3",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/resident.mjs": {
+      "digest": "33cc73dbb1c91af72a78aa01841e4f51d1eda6c18154a5f7f460a625a4054cba",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/retrieval.mjs": {
+      "digest": "f527c7f9f6aea111826605b3e5b77da91bbe82e91660f9119d9936071350fdfc",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "engine/study.mjs": {
+      "digest": "d7a2603fc71cadf6e1d4679abb9fb198dc602c87c47855565d920a7986f1e70f",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/training.mjs": {
+      "digest": "736f931f0b14780354781cca57ecc92cfe71355b60d07e67629fa69584dea832",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/transfer.mjs": {
+      "digest": "391f0d796163ce0c0f9be9cce1fad0cb413fdf8e6a1328693966e6becd64dbe9",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/trials.mjs": {
+      "digest": "e33efc1145c560767009f2a436ef29b68f4db3eb1a035e551848f5f8d4e52726",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/uct.mjs": {
+      "digest": "0db9ffda7ce5b88a65f9a5ee78cbdc0533ba215efb585a8c58dd995c3fa46407",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/worker.mjs": {
+      "digest": "320e19d9f76955dcc2d2f90ae0fccab92117935a68342d0dd07257109a25ff5c",
+      "groups": [
+        "code"
+      ]
+    },
+    "learning/bases.json": {
+      "digest": "3a3a23b209143ed3cbd6467a7b532e1e4a8062378e9199d54e076fb7093894ce",
+      "groups": [
+        "code"
+      ]
+    },
+    "package.json": {
+      "digest": "a3c27930998e54df5ba5d97e005780d6d134503d727650fff78bc00673b51a1c",
+      "groups": [
+        "code"
+      ]
+    },
+    "server.mjs": {
+      "digest": "fba9e774c527a5216af2eaa8cbd096307783e1d1370ad70de93ef37f35442290",
+      "groups": [
+        "code"
+      ]
+    },
+    "tools/public-status.mjs": {
+      "digest": "f0db5d5df939b96a3f4a9045d142fabfb13b57c5ff4534410e62d156ba55c137",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/app.js": {
+      "digest": "d8a7dd8a3522c02a6084ec31922ebc913ba1230b2b2ea0eee38a199248144a61",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "web/brand/amphora.svg": {
+      "digest": "2770534a64c0ec5669fd5007a98529b9b9278a3e5f1d9dba09cf183d2f528ee8",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/array.svg": {
+      "digest": "cb6525e29e71304c175b1c0fa3aedcaa601c7dcf71a4662b233b41afa41c76f4",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/city.svg": {
+      "digest": "ac5e5403de46e51cbf3b131a67a2bafa13f64b0351cf6562cd80f3cefab19ea7",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/deep.svg": {
+      "digest": "5ac1fdc0788dcea128f9f11458d46de38bf0095bf4d63ffd343870cb72e39f65",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/focused.svg": {
+      "digest": "9593258886034b47e29e81b5c3fc0cd63b916c93f8d46b46794bd842197a357d",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/grip.svg": {
+      "digest": "82997efe26092ee6227ed96ef2366917ed3619bc623e027406170066a51bb5dd",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/han-river.png": {
+      "digest": "03187c71100d4bc3f580221f98dcca004190d9c4a7e0c99ffa1997c51312f7c1",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/brand/haze.svg": {
+      "digest": "f8440e3fe16c643448430c28b89e9483b6a7f975b11b5f7d7eb932241fd967c4",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/kelp.svg": {
+      "digest": "af9b00a76a19faeaa9aeac3dd32e94ebbb1a9cd89d9aa505912b4e7a207cb514",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/library.svg": {
+      "digest": "8d114e61cd147aa46edd2192679cbd6172f063ef213a7ed516e2d0b02e892814",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/ongoing.svg": {
+      "digest": "bc4dcb27d494310e67e42841dfe92f8a280debf300015267a9d38363d09698a3",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/orbit-inverse.svg": {
+      "digest": "fb1e2132cf6795180564266daa4176ee835e56142d05f0d9cb8e811c859bb4b4",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/orbit.png": {
+      "digest": "914a3a6ea6674c70f7653fe1006eeb77551976518548913bf56570b94aeb9e9f",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/orbit.svg": {
+      "digest": "97b91b39803b147309c86e8a030a686755ef4e98124706a4fde447600e23d665",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/roof.svg": {
+      "digest": "8716f67f521724b08864c74cd16fc8612305f54f5537009ff7eaf0b0b489530a",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/shield.svg": {
+      "digest": "a1fff5af3453bbf49e6a5f3f4b13c535c1c7b56bc4b72d236aedccab88766435",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/transit.svg": {
+      "digest": "1dfd8801f612f50c15349beb24d3c637d42d326f7599db4bd918f0d9c7907b17",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/valley.png": {
+      "digest": "b0a994f4263ad3053a9f5c3588d7138a83cc5dc4fc8a14ce10b206afee760e79",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/brand/voyage.svg": {
+      "digest": "9646730de843ec51d55637407fc9dca37129db26287c95907a22a9959fc8bcbc",
+      "groups": [
+        "brand"
+      ]
+    },
+    "web/brand/wordmark-inverse.png": {
+      "digest": "7dfed8e0531ff5bf889e675e77dcf9908aed5a2f716cc1f71a7e7b5303c62e57",
+      "groups": [
+        "brand",
+        "space-grotesk"
+      ]
+    },
+    "web/brand/wordmark-inverse.svg": {
+      "digest": "d0c4588d4742f54eb477c3c058c42595c376280f6b7fed4728214c66bd272e27",
+      "groups": [
+        "brand",
+        "space-grotesk"
+      ]
+    },
+    "web/brand/wordmark.png": {
+      "digest": "63c68b901cf547b916fdcce4af74405482c541522b6e1d9766341b6e0a536acf",
+      "groups": [
+        "brand",
+        "space-grotesk"
+      ]
+    },
+    "web/brand/wordmark.svg": {
+      "digest": "e053358b758fb0ac5a23399351af38ed4e65cf49879919a17b8134d717ef84a9",
+      "groups": [
+        "brand",
+        "space-grotesk"
+      ]
+    },
+    "web/continuous-fixtures.js": {
+      "digest": "682b7125b91b3bed0dfd9d1215f3e89e3b4afd0beddf3c46360d6d48e663f583",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "web/covenant/covenant.css": {
+      "digest": "415cbf0360370875ed8555e528f062044a99029e90636bff1b2f357b77c0dadf",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/covenant/index.html": {
+      "digest": "72f83e398497d3f476c2420f18b9c617f548e97d48020a639f7c20421365e055",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/covenant/observatory.webp": {
+      "digest": "af4ed53f4558c390507ef6974308ad7809924101f998808c9ac9740e2988838b",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/covenant/plates.webp": {
+      "digest": "414084dfa062deb4a9c1522cdef373461feb13137e53c501912dbe6a790dbda8",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/covenant/print.js": {
+      "digest": "c51d312d59d2ee6c43f5a4831bd669099e5dd59baba4dfdaf1d113fdc24c61c7",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/design.js": {
+      "digest": "7a7329e5b9fa441890dc3cc286f9f01b64db84bf24608a321f08ab8fc6529a56",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/discovery-fixtures.js": {
+      "digest": "eb989b397c461df7419f4469ea9f7624ba0784535fbd43f9bbd935b6efc467d3",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "web/dossier.js": {
+      "digest": "dc386d64b2791e0b6a4b7e87997ba545255ca4ccff73f94f13025672fc68c418",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/exhibit.js": {
+      "digest": "e58d3e208f70be23f7643aefdb379bec7d2bd164310e0edbe70dc7032b318e94",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/featured-studies.js": {
+      "digest": "b515e345ce412b4563229a6e6f707e0ff3b36a07a05f2fa4a9a51d6576c4ab9c",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "web/field-desk.js": {
+      "digest": "188f975753d2c32ea9b247df9b859a2d209b27c93ae840ccfa509d76110ba66b",
+      "groups": [
+        "code",
+        "seoul"
+      ]
+    },
+    "web/field-studies.js": {
+      "digest": "b4058f6fc1c0a5c9d7253ff13387c531e1da7e77d38493325e33d80b8ef10491",
+      "groups": [
+        "code",
+        "sensor",
+        "annual",
+        "fixtures"
+      ]
+    },
+    "web/guide.js": {
+      "digest": "30143fbc3404a34b6676ebb4820982d19602cfe0c78be37ee25d58cac633a533",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/index.html": {
+      "digest": "db7500d0b5bd128bb053ba2fc65c9478b84905db272ed8e37b0af25a7fb2fb12",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/intake.js": {
+      "digest": "fa93066725363e64be2739d965683bc3142466a61c0b1f664523e13f006ef90c",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/metrics.js": {
+      "digest": "e0cfad93d4bb5f2313e83d62fa7381fa89c6c2492aa9a5bfc674b7cea981b8d6",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/outputs.js": {
+      "digest": "d82451c396d134fb6541e40bc63b8649a82024b83e461306387acb80148dd9e5",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/plans.js": {
+      "digest": "fea69571de3523808c17deb1630fe8473cf97034e54c5d05c1c4258a45f4dd0b",
+      "groups": [
+        "code",
+        "city",
+        "fixtures"
+      ]
+    },
+    "web/product.css": {
+      "digest": "5659db1f30561603c0f27ca27b9465d15703290539553c04aa3493ed1180fb70",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/provenance.js": {
+      "digest": "3b628d58dfb41344badae5a2f6f956e65e05f96d6b843682ebee179a323d4d2a",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/research-fixtures.js": {
+      "digest": "2be4e58409cafb40618b920ef9f4b52cae8e9c3b58c55326873bf1502a038e6f",
+      "groups": [
+        "code",
+        "fixtures"
+      ]
+    },
+    "web/seoul.js": {
+      "digest": "2c1685f431535c3a538104a9a857aadf3e787e199fd667b3acc7d58aafe6f0fe",
+      "groups": [
+        "code",
+        "seoul"
+      ]
+    },
+    "web/story.css": {
+      "digest": "511519260488063dcea495aee48910151d63102cd86d0817aeb8de21ea719897",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/story.js": {
+      "digest": "13abaf44468d04219c814a46539e7621d3db334a25d3ccf61a337eadee93acb6",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/studies.css": {
+      "digest": "85b042b7aa14577cae3a64b4399afd889e90d8da35b2d9b74bef390afa50de72",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/study-view.js": {
+      "digest": "61278267a567f8bc0756ef64c129fd78d228193539d970e3a12ebd06303941e1",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/style.css": {
+      "digest": "b55be1c30823e766fadce62a3381c52b34a608b1f11e7290a8b43ec41f749ff9",
+      "groups": [
+        "code"
+      ]
+    },
+    "web/vendor/dm-sans-LICENSE.txt": {
+      "digest": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7",
+      "groups": [
+        "dm-sans"
+      ]
+    },
+    "web/vendor/dm-sans.woff2": {
+      "digest": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+      "groups": [
+        "dm-sans"
+      ]
+    },
+    "web/vendor/fflate-LICENSE.txt": {
+      "digest": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+      "groups": [
+        "fflate"
+      ]
+    },
+    "web/vendor/icons.js": {
+      "digest": "e31d0cb5511cb613d3ddaab4286fc79a9f4f92dc624ef3f000089bbd3ce05377",
+      "groups": [
+        "lucide"
+      ]
+    },
+    "web/vendor/lucide-LICENSE.txt": {
+      "digest": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+      "groups": [
+        "lucide"
+      ]
+    },
+    "web/vendor/manrope-LICENSE.txt": {
+      "digest": "638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21",
+      "groups": [
+        "manrope"
+      ]
+    },
+    "web/vendor/manrope.woff2": {
+      "digest": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e",
+      "groups": [
+        "manrope"
+      ]
+    },
+    "web/vendor/pdf.mjs": {
+      "digest": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+      "groups": [
+        "pdfjs-dist"
+      ]
+    },
+    "web/vendor/pdf.worker.mjs": {
+      "digest": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+      "groups": [
+        "pdfjs-dist"
+      ]
+    },
+    "web/vendor/pdfjs-dist-LICENSE.txt": {
+      "digest": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+      "groups": [
+        "pdfjs-dist"
+      ]
+    },
+    "web/vendor/space-grotesk-LICENSE.txt": {
+      "digest": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+      "groups": [
+        "space-grotesk"
+      ]
+    },
+    "web/vendor/space-grotesk.woff2": {
+      "digest": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+      "groups": [
+        "space-grotesk"
+      ]
+    },
+    "web/vendor/zip.js": {
+      "digest": "5b481cfde32ce03ade6f88e8be3561ffacb56962ae4451da4506b0ed3a6c378c",
+      "groups": [
+        "fflate"
+      ]
+    }
+  }
+}

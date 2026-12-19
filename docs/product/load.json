@@ -1,0 +1,37 @@
+{
+  "environment": [
+    "darwin",
+    "25.2.0",
+    "Apple M4 Pro",
+    48,
+    "v24.24.0"
+  ],
+  "peakKiB": 157984,
+  "ms": [
+    243,
+    243,
+    225,
+    232,
+    226,
+    246
+  ],
+  "completed": 12,
+  "failures": 0,
+  "startMs": 90,
+  "swapBefore": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)",
+  "cold": 244,
+  "warmPerHour": 15069,
+  "p50": 232,
+  "p95": 246,
+  "legacy": 676,
+  "busy": 12,
+  "burstMs": [
+    739,
+    938,
+    1066,
+    832
+  ],
+  "swapAfter": "total = 3072.00M  used = 2494.62M  free = 577.38M  (encrypted)",
+  "growthBytes": 4968448,
+  "pass": true
+}

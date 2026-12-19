@@ -6,17 +6,21 @@ Use a recent Node.js release with built-in SQLite and the permission model. The 
 
 The default store is `.data/local`. Set `OE_DATA` to a private directory **outside the checkout** to relocate it. Back up the whole directory after quitting, including the SQLite database and content-addressed files. Storage is plaintext. Protect it with the host's account permissions and disk encryption. Never put it under a static web root.
 
-Local plans can use up to ten reviewed extracts of 30,000 characters each. The browser accepts files up to 50 MB. PDF extraction covers at most twelve pages. Office import reads document text, slides or the first worksheet's stored values. Check units, decimals, OCR and omitted material before running. The numeric tests accept simple comma-separated rows. For matched comparisons use ID, group, numeric value and condition. For photometry use consecutive day numbers starting at one, target percent and comparison percent.
+Local plans can use up to ten reviewed extracts of 30,000 characters each. The browser accepts files up to 50 MB. PDF extraction reads up to 100 pages. Longer files and extracts over 30,000 characters require a smaller selection. Include amendments in the selection. Office import reads document text, slides or the first worksheet's stored values. Check units, decimals, OCR and omitted material before running. The numeric tests accept simple comma-separated rows. For matched comparisons use ID, group, numeric value and condition. For photometry use consecutive day numbers starting at one, target percent and comparison percent.
 
 Use `PORT` for a different listening port. The archive has a default 900-second UTC daily processing budget, adjustable with `OE_DAILY_SECONDS`. The queue checks the allowance between steps. Low disk space, battery use and limited thermal headroom can delay work.
 
 ## Standing questions
 
-| Schedule | What happens locally |
+Studio infers the check from the question and source structure. Editing either refreshes the explanation. If two different priorities would change the answer, choose which matters most. You can change the direction without changing the evidence.
+
+| Direction | What happens locally |
 | --- | --- |
-| Run once | Consult eligible evidence, finish a bounded run and contribute its record. A new source can wake an existing question. |
-| Work while idle | Maintain the question on macOS, wait for AC power and a minute of inactivity, and check again before accepting a step. |
-| Keep exploring | Maintain the question while the service runs. Review eligible local evidence on arrival and rotate through sleeping questions hourly. Background work on the Mac requires AC power and thermal headroom. |
+| Quick check | Run once with a 30-second allowance. Glimmer starts off for this option. |
+| Deep dive | Run once with a 90-second allowance. Highlight a sensitivity check where supported. Glimmer leads by default when available. |
+| Keep exploring | Start with the deeper review. Revisit the question when related local evidence arrives and check for changes hourly. Background work on the Mac requires AC power and thermal headroom. |
+
+The public preview offers the two single runs and caps them at 60 seconds. Choose **Work while idle** under **Keep exploring** to wait for inactivity as well as power and thermal headroom. These allowances apply to a run, including its model review. Independent verification applies at every depth.
 
 In **Library → Since your last visit**, open the question and expand **History and controls**. Pause is reversible. Stop ends that directive. A completed experiment can belong to a sleeping question. Quit stops the Mac service. During sleep and downtime no work is promised. A restart resumes from the last committed observation. Each question has up to eight accepted revisions with a cumulative worker allowance of eight times the reviewed run limit. A single run still has at most eight steps. Interrupted work can be retried after a 30-second lease, up to three failed or expired attempts per step. A lost attempt is conservatively charged up to ten seconds. These wall-time budgets are admission checks. A step or manual download already in progress can exceed the remaining allowance.
 
@@ -40,6 +44,14 @@ open "$HOME/Applications/OpenExplora.app"
 The launcher owns the local service at [127.0.0.1:4333](http://127.0.0.1:4333) and stores data under `~/Library/Application Support/OpenExplora/local`. Closing the browser leaves the app running. Quit the app to stop the service. If the port is occupied, quit the other copy first. Use the app menu to reopen the workspace. On macOS 13 or later, **Open at Login** is opt-in. Approve it in System Settings if prompted. Uncheck it to disable login startup. This setting does not override paused or stopped directives.
 
 The bundled Vision helper provides optional OCR. Source deployments can use Tesseract. The local model path uses [Muse Glimmer 1.5](LEARNING.md). Open **Local only → Download or resume**. Install uv first. A source checkout uses `.data/muse` unless you set `OE_MUSE_HOME` to a dedicated installation directory. The Mac app uses `~/Library/Application Support/OpenExplora/muse`. Removal deletes the two pinned weight files and partial downloads in that directory. Existing records, older checkpoints and the Python environment remain. For an offline transfer, copy the two matching files under the [revision](../learning/bases.json) directory and install the pinned Python packages from a local cache. Keep the executable environment under your account’s control.
+
+Open **Local workspace → Model details and usage** to check the revision and terms. **Check model** reloads the pinned local files and runs a small capability check. In a result, open **Review method** for participation, then **Recorded inputs and performance** for source indices, calls, token counts and time. See [Glimmer diagnostics](GLIMMER.md) for recovery, verification and removal.
+
+## OpenExplora Covenant
+
+Choose **Covenant** in Studio or open it from **Help**. It opens in a separate tab so work in progress stays in place. Both the Mac app and the public demo serve the [same page](../web/covenant/index.html) at `/covenant/`. The page needs no API, archive, model or external assets. JavaScript only enables **Print or save PDF**.
+
+For the future public site, run `npm run build:covenant`. The archive `dist/OpenExplora-Covenant-site.zip` contains the page, artwork, shared brand files, font and font notices. Preserve those paths under the site root and link to `/covenant/` from the homepage. The wordmark links back to that root. This build does not publish anything.
 
 ## Separate public demo
 
@@ -94,3 +106,11 @@ The render tools write to tracked examples and captures. Use only locally genera
 | Evaluation | Obtain independent human passage labels and fresh unseen tasks. Freeze acceptance margins and run a paired comparison against one-shot inference, fixed retrieval and equal-cost random selection. Include missed objections, cost and peak system memory. Existing synthetic results cannot justify enabling shorter context. |
 | People | Recruit five unfamiliar readers, alternate view order, measure comprehension and time to evidence, and ask what becomes public. See the [protocol](EDITORIAL.md). |
 | Licensing | Run `npm run audit:open`. Its nonzero status records the exceptions in [OPENNESS.md](OPENNESS.md). Keep this gate separate from test success. |
+
+### Private archive search
+
+The local service adds derived SQLite tables on first use. Back up the stopped profile before upgrading. Old records remain the originals. Search waits for verified index coverage. In **Search Library**, expand any source to read its locator, inspect the parent Exploration or exclude that source from search. Exclusion is by content digest. It leaves saved answers and independent learning permissions intact. Use the learning panel to exclude training data and the documented withdrawal command to remove a source and dependent results.
+
+With the service stopped, point `OE_DATA` at the same profile root used for launch. Run `node server.mjs --disable-memory` to suspend archive search and discard its derived spans, vectors, search cache and trial prefixes. Dependencies, exclusions, historical traces and source records survive. Run `node server.mjs --reindex` to rebuild and resume. Reindex invalidates outstanding search previews. If the daily budget runs out, keep Studio running to continue on the next eligible day. Restore a pre-upgrade backup in an isolated directory to test the older release. Keep newer withdrawals in force. Never reconnect a stale backup to the active archive.
+
+The private prefix is experimental. Enable local learning, revisit the same collection and confirm training rights before requesting a build. Pause cancels this trial and clears its prefix. A paused foreground Exploration requires a fresh review if the supporting evidence changed. See [the protocol and measurements](MEMORY.md).

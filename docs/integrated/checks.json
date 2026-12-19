@@ -1,0 +1,251 @@
+{
+  "host": [
+    "      Model Name: Mac mini",
+    "      Chip: Apple M4 Pro",
+    "      Total Number of Cores: 14 (10 performance and 4 efficiency)",
+    "      Memory: 48 GB",
+    "ProductName:\t\tmacOS",
+    "ProductVersion:\t\t26.2",
+    "BuildVersion:\t\t25C56",
+    "arm64",
+    "hw.memsize: 51539607552",
+    "vm.swapusage: total = 2048.00M  used = 511.12M  free = 1536.88M  (encrypted)",
+    "362851084 KiB free",
+    "v24.24.0",
+    "rustc 1.92.0 (ded5c06cf 2025-12-08)",
+    "160.0.8195.45"
+  ],
+  "pressure": [
+    [
+      "vm.swapusage: total = 2048.00M  used = 511.12M  free = 1536.88M  (encrypted)",
+      "System-wide memory free percentage: 87%",
+      "Mach Virtual Memory Statistics: (page size of 16384 bytes)",
+      "Pages free:                              321129.",
+      "Pages active:                            851446.",
+      "Pages inactive:                         1541748.",
+      "Pages speculative:                        10227.",
+      "Pages throttled:                              0.",
+      "Note: No thermal warning level has been recorded",
+      "Note: No performance warning level has been recorded",
+      "Note: No CPU power status has been recorded"
+    ],
+    [
+      "vm.swapusage: total = 2048.00M  used = 511.12M  free = 1536.88M  (encrypted)",
+      "System-wide memory free percentage: 87%",
+      "Mach Virtual Memory Statistics: (page size of 16384 bytes)",
+      "Pages free:                              314859.",
+      "Pages active:                            857561.",
+      "Pages inactive:                         1512814.",
+      "Pages speculative:                        13198.",
+      "Pages throttled:                              0.",
+      "Note: No thermal warning level has been recorded",
+      "Note: No performance warning level has been recorded",
+      "Note: No CPU power status has been recorded"
+    ]
+  ],
+  "regressions": {
+    "test": 0,
+    "verify": 0,
+    "eval:deep": 0,
+    "eval:discovery": 0,
+    "eval:procedures": 0,
+    "eval:continuity": 0,
+    "eval:mission": 0,
+    "render:mission": 0,
+    "render:procedures": 0,
+    "audit:open": 1
+  },
+  "test": [
+    "ℹ tests 108",
+    "ℹ suites 0",
+    "ℹ pass 108",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 17725.262791"
+  ],
+  "verify": [
+    "examples/public.json { verified: 7, cases: 8007 }",
+    "examples/replay.json { verified: 7, cases: 8007 }"
+  ],
+  "blockers": [
+    "  'AI model training information and transformations incompletely audited',",
+    "  'Proprietary host OCR and hardware acceleration optional on Mac',",
+    "  'Generated landscape provenance does not establish open training data',",
+    "  'Redistribution of third-party inputs requires owner review'"
+  ],
+  "initial": [
+    {
+      "action": "propose",
+      "ms": 17823,
+      "result": "packing"
+    },
+    {
+      "action": "critique",
+      "ms": 9651,
+      "result": "Glimmer returned no usable final answer."
+    },
+    {
+      "action": "rivals",
+      "ms": 14272,
+      "result": "Glimmer returned no usable final answer."
+    },
+    {
+      "action": "rivals",
+      "ms": 15400,
+      "result": "Glimmer returned no usable final answer."
+    },
+    {
+      "action": "reader",
+      "ms": 14951,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 18956,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 31188,
+      "result": false
+    },
+    {
+      "action": "reader",
+      "ms": 15171,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 19072,
+      "result": false
+    },
+    {
+      "action": "reader",
+      "ms": 7666,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 17106,
+      "result": true
+    }
+  ],
+  "assisted": [
+    {
+      "action": "reader",
+      "ms": 28078,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 18286,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 17501,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 17299,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 15449,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 7936,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 11724,
+      "result": true
+    }
+  ],
+  "planning": [
+    {
+      "action": "propose",
+      "ms": 16990,
+      "result": "packing"
+    },
+    {
+      "action": "critique",
+      "ms": 8388,
+      "result": "procedure"
+    },
+    {
+      "action": "rivals",
+      "ms": 13193,
+      "result": "discovery"
+    },
+    {
+      "action": "rivals",
+      "ms": 11429,
+      "result": "discovery"
+    }
+  ],
+  "rerun": [
+    {
+      "action": "propose",
+      "ms": 16014,
+      "result": "packing"
+    },
+    {
+      "action": "critique",
+      "ms": 8417,
+      "result": "procedure"
+    },
+    {
+      "action": "rivals",
+      "ms": 13092,
+      "result": "discovery"
+    },
+    {
+      "action": "rivals",
+      "ms": 11655,
+      "result": "discovery"
+    },
+    {
+      "action": "reader",
+      "ms": 14969,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 19279,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 30559,
+      "result": false
+    },
+    {
+      "action": "reader",
+      "ms": 15125,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 19085,
+      "result": false
+    },
+    {
+      "action": "reader",
+      "ms": 7661,
+      "result": true
+    },
+    {
+      "action": "reader",
+      "ms": 17275,
+      "result": true
+    }
+  ]
+}

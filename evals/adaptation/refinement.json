@@ -1,0 +1,7 @@
+{
+  "successors": "514a3c0fb02b6e494f1461fd5289913bbe0f5c68a3376ef0802ab919b076a8e0",
+  "scope": "Follow-up on demand only. Train on the same two disjoint groups of three grids, same original windows, with load as the sole channel. No new observations from the 21 transfer locations used in training. All controls receive this same task specialization.",
+  "hypothesis": "Time-of-week mistakes can recur. Learn a response to mistakes in the same weekly slot and adjacent period, separating the weekly forecast from its fallback during warm-up. Compare to the first learner retrained on the same narrower task.",
+  "controls": ["shipped", "untrained", "fixed", "supervised", "original", "recursive"],
+  "audit": "Use previously unscored slots [2352,5712) in every country of replication.json. Every complete aligned 112-reading episode, no filling. Same paired bootstrap and two-stream criterion as replication, now including original. This is a historical gap between training and the first replication period, not prospective deployment."
+}

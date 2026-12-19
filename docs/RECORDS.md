@@ -12,7 +12,9 @@ The sensitivity comparison reuses observations after the experiment. For example
 
 | File or field | Contents and scope |
 | --- | --- |
-| `record.json` | [Experimental procedures](PROCEDURES.md) use `openexplora/4`. Other new decisions use `openexplora/3`. Legacy ordinary and assembled results retain `openexplora/1` and `openexplora/2` respectively. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
+| `record.json` | [Experimental procedures](PROCEDURES.md) use `openexplora/4`. Local automatic register and forecast [studies](INTEGRATED.md) use `openexplora/5`. Other new decisions use `openexplora/3`. Legacy ordinary and assembled results retain `openexplora/1` and `openexplora/2` respectively. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
+| `study.json` | Version 5. The decision, alternatives, source revisions, checks, contrast, numerical derivations and review costs. Includes the local project note. Share only the separate reviewed input copy after checking its contents. |
+| `series/1` | Explicit same-series replacement. The bundle carries the previous source and new snapshot. A live archive additionally verifies the prior record hash and correction source. Export both runs to reproduce both narratives. |
 | `record.sources` | Text, display labels, kind, locator and per-text hashes. No binary originals. A transcription error can survive replay. |
 | `record.steps` | Each observation, its predecessor, next decision, artifact and usage. Timing and environment metadata describe the original execution. Replays check calculations, without requiring identical timing. |
 | `story` | An `exploration/1` projection with evidence IDs, context, scope, visibility, rights notes and any timed cues. |

@@ -13,5 +13,14 @@
   "runtime": "muse-inference==0.1.0rc6",
   "reasoning": "low",
   "context": 16384,
-  "temperature": 0
+  "temperature": 0,
+  "author": "Meta",
+  "license": "Apache 2.0",
+  "licenseFile": "LICENSE",
+  "usageFile": "USAGE_POLICY.md",
+  "templateFiles": {
+    "chat_template.jinja": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+    "tokenizer.json": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+    "tokenizer_config.json": "69a5398d64dd4b539c8dda2cd66a36397950241d6846acd3e24c75ef3586137f"
+  }
 }

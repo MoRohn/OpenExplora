@@ -1,0 +1,110 @@
+{
+  "baseline": {
+    "revision": "f159feca960eea82774d1adf2ed0c3bd5d0db948b82aef50c113f8ca3ab570c6",
+    "labels": [
+      "install",
+      "Previous Exploration",
+      "Previous Exploration",
+      "Previous Exploration",
+      "Previous Exploration",
+      "Previous Exploration"
+    ],
+    "ms": 52.1260420000001
+  },
+  "candidate": {
+    "revision": "0ea55c4dda89d3eb86eafa7703d6fbdd881db987ef1c69d0a08def8a3f2f98f7",
+    "searches": [
+      {
+        "ms": 91.2332080000001,
+        "internal": 4.592333000000053,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": false,
+        "prefix": null
+      },
+      {
+        "ms": 54.127707999999984,
+        "internal": 0.45212500000002365,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": true,
+        "prefix": null
+      },
+      {
+        "ms": 46.798541000000114,
+        "internal": 0.40637500000002547,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": true,
+        "prefix": null
+      },
+      {
+        "ms": 49.79941599999984,
+        "internal": 2.7297499999999673,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": false,
+        "prefix": {
+          "version": "e7dc036ae73404c8391404f698c416df3302a488570a9528ae71da47b087db95",
+          "model": "OpenExplora source pointer/1",
+          "suggested": "c7500fe911fb31f65bf39af64bc3087ad63f6db130a1bf94f54d0680556786c3",
+          "bytes": 2448
+        }
+      }
+    ],
+    "review": {
+      "ms": 20330.944583,
+      "status": "complete",
+      "mean": 3,
+      "current": true,
+      "attempts": [
+        {
+          "answer": {
+            "direction": "rise",
+            "cause": "unknown",
+            "refs": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": false,
+            "inputTokens": 565,
+            "outputTokens": 263
+          }
+        }
+      ],
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "variant": "metal-int4-text-vision"
+    },
+    "verify": {
+      "verified": 5,
+      "cases": 0
+    },
+    "overflow": 0
+  }
+}

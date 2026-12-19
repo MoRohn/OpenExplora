@@ -1,0 +1,134 @@
+[
+  {
+    "strategy": "greedy",
+    "variant": "raw",
+    "seed": 17,
+    "ms": 3.352458000000013,
+    "rollouts": 0,
+    "beforePeakKiB": 64704,
+    "afterPeakKiB": 64912
+  },
+  {
+    "strategy": "uct",
+    "variant": "raw",
+    "seed": 17,
+    "ms": 9.569166999999993,
+    "rollouts": 96,
+    "beforePeakKiB": 64688,
+    "afterPeakKiB": 67152
+  },
+  {
+    "strategy": "greedy",
+    "variant": "prefix",
+    "seed": 17,
+    "build": {
+      "peakRSSBytes": 38158336,
+      "serializedBytes": 8740
+    },
+    "ms": 3.7614580000000046,
+    "rollouts": 0,
+    "beforePeakKiB": 65440,
+    "afterPeakKiB": 65888
+  },
+  {
+    "strategy": "uct",
+    "variant": "prefix",
+    "seed": 17,
+    "build": {
+      "peakRSSBytes": 38207488,
+      "serializedBytes": 8739
+    },
+    "ms": 9.111749999999972,
+    "rollouts": 48,
+    "beforePeakKiB": 65968,
+    "afterPeakKiB": 68368
+  },
+  {
+    "strategy": "uct",
+    "variant": "prefix",
+    "seed": 103,
+    "build": {
+      "peakRSSBytes": 38109184,
+      "serializedBytes": 8739
+    },
+    "ms": 9.426000000000045,
+    "rollouts": 48,
+    "beforePeakKiB": 65328,
+    "afterPeakKiB": 67744
+  },
+  {
+    "strategy": "greedy",
+    "variant": "prefix",
+    "seed": 103,
+    "build": {
+      "peakRSSBytes": 37863424,
+      "serializedBytes": 8739
+    },
+    "ms": 3.7655000000000314,
+    "rollouts": 0,
+    "beforePeakKiB": 65376,
+    "afterPeakKiB": 65776
+  },
+  {
+    "strategy": "uct",
+    "variant": "raw",
+    "seed": 103,
+    "ms": 9.363833,
+    "rollouts": 96,
+    "beforePeakKiB": 64784,
+    "afterPeakKiB": 67184
+  },
+  {
+    "strategy": "greedy",
+    "variant": "raw",
+    "seed": 103,
+    "ms": 3.351333000000011,
+    "rollouts": 0,
+    "beforePeakKiB": 64752,
+    "afterPeakKiB": 64960
+  },
+  {
+    "strategy": "greedy",
+    "variant": "raw",
+    "seed": 811,
+    "ms": 3.3780830000000037,
+    "rollouts": 0,
+    "beforePeakKiB": 64928,
+    "afterPeakKiB": 65184
+  },
+  {
+    "strategy": "uct",
+    "variant": "raw",
+    "seed": 811,
+    "ms": 8.798791999999992,
+    "rollouts": 72,
+    "beforePeakKiB": 64784,
+    "afterPeakKiB": 66928
+  },
+  {
+    "strategy": "greedy",
+    "variant": "prefix",
+    "seed": 811,
+    "build": {
+      "peakRSSBytes": 38092800,
+      "serializedBytes": 8738
+    },
+    "ms": 3.589790999999991,
+    "rollouts": 0,
+    "beforePeakKiB": 65360,
+    "afterPeakKiB": 65792
+  },
+  {
+    "strategy": "uct",
+    "variant": "prefix",
+    "seed": 811,
+    "build": {
+      "peakRSSBytes": 38191104,
+      "serializedBytes": 8739
+    },
+    "ms": 9.297416999999996,
+    "rollouts": 72,
+    "beforePeakKiB": 65312,
+    "afterPeakKiB": 67728
+  }
+]

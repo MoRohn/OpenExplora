@@ -1,12 +1,14 @@
+import { roleOf, traceOf } from './provenance.js'
+import { directions, tierFor, withDirection, routePlan, guidance, directionNote } from './guide.js'
 import { featuredStudies, studyInputs, studyStage } from './featured-studies.js'
 import { showStudy, studyPrompt } from './study-view.js'
 import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
-import { story, report, bindPlayer, evidence } from './exhibit.js'
+import { studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
-import { samples, methods, infer, problemFor, prepared } from './plans.js'
+import { samples, methods, problemFor, prepared } from './plans.js'
 import { extract } from './intake.js'
 const $ = (q) => document.querySelector(q),
   main = $('main'),
@@ -126,6 +128,8 @@ const featuredStart = examples.length - featuredStudies.length
 const studyStart = featuredStart - fieldStudies.length
 let suggestedMode = null
 let searchResults = []
+let archiveReview = null
+let glimmerPreference = null
 let toastTimer,
   poll,
   info,
@@ -133,7 +137,6 @@ let toastTimer,
   sources = [],
   plan,
   parent = null,
-  draft = null,
   current,
   recorder,
   stream,
@@ -163,8 +166,13 @@ async function api(path, body) {
 }
 const { demo } = (info = await api('info'))
 const visibility = demo ? 'Public demo' : 'Local only'
+const covenantLink =
+  '<a class="covenant-link" href="/covenant/" target="_blank" rel="noopener" title="Read the OpenExplora Covenant in a new tab">' +
+  icon('BookOpen') +
+  'Covenant</a>'
 $('header').innerHTML =
   '<a class="logo" href="#home"><img src="/brand/wordmark.svg" alt="OpenExplora"></a><div class="row">' +
+  covenantLink +
   btn(
     'library',
     '<span class="hide-sm">' + (demo ? 'Public archive' : 'Library') + '</span>',
@@ -193,12 +201,14 @@ function modal(title, content) {
 function home(reset = true) {
   clearTimeout(poll)
   dialog.close()
+  archiveReview = null
   if (reset) {
+    glimmerPreference = null
     suggestedMode = null
     question = ''
     sources.forEach((s) => s.url && URL.revokeObjectURL(s.url))
     sources = []
-    parent = draft = null
+    parent = null
     plan = null
   }
   main.className = ''
@@ -212,6 +222,7 @@ function home(reset = true) {
     esc(question) +
     '</textarea><div class="spread"><div class="row">' +
     btn('attach', 'Add sources', 'Paperclip', 'attach') +
+    (!info.archiveSearch ? '' : btn('archive-search', 'Search Library', 'Search', 'attach')) +
     '<span class="sep"></span>' +
     round('record', 'Record a voice note', 'Mic') +
     '</div>' +
@@ -239,6 +250,7 @@ function home(reset = true) {
       .join('') +
     '</div><div class="more">' +
     btn('all', 'All examples', 'ArrowRight', '') +
+    covenantLink +
     '</div>'
   if (!demo)
     api('continuity')
@@ -261,7 +273,7 @@ function home(reset = true) {
   $('#question').oninput = (e) => {
     suggestedMode = null
     question = e.target.value
-    plan = draft = null
+    plan = null
   }
   $('#question').onkeydown = (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'Enter')
@@ -270,7 +282,6 @@ function home(reset = true) {
   chips()
 }
 function chips() {
-  if ($('#study-prompt') && !studyPrompt(question, sources)) $('#study-prompt').remove()
   if (!$('#chips')) return
   $('#chips').innerHTML = sources
     .map((s, i) =>
@@ -313,13 +324,19 @@ async function add(files, replace = -1) {
     if (replace >= 0) sources[replace] = s
     else sources.push(s)
     chips()
+    const started = performance.now()
     try {
       await extract(file, s, api, demo)
     } catch (e) {
       s.error = e.message
+      s.text = ''
     }
+    s.intakeMs = Math.round(performance.now() - started)
     s.busy = false
-    plan = draft = null
+    if ($('#directive')) {
+      reconsider()
+      review()
+    } else plan = null
     chips()
     if (files.length === 1 && sources.includes(s)) edit(sources.indexOf(s))
   }
@@ -399,6 +416,7 @@ async function loadPlot([file]) {
       URL.revokeObjectURL(url)
     }
   }
+  const started = performance.now()
   const image = await createImageBitmap(file)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
@@ -406,10 +424,33 @@ async function loadPlot([file]) {
   ctx.fillStyle = 'white'
   ctx.fillRect(0, 0, 128, 128)
   ctx.drawImage(image, 0, 0, 128, 128)
-  commitPlot(canvas, 'Full crop · ' + image.width + ' × ' + image.height + ' → 128 × 128')
+  let region
+  if (
+    info.model?.installed &&
+    info.learning?.policy !== 'baseline' &&
+    (image.width > 128 || image.height > 128)
+  ) {
+    const color = document.createElement('canvas')
+    color.width = color.height = 384
+    const c = color.getContext('2d')
+    c.fillStyle = 'white'
+    c.fillRect(0, 0, 384, 384)
+    c.drawImage(image, 0, 0, 384, 384)
+    const bytes = c.getImageData(0, 0, 384, 384).data
+    let rgb = ''
+    for (let i = 0; i < bytes.length; i += 4)
+      rgb += String.fromCharCode(bytes[i], bytes[i + 1], bytes[i + 2])
+    region = btoa(rgb)
+  }
+  commitPlot(
+    canvas,
+    'Full crop · ' + image.width + ' × ' + image.height + ' → 128 × 128',
+    region,
+    Math.round(performance.now() - started),
+  )
   image.close()
 }
-function commitPlot(canvas, locator) {
+function commitPlot(canvas, locator, region, intakeMs) {
   const ctx = canvas.getContext('2d')
   const rgba = ctx.getImageData(0, 0, 128, 128).data
   const raw = new Uint8Array(128 * 128)
@@ -418,12 +459,14 @@ function commitPlot(canvas, locator) {
   const text = btoa(String.fromCharCode(...raw))
   sources.push({
     text,
+    region,
+    intakeMs,
     label: 'Reviewed plot',
     kind: 'Plot region',
     locator,
   })
   question = question || 'Which mark reaches higher on this common vertical scale?'
-  plan = draft = null
+  plan = null
   home(false)
 }
 function edit(i) {
@@ -475,251 +518,322 @@ function edit(i) {
       '</div>',
   )
 }
-function review() {
-  main.className = ''
-  document.body.className = ''
-  const m = plan.method
-  const prompt = studyPrompt(question, sources)
-  plan.brief = true
-  const purpose = problemFor(question, plan, sources)
-  const handling =
-    m === 'handling' || (m === 'discovery' && sources[0]?.text.startsWith('Packing 6'))
-  const meaningful =
-    purpose.proposal?.goal === 'optimize'
-      ? select('Which outcome matters most?', 'priority', purpose.proposal.primary || 'late', [
-          ['late', 'Meet as many cutoffs as possible'],
-          ['elapsed', 'Finish the whole set earliest'],
-        ])
-      : handling
-        ? select('Is the three-item cap required?', 'required', purpose.required ? 'yes' : 'no', [
-            ['no', 'No, minimize boxes'],
-            ['yes', 'Yes, only compare compliant options'],
-          ])
-        : purpose.schedule
-          ? '<div class="grid">' +
-            field('Minutes · 3–6', 'minutes', purpose.schedule.minutes, 'number') +
-            field('Readings per minute · 1–12', 'reads', purpose.schedule.reads, 'number') +
-            field('Minimum extra starts detected', 'gain', purpose.minimumGain, 'number') +
-            '</div>'
-          : ''
-  const decision =
-    '<div class="interpretation">' +
-    [
-      ['Current approach', purpose.baseline],
-      ['Keep fixed', purpose.fixed],
-      ['Success measure', purpose.outcome],
-      ['How to check', purpose.check],
-    ]
-      .map(([k, v]) => '<div><b>' + k + '</b><span>' + esc(v) + '</span></div>')
-      .join('') +
-    (purpose.assumptions ? '<p>' + esc(purpose.assumptions) + '</p>' : '') +
-    '</div>'
-  const params =
-    m === 'figure'
-      ? '<p>One luminance sample per pixel. This test only measures upper edges on a common scale.</p>'
-      : m === 'procedure'
-        ? '<p>' +
-          esc(
-            purpose.proposal.headers?.join(' · ') ||
-              'Add a table and a short description of constraints.',
-          ) +
-          '</p>'
-        : m === 'handling'
-          ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
-          : m === 'discovery'
-            ? select('Compare evidence', 'matching', plan.match || 'full', [
-                ['full', 'Match relationships'],
-                ['off', 'Direct evidence only'],
-                ['wide', 'All tests without a link'],
-                ['shuffle', 'Shuffled partner control'],
-              ]) +
-              '<p class="sub">' +
-              (sources[0]?.text.startsWith('Packing 6')
-                ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
-                : 'Describe how long the monitor runs and how many readings it takes per minute.') +
-              ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
-              (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
-            : m === 'research'
-              ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
-                (!demo && info.policy?.enabled
-                  ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
-                    (plan.lesson !== false ? 'checked' : '') +
-                    '>Follow validated coverage references · version 1</label>'
-                  : '')
-              : m === 'outlook'
-                ? '<p class="sub">Use 11–120 readings. Start the CSV with Year,Value or Hour,Value and include the unit in the second heading. Step by one year or six hours. Each forecast sees only the ten preceding values. Experimental public weights stay fixed.</p>'
-                : m === 'transit' || m === 'matched'
-                  ? '<p class="sub">' +
-                    (m === 'transit'
-                      ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-                      : 'Use four columns for ID, group, measurement with units and matching condition.') +
-                    ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-                  : m === 'packing'
-                    ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-                      field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-                      select('Item limit per box', 'limit', plan.limit, [
-                        [10, 'No extra limit'],
-                        [2, 'At most two'],
-                        [3, 'At most three'],
-                        [1, 'One only'],
-                      ]) +
-                      field('Search through size · 1–7', 'max', plan.max, 'number') +
-                      field(
-                        'Specific weights (optional)',
-                        'weights',
-                        plan.weights.join(', '),
-                        'text',
-                        'placeholder="e.g. 4, 3, 2"',
-                      ) +
-                      '</div>'
-                    : m === 'table'
-                      ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-                        field('Group column', 'group', plan.group, 'number') +
-                        field('Measurement column', 'value', plan.value, 'number') +
-                        '</div>'
-                      : m === 'retrieval'
-                        ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-                        : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
-  main.innerHTML =
-    '<div class="stack"><div class="spread">' +
-    btn('back', 'Edit inputs', 'ArrowLeft', '') +
-    '<span class="tag">' +
-    icon(demo ? 'Globe' : 'LockKeyhole') +
-    visibility +
-    '</span></div><h1>What should we test?</h1><div class="card stack">' +
-    area('Your question or decision', 'directive', question, 2) +
-    (prompt ? '<p class="sub" id="study-prompt">' + esc(prompt) + '</p>' : '') +
-    meaningful +
-    (m === 'figure' && sources[0]?.kind === 'Plot region'
-      ? plotPreview(sources[0]) +
-        '<p>Use only a common scale increasing upward. Labels, grid lines and axes can invalidate this measurement.</p>'
-      : '') +
-    decision +
-    '<details class="advanced"><summary>Method and test settings · ' +
-    esc(methods[m][0]) +
-    '</summary><div class="stack">' +
-    select(
-      'How to test it',
-      'method',
-      m,
-      Object.entries(methods).map(([k, v]) => [k, v[0]]),
-    ) +
-    '<p>' +
-    methods[m][1] +
-    ' ' +
-    methods[m][2] +
+function archiveCard(data) {
+  const trial = data.search.prefix
+  const active = data.builds?.find((b) => b.state === 'trial')
+  const text =
+    data.current === false
+      ? 'Historical evidence · search again for current sources'
+      : data.hit
+        ? 'Reused a checked search path'
+        : 'Read from local originals'
+  const refs =
+    data.items
+      ?.map((x) =>
+        detail(
+          esc(x.source.label) + ' · ' + esc(x.role),
+          '<small>' +
+            esc(x.source.locator) +
+            ' · ' +
+            esc(x.meta.acquired) +
+            ' · ' +
+            esc(x.meta.origin) +
+            '</small><p class="source-lines">' +
+            esc(x.source.text) +
+            '</p>' +
+            btn('open:' + x.run, 'Open original Exploration', 'History') +
+            btn('hide-span:' + x.id, 'Exclude source from search'),
+        ),
+      )
+      .join('') || ''
+  return (
+    '<section class="archive-card"><b>' +
+    text +
+    '</b><p>' +
+    esc(data.reason) +
     '</p>' +
-    params +
-    '</div></details>' +
-    (sources.length
-      ? '<div><b>Source snapshots</b><p class="sub">Only the reviewed text, title, type and locator are saved. Original files stay in your browser.</p></div><div id="chips" class="chips"></div>'
+    '<small>' +
+    data.selected.length +
+    ' spans · ' +
+    Math.ceil(data.ms) +
+    ' ms · ' +
+    (data.search.rollouts ? data.search.rollouts + ' simulated paths' : 'Direct lookup') +
+    (trial ? ' · Private Cartridge consulted' : '') +
+    '</small>' +
+    refs +
+    '<div class="actions">' +
+    btn('from-originals', 'Check originals', 'RefreshCw') +
+    (data.search.trigger.startsWith('Competing')
+      ? btn('plan-search', 'Compare paths', 'GitFork')
       : '') +
-    (draft
-      ? '<div class="result card"><b>Glimmer hypothesis</b><p>' +
-        esc(draft.output.hypothesis) +
-        '</p><p>' +
-        esc(draft.output.challenge) +
-        '</p></div>'
-      : '') +
-    (!demo
-      ? '<div class="grid">' +
-        select('Schedule', 'mode', plan.mode, [
-          ['once', 'Run once'],
-          ['idle', 'Work while idle'],
-          ['keep', 'Keep exploring'],
-        ]) +
-        field('Time limit in seconds', 'seconds', plan.seconds, 'number') +
-        '</div><small>Run once checks the local archive once. Keep exploring follows compatible local revisions, up to eight results. Idle mode also waits for inactivity. Background work yields on battery.</small>'
-      : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
-    (!demo && info.model?.installed && m !== 'figure' && !draft
-      ? '<label class="row"><input type="checkbox" id="glimmer" checked>Ask Glimmer to lead the review within this test and time limit</label>'
-      : '') +
-    '<div class="spread actions">' +
-    (m !== 'figure' && m !== 'outlook' && info.model?.installed
-      ? btn(
-          'suggest',
-          m === 'discovery'
-            ? 'Propose local rivals'
-            : m === 'research'
-              ? 'Check with Glimmer'
-              : m === 'procedure'
-                ? 'Challenge the plan'
-                : 'Suggest a test',
-          'Sparkles',
+    (active && data.canTrain ? btn('trial-search', 'Try private Cartridge', 'FlaskConical') : '') +
+    '</div>' +
+    (data.canTrain && data.hit && !active
+      ? detail(
+          'Experimental private memory',
+          '<p>Revisited collections can train a source selector. Original evidence still decides the result. This trial may cost more than ordinary search.</p><label><input type="checkbox" id="allow-prefix"> I have permission to train locally on these sources.</label>' +
+            btn('build-prefix', 'Train private Cartridge'),
         )
-      : '<span></span>') +
+      : '') +
+    (data.origins
+      ? detail(
+          'Original Explorations',
+          data.origins
+            .map(
+              (x) =>
+                '<p>' +
+                esc(x.role) +
+                ' · ' +
+                esc(x.locator) +
+                '</p>' +
+                btn('open:' + x.run, esc(x.label), 'History'),
+            )
+            .join(''),
+        )
+      : '') +
+    detail(
+      'Retrieval details',
+      json({ search: data.search, builds: data.builds, revision: data.epoch }),
+    ) +
+    '</section>'
+  )
+}
+// The review screen only asks for choices that belong to the person posing the question.
+function choices(name, legend, value, options) {
+  return (
+    '<fieldset class="goal-options"><legend>' +
+    legend +
+    '</legend>' +
+    options
+      .map(
+        ([key, label]) =>
+          '<label><input type="radio" name="' +
+          name +
+          '" value="' +
+          key +
+          '" ' +
+          (key === value ? 'checked' : '') +
+          '><span>' +
+          label +
+          '</span></label>',
+      )
+      .join('') +
+    '</fieldset>'
+  )
+}
+function goalOptions() {
+  const goal = problemFor(question, plan, sources)
+  if (goal.proposal?.goal === 'optimize')
+    return choices('priority', 'What matters more?', goal.proposal.primary || 'late', [
+      ['late', 'Meet more deadlines'],
+      ['elapsed', 'Finish sooner'],
+    ])
+  if (plan.method === 'handling' || (plan.method === 'discovery' && !goal.schedule))
+    return choices('required', 'Does the item limit have to stay?', goal.required ? 'yes' : 'no', [
+      ['no', 'It’s flexible'],
+      ['yes', 'Keep the limit'],
+    ])
+  return ''
+}
+function reconsider() {
+  const tier = tierFor(plan, demo)
+  question = $('#directive').value.trim()
+  if (!archiveReview) {
+    const next = routePlan(question, sources)
+    if (plan.method === next.method && next.method === 'research') next.lesson = plan.lesson
+    if ($('#study-focus')) next.focus = $('#study-focus').value.trim()
+    plan = withDirection(next, tier, demo)
+  }
+}
+function deeperFinding(pkg) {
+  const note = directionNote(pkg)
+  return note
+    ? '<aside class="review-insight">' +
+        icon('Search') +
+        '<div><b>' +
+        esc(note.title) +
+        '</b><p>' +
+        esc(note.summary) +
+        '</p>' +
+        detail(esc(note.example), '<p>' + esc(note.detail) + '</p>') +
+        '</div></aside>'
+    : ''
+}
+function review() {
+  const entering = !$('#directive')
+  main.className = 'review-page'
+  document.body.className = ''
+  const tier = tierFor(plan, demo)
+  plan = withDirection(plan, tier, demo)
+  plan.brief = true
+  const hero =
+    '<div class="review-top">' +
+    btn('back', 'Edit inputs', 'ArrowLeft', 'review-back') +
+    (demo ? '<span>' + icon('Globe') + 'Public preview</span>' : '') +
+    '</div>' +
+    '<h1 class="review-sr">Plan your Exploration</h1>' +
+    '<div class="review-question"><textarea aria-label="Your question" maxlength="2000" rows="1" id="directive" placeholder="What would you like to explore?">' +
+    esc(question) +
+    '</textarea>' +
+    '<button type="button" class="edit-question" title="Edit question" aria-label="Edit question"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4l4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15Z"/></svg></button></div>' +
+    '<div id="review-sources">' +
+    (archiveReview ? '' : '<div id="chips" class="chips"></div>') +
+    '</div>' +
+    '<div class="route-line">' +
+    icon('Sparkles') +
+    '<p aria-live="polite" id="route-tip"></p></div><div id="review-goals"></div>'
+  const cards =
+    '<fieldset class="directions"><legend>How far should we explore?</legend><div>' +
+    directions
+      .filter(([id]) => !demo || id !== 'ongoing')
+      .map(
+        ([id, title, text]) =>
+          '<label class="direction"><input type="radio" name="depth" value="' +
+          id +
+          '" ' +
+          (tier === id ? 'checked' : '') +
+          '>' +
+          '<span class="direction-art ' +
+          id +
+          '" aria-hidden="true"><span>' +
+          icon('Check') +
+          '</span></span>' +
+          '<span class="direction-copy"><strong>' +
+          title +
+          '</strong><span>' +
+          text +
+          '</span></span></label>',
+      )
+      .join('') +
+    '</div></fieldset>'
+  main.innerHTML =
+    hero +
+    (archiveReview ? archiveCard(archiveReview) : '') +
+    '<div id="review-visual"></div>' +
+    cards +
+    (demo
+      ? '<div class="notice">Your question, sources and result will be public. Review them before publishing.</div>'
+      : '') +
+    (!demo && !parent && !archiveReview && ['outlook', 'research'].includes(plan.method)
+      ? '<details class="project-brief"><summary>Project note</summary><label>What matters when you revisit this? <textarea id="study-focus" maxlength="600" rows="2" placeholder="Add a constraint or a question to carry forward.">' +
+        esc(plan.focus || '') +
+        '</textarea></label></details>'
+      : '') +
+    '<div class="review-footer"><div id="review-assist"></div>' +
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start Exploration') +
-    '</div></div></div>'
+    '</div>'
   chips()
-  if ($('#priority'))
-    $('#priority').onchange = () => {
-      readPlan()
-      draft = null
-      review()
-      $('#priority').focus()
-    }
-  if ($('#required'))
-    $('#required').onchange = () => {
-      readPlan()
-      review()
-      $('#required').focus()
-    }
-  $('#directive').onchange = () => {
-    const previous = question
-    readPlan()
-    if (previous !== question) {
-      const next = infer(question, sources)
-      if (
-        next.method !== plan.method ||
-        next.schedule ||
-        next.method === 'handling' ||
-        next.method === 'procedure'
-      ) {
-        plan = { ...next, mode: plan.mode, seconds: plan.seconds }
-        review()
-      }
+  const input = $('#directive')
+  const resize = () => {
+    input.classList.toggle('detailed', input.value.length > 150)
+    input.style.height = 'auto'
+    input.style.height = Math.ceil(input.scrollHeight + 2) + 'px'
+  }
+  const describe = () => {
+    const changed = archiveReview && question !== archiveReview.question
+    $('#route-tip').textContent = !question
+      ? 'Add a question so I can choose what to check.'
+      : changed
+        ? 'Your question changed. Check the originals again to update the evidence.'
+        : studyPrompt(question, sources) || guidance(question, plan, sources)
+    $('#review-goals').innerHTML = goalOptions()
+    $('#review-visual').innerHTML =
+      plan.method === 'figure' && sources[0]?.kind === 'Plot region'
+        ? plotPreview(sources[0]) +
+          '<p>Both marks need the same scale, increasing upward.</p>' +
+          (sources[0].region
+            ? '<label class="row"><input type="checkbox" id="color-review">Let Glimmer inspect this crop in colour at 384 × 384. Only the monochrome sample is archived.</label>'
+            : '')
+        : ''
+    const enabled = glimmerPreference ?? plan.depth !== 'focused'
+    $('#review-assist').innerHTML =
+      (!demo && info.model?.installed && !['figure', 'handling', 'retrieval'].includes(plan.method)
+        ? '<label class="review-toggle"><input type="checkbox" id="glimmer" ' +
+          (enabled ? 'checked' : '') +
+          '><span aria-hidden="true"></span>Let Glimmer lead</label>'
+        : '<span class="quiet-check">' +
+          icon(demo ? 'Globe' : 'ShieldCheck') +
+          (demo ? 'Review before sharing' : 'Checks run on this device') +
+          '</span>') +
+      (!demo && plan.depth === 'ongoing'
+        ? '<label class="review-toggle"><input type="checkbox" id="when-idle" ' +
+          (plan.mode === 'idle' ? 'checked' : '') +
+          '><span aria-hidden="true"></span>Work while idle</label>'
+        : '') +
+      (plan.method === 'research' && !demo && !archiveReview && info.policy?.enabled
+        ? '<label class="review-toggle"><input id="use-lesson" type="checkbox" ' +
+          (plan.lesson !== false ? 'checked' : '') +
+          '><span aria-hidden="true"></span>Follow validated references</label>'
+        : '') +
+      (plan.method === 'discovery' && !demo
+        ? btn('recall', 'Add prior evidence', 'History', 'review-recall')
+        : '')
+  }
+  describe()
+  resize()
+  document.fonts.ready.then(() => {
+    if (input.isConnected) resize()
+  })
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      if (input.isConnected) resize()
+      else observer.disconnect()
+    })
+    observer.observe(main.querySelector('.review-top'))
+  }
+  $('.edit-question').onclick = () => {
+    input.focus()
+    input.setSelectionRange(input.value.length, input.value.length)
+  }
+  input.oninput = () => {
+    resize()
+    reconsider()
+    describe()
+  }
+  input.onkeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault()
+      main.querySelector('.review-footer .primary').click()
     }
   }
-  $('#method').onchange = (e) => {
-    readPlan()
-    plan.method = e.target.value
-    review()
+  main.onchange = (e) => {
+    if (!$('#directive')) return
+    const el = e.target
+    if (el.name === 'depth') {
+      plan = withDirection(plan, el.value, demo)
+      describe()
+    } else if (el.name === 'priority' || el.name === 'required') {
+      plan[el.name] = el.name === 'required' ? el.value === 'yes' : el.value
+      $('#route-tip').textContent = guidance(question, plan, sources)
+    } else if (el.id === 'glimmer') glimmerPreference = el.checked
+    else if (el.id === 'when-idle') plan.mode = el.checked ? 'idle' : 'keep'
+    else if (el.id === 'use-lesson') plan.lesson = el.checked
   }
+  if (entering) window.scrollTo(0, 0)
 }
 function readPlan() {
   if (!$('#directive')) return
-  question = $('#directive').value.trim()
+  if (question !== $('#directive').value.trim()) reconsider()
   plan.brief = true
-  if ($('#priority')) plan.priority = $('#priority').value
-  if ($('#required')) plan.required = $('#required').value === 'yes'
-  if ($('#minutes')) {
-    plan.schedule = { minutes: +$('#minutes').value, reads: +$('#reads').value }
-    plan.gain = +$('#gain').value
-  }
-  for (const k of ['capacity', 'limit', 'max', 'group', 'value', 'seconds'])
-    if ($('#' + k)) plan[k] = Number($('#' + k).value)
-  if ($('#weights'))
-    plan.weights = $('#weights')
-      .value.trim()
-      .split(/[,\s]+/)
-      .filter(Boolean)
-      .map(Number)
-  if ($('#matching')) {
-    plan.match = $('#matching').value
-    plan.follow = true
-    delete plan.suggestions
-  }
-  if (plan.method === 'research') plan.lesson = !demo && !!$('#use-lesson')?.checked
-  if ($('#mode')) plan.mode = $('#mode').value
+  if ($('#study-focus')) plan.focus = $('#study-focus').value.trim()
+  if (plan.method === 'research')
+    plan.lesson = !demo && (!!archiveReview || !!$('#use-lesson')?.checked)
 }
 function payload() {
   readPlan()
+  if (sources.some((s) => s.busy)) throw Error('Wait for source processing.')
+  if (sources.some((s) => !s.text.trim()))
+    throw Error('Review the empty source or remove it before starting.')
+  if (!question) throw Error('Enter a question to start exploring.')
+  if (archiveReview && archiveReview.question !== question)
+    throw Error('Check originals again to refresh the evidence for this question.')
   return prepared({
     question,
     sources: sources.map(({ text, label, kind, locator }) => ({ text, label, kind, locator })),
     plan,
     parent,
-    draft: draft?.id,
+    recall: archiveReview?.token,
+    ...(!demo ? { intakeMs: sources.map((s) => s.intakeMs ?? null) } : {}),
   })
 }
 function comparison(w, p) {
@@ -1035,6 +1149,114 @@ function scopeFields(s) {
       '</div>',
   )
 }
+let editionView
+function editionPanel(data, request, open = false) {
+  if (!data) return ''
+  editionView = { request, data }
+  const { prior, current: a, scope, then, cutoff, except, target } = data
+  const reload = btn('edition-now', 'Recalculate today', 'History')
+  if (data.blocked)
+    return (
+      '<section class="research-note"><strong>' +
+      esc(scope) +
+      '</strong><p>' +
+      esc(data.blocked) +
+      '</p>' +
+      reload +
+      '</section>'
+    )
+  const arithmetic = (v) =>
+    v.groups.map((g) => esc(g.period) + ' · ' + esc(g.sum) + ' / ' + g.count).join(' → ')
+  const row = (label, result) =>
+    '<section><small>' +
+    esc(label) +
+    '</small><h3>' +
+    esc(result?.title || 'No eligible measurements') +
+    '</h3>' +
+    (result?.result ? '<p>' + arithmetic(result.result) + '</p>' : '') +
+    '</section>'
+  const evidence = a.evidence
+    .map(
+      (e) =>
+        '<li><b>' +
+        esc(
+          e.role === 'measurements'
+            ? e.label
+            : a.superseded.includes(e.id)
+              ? 'Superseded · edition ' + e.version
+              : 'Edition ' + e.version,
+        ) +
+        '</b><p>' +
+        esc(e.excerpt) +
+        '</p><small>' +
+        esc(e.locator) +
+        ' · known ' +
+        esc(e.known.slice(0, 10)) +
+        ' · ' +
+        e.handles.length +
+        (e.handles.length === 1 ? ' copy · ' : ' copies · ') +
+        (e.origins.length ? esc(e.origins.join(', ')) : 'independence unknown') +
+        '</small><div class="row">' +
+        btn('edition-read:' + e.id, 'Inspect original') +
+        btn('edition-except:' + e.id, 'Exclude this source') +
+        '</div></li>',
+    )
+    .join('')
+  return (
+    '<details class="research-note edition-view" ' +
+    (open ? 'open' : '') +
+    '><summary>What changed? · ' +
+    esc(scope) +
+    ' · ' +
+    esc(a.title) +
+    '</summary><p>Effective ' +
+    esc(target) +
+    ' · ' +
+    (cutoff ? 'known through ' + esc(cutoff.slice(0, 10)) : 'current Library') +
+    (except ? ' · temporary exclusion' : '') +
+    '</p><div class="edition-pair">' +
+    row('As known then', prior) +
+    row('Selected evidence', a) +
+    '</div><div class="row">' +
+    btn('edition-then', 'As known then') +
+    reload +
+    '</div><p>' +
+    esc(
+      a.reason ||
+        (prior?.result && a.result && prior.result.include !== a.result.include
+          ? 'The new edition ' +
+            (a.result.include ? 'includes' : 'excludes') +
+            ' provisional observations.'
+          : 'The applicable rule determines which observations count.'),
+    ) +
+    ' ' +
+    esc(a.needed) +
+    '</p>' +
+    a.alternatives
+      .map(
+        (v) =>
+          '<p><b>' +
+          (v.include ? 'Include' : 'Discard') +
+          ' provisional</b> · ' +
+          esc(v.title) +
+          '<br>' +
+          arithmetic(v) +
+          '</p>',
+      )
+      .join('') +
+    (a.flagged.length
+      ? '<p>Provisional rows · ' +
+        a.flagged
+          .map((x) => esc(x.period + ' / ' + x.id + ' = ' + x.value + ' · line ' + x.line))
+          .join(', ') +
+        '</p>'
+      : '') +
+    '<ul>' +
+    evidence +
+    '</ul><small>Exclusions affect only this view. The original Exploration and its exports stay unchanged.</small></details>'
+  )
+}
+
 function finished(r, s) {
   main.className = 'reading'
   main.innerHTML =
@@ -1051,24 +1273,62 @@ function finished(r, s) {
         '<small id="changes"></small></div>'
       : '') +
     timeline(r) +
+    editionPanel(current.dated, { id: r.id }) +
+    (current.recall ? archiveCard(current.recall) : '') +
     story(s, current.pkg.challenge, !demo) +
-    (!demo && r.model?.spec?.name && r.model.output
+    studyPanel(r) +
+    (current.graph
+      ? '<div class="record">' +
+        (current.graph.prior
+          ? '<p>Revised from <a href="#run/' +
+            esc(current.graph.prior.id) +
+            '">' +
+            esc(current.graph.prior.decision || 'previous finding') +
+            '</a></p>'
+          : '') +
+        (r.series && r.lineage?.inputs?.length
+          ? '<p>' +
+            esc(r.series.reason) +
+            ' <a href="#run/' +
+            esc(r.lineage.inputs.at(-1).run) +
+            '">Open triggering evidence</a></p>'
+          : '') +
+        detail(
+          'Evidence connections · ' + current.graph.origins + ' original groups',
+          current.graph.descendants
+            .map((id) => '<a href="#run/' + esc(id) + '">Open dependent finding</a>')
+            .join(' ') + json(current.graph),
+        ) +
+        (r.plan.method === 'outlook' &&
+        current.standing?.current === r.id &&
+        current.standing.state !== 'stopped'
+          ? btn('revise-series', 'Add corrected series', 'FilePlus')
+          : '') +
+        '</div>'
+      : '') +
+    deeperFinding(current.pkg) +
+    (!demo && roleOf(r)
       ? '<div class="record">' +
         detail(
-          'Glimmer’s review · ' + Math.round(r.model.ms / 1000) + ' s',
+          'Review method' + (r.model?.ms ? ' · ' + (r.model.ms / 1000).toFixed(1) + ' s' : ''),
           '<p>' +
-            esc(r.model.output.hypothesis) +
-            '</p><p>' +
-            esc(r.model.output.challenge) +
+            esc(roleOf(r)) +
             '</p>' +
-            (r.model.strategy ? '<p>Reading strategy · ' + esc(r.model.strategy) + '</p>' : '') +
-            (r.model.support ? detail('Measurement helper', json(r.model.support)) : '') +
-            '<small>The independent checks above determine the reported result.</small>',
+            (r.model?.output &&
+            r.model.verdict !== 'rejected' &&
+            !r.model.reading &&
+            !r.model.attempts
+              ? '<p>AI suggestion · ' +
+                esc(r.model.output.hypothesis) +
+                '</p><p>' +
+                esc(r.model.output.challenge) +
+                '</p>'
+              : '') +
+            (r.model?.support ? detail('Measurement helper', json(r.model.support)) : '') +
+            (traceOf(r) ? detail('Recorded inputs and performance', json(traceOf(r))) : ''),
         ) +
         '</div>'
-      : r.model?.unavailable
-        ? '<p>Glimmer was unavailable within the budget. This result uses the independent checks.</p>'
-        : '') +
+      : '') +
     (!demo && current.lesson
       ? '<div class="record">' +
         detail(
@@ -1495,7 +1755,80 @@ async function learningPanel() {
       ' eligible · ' +
       Number(s.counts.used || 0) +
       ' used</span></div></div>' +
-      '<h3>Muse Glimmer 1.5 · 30B</h3><p>Glimmer leads the review. Helpers can flag a second look. Independent checks decide what the evidence supports.</p>' +
+      (result?.feedback
+        ? detail(
+            'Learning across six-hour series',
+            '<p>Last series held back for ' +
+              result.feedback.probes +
+              ' predictions. Lower scores are better. The next private trial keeps only updates that improve this series and preserve earlier checks.</p>' +
+              ['Scaled value error', 'Direction score']
+                .map(
+                  (label, j) =>
+                    '<p>' +
+                    label +
+                    ' · ' +
+                    result.feedback.prior[j].toFixed(4) +
+                    ' → ' +
+                    result.feedback.candidate[j].toFixed(4) +
+                    ' · ' +
+                    (result.feedback.accepted[j] ? 'Retained for replay' : 'Earlier rule kept') +
+                    '</p>',
+                )
+                .join(''),
+          )
+        : '') +
+      (s.inspection ? detail('Inspection order · private trial', json(s.inspection)) : '') +
+      (s.inquiry
+        ? detail(
+            'Private inspection trials',
+            '<p>Three reviewed sets train a policy. A fourth tests it. Changes stay in local comparisons. Excluding a set clears its entire policy family.</p>' +
+              s.inquiry.families
+                .map(
+                  (f) =>
+                    '<p>' +
+                    esc(f.kind) +
+                    ' · ' +
+                    f.n +
+                    ' sets · ' +
+                    f.windows +
+                    ' trials' +
+                    (f.latest
+                      ? ' · recovery ' +
+                        f.latest.prior.reward.toFixed(3) +
+                        ' → ' +
+                        f.latest.candidate.reward.toFixed(3) +
+                        (f.latest.accepted ? ' · retained for replay' : ' · previous choice kept')
+                      : '') +
+                    '</p>',
+                )
+                .join('') +
+              json(s.inquiry.families),
+          )
+        : '') +
+      (s.research
+        ? detail(
+            'Research policy · ' + s.research.windows + ' shadow trials',
+            '<p>' +
+              s.research.examples +
+              ' eligible snapshots. Trial choices stay separate from accepted findings.</p>' +
+              (s.research.latest
+                ? '<p>' +
+                  (s.research.latest.accepted
+                    ? 'Retained for shadow comparisons.'
+                    : 'Earlier policy kept · ' + esc(s.research.latest.failures.join(', '))) +
+                  '</p>'
+                : '') +
+              (s.research.latest?.ranking
+                ? '<p>Finding evidence · ranking score ' +
+                  s.research.latest.ranking.prior.toFixed(3) +
+                  ' → ' +
+                  s.research.latest.ranking.next.toFixed(3) +
+                  ' on held-back sources. Higher is better.</p>'
+                : '') +
+              json(s.research.latest || {}),
+          )
+        : '') +
+      '<h3>Local review</h3><p>Glimmer leads the review. Helpers can flag a second look. Independent checks decide what the evidence supports.</p>' +
       '<p>Measurement review · ' +
       (s.measurement === 'trial' ? 'Glimmer + measurement helper' : 'Glimmer alone') +
       '</p>' +
@@ -1533,6 +1866,33 @@ async function learningPanel() {
       btn('learning', 'Refresh status', 'RefreshCw'),
   )
 }
+function modelCredit(spec) {
+  const source = 'https://huggingface.co/' + spec.repo
+  const file = source + '/blob/' + spec.revision + '/'
+  const link = (href, label) =>
+    '<a target="_blank" rel="noreferrer noopener" href="' + esc(href) + '">' + esc(label) + '</a>'
+  return (
+    '<p class="model-credit">' +
+    link(source + '/tree/' + spec.revision, spec.name) +
+    ' by ' +
+    esc(spec.author) +
+    ' · ' +
+    link(file + spec.licenseFile, spec.license) +
+    '</p>' +
+    '<p>Optional local text and image review for adults. AI can misread evidence or miss corrections. Check originals before relying on a result.</p>' +
+    '<details class="model-terms"><summary>Model details and usage</summary><p>' +
+    link(file + spec.usageFile, 'Meta’s usage policy') +
+    ' covers model use. Use only material you have the right to process. Do not present generated output as human work or use this review to operate safety-critical equipment.</p>' +
+    '<p>Requires Apple silicon, macOS 26.2 or later, uv and at least 24 GiB of memory. The checkpoint download is 17.95 GB. Allow a minute for a cold start.</p>' +
+    '<small>' +
+    esc(spec.variant) +
+    ' · ' +
+    esc(spec.runtime) +
+    '<br>Source revision ' +
+    esc(spec.revision) +
+    '</small></details>'
+  )
+}
 async function settings() {
   info = await api('info')
   if (demo)
@@ -1556,7 +1916,9 @@ async function settings() {
       h.disk +
       ' GB free<br>' +
       esc(h.power) +
-      '</p><h3>Muse Glimmer 1.5 · 30B</h3><p>Local text and vision · 17.95 GB download. Requires Apple silicon, macOS 26.2 or later, uv and at least 24 GiB of memory. Allow 60 seconds for a cold start.</p><small>' +
+      '</p>' +
+      modelCredit(m.spec) +
+      '<small>' +
       (m.busy
         ? 'Working… ' + (m.bytes ? Math.round(m.bytes / 1e6) + ' MB' : '')
         : m.installed
@@ -1600,6 +1962,113 @@ async function act(id) {
     i = Number(x),
     r = current?.pkg.record
   switch (action) {
+    case 'edition-read': {
+      const ref = await api('editions', { handle: i })
+      modal(
+        'Original evidence',
+        '<p>' +
+          esc(ref.source.label) +
+          ' · ' +
+          esc(ref.source.locator) +
+          '</p><pre>' +
+          esc(ref.source.text) +
+          '</pre>' +
+          btn('edition-back', 'Back to comparison'),
+      )
+      break
+    }
+    case 'edition-back':
+    case 'edition-now':
+    case 'edition-then':
+    case 'edition-except': {
+      if (!editionView) throw Error('Open the comparison again.')
+      const { request, data } = editionView
+      const options =
+        action === 'edition-then'
+          ? { historical: true }
+          : action === 'edition-except'
+            ? { except: i }
+            : action === 'edition-back'
+              ? { except: data.except, historical: data.historical }
+              : {}
+      const { dated } = await api('editions', {
+        ...request,
+        ...options,
+        at: data.target,
+        today: action === 'edition-now',
+      })
+      if (!dated) throw Error('This comparison is no longer available.')
+      modal('Register history', editionPanel(dated, request, true))
+      break
+    }
+    case 'archive-search':
+    case 'from-originals':
+    case 'plan-search':
+    case 'trial-search': {
+      const q =
+        action === 'archive-search'
+          ? question.trim()
+          : ($('#directive')?.value || current?.pkg.record.question || question).trim()
+      if (!q) throw Error('Enter the question you want to check against the Library.')
+      if (action === 'archive-search' && sources.length)
+        throw Error(
+          'Start a new question to search the Library without replacing your attachments.',
+        )
+      if (action === 'archive-search') {
+        const { dated } = await api('editions', { question: q })
+        if (dated) return modal('Register history', editionPanel(dated, { question: q }, true))
+      }
+      const data = await api('memory', {
+        question: q,
+        raw: action === 'from-originals',
+        plan: action === 'plan-search',
+        trial: action === 'trial-search',
+      })
+      if (!data.items.length || data.blocked) {
+        return modal(
+          'More evidence needed',
+          '<p>' +
+            esc(data.reason) +
+            '</p>' +
+            data.items
+              .map((x) =>
+                detail(
+                  esc(x.source.label),
+                  '<p>' +
+                    esc(x.source.text) +
+                    '</p>' +
+                    btn('hide-span:' + x.id, 'Exclude source from search'),
+                ),
+              )
+              .join(''),
+        )
+      }
+      dialog.close()
+      const depth = archiveReview ? tierFor(plan, demo) : 'deep'
+      archiveReview = data
+      sources = data.items.map((x) => x.source)
+      question = q
+      plan = withDirection(
+        { ...routePlan(q, sources), method: data.method, lesson: data.method === 'research' },
+        depth,
+        demo,
+      )
+
+      parent = null
+      review()
+      break
+    }
+    case 'hide-span':
+      await api('memory', { action: 'exclude', id: x })
+      home()
+      toast('Source excluded from archive search. Existing records remain available.')
+      break
+    case 'build-prefix':
+      if (!$('#allow-prefix')?.checked)
+        throw Error('Confirm permission to train on the reviewed originals.')
+      await api('memory', { action: 'train', authorized: true, key: archiveReview.key })
+      toast('Private trial queued. Reopen Search Library to check its status.')
+      break
     case 'close':
       dialog.close()
       break
@@ -1609,6 +2078,10 @@ async function act(id) {
       break
     case 'back':
       readPlan()
+      if (archiveReview) {
+        sources = []
+        plan = null
+      }
       home(false)
       break
     case 'library':
@@ -1632,14 +2105,15 @@ async function act(id) {
     case 'help':
       modal(
         'How to explore',
-        '<p>Ask a question or pick an example. Explore opens an editable test plan. Check assumptions and source extracts before starting.</p><p>Open any calculation to see the data. Replay walks the saved timeline. Verify recomputes it. Fork keeps both versions.</p><small>Use ⌘ or Ctrl + Enter to review. Open Library to return to a run.</small>' +
-          btn('benchmark', 'Test citation retrieval', 'FlaskConical'),
+        '<p>Ask a question or pick an example. OpenExplora chooses a check from your question and sources. Pick how far to explore. Check assumptions and source extracts before starting.</p><p>Open any calculation to see the data. Replay walks the saved timeline. Verify recomputes it. Fork keeps both versions.</p><small>Use ⌘ or Ctrl + Enter to review. Open Library to return to a run.</small>' +
+          btn('benchmark', 'Test citation retrieval', 'FlaskConical') +
+          covenantLink,
       )
       break
     case 'benchmark':
       home()
       question = 'Can a retrieval experiment preserve citations with fewer tokens?'
-      plan = infer(question, [])
+      plan = routePlan(question, [])
       review()
       break
     case 'all':
@@ -1693,19 +2167,19 @@ async function act(id) {
         // A public session can publish only one run. Start with the expanded evidence there.
         const input = studyInputs(study, next || (demo && study.art === 'amphora'))
         dialog.close()
-        draft = suggestedMode = null
+        archiveReview = suggestedMode = glimmerPreference = null
         question = input.question
         sources = input.sources
         parent = next ? r.id : null
-        plan = infer(question, sources)
+        plan = routePlan(question, sources)
         review()
-        window.scrollTo(0, 0)
         break
       }
+      glimmerPreference = null
       suggestedMode = [12, 17].includes(i) ? 'keep' : null
       question = examples[i].question
       sources = structuredClone(examples[i].sources)
-      draft = parent = plan = null
+      parent = plan = null
       home(false)
       $('#question').focus()
       break
@@ -1771,7 +2245,7 @@ async function act(id) {
     case 'select-hit':
       if (sources.length >= 10) throw Error('Ten sources per Exploration')
       sources.push(structuredClone(searchResults[i].source))
-      plan = draft = null
+      plan = null
       dialog.close()
       chips()
       break
@@ -1809,8 +2283,11 @@ async function act(id) {
       if (s.text !== $('#extract').value) s.kind = 'User edited'
       s.text = $('#extract').value
       s.error = ''
-      draft = null
       dialog.close()
+      if ($('#directive')) {
+        reconsider()
+        review()
+      } else plan = null
       chips()
       break
     }
@@ -1825,7 +2302,10 @@ async function act(id) {
     case 'remove':
       dialog.close()
       sources.splice(i, 1)
-      draft = null
+      if ($('#directive')) {
+        reconsider()
+        review()
+      } else plan = null
       chips()
       break
     case 'stamp':
@@ -1880,7 +2360,7 @@ async function act(id) {
       break
     }
     case 'skiplinks':
-      plan = infer(question, sources)
+      plan = routePlan(question, sources)
       dialog.close()
       return act('explore')
     case 'link': {
@@ -1949,33 +2429,9 @@ async function act(id) {
       if (!question.trim()) question = 'What do these sources establish?'
       if (sources.some((s) => !s.text.trim())) return edit(sources.findIndex((s) => !s.text.trim()))
       if (!plan) {
-        plan = infer(question, sources)
+        plan = routePlan(question, sources)
         if (!demo && suggestedMode) plan.mode = suggestedMode
       }
-      review()
-      break
-    }
-    case 'suggest': {
-      draft = null
-      const { question, sources } = payload()
-      toast('Checking local model…')
-      draft =
-        plan.method === 'discovery'
-          ? await api('model', { action: 'rivals', input: payload() })
-          : plan.method === 'procedure'
-            ? await api('model', { action: 'critique', input: payload() })
-            : plan.method === 'research'
-              ? await api('model', { action: 'reader', input: payload() })
-              : await api('model', {
-                  action: 'propose',
-                  input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
-                })
-      if (!Object.hasOwn(methods, draft.output.method) || draft.output.method !== plan.method)
-        throw Error(
-          'The proposed test changes the reviewed method. Choose a method in test settings.',
-        )
-      plan.method = draft.output.method
-      toast('Local proposal ready')
       review()
       break
     }
@@ -1988,18 +2444,78 @@ async function act(id) {
           primary('run', 'Publish and run'),
       )
       break
+    case 'cancel-review':
+      await api('model', {
+        action: 'cancel',
+        ticket: document.querySelector('#cancel-review').dataset.ticket,
+      })
+      break
     case 'run': {
       const input = payload()
       if (demo && !$('#consent')?.checked) throw Error('Public consent required.')
       const glimmer = !!$('#glimmer')?.checked
-      if (
+      const ticket = crypto.randomUUID()
+      const slot = $('#review-assist')
+      const reviewing =
         glimmer ||
         (input.plan.method === 'figure' &&
           info.model?.installed &&
           info.learning?.policy !== 'baseline')
+      const pending = document.createElement('div')
+      if (reviewing) {
+        pending.id = 'cancel-review'
+        pending.dataset.ticket = ticket
+        pending.innerHTML =
+          '<span role="status">Reviewing locally…</span>' +
+          btn('cancel-review', 'Skip AI review', 'X')
+        slot.after(pending)
+        slot.hidden = true
+      }
+      let data
+      try {
+        data = await api('run', {
+          ...input,
+          consent: demo,
+          glimmer,
+          ticket,
+          region:
+            input.plan.method === 'figure' && $('#color-review')?.checked
+              ? sources[0]?.region
+              : undefined,
+          auto: !archiveReview && !parent,
+        })
+      } finally {
+        pending.remove()
+        slot.hidden = false
+      }
+      go(data.id)
+      break
+    }
+    case 'revise-series':
+      modal(
+        'Add corrected series',
+        '<p>Replace the values that changed. Keep the units and dates. A new local Exploration will check the correction and wake this standing question.</p>' +
+          area('Revised observations', 'revised-series', r.sources[0].text, 9) +
+          btn('submit-series', 'Check revision', 'Check'),
       )
-        toast('Glimmer is reviewing the evidence on this Mac…')
-      const data = await api('run', { ...input, consent: demo, glimmer })
+      break
+    case 'submit-series': {
+      const q = 'Check a corrected forecast series against its last reading.'
+      const revised = [
+        {
+          text: $('#revised-series').value.trim(),
+          kind: 'Correction',
+          locator: 'Series revision ' + r.sources[0].sha256,
+          label: 'Corrected observations',
+        },
+      ]
+      const data = await api('run', {
+        question: q,
+        plan: { ...routePlan(q, revised), method: 'outlook', brief: true, mode: 'once' },
+        sources: revised,
+        auto: true,
+        revisionOf: r.id,
+      })
       go(data.id)
       break
     }
@@ -2024,7 +2540,6 @@ async function act(id) {
         sources.push(recipe.source)
       }
       plan.match = 'full'
-      draft = null
       review()
       modal(
         'Review the prior observation',
@@ -2034,7 +2549,7 @@ async function act(id) {
           esc(recipe.limit) +
           ' ' +
           esc(recipe.cheapest) +
-          '</p><p>The original observation is in the draft. Remove it or turn matching off to compare.</p>' +
+          '</p><p>The original observation is in the draft. Remove it to compare without that observation.</p>' +
           json(recipe.source),
       )
       break
@@ -2091,13 +2606,14 @@ async function act(id) {
     case 'variant':
     case 'two': {
       clearTimeout(poll)
+      archiveReview = null
+      glimmerPreference = null
       question = r.question
       plan = structuredClone(r.plan)
       delete plan.suggestions
       sources = structuredClone(r.sources)
       if (r.assembly || r.lineage) plan.mode = 'once'
       parent = r.id
-      draft = null
       if (action === 'update-record') sources.push(structuredClone(correction))
       if (action === 'variant') {
         const change = current.pkg.challenge.rows[i].variant
@@ -2201,6 +2717,13 @@ async function act(id) {
           ' · ' +
           esc(s.rights) +
           '</small>' +
+          (s.type === 'inquiry'
+            ? choice(
+                'reviewSheet',
+                'Review sheet · CSV',
+                'Fill in missing outcomes and explore again',
+              ) + choice('inspections', 'Inspection order · CSV', 'Trace every check and score')
+            : '') +
           (s.decision
             ? choice(
                 'decision',
@@ -2267,6 +2790,8 @@ async function act(id) {
       download('OpenExplora-' + r.id + '.zip', await dossier(pkg, await api('checker')))
       break
     }
+    case 'reviewSheet':
+    case 'inspections':
     case 'draft':
     case 'trials':
     case 'prediction':
@@ -2275,6 +2800,8 @@ async function act(id) {
     case 'figure': {
       const { documents } = await import('./outputs.js')
       const file = {
+        reviewSheet: 'review.csv',
+        inspections: 'inspections.csv',
         prediction: 'prediction.json',
         paired: 'paired.csv',
         detection: 'detection.csv',
@@ -2346,9 +2873,9 @@ async function act(id) {
           kind: String(s.kind),
           locator: String(s.locator),
         }))
-        plan = { ...infer(question, sources), ...d.plan, mode: 'once', seconds: 60 }
+        plan = { ...routePlan(question, sources), mode: 'once', seconds: 60 }
         if (!Object.hasOwn(methods, plan.method)) throw Error('Unknown test')
-        parent = draft = null
+        parent = null
         dialog.close()
         review()
       }, '.json')
@@ -2363,12 +2890,24 @@ async function act(id) {
             JSON.stringify(
               {
                 question: r.question,
-                plan: { ...r.plan, lesson: undefined, suggestions: undefined, mode: 'once' },
+                plan: {
+                  ...r.plan,
+                  study: undefined,
+                  focus: undefined,
+                  planner: undefined,
+                  depth: undefined,
+                  lesson: undefined,
+                  suggestions: undefined,
+                  mode: 'once',
+                },
                 sources: r.sources.map(({ text, kind, locator }, i) => ({
                   text,
                   kind,
                   locator:
-                    r.assembly || r.lineage || locator.startsWith('OE1|')
+                    r.assembly ||
+                    r.lineage ||
+                    locator.startsWith('Series revision ') ||
+                    locator.startsWith('OE1|')
                       ? 'Reviewed extract'
                       : locator,
                   label: 'Source ' + (i + 1),

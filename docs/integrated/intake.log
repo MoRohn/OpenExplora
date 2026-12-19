@@ -1,0 +1,11 @@
+{
+  pages: 13,
+  amendment: true,
+  exceptions: [
+    {
+      message: 'No partial extract was used. Select up to 30,000 characters, including amendments.',
+      bytes: 0
+    },
+    { message: 'Read interrupted', bytes: 0 }
+  ]
+}

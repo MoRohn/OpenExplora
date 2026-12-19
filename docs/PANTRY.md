@@ -61,7 +61,7 @@ With Node.js 24.14 or later, run `npm start` from the repository root. Open [Stu
 > If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.
 
 1. Choose **Add sources → Choose files**. Select both `pickups.csv` and `shift.txt` in `examples/pantry/`. Wait for both to say **Ready**, then choose **Explore**.
-2. Check **Meet as many cutoffs as possible** and **Run once**. Select **Start Exploration**. Under **What decided it**, open **4 min**, **5 min** and **6 min**. Compare **Listed**, **Best grouped** and **Best unrestricted**.
+2. Check **Meet more deadlines** and **Deep dive**. Select **Start Exploration**. Under **What decided it**, open **4 min**, **5 min** and **6 min**. Compare **Listed**, **Best grouped** and **Best unrestricted**.
 3. Choose **Fork** and open **pickups.csv**. Replace `Cedar,Large,9,39` with `Cedar,Large,9,40`, select **Save** and **Start Exploration**. Open **5 min** again. Use **Verify** to recompute and **Parent Exploration** to return to the first run.
 4. For a counterexample, fork the original and give Ash the minute instead. The best score at five minutes stays at six pickups.
 

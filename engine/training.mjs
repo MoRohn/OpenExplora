@@ -41,7 +41,12 @@ export function trainer(db, dir, reader) {
     last = '',
     job = null
   const local = (id) => join(dir, 'private', id)
+  let building = false
   function stop() {
+    if (building) {
+      building = false
+      child?.kill()
+    }
     if (active) {
       mkdirSync(local(active), { recursive: true })
       writeFileSync(join(local(active), 'pause'), 'pause')
@@ -64,7 +69,7 @@ export function trainer(db, dir, reader) {
       }))
       proc.stdout.on('data', (b) => {
         result += b
-        if (result.length > 50000) proc.kill()
+        if (result.length > (building ? 400000 : 50000)) proc.kill()
       })
       proc.stdin.on('error', () => {})
       proc.on('error', reject)
@@ -101,6 +106,7 @@ export function trainer(db, dir, reader) {
       ...s,
       ready: ready(),
       availableSeconds: Math.floor(db.remaining() / 1000),
+      inspection: db.knowledge?.dated?.book.status(),
       serviceMiB: Math.round(process.memoryUsage.rss() / 1048576),
       busy: state,
       lastMessage: last,
@@ -110,7 +116,7 @@ export function trainer(db, dir, reader) {
           ? 'Install Muse Glimmer 1.5'
           : s.last?.state === 'running'
             ? 'Resume the interrupted window'
-            : s.available
+            : s.available || s.inquiry?.due || s.research?.due
               ? 'Check resources and run a private window'
               : 'Wait for four distinct verified examples of one kind',
       version: s.policy === 'trial' ? 'Plot assistant' : s.policy,
@@ -119,6 +125,8 @@ export function trainer(db, dir, reader) {
     }
   }
   function rollback(reason) {
+    db.knowledge?.dated?.book.reset()
+    ledger.resetResearch()
     ledger.set('glimmerPlot', 'baseline')
     ledger.set('glimmerMeasurement', 'base')
     last = reason
@@ -138,6 +146,10 @@ export function trainer(db, dir, reader) {
   }
   integrity()
   async function command(action, id) {
+    if (['exclude', 'rollback', 'pause'].includes(action)) {
+      stop()
+      db.retrieval?.revoke()
+    }
     if (action === 'pause') {
       ledger.set('enabled', 'no')
       stop()
@@ -160,7 +172,7 @@ export function trainer(db, dir, reader) {
     } else throw Error('Unknown learning action')
     return status()
   }
-  async function decide(s, limit) {
+  async function decide(s, limit, region) {
     plane(s.text)
     stop()
     if (job) await job
@@ -172,15 +184,21 @@ export function trainer(db, dir, reader) {
     state = 'Checking a plot'
     try {
       const reply = await reader.run('decision', {
+        region,
         case: { image: s.text },
         trial: kind === 'trial',
         timeout: Math.min(limit, 90000),
       })
       if (kind !== ledger.status().policy) return
       return { ...reply, ms: Math.ceil(performance.now() - start) }
-    } catch {
+    } catch (error) {
       last = 'Glimmer unavailable or out of time. Used the independent scan.'
-      return
+      return {
+        failed: true,
+        reason: error.code || 'runtime',
+        metrics: error.metrics,
+        ms: Math.ceil(performance.now() - start),
+      }
     } finally {
       db.charge(Math.ceil(performance.now() - start))
       state = 'Idle'
@@ -196,10 +214,50 @@ export function trainer(db, dir, reader) {
       db.pressure('keep')
     )
       return
-    if (!ledger.pending() && !ledger.status().available) return
+    const build = db.retrieval?.status().some((x) => x.state === 'queued')
+    const readyForTrial = ledger.status().research?.due || ledger.status().inquiry?.due
+    if (!build && !readyForTrial && !ledger.pending() && !ledger.status().available) return
     if (db.list('').some((x) => x.status === 'queued') || reader.status().busy || pressure()) return
     const disk = statfsSync(dir)
     if (disk.bavail * disk.bsize < 5e9) return
+    if (readyForTrial && !ledger.pending()) {
+      const start = performance.now()
+      try {
+        ledger.optimize()
+      } finally {
+        db.charge(Math.ceil(performance.now() - start))
+      }
+      return
+    }
+    if (build && !ledger.pending() && !ledger.status().available) {
+      const start = performance.now()
+      const task = db.retrieval.pending()
+      if (!task) return
+      building = true
+      state = 'Distilling a private source index'
+      job = call(
+        python,
+        ['-B', 'learning/cartridge.py'],
+        task.data,
+        Math.min(15000, db.remaining()),
+      )
+        .then((prefix) => {
+          if (building && ledger.status().enabled) db.retrieval.commit(task, prefix)
+        })
+        .catch(() => {
+          if (building) {
+            db.retrieval.commit(task, null)
+            last = 'Private index trial failed. Originals remain available.'
+          }
+        })
+        .finally(() => {
+          building = false
+          state = 'Idle'
+          job = null
+          db.charge(Math.ceil(performance.now() - start))
+        })
+      return
+    }
     const w = ledger.reserve()
     if (!w) return
     active = w.id
@@ -296,7 +354,11 @@ export function trainer(db, dir, reader) {
         Math.min(remaining(), 60000),
       )
       if (result.paused || paused()) return
-      if (!result.weights || sha(join(out, candidate)) !== result.weights)
+      if (
+        !result.weights ||
+        sha(join(out, candidate)) !== result.weights ||
+        (series && sha(join(out, 'replay.json')) !== result.replay)
+      )
         throw Error('Candidate unavailable')
       ledger.finish(w, { ...result, ms: Math.ceil(performance.now() - start) })
     })()
@@ -324,6 +386,11 @@ export function trainer(db, dir, reader) {
     status,
     command,
     decide,
+    yieldPrefix: async () => {
+      if (!building) return
+      stop()
+      if (job) await job
+    },
     busy: () => !!child || !!job,
     close: async () => {
       stop()

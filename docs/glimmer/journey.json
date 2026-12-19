@@ -1,0 +1,255 @@
+{
+  "corrected": {
+    "ms": 17016.342542,
+    "frame": 13.596374999999966,
+    "validationMs": 69.69616699999824,
+    "validated": {
+      "verified": 2,
+      "cases": 0
+    },
+    "method": "evidence",
+    "trace": {
+      "policy": "glimmer/2",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "runtime": "muse-inference==0.1.0rc6",
+      "task": "intake",
+      "outcome": "accepted",
+      "verificationMs": 44,
+      "sourceIndices": [
+        0
+      ],
+      "intakeMs": [
+        null
+      ],
+      "sourceLines": [
+        [
+          1,
+          2,
+          76
+        ]
+      ],
+      "attempts": [],
+      "validationMs": 9.69012500000099,
+      "workerWarm": false,
+      "elapsedMs": 16198,
+      "inputTokens": 322,
+      "outputTokens": 188,
+      "calls": [
+        {
+          "effort": "low",
+          "limit": 384,
+          "context": 16384,
+          "temperature": 0,
+          "dflashRequested": true,
+          "prefixEntries": 0,
+          "verifyMs": 6710,
+          "setupMs": 3180,
+          "textTokens": 322,
+          "serializationMs": 1,
+          "requestMs": 6176,
+          "http": 200,
+          "prefillMs": 3215.404,
+          "decodeMs": 2950.288,
+          "cachedTokens": 0,
+          "ttft_ms": 3218.058,
+          "prefill_tok_s": 100.143,
+          "decode_tok_s": 63.723,
+          "finish": "stop",
+          "inputTokens": 322,
+          "outputTokens": 188,
+          "reasoningTokens": 162
+        }
+      ]
+    },
+    "role": "Meta’s Muse Glimmer 1.5 30B extracted a dated observation. OpenExplora checked the sign, unit, date and source line.",
+    "independent": [
+      42,
+      80
+    ],
+    "exportMs": 114.33204199999818
+  },
+  "unchecked": {
+    "ms": 837.0402079999985,
+    "frame": 14.086208000000624,
+    "validationMs": 54.735749999999825,
+    "validated": {
+      "verified": 2,
+      "cases": 0
+    },
+    "method": "evidence",
+    "trace": null,
+    "role": "",
+    "independent": [
+      40,
+      69
+    ]
+  },
+  "deterministic": {
+    "ms": 835.924583,
+    "frame": 14.087874999997439,
+    "validationMs": 55.78966699999728,
+    "validated": {
+      "verified": 4,
+      "cases": 0
+    },
+    "method": "retrieval",
+    "trace": null,
+    "role": "",
+    "independent": [
+      37,
+      35,
+      34,
+      70
+    ]
+  },
+  "colour": {
+    "ms": 6565.410791999999,
+    "frame": 15.30962499999805,
+    "validationMs": 47.421542000000045,
+    "validated": {
+      "verified": 2,
+      "cases": 0
+    },
+    "method": "figure",
+    "trace": {
+      "policy": "glimmer/2",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "runtime": "muse-inference==0.1.0rc6",
+      "task": "plot",
+      "outcome": "proposed",
+      "verificationMs": 36,
+      "intakeMs": [
+        20
+      ],
+      "attempts": [],
+      "elapsedMs": 5721,
+      "inputTokens": 386,
+      "outputTokens": 65,
+      "calls": [
+        {
+          "effort": "low",
+          "limit": 256,
+          "context": 16384,
+          "temperature": 0,
+          "dflashRequested": true,
+          "prefixEntries": 0,
+          "regionHash": "63647cb739fd22685ff2ecbbf47a8fea543a98d0821d3aedd5bb73401802b660",
+          "width": 384,
+          "textTokens": 188,
+          "serializationMs": 21,
+          "requestMs": 5645,
+          "http": 200,
+          "prefillMs": 4474.153,
+          "decodeMs": 1165.139,
+          "cachedTokens": 0,
+          "ttft_ms": 4476.808,
+          "prefill_tok_s": 86.273,
+          "decode_tok_s": 55.787,
+          "finish": "stop",
+          "inputTokens": 386,
+          "outputTokens": 65,
+          "reasoningTokens": 55,
+          "imageExpansion": 198
+        }
+      ]
+    },
+    "role": "Meta’s Muse Glimmer 1.5 30B suggested which mark to inspect first. Two independent pixel scans decided the comparison.",
+    "independent": [
+      42,
+      70
+    ]
+  },
+  "cancelled": {
+    "ms": 1110.1699169999993,
+    "frame": 13.653666999998677,
+    "validationMs": 53.843957999997656,
+    "validated": {
+      "verified": 2,
+      "cases": 0
+    },
+    "method": "evidence",
+    "trace": {
+      "policy": "glimmer/2",
+      "outcome": "unavailable",
+      "reason": "cancelled",
+      "verificationMs": 37,
+      "intakeMs": [
+        null
+      ],
+      "attempts": [],
+      "elapsedMs": 284,
+      "calls": []
+    },
+    "role": "No AI answer was used because the review was cancelled.",
+    "independent": [
+      47,
+      74
+    ]
+  },
+  "restart": {
+    "ms": 17734.206333000002,
+    "frame": 14.170916999999463,
+    "validationMs": 54.292458000003535,
+    "validated": {
+      "verified": 2,
+      "cases": 0
+    },
+    "method": "evidence",
+    "trace": {
+      "policy": "glimmer/2",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "runtime": "muse-inference==0.1.0rc6",
+      "task": "intake",
+      "outcome": "accepted",
+      "verificationMs": 37,
+      "sourceIndices": [
+        0
+      ],
+      "intakeMs": [
+        null
+      ],
+      "sourceLines": [
+        [
+          1
+        ]
+      ],
+      "attempts": [],
+      "validationMs": 0.07595800000126474,
+      "workerWarm": false,
+      "elapsedMs": 16913,
+      "inputTokens": 293,
+      "outputTokens": 117,
+      "calls": [
+        {
+          "effort": "low",
+          "limit": 384,
+          "context": 16384,
+          "temperature": 0,
+          "dflashRequested": true,
+          "prefixEntries": 0,
+          "verifyMs": 8173,
+          "setupMs": 3686,
+          "textTokens": 293,
+          "serializationMs": 1,
+          "requestMs": 4879,
+          "http": 200,
+          "prefillMs": 2882.666,
+          "decodeMs": 1986.647,
+          "cachedTokens": 0,
+          "ttft_ms": 2885.263,
+          "prefill_tok_s": 101.642,
+          "decode_tok_s": 58.893,
+          "finish": "stop",
+          "inputTokens": 293,
+          "outputTokens": 117,
+          "reasoningTokens": 93
+        }
+      ]
+    },
+    "role": "Meta’s Muse Glimmer 1.5 30B extracted a dated observation. OpenExplora checked the sign, unit, date and source line.",
+    "independent": [
+      46,
+      71
+    ]
+  }
+}

@@ -33,7 +33,12 @@ async function office(file) {
           )
           if (!col || col > 200) continue
           const v = all(c, 'v')[0]?.textContent ?? all(c, 't')[0]?.textContent ?? ''
-          items[col - 1] = c.getAttribute('t') === 's' ? shared[+v] : v
+          const value = c.getAttribute('t') === 's' ? shared[+v] : v
+          if (value == null || /[,"\r\n]/.test(value))
+            throw Error(
+              'A spreadsheet cell contains a separator or unreadable value. Supply a reviewed table with unambiguous columns.',
+            )
+          items[col - 1] = value
         }
         return items.join(',')
       })
@@ -61,28 +66,37 @@ export async function extract(file, s, api, demo) {
   } else if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
     const pdf = await import('./vendor/pdf.mjs')
     pdf.GlobalWorkerOptions.workerSrc = '/vendor/pdf.worker.mjs'
-    const doc = await pdf.getDocument({
+    const task = pdf.getDocument({
       data: await file.arrayBuffer(),
       isEvalSupported: false,
       useSystemFonts: true,
-    }).promise
-    s.locator = 'Pages 1–' + Math.min(doc.numPages, 12) + ' of ' + doc.numPages
-    s.kind = 'PDF text'
-    for (let n = 1; n <= Math.min(12, doc.numPages); n++) {
-      const page = await doc.getPage(n),
-        data = await page.getTextContent()
-      s.text +=
-        '[p. ' +
-        n +
-        '] ' +
-        (data.items
-          .map((x) => x.str)
-          .join(' ')
-          .trim() || '[unreadable]') +
-        '\n'
-      if (s.text.length > 30000) break
+    })
+    let pages = ''
+    try {
+      const doc = await task.promise
+      if (doc.numPages > 100) {
+        throw Error('Select a PDF of up to 100 pages, including any amendments.')
+      }
+      s.locator = 'Pages 1–' + doc.numPages
+      s.kind = 'PDF text'
+      for (let n = 1; n <= doc.numPages; n++) {
+        const page = await doc.getPage(n),
+          data = await page.getTextContent()
+        pages +=
+          '[p. ' +
+          n +
+          '] ' +
+          (data.items
+            .map((x) => x.str)
+            .join(' ')
+            .trim() || '[unreadable]') +
+          '\n'
+        if (pages.length > 30000) break
+      }
+    } finally {
+      await task.destroy()
     }
-    await doc.destroy()
+    s.text = pages
   } else if (/^(image|audio|video)\//.test(file.type)) {
     s.media = file.type.split('/')[0]
     s.url = URL.createObjectURL(file)
@@ -97,8 +111,10 @@ export async function extract(file, s, api, demo) {
     s.text = await file.text()
   } else throw Error('Use a text export for this format')
   if (s.text.length > 30000) {
-    s.text = s.text.slice(0, 30000)
-    s.error = 'Partial · 30,000 character limit'
+    s.text = ''
+    throw Error(
+      'No partial extract was used. Select up to 30,000 characters, including amendments.',
+    )
   }
   if (!s.text.trim()) s.error = 'Add an observation or transcript'
 }

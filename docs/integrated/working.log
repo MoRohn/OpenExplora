@@ -1,0 +1,26 @@
+┌─────────┬──────┬────────────────┬───────────┬─────────┬──────────┬────────┬─────────┬─────────────────────────────────────────────────┬─────────────────────┐
+│ (index) │ rows │ paddingRepeats │ corrected │ reverse │ selected │ packed │ percent │ missing                                         │ acceptsCompleteRefs │
+├─────────┼──────┼────────────────┼───────────┼─────────┼──────────┼────────┼─────────┼─────────────────────────────────────────────────┼─────────────────────┤
+│ 0       │ 4    │ 0              │ false     │ false   │ 5        │ 5      │ 0       │ 'none'                                          │ true                │
+│ 1       │ 4    │ 0              │ true      │ false   │ 6        │ 6      │ -50     │ 'none'                                          │ true                │
+│ 2       │ 4    │ 360            │ true      │ false   │ 6        │ 0      │ -50     │ 'log, data, catalog, legend, correction, index' │ false               │
+│ 3       │ 4    │ 360            │ true      │ true    │ 6        │ 0      │ -50     │ 'log, data, catalog, legend, correction, index' │ false               │
+│ 4       │ 4    │ 385            │ true      │ false   │ 6        │ 0      │ -50     │ 'log, data, catalog, legend, correction, index' │ false               │
+│ 5       │ 60   │ 0              │ true      │ false   │ 6        │ 6      │ -50     │ 'none'                                          │ true                │
+│ 6       │ 180  │ 0              │ true      │ false   │ 6        │ 6      │ -50     │ 'none'                                          │ true                │
+└─────────┴──────┴────────────────┴───────────┴─────────┴──────────┴────────┴─────────┴─────────────────────────────────────────────────┴─────────────────────┘
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Required evidence was lost between retrieval and model review.
+    at file:///<study>/OpenExplora_Evidence_Probe.mjs:51:46 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.24.0

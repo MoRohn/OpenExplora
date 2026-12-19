@@ -73,17 +73,17 @@ Divers counted more fish in kelp overall, but **at every depth they counted more
 
 ## How it works
 
-Describe a problem and add your evidence. Studio [proposes a check](web/plans.js) and shows what it will compare. Review the source extracts, units and definition of success before you start.
+Describe a problem and add your evidence. Studio [proposes a check](web/guide.js) and shows what it will compare. Review the source extracts, units and definition of success before you start.
 
-| [Schedule](docs/OPERATIONS.md#standing-questions) | What Studio does |
+| Choose | What Studio does |
 | --- | --- |
-| **Run once** | Checks the available evidence and verifies the result. |
-| **Work while idle** | Waits for an idle Mac on AC power before checking for updates. |
+| **Quick check** | Tests the main idea once and verifies the result. |
+| **Deep dive** | Looks for alternatives and exceptions where the method supports them. |
 | **Keep exploring** | Reopens an eligible local question when related evidence arrives, preserving earlier answers. |
 
-In a simulated solar study of an experimental Library search, output appeared to rise **20%**. A later coverage note showed that two zeros meant missing readings. Comparing observed days changed the result to a **4% decline**. The missing days’ output remains unknown.
+In a [simulated solar study](docs/MEMORY.md), output appeared to rise **20%**. A later coverage note showed that two zeros meant missing readings. Comparing observed days changed the result to a **4% decline**. The missing days’ output remains unknown.
 
-Open **Library → Since your last visit** to see what changed. **Keep exploring** can run with the browser closed while the local service is awake. Sleep and shutdown suspend work. Ambiguous connections need your review.
+Use **Search Library** to follow a finding back to its sources. **Keep exploring** can run with the browser closed while the local service is awake. Sleep and shutdown suspend work. Ambiguous connections need your review.
 
 <details>
 <summary><strong>Reproduce a correction across three Explorations</strong></summary>
@@ -119,6 +119,8 @@ JavaScript runs the portable calculations. [Rust](rattle/src/main.rs) accelerate
 
 | Question | What changes the answer? |
 | --- | --- |
+| [Can a correction break a tie?](docs/DECISION-MEMORY.md) | In a simulated meter log, excluding one provisional zero turns a tie into a 50% decline. The Library preserves both calculations. |
+| [Which design should we test next?](docs/INQUIRY.md) | Three checks can miss a good design. A review sheet lets you fill in the missing measurement and compare all eight designs. |
 | [Can a print shop meet every pickup?](docs/PROCEDURES.md) | A [31-minute schedule](docs/renders/procedure/order.png) meets all five deadlines. Finishing three minutes earlier costs one pickup. |
 | [Will a Mars mission have enough water?](docs/MARS-WATER.md) | Moving a simulated outage one day later turns a 300-liter reserve from just enough to 300 milliliters short. |
 | [Would a three-item limit save boxes?](examples/mission-packing.zip) | The cap used more boxes on 5,180 of 5,341 orders. It never saved a box. [If the cap is mandatory](examples/mission-handling.zip), the compliant methods tie. |
@@ -140,17 +142,17 @@ Run `npm run eval:procedures` with repository history to reproduce the developme
 
 Choose **All examples → Atmospheric science**. A model can win more comparisons and still make larger errors on average. Studio scores the size of a miss separately from the direction of change.
 
-**Annual series.** Supply a CSV with a `Year` column, one measurement with units and 11–120 consecutive years. Ask “Would a forecast beat the last reading?” Inspect the largest errors and compare the forecast with the last observed value.
+**Annual series.** Supply a CSV with a `Year` column, one measurement with units and 11–120 consecutive years. Ask “Would a forecast beat the last reading?” Open **Trace the numbers**. With **Keep exploring**, use **Add corrected series** to compare revisions.
 
-Across 6,393 historical predictions for 15 World Bank indicators, the specialist beat the simple baselines on both measures for **four indicators**. In a separate development trial, switching to it after three changes in the same direction slightly improved pooled value loss, yet only **three indicators** improved on both measures.
+Across 6,393 historical predictions for 15 World Bank indicators, the specialist beat the simple baselines on both measures for **four indicators**. Switching to it after three changes in the same direction slightly improved pooled value loss, yet only **three indicators** improved on both measures.
 
-[Annual study](docs/FORECASTS.md#results-on-this-mac-mini) · [Forecast results](docs/learning/annual.json)
+[Annual study](docs/INTEGRATED.md) · [Forecast results](docs/integrated/forecast.json) · [Corrected series](docs/integrated/annual.png)
 
-**Six-hour series.** Supply 11–120 readings with a header such as `Hour,Load MW` and offsets of 0, 6, 12 and so on. Ask “Can we forecast the next reading?” The first prediction uses ten observations. Inspect each subsequent decision in the exported `predictions.csv`.
+**Six-hour series.** Supply 11–120 readings with a header such as `Hour,Load MW` and offsets of 0, 6, 12 and so on. Ask “Can we forecast the next reading?” Open **Did learning from earlier misses help?** Each prediction precedes the next observation. The export records every decision.
 
-**Experimental results.** In a local study of 21,555 predictions on six datasets, an adaptive learner beat the shipped specialist on both measures in every dataset. A simpler fixed-rate learner beat the adaptive one on both measures in three. In a separate 21-country demand study, learning how to update reduced value loss by 6.62% and 6.85% in two training runs. Direction gains were uncertain.
+Across 21,555 predictions on six datasets, the adaptive trial beat the shipped specialist on both measures in every dataset. A simpler fixed-rate learner beat the adaptive one on both measures in three. In a separate 21-country demand study, learning how to update reduced value loss by 6.62% and 6.85% in two training runs. Direction gains were uncertain.
 
-These development trials do not change the forecasting rules in this checkout. [See the available methods and their limits.](docs/FORECASTS.md)
+[Forecast methods](docs/FORECASTS.md) · [Learning trials and limitations](docs/ADAPTATION.md)
 
 </details>
 
@@ -167,7 +169,7 @@ On a 48 GiB M4 Pro, assisted review gave fully supported answers on **7 of 7 syn
 
 Glimmer alone answered **30 of 30 transfer plots** correctly. That trial left no room to measure a gain from the helper. Both helpers remain experimental.
 
-[Recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources) · [Model card and training](docs/LEARNING.md)
+[Source corrections](docs/GLIMMER.md) · [Recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources) · [Model card and training](docs/LEARNING.md)
 
 </details>
 
@@ -220,6 +222,8 @@ With each Exploration, OpenExplora should get better at learning. By recalling r
 Years from now, someone should be able to pick up where you left off, improve your method and make a discovery of their own.
 
 </details>
+
+[Read the illustrated Covenant in Studio](http://127.0.0.1:4331/covenant/) · [Open in the running Mac app](http://127.0.0.1:4333/covenant/) · [Covenant source](web/covenant/index.html)
 
 ## Contribute
 

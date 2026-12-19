@@ -1,4 +1,8 @@
-import { parseSeries } from './outlook.mjs'
+import { compileStudy } from './study.mjs'
+import { checkedReading, supportsReading } from './observation-claim.mjs'
+import { registerData } from './register.mjs'
+import { parseInquiry } from './inquiry.mjs'
+import { parseSeries, replaces } from './outlook.mjs'
 import { plane } from './figure.mjs'
 import { verifyConnection } from './connections.mjs'
 import { verifyAssembly } from './assembly.mjs'
@@ -26,7 +30,7 @@ export function directive(d) {
   const { question: q, plan: p, sources } = d
   requireThat(
     str(q, 2000) && q.trim() && typeof p.method === 'string' && Object.hasOwn(methods, p.method),
-    'Enter a question and choose a test.',
+    'Enter a question that OpenExplora can check.',
   )
   requireThat(
     int(p.capacity, 12) &&
@@ -62,9 +66,47 @@ export function directive(d) {
     mode,
     seconds,
   }
+  if (p.study === 'research/1') {
+    requireThat(['research', 'outlook'].includes(method) && p.brief, 'Invalid study method')
+    requireThat(
+      !snapshots.some((s) =>
+        /Generated summary|Prior computation|Model inference|Derived table/i.test(s.kind),
+      ),
+      'Select original evidence. Derived material cannot support a new study.',
+    )
+    plan.study = p.study
+    if (p.focus) {
+      requireThat(str(p.focus, 600), 'Keep the brief under 600 characters.')
+      plan.focus = p.focus
+    }
+    if (p.planner === 'uct') plan.planner = p.planner
+  }
+  if (p.depth !== undefined) {
+    requireThat(
+      ['focused', 'deep', 'ongoing'].includes(p.depth) &&
+        (p.depth === 'ongoing') === (mode !== 'once'),
+      'Choose a valid exploration direction.',
+    )
+    plan.depth = p.depth
+  }
+  if (method === 'register') {
+    requireThat(p.brief, 'Review the register first.')
+    registerData(snapshots)
+  }
+  if (method === 'inquiry') {
+    requireThat(p.brief === true, 'Missing inquiry brief.')
+    parseInquiry(snapshots)
+  }
   if (method === 'outlook') {
     requireThat(p.brief === true, 'Review the forecast plan.')
-    parseSeries(snapshots)
+    const parsed = parseSeries(snapshots)
+    if (p.feedback !== undefined) {
+      requireThat(
+        plan.study && parsed.step === 6 && p.feedback === 'feedback/1',
+        'Invalid forecast trial',
+      )
+      plan.feedback = p.feedback
+    }
   }
   if (method === 'figure') {
     requireThat(
@@ -142,6 +184,16 @@ export function directive(d) {
     }
   }
   const rules = {
+    register: [
+      'Compare the means of two recorded periods',
+      'Examine whether provisional observations belong in the denominator',
+      'Use only the applicable register edition. Preserve both conditional outcomes when unresolved.',
+    ],
+    inquiry: [
+      'Prioritize inspections using only known evidence',
+      'Compare spread, cost or keyword order with the learned trial',
+      'Score each step on completed reviews only. Leave missing outcomes open.',
+    ],
     outlook: [
       'Carry forward the latest observation',
       'Test a learned change and the chance of a strict increase',
@@ -215,8 +267,9 @@ export function directive(d) {
 export const pack = (record) => {
   const story = compose(record)
   return {
-    format:
-      record.plan.method === 'procedure'
+    format: record.plan.study
+      ? 'openexplora/5'
+      : record.plan.method === 'procedure'
         ? 'openexplora/4'
         : record.problem
           ? 'openexplora/3'
@@ -233,16 +286,31 @@ export function verify(pkg) {
   const r = pkg.record
   requireThat(
     pkg.format ===
-      (r.plan.method === 'procedure'
-        ? 'openexplora/4'
-        : r.problem
-          ? 'openexplora/3'
-          : r.assembly || r.lineage
-            ? 'openexplora/2'
-            : 'openexplora/1') && hash(JSON.stringify(r)) === pkg.sha256,
+      (r.plan.study
+        ? 'openexplora/5'
+        : r.plan.method === 'procedure'
+          ? 'openexplora/4'
+          : r.problem
+            ? 'openexplora/3'
+            : r.assembly || r.lineage
+              ? 'openexplora/2'
+              : 'openexplora/1') && hash(JSON.stringify(r)) === pkg.sha256,
     'Package checksum mismatch',
   )
   const d = directive(r)
+  if (r.model?.reading) {
+    const x = r.model.reading
+    const answer = x.unknown
+      ? { unknown: true }
+      : { source: x.source, value: x.value, unit: x.unit }
+    requireThat(
+      r.model.task === 'intake' &&
+        r.model.verdict === 'accepted' &&
+        supportsReading(d) &&
+        equal(x, checkedReading(d, answer)),
+      'Reading differs from the original source',
+    )
+  }
   requireThat(equal(r.problem, d.problem), 'Decision contract changed')
   for (const k in d) requireThat(equal(d[k], r[k]), 'Source hash or rules changed')
   requireThat(Array.isArray(r.steps) && r.steps.length <= 8 && /^[a-f0-9-]{36}$/.test(r.id))
@@ -263,7 +331,26 @@ export function verify(pkg) {
   let assembly
   if (r.assembly) assembly = verifyAssembly(r)
   if (r.lineage?.version === 'connection/1') assembly = verifyConnection(r)
-  else if (r.lineage?.version === 'procedure-source/1') {
+  else if (r.lineage?.version === 'series/1') {
+    const [x] = r.lineage.inputs
+    requireThat(
+      r.series &&
+        !r.assembly &&
+        r.visibility === 'local' &&
+        r.plan.study &&
+        r.plan.method === 'outlook' &&
+        r.lineage.inputs.length === 1 &&
+        x.access === 'local' &&
+        x.position === 0 &&
+        /^[a-f0-9]{64}$/.test(x.record) &&
+        /^[a-f0-9-]{36}$/.test(x.run) &&
+        x.run !== r.series.previous &&
+        equal(x.source, r.sources[0]) &&
+        replaces(r.lineage.previous, x.source),
+      'Invalid series revision',
+    )
+    assembly = { verified: true, inputs: 1, version: r.lineage.version }
+  } else if (r.lineage?.version === 'procedure-source/1') {
     const refs = r.lineage.inputs
     requireThat(
       r.visibility === 'local' &&
@@ -333,6 +420,16 @@ export function verify(pkg) {
       Boolean(prior.at(-1)?.done) === (r.status === 'complete'),
     'Incorrect final state',
   )
+  if (d.plan.study) {
+    requireThat(
+      r.visibility === 'local' && equal(r.study, compileStudy(r)),
+      'Study or numerical provenance changed',
+    )
+    requireThat(
+      pkg.story !== undefined && pkg.challenge !== undefined,
+      'Missing reviewed presentation',
+    )
+  } else requireThat(!r.study, 'Unexpected research record')
   if (pkg.story !== undefined)
     requireThat(equal(pkg.story, compose(r)), 'Presentation differs from checked evidence')
   if (pkg.challenge !== undefined)

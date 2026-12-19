@@ -1,0 +1,336 @@
+{
+  "annual": {
+    "dataset": "a7c5e127f35b9451f923ce1d86c2b1b2018b05ae5dd393c9b1428c31d7535b73",
+    "protocol": "2f1811460b69e53e65c507ad2b2ac1a1ac45c09a00a59638ac1ae0e100e819a6",
+    "weights": "d5f3ce0cc2810c122f53acc12380faff3aa8e468d0ab847246dc0f8318e6307e",
+    "metric": "e / (mean absolute prior change + e), zero for exact predictions. Direction uses Brier loss.",
+    "result": {
+      "n": 6393,
+      "last": 0.4200455486511631,
+      "specialist": 0.3573265775145707,
+      "routed": 0.3554713409269172,
+      "frequency": 0.21889296356160334,
+      "direction": 0.20040711727269944,
+      "routedDirection": 0.21472777212001973
+    },
+    "both": 4,
+    "groups": [
+      {
+        "group": "AG.PRD.FOOD.XD",
+        "n": 483,
+        "last": 0.4301471342337811,
+        "specialist": 0.42825464190552615,
+        "routed": 0.4270025454655279,
+        "frequency": 0.24279835390946536,
+        "direction": 0.22954934500088084,
+        "routedDirection": 0.24007349061314437
+      },
+      {
+        "group": "BN.CAB.XOKA.GD.ZS",
+        "n": 425,
+        "last": 0.4098941517498016,
+        "specialist": 0.4198224663693967,
+        "routed": 0.4151147363751327,
+        "frequency": 0.2870878721859121,
+        "direction": 0.25960884567747405,
+        "routedDirection": 0.2808149357396169
+      },
+      {
+        "group": "BX.KLT.DINV.WD.GD.ZS",
+        "n": 480,
+        "last": 0.405198824248034,
+        "specialist": 0.4133375439982511,
+        "routed": 0.4088946524967526,
+        "frequency": 0.2861111111111109,
+        "direction": 0.2541119255608195,
+        "routedDirection": 0.2793749183474807
+      },
+      {
+        "group": "EG.USE.COMM.FO.ZS",
+        "n": 364,
+        "last": 0.4165986742822901,
+        "specialist": 0.4224914359485765,
+        "routed": 0.4211725813478201,
+        "frequency": 0.25925925925925924,
+        "direction": 0.2476892561157956,
+        "routedDirection": 0.25630724494960383
+      },
+      {
+        "group": "EN.ATM.PM25.MC.M3",
+        "n": 497,
+        "last": 0.4134741421423518,
+        "specialist": 0.4189523138863711,
+        "routed": 0.41507695916959503,
+        "frequency": 0.2668107409891451,
+        "direction": 0.25103075880952674,
+        "routedDirection": 0.2602719775084077
+      },
+      {
+        "group": "IS.RRS.GOOD.MT.K6",
+        "n": 114,
+        "last": 0.45342634738334703,
+        "specialist": 0.45562471686039135,
+        "routed": 0.4590346200043673,
+        "frequency": 0.29142300194931775,
+        "direction": 0.27051646347637864,
+        "routedDirection": 0.292067361071285
+      },
+      {
+        "group": "IT.MLT.MAIN.P2",
+        "n": 448,
+        "last": 0.3875340229194032,
+        "specialist": 0.35873883162561426,
+        "routed": 0.3534321840577066,
+        "frequency": 0.22147817460317443,
+        "direction": 0.2024572440405364,
+        "routedDirection": 0.2164357990415073
+      },
+      {
+        "group": "NE.GDI.TOTL.ZS",
+        "n": 385,
+        "last": 0.41945833969281476,
+        "specialist": 0.42992577768761087,
+        "routed": 0.4276628705647526,
+        "frequency": 0.28504088504088543,
+        "direction": 0.2643030525296479,
+        "routedDirection": 0.28019884645132903
+      },
+      {
+        "group": "NV.AGR.TOTL.ZS",
+        "n": 474,
+        "last": 0.4304310488606256,
+        "specialist": 0.43502533803552124,
+        "routed": 0.43277641057895105,
+        "frequency": 0.281476272334219,
+        "direction": 0.2516999821800657,
+        "routedDirection": 0.27267940050653766
+      },
+      {
+        "group": "NY.GDP.PCAP.KD.ZG",
+        "n": 508,
+        "last": 0.4641574116449553,
+        "specialist": 0.4735236846775079,
+        "routed": 0.4678112408864581,
+        "frequency": 0.2896617089530475,
+        "direction": 0.2506396814251809,
+        "routedDirection": 0.27941982701228335
+      },
+      {
+        "group": "SE.SEC.ENRR",
+        "n": 195,
+        "last": 0.3916064997035711,
+        "specialist": 0.3971553685180041,
+        "routed": 0.3928936143187511,
+        "frequency": 0.2627413738524847,
+        "direction": 0.23545200191589016,
+        "routedDirection": 0.24730325371611137
+      },
+      {
+        "group": "SH.DYN.MORT",
+        "n": 497,
+        "last": 0.3782180231629296,
+        "specialist": 0.16123624027004996,
+        "routed": 0.16065629190665903,
+        "frequency": 0.04039049109471642,
+        "direction": 0.0537877776405836,
+        "routedDirection": 0.05114426626019659
+      },
+      {
+        "group": "SH.H2O.BASW.ZS",
+        "n": 516,
+        "last": 0.3979985231411404,
+        "specialist": 0.04543257408890538,
+        "routed": 0.04748968323968003,
+        "frequency": 0.04545889558809455,
+        "direction": 0.032100854800100755,
+        "routedDirection": 0.04711752770483026
+      },
+      {
+        "group": "SL.TLF.CACT.FE.ZS",
+        "n": 454,
+        "last": 0.47505466767586857,
+        "specialist": 0.3930643470645428,
+        "routed": 0.3959652406761288,
+        "frequency": 0.25246097786479565,
+        "direction": 0.21874958276462556,
+        "routedDirection": 0.2343660377028826
+      },
+      {
+        "group": "SP.DYN.TFRT.IN",
+        "n": 553,
+        "last": 0.43355848016092824,
+        "specialist": 0.27903301117507073,
+        "routed": 0.28057425249772217,
+        "frequency": 0.11510727122541478,
+        "direction": 0.11691237329412786,
+        "routedDirection": 0.12118153981938655
+      }
+    ],
+    "routedWins": 3,
+    "equalGroupDelta": -0.053413227161055815,
+    "worst": {
+      "group": "NE.GDI.TOTL.ZS",
+      "n": 385,
+      "last": 0.41945833969281476,
+      "specialist": 0.42992577768761087,
+      "routed": 0.4276628705647526,
+      "frequency": 0.28504088504088543,
+      "direction": 0.2643030525296479,
+      "routedDirection": 0.28019884645132903
+    },
+    "selected": 2592,
+    "clusters": 79,
+    "clusterInterval": [
+      -0.07272624416787117,
+      -0.055612071155377946
+    ],
+    "eligibleForPromotion": false
+  },
+  "sensors": {
+    "dataset": "a3bfeb965fb35820d57852ce522e917aff00e534025d0a22abfbc0828b41b8e3",
+    "protocol": "ae77eb3f8d22657abd854f3b425ff10a4788472518375bf687f184294aba55d9",
+    "weights": "cf3e8feb1ffde338cff4634c9f5e0b1758011b00fffdc658b50526485ef2a0dd",
+    "metric": "e / (mean absolute prior change + e), zero for exact predictions. Direction uses Brier loss.",
+    "result": {
+      "n": 11642,
+      "last": 0.3832979124933158,
+      "specialist": 0.36687215599996426,
+      "routed": 0.38120678939322367,
+      "frequency": 0.245586965881294,
+      "direction": 0.19573786567349366,
+      "routedDirection": 0.22913302265800353
+    },
+    "both": 8,
+    "groups": [
+      {
+        "group": "CO",
+        "n": 980,
+        "last": 0.41351749100728036,
+        "specialist": 0.41787630452769536,
+        "routed": 0.4121013452292603,
+        "frequency": 0.278206097253715,
+        "direction": 0.25499576072799723,
+        "routedDirection": 0.2680016952371635
+      },
+      {
+        "group": "DEWP",
+        "n": 1134,
+        "last": 0.4276680111769735,
+        "specialist": 0.4608258176428511,
+        "routed": 0.44470811989259446,
+        "frequency": 0.27004811984235755,
+        "direction": 0.2552143262789313,
+        "routedDirection": 0.2639038845055555
+      },
+      {
+        "group": "NO2",
+        "n": 1000,
+        "last": 0.4214401245556252,
+        "specialist": 0.4084616679738503,
+        "routed": 0.41634314001136413,
+        "frequency": 0.27367901234567665,
+        "direction": 0.21530812640775246,
+        "routedDirection": 0.2568552314881955
+      },
+      {
+        "group": "O3",
+        "n": 995,
+        "last": 0.4078395149093762,
+        "specialist": 0.36488987275875734,
+        "routed": 0.40299543541552413,
+        "frequency": 0.2618028413673283,
+        "direction": 0.17265917461957597,
+        "routedDirection": 0.2382834038703999
+      },
+      {
+        "group": "PM10",
+        "n": 998,
+        "last": 0.4412210963142563,
+        "specialist": 0.4393078056317018,
+        "routed": 0.43833201471745015,
+        "frequency": 0.27584799228085655,
+        "direction": 0.24900182635919801,
+        "routedDirection": 0.2638780386064119
+      },
+      {
+        "group": "PM2.5",
+        "n": 982,
+        "last": 0.4267948850754359,
+        "specialist": 0.42505181468554887,
+        "routed": 0.42056256532511604,
+        "frequency": 0.2752005229941404,
+        "direction": 0.25178193488125855,
+        "routedDirection": 0.2555860917999312
+      },
+      {
+        "group": "PRES",
+        "n": 1134,
+        "last": 0.4370223596263647,
+        "specialist": 0.4209358546811592,
+        "routed": 0.435437794362694,
+        "frequency": 0.28194743832603864,
+        "direction": 0.20213463988389196,
+        "routedDirection": 0.255914800416652
+      },
+      {
+        "group": "RAIN",
+        "n": 1134,
+        "last": 0.06693080291012458,
+        "specialist": 0.0648114728435594,
+        "routed": 0.06851484503312785,
+        "frequency": 0.035404010712652687,
+        "direction": 0.043522010454499084,
+        "routedDirection": 0.03551987083421749
+      },
+      {
+        "group": "SO2",
+        "n": 999,
+        "last": 0.34979387802745043,
+        "specialist": 0.3305634955538594,
+        "routed": 0.3506008741375972,
+        "frequency": 0.23310965286273944,
+        "direction": 0.20840481295189214,
+        "routedDirection": 0.22772736860787138
+      },
+      {
+        "group": "TEMP",
+        "n": 1134,
+        "last": 0.42316662177965053,
+        "specialist": 0.334201779284106,
+        "routed": 0.40815778323560953,
+        "frequency": 0.24448581444466086,
+        "direction": 0.11919538493033839,
+        "routedDirection": 0.20127657355835923
+      },
+      {
+        "group": "WSPM",
+        "n": 1152,
+        "last": 0.42069621411917235,
+        "specialist": 0.3920295155533802,
+        "routed": 0.41449325973824336,
+        "frequency": 0.2869191529492448,
+        "direction": 0.20371096927890955,
+        "routedDirection": 0.2700874544739056
+      }
+    ],
+    "routedWins": 8,
+    "equalGroupDelta": -0.002167620218466268,
+    "worst": {
+      "group": "DEWP",
+      "n": 1134,
+      "last": 0.4276680111769735,
+      "specialist": 0.4608258176428511,
+      "routed": 0.44470811989259446,
+      "frequency": 0.27004811984235755,
+      "direction": 0.2552143262789313,
+      "routedDirection": 0.2639038845055555
+    },
+    "selected": 1431,
+    "clusters": 4,
+    "clusterInterval": [
+      -0.0038369682626162543,
+      -0.0005105319174917451
+    ],
+    "eligibleForPromotion": false
+  }
+}

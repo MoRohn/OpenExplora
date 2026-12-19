@@ -1,0 +1,449 @@
+{
+  "capability": {
+    "reused": false,
+    "inputTokens": 166,
+    "outputTokens": 34,
+    "elapsedMs": 16007,
+    "metrics": [
+      {
+        "effort": "low",
+        "limit": 96,
+        "context": 16384,
+        "temperature": 0,
+        "dflashRequested": true,
+        "prefixEntries": 0,
+        "verifyMs": 6750,
+        "setupMs": 3374,
+        "textTokens": 166,
+        "serializationMs": 1,
+        "requestMs": 5761,
+        "http": 200,
+        "prefillMs": 5163.291,
+        "decodeMs": 588.746,
+        "cachedTokens": 0,
+        "ttft_ms": 5165.741,
+        "prefill_tok_s": 32.15,
+        "decode_tok_s": 57.75,
+        "finish": "stop",
+        "inputTokens": 166,
+        "outputTokens": 34,
+        "reasoningTokens": 20
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "studio",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0
+        ],
+        "sourceLines": [
+          [
+            1
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 1.372166000001016,
+        "workerWarm": false,
+        "elapsedMs": 15495,
+        "inputTokens": 294,
+        "outputTokens": 114,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "verifyMs": 6706,
+            "setupMs": 3238,
+            "textTokens": 294,
+            "serializationMs": 2,
+            "requestMs": 5428,
+            "http": 200,
+            "prefillMs": 2984.972,
+            "decodeMs": 2433.833,
+            "cachedTokens": 0,
+            "ttft_ms": 2987.742,
+            "prefill_tok_s": 98.493,
+            "decode_tok_s": 46.84,
+            "finish": "stop",
+            "inputTokens": 294,
+            "outputTokens": 114,
+            "reasoningTokens": 89
+          }
+        ]
+      }
+    },
+    {
+      "id": "storage",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0
+        ],
+        "sourceLines": [
+          [
+            1
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.043665999997756444,
+        "workerWarm": true,
+        "elapsedMs": 5304,
+        "inputTokens": 292,
+        "outputTokens": 117,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 292,
+            "serializationMs": 1,
+            "requestMs": 5300,
+            "http": 200,
+            "prefillMs": 3134.787,
+            "decodeMs": 2158.009,
+            "cachedTokens": 0,
+            "ttft_ms": 3138.172,
+            "prefill_tok_s": 93.148,
+            "decode_tok_s": 54.217,
+            "finish": "stop",
+            "inputTokens": 292,
+            "outputTokens": 117,
+            "reasoningTokens": 93
+          }
+        ]
+      }
+    },
+    {
+      "id": "thermometry",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0
+        ],
+        "sourceLines": [
+          [
+            1,
+            2,
+            76
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 9.62225000000035,
+        "workerWarm": true,
+        "elapsedMs": 6789,
+        "inputTokens": 321,
+        "outputTokens": 183,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 321,
+            "serializationMs": 1,
+            "requestMs": 6775,
+            "http": 200,
+            "prefillMs": 3583.14,
+            "decodeMs": 3182.746,
+            "cachedTokens": 0,
+            "ttft_ms": 3586.572,
+            "prefill_tok_s": 89.586,
+            "decode_tok_s": 57.498,
+            "finish": "stop",
+            "inputTokens": 321,
+            "outputTokens": 183,
+            "reasoningTokens": 157
+          }
+        ]
+      }
+    },
+    {
+      "id": "optics",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0,
+          1
+        ],
+        "sourceLines": [
+          [
+            1
+          ],
+          [
+            1,
+            75
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.1210410000057891,
+        "workerWarm": true,
+        "elapsedMs": 6234,
+        "inputTokens": 340,
+        "outputTokens": 133,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 340,
+            "serializationMs": 1,
+            "requestMs": 6230,
+            "http": 200,
+            "prefillMs": 3733.723,
+            "decodeMs": 2487.91,
+            "cachedTokens": 0,
+            "ttft_ms": 3742.139,
+            "prefill_tok_s": 91.062,
+            "decode_tok_s": 53.459,
+            "finish": "stop",
+            "inputTokens": 340,
+            "outputTokens": 133,
+            "reasoningTokens": 111
+          }
+        ]
+      }
+    },
+    {
+      "id": "optics-reversed",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0,
+          1
+        ],
+        "sourceLines": [
+          [
+            1,
+            75
+          ],
+          [
+            1
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.0818749999962165,
+        "workerWarm": true,
+        "elapsedMs": 6401,
+        "inputTokens": 340,
+        "outputTokens": 134,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 340,
+            "serializationMs": 1,
+            "requestMs": 6396,
+            "http": 200,
+            "prefillMs": 3732.551,
+            "decodeMs": 2655.13,
+            "cachedTokens": 0,
+            "ttft_ms": 3736.27,
+            "prefill_tok_s": 91.091,
+            "decode_tok_s": 50.468,
+            "finish": "stop",
+            "inputTokens": 340,
+            "outputTokens": 134,
+            "reasoningTokens": 112
+          }
+        ]
+      }
+    },
+    {
+      "id": "survey",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0,
+          1
+        ],
+        "sourceLines": [
+          [
+            1
+          ],
+          [
+            1
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.05962500000168802,
+        "workerWarm": true,
+        "elapsedMs": 5733,
+        "inputTokens": 325,
+        "outputTokens": 96,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 325,
+            "serializationMs": 1,
+            "requestMs": 5728,
+            "http": 200,
+            "prefillMs": 3683.016,
+            "decodeMs": 2037.775,
+            "cachedTokens": 0,
+            "ttft_ms": 3693.516,
+            "prefill_tok_s": 88.243,
+            "decode_tok_s": 47.11,
+            "finish": "stop",
+            "inputTokens": 325,
+            "outputTokens": 96,
+            "reasoningTokens": 82
+          }
+        ]
+      }
+    },
+    {
+      "id": "humidity",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0
+        ],
+        "sourceLines": [
+          [
+            1,
+            75
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.06195800000568852,
+        "workerWarm": true,
+        "elapsedMs": 5764,
+        "inputTokens": 297,
+        "outputTokens": 91,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 297,
+            "serializationMs": 1,
+            "requestMs": 5759,
+            "http": 200,
+            "prefillMs": 3350.856,
+            "decodeMs": 2400.519,
+            "cachedTokens": 0,
+            "ttft_ms": 3354.917,
+            "prefill_tok_s": 88.634,
+            "decode_tok_s": 37.908,
+            "finish": "stop",
+            "inputTokens": 297,
+            "outputTokens": 91,
+            "reasoningTokens": 77
+          }
+        ]
+      }
+    },
+    {
+      "id": "seismology",
+      "pass": true,
+      "trace": {
+        "policy": "glimmer/2",
+        "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+        "runtime": "muse-inference==0.1.0rc6",
+        "task": "intake",
+        "outcome": "accepted",
+        "sourceIndices": [
+          0
+        ],
+        "sourceLines": [
+          [
+            1,
+            75
+          ]
+        ],
+        "attempts": [],
+        "validationMs": 0.10187499999301508,
+        "workerWarm": true,
+        "elapsedMs": 6363,
+        "inputTokens": 296,
+        "outputTokens": 140,
+        "calls": [
+          {
+            "effort": "low",
+            "limit": 384,
+            "context": 16384,
+            "temperature": 0,
+            "dflashRequested": true,
+            "prefixEntries": 0,
+            "textTokens": 296,
+            "serializationMs": 1,
+            "requestMs": 6358,
+            "http": 200,
+            "prefillMs": 3325.28,
+            "decodeMs": 3023.36,
+            "cachedTokens": 0,
+            "ttft_ms": 3328.999,
+            "prefill_tok_s": 89.015,
+            "decode_tok_s": 46.306,
+            "finish": "stop",
+            "inputTokens": 296,
+            "outputTokens": 140,
+            "reasoningTokens": 116
+          }
+        ]
+      }
+    }
+  ],
+  "removed": true
+}

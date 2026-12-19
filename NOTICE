@@ -9,9 +9,10 @@ contributors, link to the source and license, and indicate changes.
 Third-party materials retain their own terms. No trademark license is granted.
 
 The user-directed OpenExplora emblem and wordmark identify this project.
-Wordmark letterforms are outlined from Space Grotesk. The landscape was
-generated with OpenAI ImageGen. See docs/OPENNESS.md for provenance and
-scope. None of these terms grants rights in evidence supplied by a user.
+Wordmark letterforms are outlined from Space Grotesk. The landscape and
+Covenant illustrations were generated with OpenAI ImageGen. See
+docs/OPENNESS.md for provenance and scope.
+None of these terms grants rights in evidence supplied by a user.
 
 Web assets include DM Sans, Manrope and Space Grotesk under SIL OFL 1.1,
 Lucide and Feather icons under ISC and MIT, fflate under MIT and PDF.js
@@ -24,3 +25,10 @@ Beijing Multi-Site Air Quality, UCI Machine Learning Repository,
 https://doi.org/10.24432/C5RK5G. Extracts are licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/). Dates, columns and sample
 intervals were selected by OpenExplora. No endorsement is implied.
+
+Optional local inference uses the Meta Muse Glimmer checkpoint and Muse
+Inference installed directly from upstream. The source distribution and
+standard Mac bundle contain neither the checkpoint nor the inference wheel.
+Their Apache 2.0 license text matches LICENSE. Upstream runtime notices remain
+in the separately installed wheel. Model usage guidance is available in
+Local workspace. No endorsement or affiliation is implied.

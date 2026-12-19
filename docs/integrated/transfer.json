@@ -1,0 +1,53 @@
+{
+  "window": {
+    "accepted": true,
+    "prior": {
+      "n": 1,
+      "supported": 0,
+      "reward": 0.25
+    },
+    "next": {
+      "n": 1,
+      "supported": 0,
+      "reward": 0.5
+    },
+    "before": {
+      "n": 3,
+      "supported": 0,
+      "reward": 0.26333333333333336
+    },
+    "after": {
+      "n": 3,
+      "supported": 0,
+      "reward": 0.5
+    }
+  },
+  "actions": [
+    "stop",
+    "stop"
+  ],
+  "test": {
+    "accepted": false,
+    "prior": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "next": {
+      "n": 2,
+      "supported": 0,
+      "reward": -0.25
+    },
+    "before": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "after": {
+      "n": 2,
+      "supported": 0,
+      "reward": -0.25
+    }
+  },
+  "restored": true
+}

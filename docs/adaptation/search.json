@@ -1,0 +1,482 @@
+{
+  "scifact": [
+    {
+      "seed": 0,
+      "checkpoint": "f7da1861774a78dbb35546d7040db81e0d5a98dac6e111fc17a0d4897dcaf77d",
+      "queries": 300,
+      "means": {
+        "fusion": 0.3815483,
+        "lexical": 0.6649468,
+        "supervised": 0.668329,
+        "fixed": 0.6631408,
+        "recursive": 0.6630359
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.2814876,
+          "interval": [
+            0.2496044,
+            0.3151714
+          ],
+          "positive": 187,
+          "negative": 8,
+          "min": -0.6309298,
+          "max": 1
+        },
+        "lexical": {
+          "mean": -0.0019109,
+          "interval": [
+            -0.0117613,
+            0.0079104
+          ],
+          "positive": 20,
+          "negative": 25,
+          "min": -0.6309298,
+          "max": 0.3868528
+        },
+        "supervised": {
+          "mean": -0.0052931,
+          "interval": [
+            -0.013365,
+            0.0025549
+          ],
+          "positive": 20,
+          "negative": 23,
+          "min": -0.3690702,
+          "max": 0.3690702
+        },
+        "fixed": {
+          "mean": -0.0001049,
+          "interval": [
+            -0.0087071,
+            0.008064
+          ],
+          "positive": 21,
+          "negative": 23,
+          "min": -0.5,
+          "max": 0.3690702
+        }
+      },
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "checkpoint": "ba4e2ed9c3c3b30c727b8d99b7cfc8b0951c79a403fc84345ea2a1a4fd8012a3",
+      "queries": 300,
+      "means": {
+        "fusion": 0.3815483,
+        "lexical": 0.6649468,
+        "supervised": 0.6717415,
+        "fixed": 0.6606476,
+        "recursive": 0.6644084
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.2828601,
+          "interval": [
+            0.2517012,
+            0.3174167
+          ],
+          "positive": 189,
+          "negative": 8,
+          "min": -0.6309298,
+          "max": 1
+        },
+        "lexical": {
+          "mean": -0.0005383,
+          "interval": [
+            -0.0108742,
+            0.0093648
+          ],
+          "positive": 24,
+          "negative": 29,
+          "min": -0.5,
+          "max": 0.3868528
+        },
+        "supervised": {
+          "mean": -0.0073331,
+          "interval": [
+            -0.0167017,
+            0.002137
+          ],
+          "positive": 17,
+          "negative": 32,
+          "min": -0.5,
+          "max": 0.3690702
+        },
+        "fixed": {
+          "mean": 0.0037608,
+          "interval": [
+            -0.0023438,
+            0.0100525
+          ],
+          "positive": 22,
+          "negative": 14,
+          "min": -0.3690702,
+          "max": 0.3690702
+        }
+      },
+      "pass": false
+    }
+  ],
+  "nfcorpus": [
+    {
+      "seed": 0,
+      "checkpoint": "f7da1861774a78dbb35546d7040db81e0d5a98dac6e111fc17a0d4897dcaf77d",
+      "queries": 323,
+      "means": {
+        "fusion": 0.1956916,
+        "lexical": 0.3065167,
+        "supervised": 0.3085581,
+        "fixed": 0.3051975,
+        "recursive": 0.3038528
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.1081612,
+          "interval": [
+            0.091999,
+            0.1255648
+          ],
+          "positive": 191,
+          "negative": 11,
+          "min": -0.1844115,
+          "max": 1
+        },
+        "lexical": {
+          "mean": -0.0026639,
+          "interval": [
+            -0.0081849,
+            0.0025741
+          ],
+          "positive": 67,
+          "negative": 73,
+          "min": -0.3690702,
+          "max": 0.2069871
+        },
+        "supervised": {
+          "mean": -0.0047053,
+          "interval": [
+            -0.0095062,
+            -0.0002227
+          ],
+          "positive": 53,
+          "negative": 69,
+          "min": -0.3690702,
+          "max": 0.1635414
+        },
+        "fixed": {
+          "mean": -0.0013447,
+          "interval": [
+            -0.0058781,
+            0.0028426
+          ],
+          "positive": 59,
+          "negative": 61,
+          "min": -0.3690702,
+          "max": 0.1671605
+        }
+      },
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "checkpoint": "ba4e2ed9c3c3b30c727b8d99b7cfc8b0951c79a403fc84345ea2a1a4fd8012a3",
+      "queries": 323,
+      "means": {
+        "fusion": 0.1956916,
+        "lexical": 0.3065167,
+        "supervised": 0.3088337,
+        "fixed": 0.3057287,
+        "recursive": 0.3057384
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.1100468,
+          "interval": [
+            0.0932386,
+            0.128365
+          ],
+          "positive": 186,
+          "negative": 18,
+          "min": -0.2200918,
+          "max": 1
+        },
+        "lexical": {
+          "mean": -0.0007783,
+          "interval": [
+            -0.0052607,
+            0.0038859
+          ],
+          "positive": 71,
+          "negative": 66,
+          "min": -0.1772393,
+          "max": 0.2069871
+        },
+        "supervised": {
+          "mean": -0.0030953,
+          "interval": [
+            -0.0068235,
+            0.0007659
+          ],
+          "positive": 53,
+          "negative": 72,
+          "min": -0.1268654,
+          "max": 0.3690702
+        },
+        "fixed": {
+          "mean": 0.0000097,
+          "interval": [
+            -0.002905,
+            0.0030328
+          ],
+          "positive": 51,
+          "negative": 48,
+          "min": -0.1478295,
+          "max": 0.1248407
+        }
+      },
+      "pass": false
+    }
+  ],
+  "arguana": [
+    {
+      "seed": 0,
+      "checkpoint": "f7da1861774a78dbb35546d7040db81e0d5a98dac6e111fc17a0d4897dcaf77d",
+      "queries": 1298,
+      "means": {
+        "fusion": 0.2633619,
+        "lexical": 0.4132754,
+        "supervised": 0.407453,
+        "fixed": 0.4155639,
+        "recursive": 0.4021838
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.1388219,
+          "interval": [
+            0.1255053,
+            0.1515681
+          ],
+          "positive": 638,
+          "negative": 70,
+          "min": -0.7109352,
+          "max": 0.7109352
+        },
+        "lexical": {
+          "mean": -0.0110916,
+          "interval": [
+            -0.0161719,
+            -0.0061748
+          ],
+          "positive": 103,
+          "negative": 210,
+          "min": -0.6131472,
+          "max": 0.5
+        },
+        "supervised": {
+          "mean": -0.0052692,
+          "interval": [
+            -0.0086529,
+            -0.0019364
+          ],
+          "positive": 80,
+          "negative": 133,
+          "min": -0.3690702,
+          "max": 0.3690702
+        },
+        "fixed": {
+          "mean": -0.0133801,
+          "interval": [
+            -0.0177286,
+            -0.0091998
+          ],
+          "positive": 89,
+          "negative": 194,
+          "min": -0.6131472,
+          "max": 0.5
+        }
+      },
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "checkpoint": "ba4e2ed9c3c3b30c727b8d99b7cfc8b0951c79a403fc84345ea2a1a4fd8012a3",
+      "queries": 1298,
+      "means": {
+        "fusion": 0.2633619,
+        "lexical": 0.4132754,
+        "supervised": 0.3856446,
+        "fixed": 0.4055415,
+        "recursive": 0.4021165
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.1387546,
+          "interval": [
+            0.1251334,
+            0.1516565
+          ],
+          "positive": 641,
+          "negative": 70,
+          "min": -1,
+          "max": 0.7109352
+        },
+        "lexical": {
+          "mean": -0.0111589,
+          "interval": [
+            -0.0168531,
+            -0.0058765
+          ],
+          "positive": 122,
+          "negative": 218,
+          "min": -0.6131472,
+          "max": 0.5
+        },
+        "supervised": {
+          "mean": 0.0164718,
+          "interval": [
+            0.0101093,
+            0.0226629
+          ],
+          "positive": 201,
+          "negative": 155,
+          "min": -0.5,
+          "max": 1
+        },
+        "fixed": {
+          "mean": -0.0034251,
+          "interval": [
+            -0.0066491,
+            -0.0001765
+          ],
+          "positive": 89,
+          "negative": 138,
+          "min": -0.3333333,
+          "max": 0.3562072
+        }
+      },
+      "pass": false
+    }
+  ],
+  "scidocs": [
+    {
+      "seed": 0,
+      "checkpoint": "f7da1861774a78dbb35546d7040db81e0d5a98dac6e111fc17a0d4897dcaf77d",
+      "queries": 1000,
+      "means": {
+        "fusion": 0.1538601,
+        "lexical": 0.1538601,
+        "supervised": 0.153197,
+        "fixed": 0.1546789,
+        "recursive": 0.1548263
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": 0.0009662,
+          "interval": [
+            -0.0013641,
+            0.0032105
+          ],
+          "positive": 153,
+          "negative": 145,
+          "min": -0.2292735,
+          "max": 0.1404724
+        },
+        "lexical": {
+          "mean": 0.0009662,
+          "interval": [
+            -0.0013641,
+            0.0032105
+          ],
+          "positive": 153,
+          "negative": 145,
+          "min": -0.2292735,
+          "max": 0.1404724
+        },
+        "supervised": {
+          "mean": 0.0016293,
+          "interval": [
+            -0.0004145,
+            0.0035599
+          ],
+          "positive": 134,
+          "negative": 131,
+          "min": -0.2050324,
+          "max": 0.1400372
+        },
+        "fixed": {
+          "mean": 0.0001474,
+          "interval": [
+            -0.001523,
+            0.0018308
+          ],
+          "positive": 115,
+          "negative": 115,
+          "min": -0.163549,
+          "max": 0.1329318
+        }
+      },
+      "pass": false
+    },
+    {
+      "seed": 1,
+      "checkpoint": "ba4e2ed9c3c3b30c727b8d99b7cfc8b0951c79a403fc84345ea2a1a4fd8012a3",
+      "queries": 1000,
+      "means": {
+        "fusion": 0.1538601,
+        "lexical": 0.1538601,
+        "supervised": 0.1534516,
+        "fixed": 0.1525524,
+        "recursive": 0.1505721
+      },
+      "contrasts": {
+        "fusion": {
+          "mean": -0.0032879,
+          "interval": [
+            -0.0060074,
+            -0.0006396
+          ],
+          "positive": 136,
+          "negative": 181,
+          "min": -0.2229087,
+          "max": 0.2292444
+        },
+        "lexical": {
+          "mean": -0.0032879,
+          "interval": [
+            -0.0060074,
+            -0.0006396
+          ],
+          "positive": 136,
+          "negative": 181,
+          "min": -0.2229087,
+          "max": 0.2292444
+        },
+        "supervised": {
+          "mean": -0.0028795,
+          "interval": [
+            -0.0050377,
+            -0.0009515
+          ],
+          "positive": 104,
+          "negative": 171,
+          "min": -0.1877318,
+          "max": 0.3139032
+        },
+        "fixed": {
+          "mean": -0.0019802,
+          "interval": [
+            -0.0037384,
+            -0.0001783
+          ],
+          "positive": 101,
+          "negative": 129,
+          "min": -0.1322502,
+          "max": 0.1695801
+        }
+      },
+      "pass": false
+    }
+  ]
+}

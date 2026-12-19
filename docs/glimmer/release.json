@@ -1,0 +1,62 @@
+{
+  "model": {
+    "name": "Muse Glimmer 1.5 30B",
+    "repo": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+    "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+    "variant": "metal-int4-text-vision",
+    "file": "model.pte",
+    "size": 17942371072,
+    "sha256": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+    "files": {
+      "model.pte": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+      "pos_embed.bin": "271ebba764adc9076a3ff1afcf04c8d53aecc38ee7484efaa3f13425f8a7f828"
+    },
+    "runtime": "muse-inference==0.1.0rc6",
+    "reasoning": "low",
+    "context": 16384,
+    "temperature": 0,
+    "author": "Meta",
+    "license": "Apache 2.0",
+    "licenseFile": "LICENSE",
+    "usageFile": "USAGE_POLICY.md",
+    "templateFiles": {
+      "chat_template.jinja": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+      "tokenizer.json": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+      "tokenizer_config.json": "69a5398d64dd4b539c8dda2cd66a36397950241d6846acd3e24c75ef3586137f"
+    }
+  },
+  "wheelLicense": "Apache-2.0",
+  "externalWheelFiles": {
+    "muse_inference-0.1.0rc6.dist-info/licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "muse_inference/_native/THIRD_PARTY_NOTICES": "59e60b80823efe8b5c1e72da244350b47922e2de93085e66852648336fe286ab",
+    "muse_inference/_vendor/LICENSE": "c58707ea5d5c0ee17af7e16f1377e4d31ad1533492ab0bf9b87ebd9f718f9e7b",
+    "muse_inference/tokenizers/glimmer_1_5/chat_template.jinja": "ea996e9c9830d740c1527fbd51a3dd88ef2633bbfce9a6e969b2d617af5f5be3",
+    "muse_inference/tokenizers/glimmer_1_5/tokenizer.json": "c9dbee66967b58f31a7c27f723c3760da3526ccd0427578e8905b0abb0031c4d",
+    "muse_inference/tokenizers/glimmer_1_5/tokenizer_config.json": "69a5398d64dd4b539c8dda2cd66a36397950241d6846acd3e24c75ef3586137f"
+  },
+  "bundled": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "e3f5747b9838f5cb6d7c5cf1f8eea80317648c7729c247af3eb9d7944fd5a8c3",
+    "node-LICENSE": "0d3371e921ea91519c5fb046f169eb2fb3ac3a9cee53d06a7e87604425dc491b",
+    "learning/bases.json": "3a3a23b209143ed3cbd6467a7b532e1e4a8062378e9199d54e076fb7093894ce",
+    "learning/bridge.py": "cf2fd9c7c35b04547f943da71eb9740071248a56f2f76bf732f86d5d9907b8fe",
+    "learning/install.py": "7bc925d7912b0fad5326fc347792c3582e8d1b510038d1f553e4c9bd6176745e",
+    "learning/requirements.lock": "120dc8dadc3403b825d5c48572529e82ff40d089968b481fe96c0ff2e4177f78",
+    "web/provenance.js": "969c587bcd7572cc9bbbdc53511086b42b429cf73b1d84d5172c466f76894409",
+    "engine/requests.mjs": "0e1d071ed1900908c410025fb34087027f896536ba8787dcb7d3e2a1a2589d5d",
+    "engine/observation-claim.mjs": "031a1fcbe145bdb353fe5c968da4ac4ea2f9a7643883f3ef04aeb1e71c466dc4",
+    "web/vendor/dm-sans-LICENSE.txt": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7",
+    "web/vendor/fflate-LICENSE.txt": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+    "web/vendor/lucide-LICENSE.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "web/vendor/manrope-LICENSE.txt": "638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21",
+    "web/vendor/pdfjs-dist-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "web/vendor/space-grotesk-LICENSE.txt": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+  },
+  "files": 128,
+  "excluded": [],
+  "adapters": [
+    "learning/open/measurement.safetensors",
+    "learning/open/plot.safetensors"
+  ],
+  "zipSHA256": "1ef3888dcc36d9da50d0d28bdc7ecbd55960aff34d5f41cd500616511a4126dc"
+}

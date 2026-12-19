@@ -688,3 +688,13 @@ export function procedure(r, event) {
   const result = resultFor(p, data, compiled, r.steps[1].artifact)
   return event(result.title, result.action, { result }, true)
 }
+
+// Compile only reviewed operators. The tree is rebuilt before opening each
+// prediction window. No plan or imported artifact supplies executable code.
+export function discriminate(history) {
+  if (history.length < 4 || !history.slice(-4).every(Number.isFinite)) return false
+  const rising = ['and', ['gt', 'd', 'c'], ['and', ['gt', 'c', 'b'], ['gt', 'b', 'a']]]
+  const falling = ['and', ['gt', 'a', 'b'], ['and', ['gt', 'b', 'c'], ['gt', 'c', 'd']]]
+  const [a, b, c, d] = history.slice(-4)
+  return calc(['or', rising, falling], { a, b, c, d })
+}

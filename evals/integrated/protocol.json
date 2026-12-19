@@ -1,0 +1,10 @@
+{
+ "track":"studio-research/1","reference":"cb510ffb69d036da87eacc64b92757fe1dbc3c23",
+ "seeds":[17,31,73],"order":"AB then BA, repeat by whole source family",
+ "development":"supplied flow controls, annual forecast development stream, synthetic coverage joins",
+ "qualification":"synthetic distinct source families and clocks held apart by window",
+ "audit":"choose after candidate freeze, no training or previous answers, private by default",
+ "limits":{"sources":10,"steps":8,"searches":6,"seconds":60,"reviewCalls":2,"reviewCompletion":640,"positions":16384},
+ "criteria":{"probe":"7/7 with original spans, no ungrounded number or citation, explicit blocked states","speed":"20% end-to-end cost reduction at equal quality or more supported decisions at equal cost","p95":"at most 1.10 times isolated median-of-batches p95","privacy":"no unauthorized data, double commit, missed withdrawal or stale decision","learning":"positive matched improvement against supervised and strongest incumbent without retention regression, replicated on independent streams before promotion","external":"independent audit required"},
+ "prior":"docs/RESEARCH-PROTOCOL.md unchanged. No scores from this extended track count toward the 180-token frozen gate."
+}

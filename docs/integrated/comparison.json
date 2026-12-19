@@ -1,0 +1,317 @@
+{
+  "foregroundP95Ratio": 1.0350231203973765,
+  "intake": true,
+  "protocol": "2f2f843a31cb6c3c5898599e2ed3c85bd871d85c1fc7006287845baca31dbb63",
+  "host": {
+    "arch": "arm64",
+    "node": "v24.24.0"
+  },
+  "scores": {
+    "incumbent": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 54.817457999997714
+    },
+    "noGraph": {
+      "n": 144,
+      "supported": 36,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 24,
+      "byFamily": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "worst": 0,
+      "wins": 0,
+      "losses": 36,
+      "ties": 108,
+      "engineMs": 49.90149800000199
+    },
+    "noGovernor": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 56.02437999999984
+    },
+    "noConflict": {
+      "n": 144,
+      "supported": 0,
+      "abstained": 72,
+      "falseCertainty": 72,
+      "blocked": 12,
+      "byFamily": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "worst": 0,
+      "wins": 0,
+      "losses": 72,
+      "ties": 72,
+      "engineMs": 49.62778800000706
+    },
+    "calendarOnly": {
+      "n": 144,
+      "supported": 0,
+      "abstained": 72,
+      "falseCertainty": 72,
+      "blocked": 12,
+      "byFamily": [
+        0,
+        0,
+        1,
+        1
+      ],
+      "worst": 0,
+      "wins": 0,
+      "losses": 72,
+      "ties": 72,
+      "engineMs": 49.78237900000386
+    },
+    "raw": {
+      "n": 144,
+      "supported": 48,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 36,
+      "byFamily": [
+        0.6666666666666666,
+        0.6666666666666666,
+        1,
+        1
+      ],
+      "worst": 0.6666666666666666,
+      "wins": 0,
+      "losses": 24,
+      "ties": 120,
+      "engineMs": 54.76466299999174
+    },
+    "greedy": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 49.93807700000161
+    },
+    "uct": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 70.81328600000597
+    },
+    "beam": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 63.45663399999921
+    },
+    "random": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 52.07379900000069
+    },
+    "exact": {
+      "n": 144,
+      "supported": 72,
+      "abstained": 72,
+      "falseCertainty": 0,
+      "blocked": 12,
+      "byFamily": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "worst": 1,
+      "wins": 0,
+      "losses": 0,
+      "ties": 144,
+      "engineMs": 114.36783000000105
+    }
+  },
+  "forecast": {
+    "annual": {
+      "pooled": {
+        "n": 6393,
+        "last": 0.4200455486511631,
+        "specialist": 0.3573265775145707,
+        "routed": 0.3554713409269172,
+        "frequency": 0.21889296356160334,
+        "direction": 0.20040711727269944,
+        "routedDirection": 0.21472777212001973
+      },
+      "groups": 15,
+      "both": 4,
+      "routedBoth": 3,
+      "worst": "NE.GDI.TOTL.ZS",
+      "interval": [
+        -0.07272624416787117,
+        -0.055612071155377946
+      ]
+    },
+    "sensors": {
+      "pooled": {
+        "n": 11642,
+        "last": 0.3832979124933158,
+        "specialist": 0.36687215599996426,
+        "routed": 0.38120678939322367,
+        "frequency": 0.245586965881294,
+        "direction": 0.19573786567349366,
+        "routedDirection": 0.22913302265800353
+      },
+      "groups": 11,
+      "both": 8,
+      "routedBoth": 8,
+      "worst": "DEWP",
+      "interval": [
+        -0.0038369682626162543,
+        -0.0005105319174917451
+      ]
+    }
+  },
+  "trainingAndReplayMs": 314.5329160000001,
+  "learning": [
+    {
+      "fixed": {
+        "n": 12,
+        "supported": 0,
+        "reward": -0.10500000000000002
+      },
+      "reader": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "supervised": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "original": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "adaptive": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      }
+    },
+    {
+      "fixed": {
+        "n": 12,
+        "supported": 0,
+        "reward": -0.10500000000000002
+      },
+      "reader": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "supervised": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "original": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      },
+      "adaptive": {
+        "n": 12,
+        "supported": 6,
+        "reward": 0.5700000000000001
+      }
+    }
+  ],
+  "reserveMs": {
+    "fixed": 9000,
+    "dynamic": 641
+  },
+  "archiveTrials": 12,
+  "limitations": [
+    "Related variants within four hand-built structures. No independent confidence interval.",
+    "Engine timings exclude model, UI and durable writes.",
+    "Historical forecast cohorts. No blind external audit."
+  ],
+  "promotion": false
+}

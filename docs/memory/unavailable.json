@@ -1,0 +1,45 @@
+{
+  "candidate": {
+    "revision": "0ea55c4dda89d3eb86eafa7703d6fbdd881db987ef1c69d0a08def8a3f2f98f7",
+    "searches": [
+      {
+        "ms": 82.19270800000004,
+        "internal": 4.120333000000073,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": false,
+        "prefix": null
+      },
+      {
+        "ms": 51.01366600000006,
+        "internal": 0.4215830000000551,
+        "labels": [
+          "install",
+          "registry",
+          "crosswalk",
+          "daily",
+          "service"
+        ],
+        "hit": true,
+        "prefix": null
+      }
+    ],
+    "review": {
+      "ms": 265.49458400000003,
+      "status": "complete",
+      "model": null,
+      "mean": 3,
+      "current": true
+    },
+    "verify": {
+      "verified": 5,
+      "cases": 0
+    },
+    "overflow": 0
+  }
+}

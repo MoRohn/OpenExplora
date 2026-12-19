@@ -1,0 +1,374 @@
+{
+  "before": {
+    "ms": 841.7612080000001,
+    "frame": 12.082458000000088,
+    "validationMs": 60.03554200000008,
+    "validated": {
+      "verified": 3,
+      "cases": 0
+    },
+    "method": "research",
+    "trace": {
+      "policy": "glimmer/2",
+      "outcome": "unavailable",
+      "reason": "context",
+      "verificationMs": 38,
+      "intakeMs": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "attempts": [],
+      "elapsedMs": 4,
+      "calls": []
+    },
+    "role": "No AI answer was used because the required evidence did not fit.",
+    "independent": [
+      37,
+      35,
+      70
+    ]
+  },
+  "after": {
+    "ms": 22449.421459,
+    "frame": 13.781417000000147,
+    "validationMs": 85.14408299999923,
+    "validated": {
+      "verified": 5,
+      "cases": 0
+    },
+    "method": "research",
+    "trace": {
+      "policy": "glimmer/2",
+      "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+      "runtime": "muse-inference==0.1.0rc6",
+      "task": "reading",
+      "outcome": "accepted",
+      "verificationMs": 60,
+      "sourceIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "intakeMs": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "evidence": {
+        "version": "spans/1",
+        "coverage": [
+          {
+            "source": 0,
+            "id": "span/1/instrument/0",
+            "role": "instrument",
+            "required": true,
+            "present": true
+          },
+          {
+            "source": 1,
+            "id": "span/1/register/1",
+            "role": "register",
+            "required": true,
+            "present": true
+          },
+          {
+            "source": 2,
+            "id": "span/1/measurements/2",
+            "role": "measurements",
+            "required": true,
+            "present": true
+          },
+          {
+            "source": 3,
+            "id": "span/1/crosswalk/3",
+            "role": "crosswalk",
+            "required": true,
+            "present": true
+          },
+          {
+            "source": 4,
+            "id": "span/1/coverage/4",
+            "role": "coverage",
+            "required": true,
+            "present": true
+          },
+          {
+            "source": 5,
+            "id": "span/1/coverage/5",
+            "role": "coverage",
+            "required": true,
+            "present": true
+          }
+        ],
+        "included": [
+          {
+            "id": "span/1/instrument/0",
+            "source": 0,
+            "line": 1,
+            "start": 0,
+            "end": 81,
+            "sha256": "535cc305847be9a0e9de98f07ac9126108859ab46c2d9bae91a4dce4acd44198"
+          },
+          {
+            "id": "span/1/instrument/0",
+            "source": 0,
+            "line": 1,
+            "start": 82,
+            "end": 95,
+            "sha256": "a6de581976d52431c1fd51cf04c636f0e0e9efc2406ab47f61a2928f05e9d77e"
+          },
+          {
+            "id": "span/1/register/1",
+            "source": 1,
+            "line": 1,
+            "start": 0,
+            "end": 20,
+            "sha256": "4f9a5a4484771021526fa5650082df178dd8c5dd0e58d3e57bea4adda7e9b0ed"
+          },
+          {
+            "id": "span/1/register/1",
+            "source": 1,
+            "line": 1,
+            "start": 21,
+            "end": 60,
+            "sha256": "d564284b09cc6960d61de21a0cde11d26eac2d4e0194efa26194e44c9d476238"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 1,
+            "start": 0,
+            "end": 20,
+            "sha256": "d9d10602462af47b26198bf744ce9bcfb6b0d2a5177e7800f65ce235da483ae9"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 2,
+            "start": 0,
+            "end": 31,
+            "sha256": "e25cbebed58c075a1d0f2e17a0650a9eb54a5cebb0612ac4247e889a573dced1"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 3,
+            "start": 0,
+            "end": 31,
+            "sha256": "6b516f232c50ab7f2d07a3d8f22745b3b36d6d7c01282538e56f9f30ec504e4c"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 91,
+            "start": 0,
+            "end": 32,
+            "sha256": "fe3f724212d5691f5254330378776a7a7a7156ab2fde416703923642988deaad"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 92,
+            "start": 0,
+            "end": 32,
+            "sha256": "ebf213133d1f971f1506e12030a78e758a0795d32968749d577a226df717b5e4"
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "line": 181,
+            "start": 0,
+            "end": 33,
+            "sha256": "dda28fd36a0ddf9e11f6e30950578891c02cb6f1643923d9b69d7a8902aec45a"
+          },
+          {
+            "id": "span/1/crosswalk/3",
+            "source": 3,
+            "line": 1,
+            "start": 0,
+            "end": 39,
+            "sha256": "7dcae0928da1ea039b26069bccf85e03e7a54cd33cb961cce3e269847bf3c3bf"
+          },
+          {
+            "id": "span/1/coverage/4",
+            "source": 4,
+            "line": 1,
+            "start": 0,
+            "end": 45,
+            "sha256": "98f76aaafe6aadb70dd1f0603e043e4cc5439a306ae8a3cce9fa4d7f77cc19d6"
+          },
+          {
+            "id": "span/1/coverage/4",
+            "source": 4,
+            "line": 1,
+            "start": 46,
+            "end": 56,
+            "sha256": "31259cf832fa84b67f6d41a48038ff9c78e386451326d67818b1eee81586cec2"
+          },
+          {
+            "id": "span/1/coverage/5",
+            "source": 5,
+            "line": 1,
+            "start": 0,
+            "end": 57,
+            "sha256": "28cec1e8e1dc2e4816b79914d059bb9b28605ee5e98a7127527382d677293f60"
+          },
+          {
+            "id": "span/1/coverage/5",
+            "source": 5,
+            "line": 1,
+            "start": 58,
+            "end": 92,
+            "sha256": "fb0571d74ec199ccab3426752fca4e0838c4c268185e5a2ba8f838bc0b4b73ad"
+          },
+          {
+            "id": "span/1/coverage/5",
+            "source": 5,
+            "line": 1,
+            "start": 93,
+            "end": 103,
+            "sha256": "9f94526506d4b767a32c4954a8bdb800bb4095b59e46f83b78cc530d74632907"
+          }
+        ],
+        "omitted": [
+          {
+            "id": "span/1/instrument/0",
+            "source": 0,
+            "reason": "outside decisive spans",
+            "count": 383,
+            "first": 1,
+            "last": 1
+          },
+          {
+            "id": "span/1/instrument/0",
+            "source": 0,
+            "reason": "duplicate",
+            "count": 1,
+            "first": 1,
+            "last": 1
+          },
+          {
+            "id": "span/1/measurements/2",
+            "source": 2,
+            "reason": "included in full aggregate",
+            "count": 175,
+            "first": 4,
+            "last": 180
+          }
+        ],
+        "bytes": 1430,
+        "sourceCharacters": 710
+      },
+      "attempts": [
+        {
+          "accepted": true,
+          "refs": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        }
+      ],
+      "retrievalMs": 8.263249999999971,
+      "assemblyMs": 1.8792500000001837,
+      "elapsedMs": 21610,
+      "inputTokens": 570,
+      "outputTokens": 307,
+      "calls": [
+        {
+          "effort": "low",
+          "limit": 640,
+          "context": 16384,
+          "temperature": 0,
+          "dflashRequested": true,
+          "prefixEntries": 0,
+          "verifyMs": 6867,
+          "setupMs": 3477,
+          "textTokens": 570,
+          "serializationMs": 1,
+          "requestMs": 11122,
+          "http": 200,
+          "prefillMs": 5146.554,
+          "decodeMs": 5963.545,
+          "cachedTokens": 0,
+          "ttft_ms": 5149.584,
+          "prefill_tok_s": 110.754,
+          "decode_tok_s": 51.479,
+          "finish": "stop",
+          "inputTokens": 570,
+          "outputTokens": 307,
+          "reasoningTokens": 275
+        }
+      ]
+    },
+    "role": "Meta’s Muse Glimmer 1.5 30B reviewed the measurements. OpenExplora checked the direction and required references.",
+    "independent": [
+      46,
+      46,
+      38,
+      35,
+      96
+    ]
+  },
+  "modelFreeNative": {
+    "cases": [
+      {
+        "name": "annual",
+        "ms": 1164.859208,
+        "controlledLastChange": 1,
+        "before": {
+          "n": 12,
+          "direction": 0.14885868417285814,
+          "carry": 2.102499999999999,
+          "specialist": 1.6815277777777773,
+          "routed": 1.6308333333333327
+        },
+        "after": {
+          "n": 12,
+          "direction": 0.14885868417285814,
+          "carry": 2.1858333333333326,
+          "specialist": 1.7648611111111105,
+          "routed": 1.7141666666666662
+        },
+        "offlineCopies": 2,
+        "revisionCount": 2
+      },
+      {
+        "name": "weather",
+        "ms": 1114.6975000000002,
+        "controlledLastChange": 1,
+        "before": {
+          "n": 10,
+          "direction": 0.22730151427435197,
+          "carry": 0.5600000000000005,
+          "specialist": 0.6500000000000004,
+          "routed": 0.5400000000000003
+        },
+        "after": {
+          "n": 10,
+          "direction": 0.22730151427435197,
+          "carry": 0.6600000000000005,
+          "specialist": 0.7500000000000003,
+          "routed": 0.6400000000000002
+        },
+        "offlineCopies": 2,
+        "revisionCount": 2
+      }
+    ],
+    "restarts": 2,
+    "loopback": true
+  }
+}

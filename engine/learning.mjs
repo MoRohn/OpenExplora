@@ -1,3 +1,6 @@
+import { editions } from './editions.mjs'
+import { library } from './library.mjs'
+import { createHash } from 'node:crypto'
 import { discover, calculate } from './research.mjs'
 // Private qualification set. Only the evaluator sees labels and counterexamples.
 // The policy may change where to look. It cannot change the meaning of a value.
@@ -63,39 +66,52 @@ export function memory(db, get, isPublic) {
   db.exec(
     'CREATE TABLE IF NOT EXISTS lesson_review(id INTEGER PRIMARY KEY,next INTEGER,outcome TEXT)',
   )
-  const insert = db.prepare('INSERT INTO snapshots VALUES(?,?,?,?)')
+  const store = isPublic ? null : library(db, get)
+  const dated = store && editions(db, store, get)
   function index(r) {
     if (
       isPublic ||
+      !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes ||
       r.assembly ||
       r.lineage ||
-      !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes
+      r.imported ||
+      db.prepare("SELECT 1 FROM dependencies WHERE run=? AND kind='memory'").get(r.id)
     )
       return
     if (r.problem?.proposal?.goal === 'induce' || r.plan.method === 'figure') return
     r.sources.forEach((s, i) => {
-      if (!['Prior computation', 'Derived table'].includes(s.kind))
-        insert.run(s.text, r.id, i, s.sha256)
+      if (
+        !/Prior computation|Derived|Generated summary|Model inference|Plot region|Simulation setup/i.test(
+          s.kind,
+        )
+      )
+        store.add(r, i, s)
     })
-    if (r.steps.at(-1)?.done && r.plan.method !== 'discovery')
-      insert.run(r.question + '\n' + r.steps.at(-1).observation, r.id, -1, r.id)
+    if (r.steps.at(-1)?.done && r.plan.method !== 'discovery') {
+      const text = r.question + '\n' + r.steps.at(-1).observation
+      store.add(r, -1, { text, sha256: createHash('sha256').update(text).digest('hex') })
+    }
+    dated?.track(r)
     const route = r.steps[1]?.artifact.trace?.route
     if (r.plan.method === 'research' && route && r.plan.mode === 'keep') {
       db.prepare(
-        'INSERT OR IGNORE INTO watches VALUES(?,?,(SELECT max(rowid) FROM snapshots),?,60000,NULL)',
+        'INSERT OR IGNORE INTO watches VALUES(?,?,(SELECT coalesce(max(id),0) FROM occurrence),?,60000,NULL)',
       ).run(r.id, route.dataset, Date.now() + 60000)
     }
   }
   function seed() {
     if (isPublic) return
-    for (const { id } of db
+    const pending = db
       .prepare(
         "SELECT id FROM runs WHERE id NOT IN (SELECT id FROM indexed_runs) AND json_extract(record,'$.status')='complete' LIMIT 50",
       )
-      .all())
-      index(get(id))
+      .all()
+    for (const { id } of pending) index(get(id))
+    return pending.length
   }
   function remove(id) {
+    dated?.remove(id)
+    store?.remove(id)
     for (const q of [
       'DELETE FROM snapshots WHERE run=?',
       'DELETE FROM indexed_runs WHERE id=?',
@@ -109,35 +125,7 @@ export function memory(db, get, isPublic) {
   }
   function related(q) {
     if (isPublic) return []
-    const query = [...new Set(q.match(/[\p{L}\p{N}]{2,}/gu) || [])]
-      .slice(0, 22)
-      .map((w) => '"' + w + '"')
-      .join(' OR ')
-    if (!query) return []
-    const seen = new Set()
-    const hits = db
-      .prepare(
-        "SELECT run,position,digest FROM snapshots WHERE snapshots MATCH ? AND EXISTS (SELECT 1 FROM coverage c WHERE c.run=snapshots.run AND c.status='indexed') ORDER BY rank,rowid DESC LIMIT 60",
-      )
-      .all(query)
-    return hits
-      .flatMap((h) => {
-        if (seen.has(h.digest)) return []
-        seen.add(h.digest)
-        const r = get(h.run)
-        if (!r) return []
-        const source =
-          h.position === -1
-            ? {
-                kind: 'Prior computation',
-                label: 'Previous Exploration',
-                text: r.question + '\n' + r.steps.at(-1).observation,
-                locator: r.id,
-              }
-            : r.sources[h.position]
-        return [{ run: h.run, source }]
-      })
-      .slice(0, 10)
+    return store.related(q)
   }
   function policy(now = Date.now()) {
     if (isPublic) return null
@@ -184,6 +172,7 @@ export function memory(db, get, isPublic) {
   }
   function maintain(now = Date.now()) {
     if (isPublic) return
+    if (dated?.book.maintain()) return true
     // Re-evaluate only active, unexpired local strategies. Never change the
     // policy based on clicks, model responses or use of the search feature.
     const due = db
@@ -206,11 +195,7 @@ export function memory(db, get, isPublic) {
       .prepare('SELECT * FROM watches WHERE next<=? AND hit IS NULL ORDER BY next LIMIT 1')
       .get(now)
     if (!watch) return
-    const hit = db
-      .prepare(
-        "SELECT run FROM snapshots WHERE snapshots MATCH ? AND EXISTS (SELECT 1 FROM coverage c WHERE c.run=snapshots.run AND c.status='indexed') AND rowid>? AND position>=0 AND digest NOT IN (SELECT digest FROM snapshots WHERE run=?) ORDER BY rowid LIMIT 1",
-      )
-      .get('"' + watch.term + '"', watch.afterRow, watch.id)
+    const hit = store.watch(watch)
     const delay = Math.min(86400000, watch.delay * 2)
     db.prepare('UPDATE watches SET hit=?,next=?,delay=? WHERE id=?').run(
       hit?.run || null,
@@ -225,6 +210,8 @@ export function memory(db, get, isPublic) {
     seed,
     remove,
     related,
+    dated,
+    reopen: (id) => store?.reopen(id) ?? null,
     remember(id, trial) {
       if (isPublic || !get(id)) throw Error('Private methods only')
       db.prepare('DELETE FROM recipes WHERE run=?').run(id)
@@ -251,6 +238,7 @@ export function memory(db, get, isPublic) {
     policy,
     learn,
     due(now = Date.now()) {
+      if (dated?.book.due()) return true
       return db
         .prepare(
           "SELECT 1 FROM watches WHERE next<=? AND hit IS NULL UNION ALL SELECT 1 FROM lesson_review r JOIN policies p ON p.id=r.id WHERE r.next<=? AND p.expires>? AND p.state='active' LIMIT 1",

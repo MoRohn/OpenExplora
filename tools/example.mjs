@@ -80,7 +80,17 @@ try {
   assert.equal((await local('related', { query: 'M17' })).length, 0)
   const continued = await local('import', result)
   assert.equal((await local('runs/' + continued.id)).pkg.record.visibility, 'local')
-  assert.ok((await local('related', { query: 'M17' })).length)
+  // An imported package is replayable, but cannot supply original local evidence.
+  assert.equal((await local('verify', continued)).verified, verify(result).verified)
+  assert.deepEqual(await local('related', { query: 'M17' }), [])
+  const original = await local('run', deep)
+  for (let i = 0; i < 300; i++) {
+    if ((await local('runs/' + original.id)).pkg.record.status === 'complete') break
+    await sleep(15)
+  }
+  const hits = await local('related', { query: 'M17' })
+  assert.ok(hits.some((hit) => hit.run === original.id && hit.source.label === 'log'))
+  assert.ok(hits.every((hit) => hit.occurrences.every((item) => item.run === original.id)))
   assert.ok((await local('lesson', { id: continued.id, action: 'promote' })).enabled)
   assert.equal((await remote('info')).policy, null)
   assert.equal((await local('lesson', { id: continued.id, action: 'rollback' })).enabled, false)

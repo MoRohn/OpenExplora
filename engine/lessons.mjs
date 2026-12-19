@@ -1,4 +1,6 @@
+import { inquiryLedger, identity } from './inquiry-ledger.mjs'
 // Private, local ledger. It never feeds the redistributable training command.
+import { policyLedger } from './research-policy.mjs'
 import { parseSeries } from './outlook.mjs'
 import { fieldStudies } from '../web/field-studies.js'
 import { createHash } from 'node:crypto'
@@ -37,6 +39,8 @@ export function lessons(db, dir, off) {
     "DELETE FROM dispositions WHERE state='evidence' AND family IN ('matched','research') AND NOT EXISTS (SELECT 1 FROM training_control WHERE k='glimmerSchema')",
   )
   db.exec("INSERT OR IGNORE INTO training_control VALUES('glimmerSchema','1')")
+  const policies = policyLedger(db)
+  const inquiries = inquiryLedger(db)
   const sql = (q) => db.prepare(q)
   const get = (k) => sql('SELECT v FROM training_control WHERE k=?').get(k)?.v
   const set = (k, v) => sql('INSERT OR REPLACE INTO training_control VALUES(?,?)').run(k, v)
@@ -97,14 +101,30 @@ export function lessons(db, dir, off) {
     const series = r.plan.method === 'outlook' ? parseSeries(r.sources) : null
     const family = series ? (series.step === 6 ? 'sensor' : 'annual') : r.plan.method
     const values = r.steps[0]?.artifact?.groups
-    const source = series
-      ? hash(series.values)
-      : family === 'table' && values?.length === 2
-        ? hash(values.map((g) => g.points.map((x) => x.value).sort((a, b) => a - b)).sort())
-        : hash(r.sources.map((x) => x.sha256).sort())
+    const source =
+      family === 'inquiry'
+        ? identity(r.sources)
+        : series
+          ? hash(series.values)
+          : family === 'table' && values?.length === 2
+            ? hash(values.map((g) => g.points.map((x) => x.value).sort((a, b) => a - b)).sort())
+            : hash(r.sources.map((x) => x.sha256).sort())
     let state = 'pending',
       note = 'Waiting for a complete checked result.'
-    if (r.imported || r.parent || r.lineage || r.assembly) {
+    if (
+      r.imported ||
+      r.parent ||
+      r.lineage ||
+      r.assembly ||
+      r.sources.some(
+        (s) =>
+          /Correction|Sealed|Generated summary/i.test(s.kind) ||
+          ((r.plan.study || series || family === 'inquiry') &&
+            /\b(?:synthetic|fixture|demo|test|sealed|simulation|generated|derived|inference|prior computation)\b/i.test(
+              s.kind + ' ' + s.locator,
+            )),
+      )
+    ) {
       state = 'excluded'
       note = 'Imported or derived evidence. Review the original.'
     } else if (['stopped', 'failed'].includes(r.status)) {
@@ -148,13 +168,15 @@ export function lessons(db, dir, off) {
       const result = r.steps.at(-1).artifact.result
       const answer = r.model.attempts[0].answer
       const trace = r.steps[1].artifact.trace
-      const needed = [
-        trace.route?.site,
-        trace.route?.table,
-        trace.route?.register,
-        ...trace.quality,
-        trace.crosswalk?.link,
-      ].filter(Number.isInteger)
+      const needed =
+        trace.needs?.filter((x) => x.required).map((x) => x.source) ??
+        [
+          trace.route?.site,
+          trace.route?.table,
+          trace.route?.register,
+          ...trace.quality,
+          trace.crosswalk?.link,
+        ].filter(Number.isInteger)
       const direction =
         result.current.percent === 0 ? 'same' : result.current.percent > 0 ? 'rise' : 'fall'
       const ok =
@@ -167,6 +189,26 @@ export function lessons(db, dir, off) {
         r.model.strategy,
         Number(ok),
       )
+    }
+    if (
+      (state === 'eligible' ||
+        (state === 'evidence' &&
+          r.status === 'complete' &&
+          ['unavailable', 'conflict'].includes(r.steps.at(-1)?.artifact.result?.status) &&
+          r.steps[1]?.artifact.trace?.log?.length &&
+          r.sources.some((s) => /^Dataset,Window,Row,/m.test(s.text)))) &&
+      family === 'research' &&
+      r.study &&
+      get('enabled') === 'yes' &&
+      !r.sources.some((s) =>
+        /sealed|fixture|test|synthetic|simulation|demo|generated/i.test(s.kind + ' ' + s.locator),
+      )
+    ) {
+      policies.append(r, source)
+    }
+    if (family === 'inquiry' && state === 'evidence') {
+      note = 'Private learning paused. No reward.'
+      if (get('enabled') === 'yes') ({ state, note } = inquiries.append(r, source))
     }
     sql('INSERT OR REPLACE INTO dispositions VALUES(?,?,?,?,?,?)').run(
       r.id,
@@ -189,6 +231,8 @@ export function lessons(db, dir, off) {
       "UPDATE dispositions SET state='excluded',note='Source removed or excluded.' WHERE source=?",
     ).run(row.source)
     sql('DELETE FROM review_rewards WHERE source=?').run(row.source)
+    policies.forget(row.source)
+    inquiries.forget(row.source)
     const revoked = new Set()
     for (const w of sql("SELECT * FROM windows WHERE state!='revoked' ORDER BY rowid").all()) {
       const refs = JSON.parse(w.inputs)
@@ -272,6 +316,8 @@ export function lessons(db, dir, off) {
     return {
       enabled: get('enabled') === 'yes',
       review: review(),
+      research: policies.status(),
+      inquiry: inquiries.status(),
       policy: get('glimmerPlot') || 'base',
       measurement: get('glimmerMeasurement') || 'base',
       available: !!sql(
@@ -283,6 +329,13 @@ export function lessons(db, dir, off) {
   }
   return {
     review,
+    optimize: atomic(
+      () => get('enabled') === 'yes' && (inquiries.optimize() || policies.optimize()),
+    ),
+    resetResearch: atomic(() => {
+      inquiries.rollback()
+      return policies.rollback()
+    }),
     ingest,
     inspect,
     revoke: atomic(revoke),

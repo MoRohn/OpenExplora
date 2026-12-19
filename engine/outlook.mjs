@@ -1,3 +1,5 @@
+import { comparison, episode } from './adaptation.mjs'
+import { discriminate } from './procedure.mjs'
 import { createHash } from 'node:crypto'
 import weights from './outlook-v1.json' with { type: 'json' }
 import { predict } from './annual-policy.mjs'
@@ -58,13 +60,21 @@ export function outlook(run, event) {
     return event(
       'Locked the first forecast using ten readings.',
       'Reveal one observation at a time. Compare with carrying forward the last reading and the historical frequency of increases.',
-      first,
+      run.plan.study
+        ? {
+            ...first,
+            rule: 'three-deltas/1',
+            selected: discriminate(first.history),
+            ...(run.plan.feedback ? { trial: episode(first.history, 3, publicPolicy()).next } : {}),
+          }
+        : first,
     )
   const { start, step, values, version, unit } = parseSeries(run.sources)
   const policy = publicPolicy()
   const rows = []
   for (let i = 10; i < values.length; i++) {
     const f = predict(policy, values.slice(i - 10, i), version)
+    const selected = run.plan.study ? discriminate(values.slice(i - 10, i)) : undefined
     const actual = values[i],
       up = +(actual > f.carry)
     const error = Math.abs(actual - f.value),
@@ -72,6 +82,7 @@ export function outlook(run, event) {
     rows.push({
       at: start + i * step,
       ...f,
+      ...(run.plan.study ? { selected } : {}),
       actual,
       error,
       baseError,
@@ -112,7 +123,39 @@ export function outlook(run, event) {
       losses,
       next,
       count: rows.length,
+      ...(run.plan.feedback ? { feedback: comparison(values, version, policy) } : {}),
     },
     true,
   )
+}
+
+// Corrections are intentional replacements of one exact snapshot. A similar
+// heading or a recent timestamp alone can never authorize substitution.
+export function replaces(previous, source) {
+  if (
+    !previous ||
+    source?.kind !== 'Correction' ||
+    source.locator !== 'Series revision ' + previous.sha256 ||
+    createHash('sha256').update(previous.text).digest('hex') !== previous.sha256
+  )
+    return false
+  try {
+    const a = parseSeries([previous]),
+      b = parseSeries([source])
+    return (
+      a.unit === b.unit &&
+      a.start === b.start &&
+      a.step === b.step &&
+      a.values.length === b.values.length &&
+      a.values.some((v, i) => v !== b.values[i])
+    )
+  } catch {
+    return false
+  }
+}
+
+export function route(history) {
+  if (history.length < 4) return false
+  const d = history.slice(-3).map((v, i) => Math.sign(v - history[history.length - 4 + i]))
+  return d[0] !== 0 && d.every((x) => x === d[0])
 }

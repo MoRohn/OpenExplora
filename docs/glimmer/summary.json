@@ -1,0 +1,65 @@
+{
+  "fixtures": "9f0e059821355dd6c1fa93a838c4fc95f641a8104c5641f75b55e236d0307a95",
+  "coldMs": 11919,
+  "slice": {
+    "n": 16,
+    "firstPass": 8,
+    "byRound": [
+      4,
+      4
+    ],
+    "qualifies": false,
+    "resolutionsPerHour": null,
+    "observedCorrectPerHour": 220.362,
+    "wallMs": 130694,
+    "medianMs": 8146.0,
+    "p95NearestRankMs": 14243,
+    "inputTokens": 8604,
+    "outputTokens": 1778,
+    "peakSampleKiB": 20558848,
+    "cutRequests": 10,
+    "errors": {},
+    "unsupported": 0,
+    "expectedCitations": 12,
+    "rightCitations": 4,
+    "attemptedCitations": 4,
+    "exactValues": 4,
+    "gapsWithheld": 4,
+    "unnecessaryAbstentions": 8
+  },
+  "selected": {
+    "n": 16,
+    "firstPass": 16,
+    "byRound": [
+      8,
+      8
+    ],
+    "qualifies": true,
+    "resolutionsPerHour": 647.926,
+    "observedCorrectPerHour": 647.926,
+    "wallMs": 88899,
+    "medianMs": 5514.0,
+    "p95NearestRankMs": 6450,
+    "inputTokens": 5010,
+    "outputTokens": 2016,
+    "peakSampleKiB": 20555424,
+    "cutRequests": 0,
+    "errors": {},
+    "unsupported": 0,
+    "expectedCitations": 12,
+    "rightCitations": 12,
+    "attemptedCitations": 12,
+    "exactValues": 12,
+    "gapsWithheld": 4,
+    "unnecessaryAbstentions": 0
+  },
+  "wins": 8,
+  "losses": 0,
+  "ties": 8,
+  "families": 7,
+  "equalFamilyGain": 0.429,
+  "descriptiveBootstrap": [
+    0.143,
+    0.857
+  ]
+}

@@ -17,7 +17,25 @@ export function challenge(r, s) {
   function add(label, value, detail, changed, ref) {
     rows.push({ label, value, detail, changed, ref })
   }
-  if (s.type === 'outlook') {
+  if (s.type === 'inquiry') {
+    const a = s.decision.artifact
+    if (!a.closed) return null
+    question = 'Could another order have found more sooner?'
+    reference = 'trial'
+    method =
+      'Difference in average recovery from the locked trial, in percentage points. Each approach saw only its own previous checks.'
+    for (const t of a.all) {
+      const delta = 100 * (t.reward - a.all[a.rule].reward)
+      add(
+        t.name,
+        delta,
+        t.path.map((x) => a.rows[x.i].id).join(' → '),
+        delta > 0,
+        'review-' + t.path[0].i,
+      )
+    }
+    summary = s.turn
+  } else if (s.type === 'outlook') {
     const a = s.decision.artifact
     question = 'Where did the forecast help or hurt?'
     reference = 'forecast'

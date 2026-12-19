@@ -1,3 +1,4 @@
+import { roleOf } from './provenance.js'
 import { sensitivity } from './outputs.js'
 const esc = (x) =>
   String(x ?? '').replace(
@@ -348,7 +349,11 @@ function revision(s) {
       : '') +
     daily +
     '<small>Day number · common scale from zero' +
-    (a.missed.length ? ' · × marks missing telemetry' : '') +
+    (a.missed.length
+      ? a.policies.some((x) => x.closed)
+        ? ' · × marks a closed day'
+        : ' · × marks missing telemetry'
+      : '') +
     '</small></div>'
   )
 }
@@ -658,6 +663,90 @@ export function story(s, c = null, canFork = false) {
   } else if (s.type === 'research') {
     visual = s.analysis.current ? revision(s) : ''
     more = lineage(s)
+  } else if (s.type === 'register') {
+    const a = s.decision.artifact
+    visual =
+      '<h2>How the denominator changes</h2>' +
+      s.decision.comparison
+        .map(([k, v]) => '<p><b>' + esc(k) + '</b> · ' + esc(v) + '</p>')
+        .join('')
+    more =
+      '<p>' +
+      esc(s.caption) +
+      '</p>' +
+      s.exhibits.map((x) => proof(x.id, esc(x.name + ' · ' + x.scope))).join(' · ')
+  } else if (s.type === 'inquiry') {
+    const a = s.decision.artifact
+    const row = (i) => proof('review-' + i, esc(a.rows[i].id))
+    visual =
+      '<h2>' +
+      proof('trial', a.closed ? 'Inspection order' : 'Suggested first check') +
+      '</h2><ol>' +
+      a.path
+        .map(
+          ({ i, y }, j) =>
+            '<li>' +
+            row(i) +
+            ' · ' +
+            esc(a.rows[i].title || a.head[1] + ' ' + a.rows[i].x[0]) +
+            (y === null
+              ? ' · awaiting review'
+              : ' · ' +
+                esc(a.head.at(-1)) +
+                ' ' +
+                y +
+                ' · ' +
+                fmt(a.all[a.rule].curve[j] * 100) +
+                '% recovered') +
+            (a.rows[i].text ? '<p>' + esc(a.rows[i].text) + '</p>' : '') +
+            '</li>',
+        )
+        .join('') +
+      '</ol>'
+    more =
+      '<h2>' +
+      esc(s.turn) +
+      '</h2>' +
+      (a.closed
+        ? '<p>' +
+          esc(s.caption) +
+          '</p><table class="contrast trial-scores"><thead><tr><th>Approach</th><th>Average</th><th>Final</th></tr></thead><tbody>' +
+          a.all
+            .map(
+              (t, i) =>
+                '<tr><td>' +
+                esc(t.name) +
+                (i === a.rule ? ' · trial' : '') +
+                (i === a.baseline ? ' · default' : '') +
+                '</td><td>' +
+                fmt(t.reward * 100) +
+                '%</td><td>' +
+                fmt(t.curve.at(-1) * 100) +
+                '%</td></tr>',
+            )
+            .join('') +
+          '</tbody></table>'
+        : '')
+    if (a.targets.length)
+      more +=
+        '<h3>' +
+        (a.kind === 'designs' ? 'Best trade-offs so far' : 'Positive reviews') +
+        '</h3><ul>' +
+        a.targets
+          .map(
+            (i) =>
+              '<li>' +
+              row(i) +
+              (a.missed.includes(i) ? ' · missed' : '') +
+              ' · ' +
+              esc(
+                a.rows[i].title ||
+                  a.head[1] + ' ' + a.rows[i].x[0] + ' · ' + a.head.at(-1) + ' ' + a.answers[i],
+              ) +
+              '</li>',
+          )
+          .join('') +
+        '</ul>'
   } else if (s.type === 'outlook') {
     const a = s.decision.artifact,
       rows = a.rows
@@ -735,6 +824,46 @@ export function story(s, c = null, canFork = false) {
         )
         .join('') +
       '</tbody></table></details>'
+    if (a.feedback) {
+      const { scores, next } = a.feedback
+      const names = {
+        carry: 'Last reading',
+        shipped: 'Specialist',
+        threeDeltas: 'Three changes in one direction',
+        seasonal: 'Yesterday',
+        uniform: 'Equal weights',
+        fixed: 'Fixed learning rate',
+        recursive: 'Adaptive rates',
+      }
+      const n = (v) => Number(v.toPrecision(4))
+      const best = (j) => Object.keys(scores).sort((a, b) => scores[a][j] - scores[b][j])[0]
+      const winners = (j) =>
+        Object.keys(scores)
+          .filter((k) => scores[k][j] === scores[best(j)][j])
+          .map((k) => names[k])
+          .join(', ')
+      const scoreCell = (v, j) =>
+        '<td' + (v === scores[best(j)][j] ? ' class="lowest"' : '') + '>' + n(v) + '</td>'
+      more +=
+        '<details class="feedback-trial"><summary>Did learning from earlier misses help?</summary><p>Lowest value loss · ' +
+        winners(0) +
+        '<br>Lowest direction loss · ' +
+        winners(1) +
+        '</p><table class="contrast trial-scores"><thead><tr><th>Trial</th><th>Scaled error</th><th>Brier</th></tr></thead><tbody>' +
+        Object.entries(scores)
+          .map(
+            ([k, [v, b]]) =>
+              '<tr><th>' + names[k] + '</th>' + scoreCell(v, 0) + scoreCell(b, 1) + '</tr>',
+          )
+          .join('') +
+        '</tbody></table><p>Lower scores are better. Each error is divided by itself plus the mean absolute change over the prior ten readings. An exact hit scores zero. The adaptive trial updates after each observation and resets with each series.</p><p>Next trial estimate · ' +
+        n(next.value) +
+        ' ' +
+        esc(a.unit) +
+        ' · ' +
+        Math.round(next.increase * 100) +
+        '% chance of a rise. Check it against a new reading before relying on it.</p></details>'
+    }
   } else if (s.type === 'transit') {
     const values = s.flux.flatMap((x) => [x.target, x.control])
     const min = Math.floor(Math.min(...values, 99)),
@@ -849,7 +978,7 @@ export function story(s, c = null, canFork = false) {
     more = '<p>' + proof('search', esc(s.turn)) + '</p>'
   } else if (s.exhibits.length)
     visual = s.exhibits
-      .slice(0, 3)
+      .slice(0, s.exhibits[0].id === 'reading' ? 2 : 3)
       .map((e) =>
         proof(
           e.id,
@@ -1062,6 +1191,10 @@ export function renderReport(s, r, one, c, styles, image) {
     esc(r.created) +
     '</p>' +
     html +
+    (!one ? studyPanel(r) : '') +
+    (!one && roleOf(r)
+      ? '<section class="prose"><h2>Method</h2><p>' + esc(roleOf(r)) + '</p></section>'
+      : '') +
     '<p>' +
     esc(s.rights) +
     '</p><p>Exploration ' +
@@ -1071,5 +1204,136 @@ export function renderReport(s, r, one, c, styles, image) {
     '</p><p>Revision ' +
     esc(r.revision) +
     '</p></main></html>'
+  )
+}
+
+// Same disclosure in Studio and the standalone HTML report. All text, including
+// units and labels, comes from untrusted local material.
+export function studyPanel(r) {
+  const s = r.study
+  if (!s || r.status !== 'complete') return ''
+  const f = (x) => (x == null ? '—' : String(+x.toPrecision(5)))
+  const list = (items) => '<ul>' + items.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>'
+  const card = (name, content) =>
+    '<details><summary>' + esc(name) + '</summary>' + content + '</details>'
+  const a = s.sensitivity
+  const detail = s.claims
+    .map((c) => {
+      const original = r.sources[c.source]
+      const lines = original.text.split(/\r?\n/)
+      const groups = Array.isArray(c.groups) ? c.groups : [c.groups]
+      return card(
+        c.metric + ' · ' + f(c.value) + ' ' + c.unit,
+        '<p>' +
+          esc(c.formula) +
+          ' · ' +
+          esc(original.label) +
+          '</p>' +
+          list(
+            groups.map(
+              (g) =>
+                (g.name || g.window.join('–')) +
+                ' · ' +
+                g.n +
+                ' included, ' +
+                g.excluded.length +
+                ' excluded' +
+                (g.sum == null ? '' : ' · sum ' + g.sum),
+            ),
+          ) +
+          '<small>Run ' +
+          esc(c.run) +
+          ' · ' +
+          esc(original.sha256.slice(0, 16)) +
+          ' · ' +
+          esc(c.id) +
+          '</small>' +
+          card(
+            'Original rows and calculation',
+            '<pre>' +
+              esc(lines.map((x, i) => i + 1 + '  ' + x).join('\n')) +
+              '\n' +
+              esc(JSON.stringify(c, null, 2)) +
+              '</pre>',
+          ),
+      )
+    })
+    .join('')
+  return (
+    '<section class="research-note"><h2>What could change this result?</h2><p>' +
+    esc(s.objection) +
+    (s.conflicts.some((c) => c.type === 'missing spans')
+      ? '</p><p>' + esc(s.conflicts.find((c) => c.type === 'missing spans').detail)
+      : '') +
+    '</p><p><strong>Next check</strong> · ' +
+    esc(s.test) +
+    '</p>' +
+    (s.contract.brief ? '<p>Project note · ' + esc(s.contract.brief) + '</p>' : '') +
+    (a?.groups
+      ? '<p>' +
+        esc(s.decision) +
+        '</p>' +
+        card(
+          'Where the routing rule helped',
+          '<p>Use the specialist after three changes in the same direction. Each choice uses earlier readings only. Mean absolute errors follow.</p>' +
+            list(
+              a.groups.map(
+                (x) =>
+                  x.name +
+                  ' (' +
+                  x.n +
+                  ') · last reading ' +
+                  f(x.carry) +
+                  ' · specialist ' +
+                  f(x.specialist) +
+                  ' · routed ' +
+                  f(x.routed),
+              ),
+            ) +
+            '<p>Routed minus baseline, dropping one time block at a time · ' +
+            esc(a.leaveBlockOut.map(f).join(', ') || 'Too few observations') +
+            '</p>',
+        )
+      : '') +
+    (detail ? card('Trace the numbers', detail) : '') +
+    card(
+      'Alternatives and conflicts',
+      list(s.contract.hypotheses.map((h) => h.name + ' · ' + h.predict + ' ' + h.test)) +
+        list(s.conflicts.map((c) => c.type + ' · ' + c.detail)) +
+        (s.audit
+          ? list(
+              s.audit.tests.map(
+                (t) => t.name + ' · ' + (t.percent == null ? t.status : f(t.percent) + '%'),
+              ),
+            )
+          : ''),
+    ) +
+    card(
+      'Research log · ' + s.stop,
+      list(s.findings) +
+        list(s.actions.map((x) => x.observed)) +
+        (s.audit?.inspection?.log?.length
+          ? card(
+              'Inspection order',
+              list(
+                s.audit.inspection.log.map(
+                  (x) => x.selected + ' · ' + x.observed + ' · ' + x.reason,
+                ),
+              ),
+            )
+          : '') +
+        '<p>' +
+        esc(
+          s.actions.length +
+            ' steps · ' +
+            (s.budget.used / 1000).toFixed(2) +
+            ' s recorded · ' +
+            s.wake,
+        ) +
+        '</p>' +
+        (s.audit ? list(s.audit.pool.map((x) => 'Source ' + (x.i + 1) + ' · ' + x.reason)) : '') +
+        list(s.checks.map((c) => c.id + ' · ' + (c.present ? 'included' : 'missing'))),
+    ) +
+    '</section>'
   )
 }

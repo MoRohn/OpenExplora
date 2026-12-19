@@ -60,3 +60,28 @@ export function figure(r, event) {
     true,
   )
 }
+
+// Treat colour as an optional hint. Compare the two views at the scan's
+// resolution. Interpolation can move edges by a pixel. Never change the scan.
+export function matchesRegion(text, region) {
+  if (typeof region !== 'string' || region.length !== 589824 || !/^[A-Za-z0-9+/]+$/.test(region))
+    return false
+  const pixels = plane(text),
+    rgb = Buffer.from(region, 'base64'),
+    sample = Buffer.alloc(pixels.length)
+  let diff = 0
+  for (let i = 0; i < pixels.length; i++) {
+    const top = 9 * ((i >> 7) * 384 + (i % 128))
+    let sum = 0
+    for (let y = 0; y < 3; y++)
+      for (let x = 0; x < 3; x++) {
+        const k = top + 3 * (384 * y + x)
+        sum += 299 * rgb[k] + 587 * rgb[k + 1] + 114 * rgb[k + 2]
+      }
+    sample[i] = Math.round(sum / 9000)
+    diff += Math.abs(sample[i] - pixels[i])
+  }
+  return (
+    diff <= pixels.length * 4 && ground(text).choice === ground(sample.toString('base64')).choice
+  )
+}

@@ -1025,7 +1025,8 @@ dialog.inspection {
   font-weight: 680;
   font-variant-numeric: tabular-nums;
 }
-.story .contrast tr:nth-child(3) {
+.story .contrast:not(.trial-scores) tr:nth-child(3),
+.story .trial-scores td.lowest {
   background: #e0f1e9;
 }
 .story .apply {

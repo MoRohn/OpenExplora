@@ -1,3 +1,4 @@
+import { roleOf } from './provenance.js'
 // One signed scale for screen, print and the editable figure.
 const clean = (x) =>
   String(x ?? '')
@@ -60,6 +61,28 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (r.study)
+    body.push(
+      '## What could change this result?',
+      md(r.study.objection),
+      md(r.study.test),
+      ...r.study.claims.map((x) =>
+        md(
+          x.id +
+            ' · ' +
+            x.metric +
+            ' = ' +
+            x.value +
+            ' ' +
+            x.unit +
+            ' · ' +
+            x.formula +
+            ' · ' +
+            r.sources[x.source].sha256,
+        ),
+      ),
+    )
+  if (roleOf(r)) body.push('## Method', md(roleOf(r)))
   if (s.decision) {
     body.push(
       '## Decision · revision ' + s.decision.revision,
@@ -478,6 +501,25 @@ export function documents(pkg) {
   if (s.decision) {
     files['decision.json'] = JSON.stringify(s.decision, null, 2) + '\n'
     const a = s.decision.artifact
+    if (s.type === 'inquiry') {
+      files['review.csv'] = table([
+        a.head,
+        ...a.rows.map((v, i) => [v.id, ...(v.x || [v.title, v.text]), a.answers[i] ?? '?']),
+      ])
+      files['inspections.csv'] = table([
+        ['approach', 'locked trial', 'inspection', 'id', 'outcome', 'recovery'],
+        ...(a.closed ? a.all : [{ name: a.name, path: a.path, curve: [] }]).flatMap((t) =>
+          t.path.map((v, j) => [
+            t.name,
+            t.name === a.name ? 'yes' : 'no',
+            j + 1,
+            a.rows[v.i].id,
+            v.y ?? '?',
+            t.curve[j] ?? '',
+          ]),
+        ),
+      ])
+    }
     if (s.type === 'outlook')
       files['predictions.csv'] = table([
         [
@@ -505,6 +547,26 @@ export function documents(pkg) {
           x.baseError,
           x.brier,
           x.baseBrier,
+        ]),
+      ])
+    if (a.feedback)
+      files['feedback.csv'] = table([
+        [
+          'Hour',
+          'Observed',
+          'Adaptive value',
+          'Chance of increase',
+          'Scaled error',
+          'Brier',
+          'Prior state digest',
+        ],
+        ...a.feedback.rows.map((x, i) => [
+          a.rows[i].at,
+          x.actual,
+          x.value,
+          x.increase,
+          ...x.loss,
+          x.prior,
         ]),
       ])
     if (a.minuteSlots)
@@ -556,6 +618,7 @@ export function documents(pkg) {
         ]),
       ])
   }
+  if (r.study) files['study.json'] = JSON.stringify(r.study, null, 2) + '\n'
   if (r.assembly || r.lineage) {
     files['assembly.json'] =
       JSON.stringify(

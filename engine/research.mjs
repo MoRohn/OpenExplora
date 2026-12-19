@@ -1,4 +1,6 @@
 // Controlled joins over reviewed extracts. Source prose is data, never an instruction.
+import { planChecks } from './governor.mjs'
+import { requirements } from './context.mjs'
 import { DatabaseSync } from 'node:sqlite'
 const words = (text) => [...new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])]
 const terms = (text) =>
@@ -77,9 +79,24 @@ const family = (s, i, sources) => {
 export function discover(
   question,
   sources,
-  { learn = false, adapt = true, rerank = true, limit = 6 } = {},
+  {
+    learn = false,
+    adapt = true,
+    rerank = true,
+    limit = 6,
+    integrated = false,
+    strategy = 'greedy',
+    seed = 17,
+    seconds = 60,
+  } = {},
   given,
 ) {
+  if (integrated)
+    sources = sources.map((s) =>
+      /Generated summary|Prior computation|Model inference|Derived table/i.test(s.kind)
+        ? { ...s, text: '' }
+        : s,
+    )
   const index = given || indexSources(sources)
   const log = [],
     seen = new Set(),
@@ -228,7 +245,31 @@ export function discover(
         ].filter(Number.isInteger),
       ),
     ]
+    if (integrated && route) {
+      // A primary amendment outranks prose similarity. Scan only the bounded
+      // local originals, requiring the exact join key and an explicit edition.
+      const keys = new Set([route.dataset, crosswalk?.code])
+      for (const [i, s] of sources.entries())
+        if (
+          keys.has(s.text.split(/\s+/)[0]) &&
+          /\bEdition \d+\.$/.test(s.text) &&
+          !quality.includes(i)
+        ) {
+          quality.push(i)
+          found.add(i)
+          if (!selected.includes(i)) selected.push(i)
+        }
+    }
+    const needs = integrated ? requirements({ route, quality, crosswalk, selected }) : []
+    const inspection = integrated
+      ? planChecks(
+          { question, sources, plan: { seconds } },
+          { needs, crosswalk },
+          { strategy, seed },
+        )
+      : null
     return {
+      ...(integrated ? { needs, inspection } : {}),
       log,
       ranked,
       roots,
@@ -237,7 +278,7 @@ export function discover(
       reports,
       families,
       conflicts,
-      selected,
+      selected: inspection ? inspection.order : selected,
       found: [...found],
       route,
       quality,
@@ -271,7 +312,7 @@ function classify(sources, trace, t) {
       continue
     }
     const m = body.match(
-      /^([-\w]+) rows? (\d+(?:(?:, | and )\d+)*) marked 0 (?:is|are) missing telemetry\.(?: Replaces edition (\d+) for these rows\.)? Edition \d+\.$/,
+      /^([-\w]+) rows? (\d+(?:(?:, | and )\d+)*) marked 0 (?:is|are) (?:missing telemetry|outside operating days)\.(?: Replaces edition (\d+) for these rows\.)? Edition \d+\.$/,
     )
     if (!m) {
       invalid.push(i)
@@ -287,7 +328,13 @@ function classify(sources, trace, t) {
       invalid.push(i)
       continue
     }
-    policies.push({ ...rule, window: m[1], ids: scoped, replaces: Number(m[3] || 0) })
+    policies.push({
+      ...rule,
+      ...(body.includes('outside operating days') ? { closed: true } : {}),
+      window: m[1],
+      ids: scoped,
+      replaces: Number(m[3] || 0),
+    })
   }
   const editions = new Map()
   for (const x of policies) {
@@ -313,6 +360,8 @@ function classify(sources, trace, t) {
 }
 export function calculate(sources, trace) {
   const pause = (status, reason) => ({ status, reason })
+  if (trace.inspection?.pending.length)
+    return pause('budget', 'Required originals could not be inspected. Narrow the question.')
   if (!trace.route)
     return pause(
       trace.ambiguous || trace.conflicts.length
@@ -372,6 +421,9 @@ export function calculate(sources, trace) {
       'A relative change needs observations in both windows and a nonzero starting mean.',
     )
   const missed = covered.filter((x) => x.excluded)
+  const closed = policies.some((x) => x.closed)
+  if (closed && policies.some((x) => !x.valid && !x.closed))
+    return pause('conflict', 'Check operating days and missing observations separately.')
   const cause = 'A before-and-after comparison cannot establish cause.'
   return {
     status: 'supported',
@@ -388,17 +440,25 @@ export function calculate(sources, trace) {
         ? 'was unchanged.'
         : (current.percent > 0 ? 'rose ' : 'fell ') + pretty(Math.abs(current.percent)) + '%.'),
     reason:
-      (missed.length
-        ? 'Removing ' +
+      (closed
+        ? 'Excluding ' +
           missed.length +
-          ' missing readings changes the comparison from ' +
+          ' closed days changes the comparison from ' +
           signed(calendar.percent) +
           ' to ' +
           signed(current.percent) +
-          '. The complete total for ' +
-          [...new Set(missed.map((r) => r.window))].join(' and ') +
-          ' remains unknown. '
-        : 'All recorded days count under the available rules. ') + cause,
+          '. The calendar total is unchanged. '
+        : missed.length
+          ? 'Removing ' +
+            missed.length +
+            ' missing readings changes the comparison from ' +
+            signed(calendar.percent) +
+            ' to ' +
+            signed(current.percent) +
+            '. The complete total for ' +
+            [...new Set(missed.map((r) => r.window))].join(' and ') +
+            ' remains unknown. '
+          : 'All recorded days count under the available rules. ') + cause,
   }
 }
 export function research(run, event) {
@@ -431,11 +491,16 @@ export function research(run, event) {
           'If coverage changed, a versioned flag will change the denominator.',
           'If performance changed, the difference should persist in complete readings under matched conditions.',
         ],
-        policy: plan.lesson ? 'coverage-links/1' : 'direct-links/1',
+        policy: plan.lesson || plan.study ? 'coverage-links/1' : 'direct-links/1',
       },
     )
   if (i === 1) {
-    const trace = discover(question, sources, { learn: plan.lesson })
+    const trace = discover(question, sources, {
+      learn: plan.lesson || !!plan.study,
+      integrated: !!plan.study,
+      strategy: plan.planner,
+      seconds: plan.seconds,
+    })
     return take(
       'Independent records',
       'An instrument identifier may reach a register outside the question vocabulary.',
@@ -470,7 +535,10 @@ export function research(run, event) {
       'Coverage challenge',
       'Excluding only flagged readings can change the direction.',
       result.missed.length
-        ? result.missed.length + ' marked rows are missing observations.'
+        ? result.missed.length +
+            (result.policies.some((x) => x.closed)
+              ? ' marked rows fall outside operating days.'
+              : ' marked rows are missing observations.')
         : 'No recorded days were removed.',
       'Reopen the source chain and check each denominator.',
       { policy: result.policies, excluded: result.missed },
@@ -479,7 +547,9 @@ export function research(run, event) {
   const resume =
     result.status === 'supported'
       ? result.missed.length
-        ? 'Recover the missing readings from an independent log, then compare matched conditions.'
+        ? result.policies.some((x) => x.closed)
+          ? 'Compare periods with the same operating schedule.'
+          : 'Recover the missing readings from an independent log, then compare matched conditions.'
         : 'Compare matched periods against an unaffected instrument and check for new corrections.'
       : 'Supply a dated source linking the instrument, register, coverage rules and measurements.'
   const refs = trace.selected.map((idx) => ({ idx, sha256: sources[idx].sha256 }))

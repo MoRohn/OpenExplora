@@ -1,0 +1,27 @@
+{
+  "checks": [
+    "missing edition",
+    "Tuesday",
+    "mid-run amendment after restart",
+    "Tuesday known time",
+    "Friday applied time",
+    "historical",
+    "past knowledge",
+    "retroactive",
+    "temporary exclusion",
+    "unmodified",
+    "mirrors and cold reset",
+    "amendment removed",
+    "other scope",
+    "restored",
+    "contradictory editions"
+  ],
+  "copies": 100,
+  "firstMs": 369.05899999999997,
+  "coldMs": 1.7047919999999976,
+  "warmMs": {
+    "p50": 0.3561250000002474,
+    "p95": 0.5370000000002619
+  },
+  "pages": 378
+}

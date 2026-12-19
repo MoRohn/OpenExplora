@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "copies-1": true,
+    "copies-59": true,
+    "copies-60": true,
+    "copies-100": true,
+    "identifier-22": true,
+    "identifier-23": true,
+    "identifier-1": true,
+    "include": true,
+    "discard": true,
+    "distinct": true
+  },
+  "sizes": [
+    {
+      "count": 1,
+      "ok": true,
+      "p50": 0.14220799999999656,
+      "p95": 0.18195799999999807,
+      "pages": 118
+    },
+    {
+      "count": 59,
+      "ok": true,
+      "p50": 0.17158299999999826,
+      "p95": 0.18895799999999952,
+      "pages": 123
+    },
+    {
+      "count": 60,
+      "ok": true,
+      "p50": 0.17508400000000535,
+      "p95": 0.22554199999999724,
+      "pages": 124
+    },
+    {
+      "count": 100,
+      "ok": true,
+      "p50": 0.19737500000000097,
+      "p95": 0.21312500000000512,
+      "pages": 129
+    },
+    {
+      "count": 1000,
+      "ok": true,
+      "p50": 0.7556250000000091,
+      "p95": 0.8935000000000031,
+      "pages": 251
+    }
+  ]
+}

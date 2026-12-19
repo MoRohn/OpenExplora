@@ -1,3 +1,8 @@
+import { allowance } from './engine/governor.mjs'
+import { matchesRegion } from './engine/figure.mjs'
+import { failure, policyVersion } from './engine/requests.mjs'
+import { routesFor } from './web/guide.js'
+import { qualify } from './engine/learning.mjs'
 import { trainer } from './engine/training.mjs'
 import { catalog } from './engine/discovery.mjs'
 const searchCatalog = catalog()
@@ -16,7 +21,7 @@ import { resolve, join, extname } from 'node:path'
 import { cpus, totalmem, platform, arch } from 'node:os'
 import { execFileSync, spawn } from 'node:child_process'
 import { queue, worker } from './engine/queue.mjs'
-import { assistant } from './engine/model.mjs'
+import { assistant, spec } from './engine/model.mjs'
 import { pack, requireThat, hash, directive } from './engine/record.mjs'
 process.umask(0o077)
 const demo = process.argv.includes('--public'),
@@ -38,6 +43,11 @@ const revision = hash(
     .map((p) => hash(readFileSync(p)))
     .join(''),
 )
+const previews = new Map()
+function allowLinkedReview() {
+  const policy = db.knowledge.policy()
+  return policy ? policy.enabled : qualify().accepted
+}
 let awake = false
 function wake() {
   if (awake) return
@@ -67,6 +77,7 @@ for (const signal of ['SIGINT', 'SIGTERM'])
     process.exit(0)
   })
 const origin = process.env.OE_ORIGIN || 'http://127.0.0.1:' + port
+let liveReview = null
 const handles = new Map()
 let checking = false
 async function metered(action) {
@@ -144,10 +155,15 @@ async function api(req, res, url) {
         'NOTICE',
         'engine/figure.mjs',
         'engine/record.mjs',
+        'engine/observation-claim.mjs',
         'engine/assembly.mjs',
         'engine/connections.mjs',
         'engine/observe.mjs',
         'engine/research.mjs',
+        'engine/context.mjs',
+        'engine/study.mjs',
+        'engine/governor.mjs',
+        'engine/uct.mjs',
         'engine/predictions.mjs',
         'engine/trials.mjs',
         'engine/check.mjs',
@@ -155,7 +171,12 @@ async function api(req, res, url) {
         'engine/packing.mjs',
         'engine/field.mjs',
         'engine/annual-policy.mjs',
+        'engine/register.mjs',
+        'engine/inquiry.mjs',
+        'engine/inquiry-policy.mjs',
+        'engine/inquiry-v1.json',
         'engine/outlook.mjs',
+        'engine/adaptation.mjs',
         'engine/outlook-v1.json',
         'engine/challenges.mjs',
         'engine/retrieval.mjs',
@@ -165,6 +186,7 @@ async function api(req, res, url) {
         'web/plans.js',
         'web/story.js',
         'web/outputs.js',
+        'web/provenance.js',
         'web/exhibit.js',
         'web/style.css',
         'web/story.css',
@@ -182,6 +204,7 @@ async function api(req, res, url) {
         revision,
         firstRun: !demo && process.env.OE_BUNDLE === '1' && !existsSync(join(dir, 'onboarded')),
         policy: db.knowledge.policy(),
+        archiveSearch: !demo && !db.retrieval.disabled(),
         hardware: demo ? null : hardware(),
         learning: learning?.status(),
         model: demo ? null : model.status(),
@@ -195,7 +218,10 @@ async function api(req, res, url) {
         pkg: pack(r),
         ...(!demo
           ? {
+              graph: r.study ? db.graph.inspect(r.id) : undefined,
+              dated: r.status === 'complete' ? db.dated({ id: r.id }) : null,
               lesson: db.lessons.inspect(r.id),
+              recall: db.retrieval.plan(r.id),
               connections: db.archive.connections(r.id),
               standing: db.archive.status(r.id),
               nearby: db.archive.nearby(r),
@@ -221,51 +247,204 @@ async function api(req, res, url) {
   const buf = Buffer.concat(chunks)
   if (!demo && path === '/api/ocr') return metered(() => ocr(buf))
   const body = JSON.parse(buf)
+  if (!demo && path === '/api/editions') {
+    if (body.handle) {
+      const ref = db.knowledge.reopen(Number(body.handle))
+      requireThat(ref && ref.position >= 0, 'This source is no longer available.')
+      return { source: ref.source }
+    }
+    const { id, question, except, known, at, historical, today } = body
+    requireThat(
+      (typeof id === 'string' || (typeof question === 'string' && question.length <= 2000)) &&
+        (!except || Number.isSafeInteger(except)),
+      'Choose an Exploration or a dated register.',
+    )
+    return { dated: db.dated({ id, question, except, known, at, historical, today }) }
+  }
+  if (!demo && path === '/api/memory') {
+    if (body.action === 'exclude') {
+      learning.stop()
+      db.excludeSpan(String(body.id))
+      previews.clear()
+      handles.clear()
+      return { ok: true }
+    }
+    if (body.action === 'train') {
+      requireThat(
+        learning.status().enabled && body.authorized === true && model.status().installed,
+        'Enable local learning and confirm rights to these sources.',
+      )
+      requireThat(db.remaining() >= 30000, 'Insufficient daily time.')
+      const key = db.retrieval.request(String(body.key))
+      wake()
+      return { key }
+    }
+    if (body.action === 'status') return { builds: db.retrieval.status() }
+    requireThat(
+      typeof body.question === 'string' && !db.pressure('once'),
+      'Search unavailable. Check storage or question.',
+    )
+    const trial = body.trial === true && learning.status().enabled
+    const preview = await metered(() =>
+      db.search(body.question, {
+        ms: db.remaining(),
+        strategy: body.plan === true ? 'uct' : 'auto',
+        raw: body.raw === true,
+        trial,
+      }),
+    )
+    if (preview.method === 'research' && !allowLinkedReview()) {
+      preview.blocked = preview.reason =
+        'Coverage links have been disabled. Review the original records and requalify the search rule.'
+    }
+    const token = randomBytes(20).toString('hex')
+    previews.set(token, preview)
+    while (previews.size > 20) previews.delete(previews.keys().next().value)
+    return {
+      ...preview,
+      token,
+      builds: db.retrieval.status(preview.selected),
+      canTrain: learning.status().enabled && model.status().installed,
+    }
+  }
   if (!demo && path === '/api/learning') {
     const result = await learning.command(body.action, body.id)
+    if (body.action !== 'enable') previews.clear()
     wake()
     return result
   }
   if (path === '/api/run') {
+    await learning?.yieldPrefix()
     learning?.stop()
+    const recall = body.recall && !demo ? previews.get(body.recall) : null
+    function validateSnapshot() {
+      if (!body.recall) return
+      requireThat(
+        recall &&
+          previews.get(body.recall) === recall &&
+          !recall.blocked &&
+          recall.epoch === db.retrieval.epoch() &&
+          body.question === recall.question &&
+          body.plan.method === recall.method &&
+          (recall.method !== 'research' || body.plan.lesson === true) &&
+          Array.isArray(body.sources) &&
+          body.sources.length === recall.items.length &&
+          recall.items.every(({ source }, i) =>
+            ['text', 'label', 'kind', 'locator'].every((k) => body.sources[i]?.[k] === source[k]),
+          ),
+        'Archive or draft changed. Search the originals again.',
+      )
+    }
+    validateSnapshot()
     if (body.plan?.method === 'discovery') delete body.plan.suggestions
+    if (!demo && body.auto === true && ['research', 'outlook'].includes(body.plan?.method))
+      body.plan.study = 'research/1'
+    else if (body.plan) delete body.plan.study
+    if (body.plan) {
+      delete body.plan.feedback
+      if (
+        body.plan.study &&
+        body.plan.method === 'outlook' &&
+        /^hour,/i.test(body.sources?.[0]?.text?.trim())
+      )
+        body.plan.feedback = 'feedback/1'
+    }
+    if (
+      !demo &&
+      body.sources?.some?.((s) => s.locator?.startsWith('Series revision ')) &&
+      body.revisionOf
+    ) {
+      const previous = db.get(body.revisionOf)
+      const { replaces } = await import('./engine/outlook.mjs')
+      requireThat(
+        previous?.visibility === 'local' &&
+          previous.plan.method === 'outlook' &&
+          previous.status === 'complete' &&
+          body.sources.length === 1 &&
+          replaces(previous.sources[0], body.sources[0]),
+        'Change at least one value. Keep the original unit, dates and number of rows.',
+      )
+    }
+    let plotFailure
     if (body.plan?.method === 'figure') {
       requireThat(!demo, 'Use local mode for plot checks.')
       delete body.plan.policy
       const d = directive({ ...body, plan: { ...body.plan, brief: true } })
       const limit = Math.min(db.remaining(), d.plan.seconds * 1000) - 1500
-      if (limit > 1000) body.plan.policy = await learning.decide(d.sources[0], limit)
+      if (body.region !== undefined)
+        requireThat(
+          typeof body.region === 'string' && matchesRegion(d.sources[0].text, body.region),
+          'The colour image and monochrome scan differ. Turn off colour review to use the scan.',
+        )
+      if (limit > 1000 && !liveReview) {
+        liveReview = { owner, ticket: body.ticket }
+        try {
+          const vote = await learning.decide(d.sources[0], limit, body.region)
+          if (vote?.failed) plotFailure = vote
+          else body.plan.policy = vote
+        } finally {
+          liveReview = null
+        }
+      }
     }
     let draft = handles.get(body.draft)
-    if (
+    const wanted =
       !demo &&
       !draft &&
       body.glimmer === true &&
-      body.plan?.method !== 'figure' &&
-      model.status().installed
-    ) {
+      !['figure', 'retrieval', 'handling'].includes(body.plan?.method)
+    const unavailable = (reason, ms = 0, calls = []) => ({
+      unavailable: true,
+      verdict: 'unavailable',
+      policy: policyVersion,
+      reason,
+      ms,
+      calls,
+    })
+    if (plotFailure)
+      draft = unavailable(plotFailure.reason, plotFailure.ms, [{ metrics: plotFailure.metrics }])
+    if (wanted && !model.status().installed) draft = unavailable('not-installed')
+    if (wanted && !draft) {
       const d = directive(body)
       if (
         d.plan.seconds >= 10 &&
         db.remaining() >= Math.min(60, d.plan.seconds) * 1000 &&
         !learning.busy() &&
-        !model.status().busy
+        !model.status().busy &&
+        !liveReview
       ) {
         const t = performance.now()
         try {
+          liveReview = { owner, ticket: body.ticket }
           const status = learning.status()
+          const routes =
+            body.auto === true && !recall && !body.parent
+              ? routesFor(d.question, d.sources, d.plan)
+              : [d.plan.method]
           draft = await model.run('explore', d, {
+            routes,
+            reviewMs: d.plan.study ? allowance(d, db.remaining()).reviewMs : undefined,
             measurement: status.measurement === 'trial',
             strategy: status.review.choice,
           })
-          draft.inputHash = hash(JSON.stringify(d))
-        } catch {
-          draft = { unavailable: true, ms: Math.ceil(performance.now() - t) }
+          if (routes.length > 1 && routes.includes(draft.output.method)) {
+            body.plan.method = draft.output.method
+          }
+          draft.inputHash = hash(JSON.stringify(directive(body)))
+        } catch (err) {
+          draft = unavailable(failure(err), Math.ceil(performance.now() - t), err.calls)
+          if (err.packet) Object.assign(draft, { packet: err.packet, gap: err.message })
         } finally {
+          liveReview = null
           db.charge(Math.ceil(performance.now() - t))
         }
-      } else draft = { unavailable: true }
+      } else draft = unavailable(learning.busy() || model.status().busy ? 'busy' : 'budget')
     }
+    if (draft?.proposalHash)
+      requireThat(
+        draft.proposalHash === hash(JSON.stringify([body.question, body.sources])),
+        'Proposal no longer matches these sources.',
+      )
     if (draft?.inputHash)
       requireThat(
         draft.inputHash === hash(JSON.stringify(directive(body))),
@@ -273,13 +452,21 @@ async function api(req, res, url) {
       )
     if (body.plan?.method === 'research' && body.plan.lesson)
       requireThat(
-        !demo && db.knowledge.policy()?.enabled,
+        !demo && (recall ? allowLinkedReview() : db.knowledge.policy()?.enabled),
         'The search rule expired or was rolled back. Reload this Exploration.',
       )
     if (body.plan?.method === 'discovery') {
       delete body.plan.suggestions
       if (!demo && draft?.suggestions) body.plan.suggestions = draft.suggestions
     }
+    const intakeMs =
+      Array.isArray(body.intakeMs) &&
+      body.intakeMs.length === body.sources.length &&
+      body.intakeMs.every((x) => x === null || (Number.isSafeInteger(x) && x >= 0 && x < 86400000))
+        ? body.intakeMs
+        : undefined
+    if (draft && intakeMs) draft.intakeMs = intakeMs
+    validateSnapshot()
     const r = db.create(
       body,
       owner,
@@ -287,16 +474,25 @@ async function api(req, res, url) {
         ? null
         : body.plan?.method === 'figure' && body.plan?.policy
           ? {
+              spec,
+              policy: policyVersion,
+              task: 'plot',
+              intakeMs,
+              verdict: 'proposed',
               ms: body.plan.policy.ms,
               version: body.plan.policy.version,
               base: body.plan.policy.base,
               usage: {
+                metrics: body.plan.policy.metrics,
                 inputTokens: body.plan.policy.inputTokens,
                 outputTokens: body.plan.policy.outputTokens,
               },
             }
           : draft,
+      null,
+      recall,
     )
+    previews.delete(body.recall)
     handles.delete(body.draft)
     wake()
     return { id: r.id }
@@ -342,6 +538,7 @@ async function api(req, res, url) {
     if (path === '/api/related') return db.knowledge.related(String(body.query || '').slice(0, 500))
     if (path === '/api/lesson') {
       if (body.action !== 'rollback') await verify(pack(db.get(body.id)))
+      previews.clear()
       return db.knowledge.learn(body.id, body.action)
     }
     if (path === '/api/onboard') {
@@ -356,10 +553,25 @@ async function api(req, res, url) {
       return { id: imported.id }
     }
     if (path === '/api/model') {
+      if (body.action === 'cancel') {
+        requireThat(
+          typeof body.ticket === 'string' &&
+            body.ticket.length === 36 &&
+            liveReview?.owner === owner &&
+            liveReview.ticket === body.ticket,
+          'Review already ended.',
+        )
+        await model.close()
+        return { ok: true }
+      }
+      await learning.yieldPrefix()
       requireThat(!learning.busy(), 'Wait for the current local model operation.')
       if (['install', 'remove'].includes(body.action)) {
-        if (body.action === 'remove') await model.run('remove')
-        else {
+        if (body.action === 'remove') {
+          await model.run('remove')
+          handles.clear()
+          previews.clear()
+        } else {
           requireThat(db.remaining() > 0, 'Daily limit reached')
           model.run(body.action).catch(() => {})
         }
@@ -391,6 +603,10 @@ async function api(req, res, url) {
         db.charge(Math.ceil(performance.now() - start))
       }
       if (reader) response.inputHash = hash(JSON.stringify(input))
+      else
+        response.proposalHash = hash(
+          JSON.stringify([input.question, input.sources ?? input.passages ?? []]),
+        )
       const id = randomBytes(16).toString('hex')
       if (handles.size >= 10) handles.delete(handles.keys().next().value)
       handles.set(id, response)
@@ -406,6 +622,7 @@ const types = {
   '.html': 'text/html',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
   '.woff2': 'font/woff2',
   '.txt': 'text/plain',
 }
@@ -425,7 +642,13 @@ const service = http.createServer(async (req, res) => {
       res.end(JSON.stringify(await api(req, res, url)))
       return
     }
-    const name = url.pathname === '/' ? '/index.html' : url.pathname
+    if (url.pathname === '/covenant') {
+      res.writeHead(308, { Location: '/covenant/' + url.search }).end()
+      return
+    }
+    const name = ['/', '/covenant/'].includes(url.pathname)
+      ? url.pathname + 'index.html'
+      : url.pathname
     if (
       !/^\/[\w./-]+$/.test(name) ||
       name.includes('..') ||
@@ -446,10 +669,20 @@ const service = http.createServer(async (req, res) => {
     )
   }
 })
-if (process.argv.includes('--reindex')) {
+if (process.argv.includes('--disable-memory')) {
   requireThat(!demo, 'Local archive only')
+  db.rebuildMemory(true)
+  db.close()
+} else if (process.argv.includes('--reindex')) {
+  requireThat(!demo, 'Local archive only')
+  db.rebuildMemory()
   db.archive.rebuild()
   while (await db.backfill()) {}
+  while (db.remaining() > 0 && !db.pressure('once')) {
+    const t = performance.now()
+    if (!db.seedMemory()) break
+    db.charge(Math.ceil(performance.now() - t))
+  }
   console.log(db.archive.summary().coverage)
   db.close()
 } else if (process.argv.includes('--remove') || process.argv.includes('--withdraw')) {

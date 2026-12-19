@@ -125,6 +125,16 @@ export const samples = [
   },
 ]
 export const methods = {
+  register: [
+    'Dated register',
+    'Compare both periods under the applicable edition.',
+    'An unresolved rule requires a conditional answer.',
+  ],
+  inquiry: [
+    'What to check next',
+    'Prioritize samples, design trade-offs or passages.',
+    'Mark unknown outcomes with ?. Only complete reviews earn scores.',
+  ],
   outlook: [
     'Forecast a series · experimental',
     'Predict the next reading with two specialists.',
@@ -190,6 +200,22 @@ export const methods = {
 // The review and the trusted directive use the same input contract. A proposed
 // model method cannot change limits, the objective, or a protected constraint.
 export const definitions = {
+  register: [
+    'A dated register with two periods and any governing rules',
+    'Include provisional readings',
+    'Change in observed means',
+    'Keep units, effective dates and register identifiers fixed.',
+    'Compute both possible denominators. Resolve only with the applicable edition.',
+    'measurement',
+  ],
+  inquiry: [
+    '8–96 samples, designs or passages',
+    'Spread, cost or keyword order',
+    'How much evidence or performance each inspection recovers',
+    'Hide future answers and give every approach the same number of checks.',
+    'Replay complete reviews. With missing values suggest one check and wait for evidence.',
+    'inquiry',
+  ],
   outlook: [
     'One table of annual or six-hour readings',
     'Last reading and trailing frequency of increases',
@@ -432,6 +458,25 @@ export function infer(q, sources) {
     /\b(pack|packing|boxes|box|bins)\b/i.test(q) &&
     /\b(3|three)[ -](items?|per|pieces?)\b/i.test(q) &&
     /cap|limit|fewer|save|mandatory|required|must|per box|handling/i.test(q)
+  const header = sources[0]?.text?.trim().split(/\r?\n/)[0].replaceAll('"', '') || ''
+  const lines = sources.reduce(
+    (n, s) => n + s.text.split(/\r?\n/).filter((t) => t.trim()).length,
+    0,
+  )
+  const dated =
+    !scoped &&
+    sources.some((x) => /^Register,As of,Period,Row,[^,]+,Status\r?\n/i.test(x.text.trim()))
+  const inquiry =
+    !scoped &&
+    (/^(?:Sample,.+,Confirmed|Design,Cost[^,]*,.+,(?:Maximize|Minimize) [^,]+|Passage,Document,Text,Required)$/i.test(
+      header,
+    ) ||
+      (lines >= 8 &&
+        lines <= 96 &&
+        !header.includes(',') &&
+        /which passages|trace (the )?supporting evidence|find supporting passages|which sources support/i.test(
+          q,
+        )))
   const method =
     sources[0]?.kind === 'Plot region'
       ? 'figure'
@@ -440,39 +485,49 @@ export function infer(q, sources) {
           /^(Year|Hour),[^,\n]+\r?\n/i.test(sources[0].text) &&
           /forecast|backtest|predict|next (year|six|reading)/i.test(q)
         ? 'outlook'
-        : !scoped && intent(q)
-          ? 'procedure'
-          : scoped
-            ? sources[0].locator.startsWith('OE1|measure|')
-              ? 'table'
-              : 'evidence'
-            : /^(Cadence |Packing 6)/.test(sources[0]?.text)
-              ? 'discovery'
-              : timing
-                ? 'discovery'
-                : handling
-                  ? 'handling'
-                  : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-                    ? 'research'
-                    : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-                      ? 'transit'
-                      : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-                        ? 'matched'
-                        : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-                          ? 'packing'
-                          : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
-                                q,
-                              )
-                            ? 'retrieval'
-                            : sources.some(
-                                  (s) =>
-                                    s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
-                                )
-                              ? 'table'
-                              : 'evidence'
+        : dated
+          ? 'register'
+          : inquiry
+            ? 'inquiry'
+            : !scoped && intent(q)
+              ? 'procedure'
+              : scoped
+                ? sources[0].locator.startsWith('OE1|measure|')
+                  ? 'table'
+                  : 'evidence'
+                : /^(Cadence |Packing 6)/.test(sources[0]?.text)
+                  ? 'discovery'
+                  : timing
+                    ? 'discovery'
+                    : handling
+                      ? 'handling'
+                      : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+                        ? 'research'
+                        : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+                          ? 'transit'
+                          : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                            ? 'matched'
+                            : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                              ? 'packing'
+                              : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                                    q,
+                                  )
+                                ? 'retrieval'
+                                : sources.some(
+                                      (s) =>
+                                        s.text.split('\n')[0].includes(',') &&
+                                        s.text.includes('\n'),
+                                    )
+                                  ? 'table'
+                                  : 'evidence'
   return {
     method,
-    ...(timing || method === 'outlook' || method === 'handling' || method === 'procedure'
+    ...(timing ||
+    method === 'register' ||
+    method === 'inquiry' ||
+    method === 'outlook' ||
+    method === 'handling' ||
+    method === 'procedure'
       ? { brief: true }
       : {}),
     ...(method === 'discovery' ? { follow: true, ...(timing ? { schedule: timing } : {}) } : {}),

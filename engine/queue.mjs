@@ -1,3 +1,7 @@
+import { allowance } from './governor.mjs'
+import { compileStudy } from './study.mjs'
+import { evidenceGraph } from './evidence-graph.mjs'
+import { archiveSearch } from './archive-search.mjs'
 import { lessons } from './lessons.mjs'
 import { continuity } from './continuity.mjs'
 import { forecastInput } from './predictions.mjs'
@@ -92,6 +96,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   const ledger = lessons(db, dir, isPublic)
   const knowledge = memory(db, get, isPublic)
   const archive = continuity(db, get, { ...policy, off: isPublic })
+  const retrieval = isPublic ? null : archiveSearch(db, get, ledger)
+  const graph = isPublic ? null : evidenceGraph(db, get)
   const sql = (s) => db.prepare(s)
   const tx = (f) => {
     if (db.isTransaction) return f()
@@ -156,6 +162,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     return id
   }
   function save(r, owner = '') {
+    if (r.plan.study) r.study = compileStudy(r)
     return tx(() => {
       db.prepare(
         'INSERT INTO runs VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record,updated=excluded.updated',
@@ -167,14 +174,22 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         r.steps.at(-1)?.observation || '',
       )
       if (r.status === 'complete') knowledge.index(r)
+      if (r.status !== 'complete') knowledge.dated?.track(r)
       archive.bind(r)
       archive.index(r)
       archive.finish(r)
-      ledger?.ingest(r)
+      graph?.index(r)
+      if (!retrieval?.plan(r.id)) ledger?.ingest(r)
+      if (retrieval && ['complete', 'failed', 'stopped'].includes(r.status)) {
+        const start = performance.now()
+        retrieval.index(r)
+        const elapsed = Math.floor(performance.now() - start)
+        if (elapsed) spend(elapsed)
+      }
       return r
     })
   }
-  function create(input, owner = '', model = null, history = null) {
+  function create(input, owner = '', model = null, history = null, review = null) {
     const d = directive(history ? input : { ...input, plan: { ...input.plan, brief: true } })
     if (
       !isPublic &&
@@ -194,7 +209,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       )
     if (isPublic) {
       requireThat(
-        d.plan.method !== 'figure' && !d.sources.some((s) => s.kind === 'Plot region'),
+        !d.plan.study &&
+          d.plan.method !== 'figure' &&
+          !d.sources.some((s) => s.kind === 'Plot region'),
         'Use the private Studio for visual policy trials.',
       )
       requireThat(
@@ -243,7 +260,17 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       visibility: isPublic ? 'public' : 'local',
       parent: linked,
       ...d,
-      model,
+      model:
+        (history?.model?.spec || history?.model?.inherited) &&
+        !history.model.unavailable &&
+        !isPublic
+          ? {
+              inherited: history.model.inherited || history.id,
+              ...(history.model.reading
+                ? { task: 'intake', verdict: 'accepted', reading: history.model.reading }
+                : {}),
+            }
+          : model,
       imported: history
         ? {
             revision: history.revision,
@@ -258,6 +285,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     if (history?.series) r.series = history.series
     if (history?.lineage) r.lineage = history.lineage
     return tx(() => {
+      if (review) retrieval.bind(r.id, review)
+      else retrieval?.admit(r)
       archive.initial(r)
       return save(r, owner)
     })
@@ -312,7 +341,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   }
   async function backfill() {
     if (isPublic || remaining() <= 0 || eligible('once')) return false
-    const id = archive.pending()
+    const id = archive.pending() || graph?.pending()
     if (!id) return false
     const started = performance.now()
     const original = sql('SELECT record FROM runs WHERE id=?').get(id)?.record
@@ -323,6 +352,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       tx(() => {
         if (sql('SELECT record FROM runs WHERE id=?').get(id)?.record !== original) return
         archive.index(r, true)
+        graph?.index(r)
         if (
           r.status === 'complete' &&
           r.plan.mode !== 'once' &&
@@ -339,6 +369,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       tx(() => {
         if (sql('SELECT record FROM runs WHERE id=?').get(id)?.record !== original) return
         knowledge.remove(id)
+        retrieval?.remove(id)
         archive.exclude(id)
       })
     } finally {
@@ -360,6 +391,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         if (!isPublic && !eligible('once') && remaining() > 0) {
           const started = performance.now()
           if (await backfill()) return true
+          if (retrieval && tx(() => knowledge.seed() || retrieval.seed())) {
+            spend(Math.ceil(performance.now() - started))
+            return true
+          }
           if (tx(() => archive.schedule(save, eligible))) {
             spend(Math.ceil(performance.now() - started))
             return true
@@ -397,22 +432,28 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         return true
       }
       const used = sql('SELECT coalesce(sum(ms),0) ms FROM attempts WHERE run=?').get(r.id).ms
+      const reused = retrieval?.plan(r.id)
       const left =
         r.plan.seconds * 1000 -
         Math.max(
           used,
           r.steps.reduce((a, s) => a + s.usage.wallMs, 0),
         ) -
-        (r.model?.ms || 0)
+        (r.model?.ms || 0) -
+        Math.ceil(reused?.ms || 0)
       const directiveInfo = archive.status(r.id)
       const directiveBudget = directiveInfo
         ? directiveInfo.settings.totalSeconds * 1000 -
           sql(
             'SELECT coalesce(sum(ms),0) ms FROM attempts JOIN work ON attempts.run=work.id WHERE root=?',
-          ).get(directiveInfo.root).ms
+          ).get(directiveInfo.root).ms -
+          (r.plan.study ? get(directiveInfo.root)?.model?.ms || 0 : 0)
         : Infinity
       const budget = Math.min(left, directiveBudget, isPublic ? Infinity : remaining())
-      if (budget <= 0) {
+      // Leave the mandatory reproduction and packaging margin intact even
+      // on the last computation or a recovered lease.
+      const workBudget = r.plan.study ? budget - allowance(r, budget).final : budget
+      if (workBudget <= 0) {
         r.status = 'stopped'
         r.reason = 'Time budget reached'
         save(r)
@@ -433,14 +474,20 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
               (r.steps.length === 1 ||
                 (r.steps.length === 4 && r.steps[0].artifact.design.type === 'packing'))
             ? await worker('forecast', forecastInput(r, new Date().toISOString()), budget)
-            : await worker('step', r, budget)
+            : await worker('step', r, workBudget)
         step.usage.kernel = kernel && r.plan.method === 'packing' ? kernel.name : null
         step.usage.wallMs = Math.round(performance.now() - start)
         r.steps.push(step)
         if (step.done && (r.assembly || r.lineage || r.problem)) {
           r.status = 'complete'
           if (!r.imported && (r.assembly || r.lineage)) archive.checkRefs(r)
-          await worker('verify', pack(r), budget - (performance.now() - start))
+          const verification = performance.now()
+          if (r.plan.study) r.study = compileStudy(r)
+          const remainingMs = budget - (performance.now() - start)
+          if (r.plan.study && remainingMs <= 0) throw Error('Verification reserve exhausted')
+          await worker('verify', pack(r), remainingMs)
+          if (r.model?.policy === 'glimmer/2')
+            r.model.verificationMs = Math.ceil(performance.now() - verification)
           step.usage.wallMs = Math.ceil(performance.now() - start)
         }
         tx(() => {
@@ -473,7 +520,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             save(latest)
             return
           }
-          if (archive.stale(r)) {
+          if (retrieval?.plan(r.id)?.current === false || archive.stale(r)) {
             settle(attempt, step.usage.wallMs, 'stale')
             latest.status = 'stopped'
             latest.reason = 'Obsolete evidence'
@@ -517,12 +564,30 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   }
   return {
     archive,
+    graph,
+    retrieval,
+    dated: (options) => tx(() => knowledge.dated?.inspect(options) ?? null),
+    search: (q, options) => tx(() => retrieval.search(q, options)),
+    excludeSpan: (id) =>
+      tx(() => {
+        const refs = sql(
+          'SELECT DISTINCT run FROM memory_spans WHERE digest=(SELECT digest FROM memory_spans WHERE id=?)',
+        ).all(id)
+        for (const x of sql(
+          'SELECT DISTINCT e.scope FROM edition_refs e JOIN occurrence o ON e.handle=o.id JOIN content_versions v ON o.version=v.id WHERE v.digest=(SELECT digest FROM memory_spans WHERE id=?)',
+        ).all(id))
+          knowledge.dated.invalidate(x.scope)
+        retrieval.exclude(id)
+        for (const ref of refs) ledger?.revoke(ref.run)
+      }),
+    rebuildMemory: (suspend = false) => tx(() => retrieval?.reset(suspend)),
+    seedMemory: () => tx(() => retrieval?.seed()),
     lessons: ledger,
     pressure: eligible,
     seedLessons() {
       if (!ledger) return
       for (const { id } of sql(
-        'SELECT id FROM runs LEFT JOIN dispositions ON runs.id=dispositions.run WHERE dispositions.run IS NULL LIMIT 30',
+        'SELECT id FROM runs LEFT JOIN dispositions ON runs.id=dispositions.run WHERE dispositions.run IS NULL AND NOT EXISTS(SELECT 1 FROM memory_plans p WHERE p.run=runs.id) LIMIT 30',
       ).all()) {
         try {
           ledger.ingest(get(id))
@@ -568,7 +633,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
               sql('INSERT OR IGNORE INTO denied VALUES(?)').run(s.sha256)
           archive.clearIndex(r.id)
           ledger?.revoke(r.id, true)
+          graph?.remove(r.id)
           knowledge.remove(r.id)
+          retrieval?.remove(r.id)
           for (const q of [
             'DELETE FROM source_uses WHERE run=?',
             'DELETE FROM standing WHERE root=?',

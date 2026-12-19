@@ -1,0 +1,27 @@
+{
+  "successors": "a56a6d6180ceac4d2e5071e7609521e841123ea459dc04ba3516ae50fe144c76",
+  "countries": [
+    "BG",
+    "CH",
+    "CY",
+    "EE",
+    "FI",
+    "GR",
+    "HR",
+    "HU",
+    "IE",
+    "LT",
+    "LU",
+    "LV",
+    "ME",
+    "NO",
+    "PL",
+    "RO",
+    "RS",
+    "SE",
+    "SI",
+    "SK",
+    "UA"
+  ],
+  "design": "Demand-only extension decided after the first transfer results. All remaining two-letter national load_actual_entsoe_transparency columns. Keep all complete aligned 112-slot episodes from slot 5856 on. Report countries without episodes. Preserve the two frozen checkpoints, primary loss pair, paired time-block resampling and controls. Require both upper bounds below zero against every control in both streams and lower mean loss on both measures than fixed on a majority of countries for each stream. Report the share of countries and periods improved."
+}

@@ -49,6 +49,8 @@ def digest(f):
 entry = json.loads((here / "bases.json").read_text())
 target = home / entry["revision"]
 target.mkdir(exist_ok=True)
+# Only a complete, verified transfer may advertise readiness.
+(home / "ready").unlink(missing_ok=True)
 for file, expected in entry["files"].items():
     dest = target / file
     if dest.is_file() and digest(dest) == expected:

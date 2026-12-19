@@ -31,7 +31,7 @@ const run = async (i) => {
   await click('all')
   await click('sample:' + i)
   await click('explore')
-  if (i === 12) assert.equal(await page.locator('#mode').inputValue(), 'keep')
+  if (i === 12) assert.equal(await page.locator('[name=depth]:checked').inputValue(), 'ongoing')
   await click('run')
   await page.waitForSelector('.story')
   const id = page.url().split('/').at(-1)
@@ -147,7 +147,7 @@ try {
   await page.getByText('Standing question · sleeping').waitFor()
   await click('fork')
   await page.waitForSelector('#directive')
-  assert.equal(await page.locator('#mode').inputValue(), 'once')
+  assert.equal(await page.locator('[name=depth]:checked').inputValue(), 'deep')
   assert.deepEqual(errors, [])
   console.log('Desktop, mobile, verification, replay, controls and fork passed.')
 } catch (e) {

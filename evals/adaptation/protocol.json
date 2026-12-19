@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "search": {
+    "training": ["scifact", "nfcorpus"],
+    "held": ["scifact", "nfcorpus", "arguana", "scidocs"],
+    "primary": "Mean nDCG@10 per dataset. Two disjoint training streams, three grouped windows each. Identical training and qualification partitions, 12 gradient passes per window, no test tuning. Use both frozen successors. Compare each with fusion, lexical, supervised and fixed policy gradient. Require positive paired 95% lower bounds on every collection and stream for a general gain.",
+    "partition": "Sorted digest of normalized query tokens. Test has priority. Drop repeated queries. Alternate streams, then rotate three windows, every fourth row reserved for qualification. Corpus and relevant documents can recur.",
+    "candidates": "80 lexical, 80 vector unless over 12000 documents. Remove self by identifier. First 2000 query characters. Title and abstract as one span.",
+    "uncertainty": "2000 paired bootstrap draws over queries, seed 17. Intervals are descriptive and not multiplicity-adjusted."
+  },
+  "forecast": {
+    "new": ["bikes", "seoul", "492", "235", "374", "360"],
+    "measurements": [
+      "rental counts",
+      "rental counts",
+      "traffic volume",
+      "global active power",
+      "appliances",
+      "CO(GT), NOx(GT), NO2(GT), T, RH, AH"
+    ],
+    "sampling": "Midnight, 06, 12, 18 local clock. Keep a single observed reading per time. Drop missing, inconsistent duplicates and -200. Never impute. Reset after every gap or 112 readings. At least 11 required. First ten for history.",
+    "known": "WDI external audit country buckets 2016-22, Beijing four audit stations slots 4384-5843. Report separately.",
+    "primary": "Mean e/(e + past ten-reading mean absolute change), exact hit zero. Brier for strict increase. Lower is better. Report separate chronological thirds, losses, worst regression and paired intervals over episodes. Require both metrics to improve vs each control in each dataset with 95% upper bound below zero before general adoption.",
+    "controls": ["carry", "shipped", "threeDeltas", "seasonal", "uniform", "fixed", "recursive"]
+  }
+}

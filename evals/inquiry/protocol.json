@@ -1,0 +1,13 @@
+{
+ "version":"inquiry/1",
+ "domains":{
+ "signals":{"train":["pulsars","landsat","grain"],"transfer":["wilt","radar","glass","handwriting"]},
+ "designs":{"train":["gpu","concrete","airfoil"],"transfer":["yacht","cpu","cars"]},
+ "papers":{"train":["papers-train","links-train"],"transfer":["papers-test","links-test"]}
+ },
+ "development":"Order each source by group digest, alternate two training streams, and rotate three windows within each stream. Every fourth case in a window is held for qualification. No test scores in training or model selection. Each dataset receives equal training weight per window.",
+ "cost":"8 reviewed action rules. One chooses the order of at most ten inspections, ceil(N/4), minimum three. Counterfactual trials run on closed records only and never affect the initial choice.",
+ "reward":"Mean fraction of confirmed hits or annotated supporting passages recovered after each inspection. In design search use fraction of attainable performance improvement at all distinct cost ceilings relative to the worst recorded value. Zero for no positives or flat outcomes.",
+ "comparisons":"Same windows and initial preferences. Recursive step sizes learned from gradient agreement, fixed-rate policy gradient, supervised imitation, original route, single highest mean training rule and source order. Freeze successors before scoring.",
+ "claim":"Require both training streams to improve on every control in each transfer dataset, positive lower 95% paired bootstrap bound and no regression in final yield. Retain failures in the report. Intervals resample whole episodes, 2000 draws with seed 17. Not a release gate."
+}

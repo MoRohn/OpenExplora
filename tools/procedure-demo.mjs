@@ -83,6 +83,7 @@ async function attach(q, files) {
   await page.waitForSelector('#directive')
 }
 async function run(name, download = false) {
+  if (await page.locator('#glimmer').count()) await page.uncheck('#glimmer')
   await click('run')
   await page.waitForSelector('.story.procedure')
   const { pkg } = await read('runs/' + page.url().split('/').at(-1))
@@ -114,7 +115,7 @@ try {
   await screen('phone', 390)
   await page.setViewportSize({ width: 1440, height: 960 })
   await click('fork')
-  await page.selectOption('#priority', 'elapsed')
+  await page.locator('[name=priority][value=elapsed]').check()
   const revised = await run('priority')
   assert.equal(revised.story.decision.artifact.options[2].elapsed, 28)
   await attach(

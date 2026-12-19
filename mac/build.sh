@@ -23,6 +23,14 @@ rmdir "$tmp/bin"
 cp .work/oe-kernel "$dest/.work/"
 cp -R web engine learning server.mjs LICENSE NOTICE "$dest/"
 rm -rf "$dest/learning/__pycache__"
+# Fail before replacing an app if an optional download or private archive leaked in.
+for item in LICENSE NOTICE node-LICENSE learning/bases.json learning/requirements.lock web/vendor/{dm-sans,fflate,lucide,manrope,pdfjs-dist,space-grotesk}-LICENSE.txt; do
+  test -s "$dest/$item"
+done
+if find "$dest" \( -name '*.pte' -o -name '*.ptn' -o -name '*.gguf' -o -name '*.whl' -o -name '*.sqlite*' -o -name pos_embed.bin -o -name muse_inference -o -name tokenizer.json -o -name chat_template.jinja -o -name private -o -name env \) -print -quit | grep -q .; then
+  echo 'Refusing to package a local runtime, model download or archive.' >&2
+  exit 1
+fi
 cp mac/Info.plist "$tmp/Contents/"
 swiftc -O mac/Launcher.swift -o "$tmp/Contents/MacOS/OpenExplora"
 swiftc -O mac/Vision.swift -o "$dest/vision"
@@ -41,4 +49,4 @@ mv "$tmp" "$app"
 codesign --force --sign - "$app"
 codesign --verify --deep --strict "$app"
 if [ -d "$tmp.previous" ];then rm -rf "$tmp.previous";fi
-ditto -c -k --keepParent "$app" dist/OpenExplora-arm64.zip
+ditto -c -k --norsrc --noextattr --noacl --keepParent "$app" dist/OpenExplora-arm64.zip

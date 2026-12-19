@@ -1,0 +1,1699 @@
+{
+  "book": "3c021955ba2e1a25b8a14dc7e77cb96e6199923ec92f0d6be4cd7e59a409de1d",
+  "result": {
+    "wilt": [
+      {
+        "stream": 0,
+        "sha": "1463fe410263bbbb35e05504bc017f8ae20d6849c1fd9cdb3894ffbaffba4132",
+        "kind": "signals",
+        "n": 135,
+        "actions": {
+          "Local hit rate": 135
+        },
+        "means": {
+          "order": [
+            0.0587963,
+            0.112963
+          ],
+          "default": [
+            0.0298611,
+            0.0648148
+          ],
+          "single": [
+            0.0324074,
+            0.0666667
+          ],
+          "fixed": [
+            0.0296296,
+            0.062963
+          ],
+          "supervised": [
+            0.0296296,
+            0.062963
+          ],
+          "recursive": [
+            0.0296296,
+            0.062963
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0291667,
+            "interval": [
+              -0.0583333,
+              -0.0037037
+            ],
+            "positive": 8,
+            "negative": 13,
+            "min": -1,
+            "max": 0.375
+          },
+          "default": {
+            "mean": -0.0002315,
+            "interval": [
+              -0.0018519,
+              0.0013889
+            ],
+            "positive": 2,
+            "negative": 2,
+            "min": -0.0625,
+            "max": 0.0625
+          },
+          "single": {
+            "mean": -0.0027778,
+            "interval": [
+              -0.0064815,
+              0
+            ],
+            "positive": 0,
+            "negative": 3,
+            "min": -0.1875,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "7e72972a6faea11d14e3f9ed885296e3d34d7854c2b1b09c76716f6af538788b",
+        "kind": "signals",
+        "n": 135,
+        "actions": {
+          "Contrast": 135
+        },
+        "means": {
+          "order": [
+            0.0587963,
+            0.112963
+          ],
+          "default": [
+            0.0298611,
+            0.0648148
+          ],
+          "single": [
+            0.0326389,
+            0.0666667
+          ],
+          "fixed": [
+            0.0326389,
+            0.0666667
+          ],
+          "supervised": [
+            0.0326389,
+            0.0666667
+          ],
+          "recursive": [
+            0.0326389,
+            0.0666667
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0261574,
+            "interval": [
+              -0.0548611,
+              0
+            ],
+            "positive": 9,
+            "negative": 13,
+            "min": -1,
+            "max": 0.375
+          },
+          "default": {
+            "mean": 0.0027778,
+            "interval": [
+              -0.0009259,
+              0.0087963
+            ],
+            "positive": 2,
+            "negative": 1,
+            "min": -0.0625,
+            "max": 0.3125
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "radar": [
+      {
+        "stream": 0,
+        "sha": "1463fe410263bbbb35e05504bc017f8ae20d6849c1fd9cdb3894ffbaffba4132",
+        "kind": "signals",
+        "n": 10,
+        "actions": {
+          "Local hit rate": 10
+        },
+        "means": {
+          "order": [
+            0.1352144,
+            0.2555873
+          ],
+          "default": [
+            0.0457279,
+            0.1031998
+          ],
+          "single": [
+            0.0809814,
+            0.2009108
+          ],
+          "fixed": [
+            0.0908602,
+            0.2235126
+          ],
+          "supervised": [
+            0.1899058,
+            0.3479069
+          ],
+          "recursive": [
+            0.0908602,
+            0.2235126
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0443543,
+            "interval": [
+              -0.0734102,
+              -0.0112093
+            ],
+            "positive": 1,
+            "negative": 9,
+            "min": -0.13125,
+            "max": 0.0625
+          },
+          "default": {
+            "mean": 0.0451322,
+            "interval": [
+              0.0241061,
+              0.0703638
+            ],
+            "positive": 10,
+            "negative": 0,
+            "min": 0.0054348,
+            "max": 0.1190476
+          },
+          "single": {
+            "mean": 0.0098788,
+            "interval": [
+              -0.0053472,
+              0.0354124
+            ],
+            "positive": 2,
+            "negative": 2,
+            "min": -0.01875,
+            "max": 0.1190476
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": -0.0990457,
+            "interval": [
+              -0.1453226,
+              -0.0547258
+            ],
+            "positive": 0,
+            "negative": 8,
+            "min": -0.1973684,
+            "max": 0
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "7e72972a6faea11d14e3f9ed885296e3d34d7854c2b1b09c76716f6af538788b",
+        "kind": "signals",
+        "n": 10,
+        "actions": {
+          "Contrast": 10
+        },
+        "means": {
+          "order": [
+            0.1352144,
+            0.2555873
+          ],
+          "default": [
+            0.0457279,
+            0.1031998
+          ],
+          "single": [
+            0.0810331,
+            0.2056727
+          ],
+          "fixed": [
+            0.0810331,
+            0.2056727
+          ],
+          "supervised": [
+            0.1352144,
+            0.2555873
+          ],
+          "recursive": [
+            0.0810331,
+            0.2056727
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0541813,
+            "interval": [
+              -0.0901674,
+              -0.0141865
+            ],
+            "positive": 1,
+            "negative": 9,
+            "min": -0.1666667,
+            "max": 0.0625
+          },
+          "default": {
+            "mean": 0.0353052,
+            "interval": [
+              0.0171761,
+              0.0575608
+            ],
+            "positive": 8,
+            "negative": 1,
+            "min": -0.0054348,
+            "max": 0.1022727
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": -0.0541813,
+            "interval": [
+              -0.0901674,
+              -0.0141865
+            ],
+            "positive": 1,
+            "negative": 9,
+            "min": -0.1666667,
+            "max": 0.0625
+          }
+        },
+        "pass": false
+      }
+    ],
+    "glass": [
+      {
+        "stream": 0,
+        "sha": "1463fe410263bbbb35e05504bc017f8ae20d6849c1fd9cdb3894ffbaffba4132",
+        "kind": "signals",
+        "n": 6,
+        "actions": {
+          "Local hit rate": 6
+        },
+        "means": {
+          "order": [
+            0.1605035,
+            0.2878739
+          ],
+          "default": [
+            0.1528312,
+            0.2907585
+          ],
+          "single": [
+            0.1557292,
+            0.2508547
+          ],
+          "fixed": [
+            0.1579327,
+            0.2543269
+          ],
+          "supervised": [
+            0.1579327,
+            0.2543269
+          ],
+          "recursive": [
+            0.1579327,
+            0.2543269
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0025708,
+            "interval": [
+              -0.0656384,
+              0.0500467
+            ],
+            "positive": 4,
+            "negative": 2,
+            "min": -0.1538462,
+            "max": 0.0625
+          },
+          "default": {
+            "mean": 0.0051015,
+            "interval": [
+              -0.0317308,
+              0.0419338
+            ],
+            "positive": 3,
+            "negative": 2,
+            "min": -0.0625,
+            "max": 0.0729167
+          },
+          "single": {
+            "mean": 0.0022035,
+            "interval": [
+              -0.0186298,
+              0.0204327
+            ],
+            "positive": 2,
+            "negative": 1,
+            "min": -0.046875,
+            "max": 0.03125
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "7e72972a6faea11d14e3f9ed885296e3d34d7854c2b1b09c76716f6af538788b",
+        "kind": "signals",
+        "n": 6,
+        "actions": {
+          "Contrast": 6
+        },
+        "means": {
+          "order": [
+            0.1605035,
+            0.2878739
+          ],
+          "default": [
+            0.1528312,
+            0.2907585
+          ],
+          "single": [
+            0.1475294,
+            0.2814103
+          ],
+          "fixed": [
+            0.1475294,
+            0.2814103
+          ],
+          "supervised": [
+            0.1475294,
+            0.2814103
+          ],
+          "recursive": [
+            0.1475294,
+            0.2814103
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0129741,
+            "interval": [
+              -0.0721154,
+              0.0376669
+            ],
+            "positive": 3,
+            "negative": 2,
+            "min": -0.1538462,
+            "max": 0.075
+          },
+          "default": {
+            "mean": -0.0053018,
+            "interval": [
+              -0.0260016,
+              0.0117521
+            ],
+            "positive": 3,
+            "negative": 2,
+            "min": -0.046875,
+            "max": 0.0208333
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "handwriting": [
+      {
+        "stream": 0,
+        "sha": "1463fe410263bbbb35e05504bc017f8ae20d6849c1fd9cdb3894ffbaffba4132",
+        "kind": "signals",
+        "n": 109,
+        "actions": {
+          "Local hit rate": 109
+        },
+        "means": {
+          "order": [
+            0.140909,
+            0.242038
+          ],
+          "default": [
+            0.2581326,
+            0.4120904
+          ],
+          "single": [
+            0.3320118,
+            0.5625491
+          ],
+          "fixed": [
+            0.3234955,
+            0.5663499
+          ],
+          "supervised": [
+            0.0028301,
+            0.0082241
+          ],
+          "recursive": [
+            0.3234955,
+            0.5663499
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.1825866,
+            "interval": [
+              0.1182503,
+              0.2484191
+            ],
+            "positive": 72,
+            "negative": 26,
+            "min": -0.625,
+            "max": 1
+          },
+          "default": {
+            "mean": 0.0653629,
+            "interval": [
+              0.0376283,
+              0.0915602
+            ],
+            "positive": 49,
+            "negative": 17,
+            "min": -0.25,
+            "max": 0.46875
+          },
+          "single": {
+            "mean": -0.0085163,
+            "interval": [
+              -0.0232962,
+              0.0055128
+            ],
+            "positive": 16,
+            "negative": 21,
+            "min": -0.4375,
+            "max": 0.25
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.3206654,
+            "interval": [
+              0.2645014,
+              0.3753563
+            ],
+            "positive": 89,
+            "negative": 1,
+            "min": -0.1607143,
+            "max": 1
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "7e72972a6faea11d14e3f9ed885296e3d34d7854c2b1b09c76716f6af538788b",
+        "kind": "signals",
+        "n": 109,
+        "actions": {
+          "Contrast": 109
+        },
+        "means": {
+          "order": [
+            0.140909,
+            0.242038
+          ],
+          "default": [
+            0.2581326,
+            0.4120904
+          ],
+          "single": [
+            0.3268512,
+            0.5949214
+          ],
+          "fixed": [
+            0.3268512,
+            0.5949214
+          ],
+          "supervised": [
+            0.140909,
+            0.242038
+          ],
+          "recursive": [
+            0.3268512,
+            0.5949214
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.1859423,
+            "interval": [
+              0.1200715,
+              0.2519782
+            ],
+            "positive": 70,
+            "negative": 27,
+            "min": -0.625,
+            "max": 1
+          },
+          "default": {
+            "mean": 0.0687186,
+            "interval": [
+              0.0458402,
+              0.0918441
+            ],
+            "positive": 49,
+            "negative": 11,
+            "min": -0.2083333,
+            "max": 0.4375
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.1859423,
+            "interval": [
+              0.1200715,
+              0.2519782
+            ],
+            "positive": 70,
+            "negative": 27,
+            "min": -0.625,
+            "max": 1
+          }
+        },
+        "pass": false
+      }
+    ],
+    "yacht": [
+      {
+        "stream": 0,
+        "sha": "6d20411f16c5d584e4195bfcb8765f916a9058651b0bb95a45049a06ce324453",
+        "kind": "designs",
+        "n": 9,
+        "actions": {
+          "Local frontier": 9
+        },
+        "means": {
+          "order": [
+            0.802987,
+            0.9157904
+          ],
+          "default": [
+            0.4352615,
+            0.810051
+          ],
+          "single": [
+            0.6825189,
+            0.8699969
+          ],
+          "fixed": [
+            0.6825189,
+            0.8699969
+          ],
+          "supervised": [
+            0.4352615,
+            0.810051
+          ],
+          "recursive": [
+            0.6825189,
+            0.8699969
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.1204681,
+            "interval": [
+              -0.2406641,
+              -0.0069069
+            ],
+            "positive": 2,
+            "negative": 7,
+            "min": -0.5050055,
+            "max": 0.1816892
+          },
+          "default": {
+            "mean": 0.2472573,
+            "interval": [
+              0.159257,
+              0.3275473
+            ],
+            "positive": 8,
+            "negative": 1,
+            "min": -0.0374951,
+            "max": 0.4134215
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.2472573,
+            "interval": [
+              0.159257,
+              0.3275473
+            ],
+            "positive": 8,
+            "negative": 1,
+            "min": -0.0374951,
+            "max": 0.4134215
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "5b07b422a18a224e524c138c9287db27f0faf20a7e32b4c8b50a7b792eab2ed5",
+        "kind": "designs",
+        "n": 9,
+        "actions": {
+          "Lowest cost": 9
+        },
+        "means": {
+          "order": [
+            0.802987,
+            0.9157904
+          ],
+          "default": [
+            0.4352615,
+            0.810051
+          ],
+          "single": [
+            0.7485452,
+            0.9213118
+          ],
+          "fixed": [
+            0.4352615,
+            0.810051
+          ],
+          "supervised": [
+            0.4352615,
+            0.810051
+          ],
+          "recursive": [
+            0.4352615,
+            0.810051
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.3677255,
+            "interval": [
+              -0.4270413,
+              -0.3045108
+            ],
+            "positive": 0,
+            "negative": 9,
+            "min": -0.4772711,
+            "max": -0.2007225
+          },
+          "default": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "single": {
+            "mean": -0.3132837,
+            "interval": [
+              -0.3535708,
+              -0.2645928
+            ],
+            "positive": 0,
+            "negative": 9,
+            "min": -0.384755,
+            "max": -0.183266
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "cpu": [
+      {
+        "stream": 0,
+        "sha": "6d20411f16c5d584e4195bfcb8765f916a9058651b0bb95a45049a06ce324453",
+        "kind": "designs",
+        "n": 5,
+        "actions": {
+          "Local frontier": 5
+        },
+        "means": {
+          "order": [
+            0.2966818,
+            0.5204277
+          ],
+          "default": [
+            0.1471895,
+            0.280858
+          ],
+          "single": [
+            0.7879113,
+            0.9521859
+          ],
+          "fixed": [
+            0.7879113,
+            0.9521859
+          ],
+          "supervised": [
+            0.1471895,
+            0.280858
+          ],
+          "recursive": [
+            0.7879113,
+            0.9521859
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.4912295,
+            "interval": [
+              0.3770545,
+              0.6101809
+            ],
+            "positive": 5,
+            "negative": 0,
+            "min": 0.3013374,
+            "max": 0.7038057
+          },
+          "default": {
+            "mean": 0.6407218,
+            "interval": [
+              0.5361315,
+              0.7453121
+            ],
+            "positive": 5,
+            "negative": 0,
+            "min": 0.5204082,
+            "max": 0.7963665
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.6407218,
+            "interval": [
+              0.5361315,
+              0.7453121
+            ],
+            "positive": 5,
+            "negative": 0,
+            "min": 0.5204082,
+            "max": 0.7963665
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "5b07b422a18a224e524c138c9287db27f0faf20a7e32b4c8b50a7b792eab2ed5",
+        "kind": "designs",
+        "n": 5,
+        "actions": {
+          "Lowest cost": 5
+        },
+        "means": {
+          "order": [
+            0.2966818,
+            0.5204277
+          ],
+          "default": [
+            0.1471895,
+            0.280858
+          ],
+          "single": [
+            0.7556887,
+            0.9583747
+          ],
+          "fixed": [
+            0.1471895,
+            0.280858
+          ],
+          "supervised": [
+            0.1471895,
+            0.280858
+          ],
+          "recursive": [
+            0.1471895,
+            0.280858
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.1494923,
+            "interval": [
+              -0.293564,
+              0.0038316
+            ],
+            "positive": 1,
+            "negative": 4,
+            "min": -0.3796209,
+            "max": 0.1498144
+          },
+          "default": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "single": {
+            "mean": -0.6084992,
+            "interval": [
+              -0.7102985,
+              -0.5144811
+            ],
+            "positive": 0,
+            "negative": 5,
+            "min": -0.7843997,
+            "max": -0.4706644
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "cars": [
+      {
+        "stream": 0,
+        "sha": "6d20411f16c5d584e4195bfcb8765f916a9058651b0bb95a45049a06ce324453",
+        "kind": "designs",
+        "n": 12,
+        "actions": {
+          "Local frontier": 12
+        },
+        "means": {
+          "order": [
+            0.5366425,
+            0.7009275
+          ],
+          "default": [
+            0.4878559,
+            0.7345831
+          ],
+          "single": [
+            0.6709272,
+            0.8823286
+          ],
+          "fixed": [
+            0.6709272,
+            0.8823286
+          ],
+          "supervised": [
+            0.5221377,
+            0.7560361
+          ],
+          "recursive": [
+            0.6709272,
+            0.8823286
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.1342847,
+            "interval": [
+              -0.0064491,
+              0.278073
+            ],
+            "positive": 7,
+            "negative": 5,
+            "min": -0.1957347,
+            "max": 0.5042605
+          },
+          "default": {
+            "mean": 0.1830713,
+            "interval": [
+              0.0947399,
+              0.2624505
+            ],
+            "positive": 10,
+            "negative": 2,
+            "min": -0.0833497,
+            "max": 0.407634
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.1487895,
+            "interval": [
+              0.1034138,
+              0.1944744
+            ],
+            "positive": 12,
+            "negative": 0,
+            "min": 0.008541,
+            "max": 0.3116126
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "5b07b422a18a224e524c138c9287db27f0faf20a7e32b4c8b50a7b792eab2ed5",
+        "kind": "designs",
+        "n": 12,
+        "actions": {
+          "Lowest cost": 12
+        },
+        "means": {
+          "order": [
+            0.5366425,
+            0.7009275
+          ],
+          "default": [
+            0.4878559,
+            0.7345831
+          ],
+          "single": [
+            0.7345466,
+            0.9154456
+          ],
+          "fixed": [
+            0.4878559,
+            0.7345831
+          ],
+          "supervised": [
+            0.4878559,
+            0.7345831
+          ],
+          "recursive": [
+            0.4878559,
+            0.7345831
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": -0.0487865,
+            "interval": [
+              -0.2107149,
+              0.1133997
+            ],
+            "positive": 7,
+            "negative": 5,
+            "min": -0.4519761,
+            "max": 0.2888335
+          },
+          "default": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "single": {
+            "mean": -0.2466907,
+            "interval": [
+              -0.2984174,
+              -0.1883094
+            ],
+            "positive": 0,
+            "negative": 12,
+            "min": -0.3970488,
+            "max": -0.0886907
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "papers-test": [
+      {
+        "stream": 0,
+        "sha": "bdd14d8e55973427b8364b780be80c56f6f8e0f8facbf85bc9f109f9d4b19ccf",
+        "kind": "papers",
+        "n": 276,
+        "actions": {
+          "Evidence chain": 276
+        },
+        "means": {
+          "order": [
+            0.1360869,
+            0.2403382
+          ],
+          "default": [
+            0.4558449,
+            0.6113929
+          ],
+          "single": [
+            0.481477,
+            0.6574477
+          ],
+          "fixed": [
+            0.481477,
+            0.6574477
+          ],
+          "supervised": [
+            0.472482,
+            0.6407206
+          ],
+          "recursive": [
+            0.481477,
+            0.6574477
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.3453901,
+            "interval": [
+              0.2912903,
+              0.398584
+            ],
+            "positive": 179,
+            "negative": 38,
+            "min": -0.8,
+            "max": 1
+          },
+          "default": {
+            "mean": 0.0256321,
+            "interval": [
+              0.0039821,
+              0.049057
+            ],
+            "positive": 78,
+            "negative": 58,
+            "min": -0.7,
+            "max": 0.9
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.008995,
+            "interval": [
+              -0.0069923,
+              0.0254296
+            ],
+            "positive": 60,
+            "negative": 45,
+            "min": -0.6666667,
+            "max": 0.7
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "c4c329217d09a893db9b0407d2affb0db595dab291a9df3a325312f422a912b4",
+        "kind": "papers",
+        "n": 276,
+        "actions": {
+          "Adjacent passages": 275,
+          "Evidence chain": 1
+        },
+        "means": {
+          "order": [
+            0.1360869,
+            0.2403382
+          ],
+          "default": [
+            0.4558449,
+            0.6113929
+          ],
+          "single": [
+            0.481477,
+            0.6574477
+          ],
+          "fixed": [
+            0.4787596,
+            0.6538245
+          ],
+          "supervised": [
+            0.4758124,
+            0.6577295
+          ],
+          "recursive": [
+            0.4856943,
+            0.6516908
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.3496073,
+            "interval": [
+              0.2974416,
+              0.4046955
+            ],
+            "positive": 167,
+            "negative": 39,
+            "min": -0.8,
+            "max": 1
+          },
+          "default": {
+            "mean": 0.0298493,
+            "interval": [
+              0.0191155,
+              0.0408886
+            ],
+            "positive": 41,
+            "negative": 3,
+            "min": -0.0625,
+            "max": 0.5
+          },
+          "single": {
+            "mean": 0.0042173,
+            "interval": [
+              -0.0203374,
+              0.0260305
+            ],
+            "positive": 77,
+            "negative": 52,
+            "min": -0.9,
+            "max": 0.7
+          },
+          "fixed": {
+            "mean": 0.0069347,
+            "interval": [
+              -0.017484,
+              0.0283093
+            ],
+            "positive": 77,
+            "negative": 51,
+            "min": -0.9,
+            "max": 0.7
+          },
+          "supervised": {
+            "mean": 0.0098818,
+            "interval": [
+              -0.0036749,
+              0.0224645
+            ],
+            "positive": 36,
+            "negative": 22,
+            "min": -0.7,
+            "max": 0.7
+          }
+        },
+        "pass": false
+      }
+    ],
+    "links-test": [
+      {
+        "stream": 0,
+        "sha": "bdd14d8e55973427b8364b780be80c56f6f8e0f8facbf85bc9f109f9d4b19ccf",
+        "kind": "papers",
+        "n": 450,
+        "actions": {
+          "Evidence chain": 450
+        },
+        "means": {
+          "order": [
+            0.150112,
+            0.2485185
+          ],
+          "default": [
+            0.6307908,
+            0.7867037
+          ],
+          "single": [
+            0.7033527,
+            0.8888148
+          ],
+          "fixed": [
+            0.7033527,
+            0.8888148
+          ],
+          "supervised": [
+            0.7050869,
+            0.897963
+          ],
+          "recursive": [
+            0.7033527,
+            0.8888148
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.5532407,
+            "interval": [
+              0.526113,
+              0.5792866
+            ],
+            "positive": 423,
+            "negative": 19,
+            "min": -0.6,
+            "max": 0.95
+          },
+          "default": {
+            "mean": 0.0725619,
+            "interval": [
+              0.0589326,
+              0.0872516
+            ],
+            "positive": 242,
+            "negative": 93,
+            "min": -0.5,
+            "max": 0.5
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "supervised": {
+            "mean": -0.0017342,
+            "interval": [
+              -0.0106407,
+              0.007332
+            ],
+            "positive": 103,
+            "negative": 90,
+            "min": -0.5,
+            "max": 0.4444444
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "sha": "c4c329217d09a893db9b0407d2affb0db595dab291a9df3a325312f422a912b4",
+        "kind": "papers",
+        "n": 450,
+        "actions": {
+          "Evidence chain": 449,
+          "Adjacent passages": 1
+        },
+        "means": {
+          "order": [
+            0.150112,
+            0.2485185
+          ],
+          "default": [
+            0.6307908,
+            0.7867037
+          ],
+          "single": [
+            0.7033527,
+            0.8888148
+          ],
+          "fixed": [
+            0.7033527,
+            0.8888148
+          ],
+          "supervised": [
+            0.7021304,
+            0.8858519
+          ],
+          "recursive": [
+            0.7031304,
+            0.8888148
+          ]
+        },
+        "contrasts": {
+          "order": {
+            "mean": 0.5530184,
+            "interval": [
+              0.5256686,
+              0.5791601
+            ],
+            "positive": 423,
+            "negative": 19,
+            "min": -0.6,
+            "max": 0.95
+          },
+          "default": {
+            "mean": 0.0723397,
+            "interval": [
+              0.0586544,
+              0.0869903
+            ],
+            "positive": 241,
+            "negative": 93,
+            "min": -0.5,
+            "max": 0.5
+          },
+          "single": {
+            "mean": -0.0002222,
+            "interval": [
+              -0.0006667,
+              0
+            ],
+            "positive": 0,
+            "negative": 1,
+            "min": -0.1,
+            "max": 0
+          },
+          "fixed": {
+            "mean": -0.0002222,
+            "interval": [
+              -0.0006667,
+              0
+            ],
+            "positive": 0,
+            "negative": 1,
+            "min": -0.1,
+            "max": 0
+          },
+          "supervised": {
+            "mean": 0.001,
+            "interval": [
+              -0.0015556,
+              0.0041111
+            ],
+            "positive": 3,
+            "negative": 2,
+            "min": -0.3,
+            "max": 0.4
+          }
+        },
+        "pass": false
+      }
+    ]
+  }
+}

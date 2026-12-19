@@ -35,6 +35,131 @@ function project(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+
+  if (p.method === 'register') {
+    const a = last.artifact
+    result.type = 'register'
+    result.label = 'Register ' + a.scope + ' · ' + a.at
+    result.lead =
+      a.reason ||
+      'Applied the governing rule to both periods. ' +
+        a.flagged.length +
+        ' provisional readings were checked.'
+    result.caption = 'Saved evidence only. Inspect the Library comparison for later changes.'
+    result.turn = a.needed
+    result.decision = {
+      problem: r.problem,
+      revision: 1,
+      comparison: a.alternatives.map((v) => [
+        v.include ? 'Include provisional' : 'Discard provisional',
+        v.title + ' · ' + v.groups.map((g) => g.sum + ' / ' + g.count).join(' and '),
+      ]),
+      artifact: { type: 'register comparison', ...a },
+      limitation:
+        'The recorded periods and rules define this comparison. A later amendment can change it.',
+    }
+    for (const [i, x] of r.sources.entries())
+      exhibit(
+        'register-' + i,
+        x.label,
+        first.entries[i].role,
+        x.locator,
+        x.text,
+        a.superseded.includes(i)
+          ? 'Superseded'
+          : a.active.includes(i)
+            ? 'Applicable rule'
+            : a.measurements.includes(i)
+              ? 'Recorded measurements'
+              : 'Outside the effective interval',
+      )
+    return result
+  }
+  if (p.method === 'inquiry') {
+    const a = last.artifact
+    const metric =
+      a.kind === 'designs'
+        ? 'performance gain across resource limits'
+        : 'share of ' + a.goal + ' recovered'
+    const pct = (v) => fmt(v * 100) + '%'
+    const trial = a.all[a.rule],
+      base = a.all[a.baseline]
+    result.type = 'inquiry'
+    result.label =
+      { signals: 'Signal search', designs: 'Design trade-offs', papers: 'Evidence search' }[
+        a.kind
+      ] + (a.closed ? ' · replay' : ' · open review')
+    result.caption = a.closed
+      ? 'Average ' + metric + ' after each check. Higher is better.'
+      : 'Only the ' + a.known + ' recorded reviews were used. Missing labels earn no credit.'
+    result.lead = a.closed
+      ? a.name +
+        ' averaged ' +
+        pct(trial.reward) +
+        ' against ' +
+        pct(base.reward) +
+        ' for ' +
+        a.control +
+        '. ' +
+        (trial.reward > base.reward
+          ? 'The trial recovered more, earlier.'
+          : trial.reward < base.reward
+            ? 'The simpler approach did better.'
+            : 'The two scores tied.')
+      : 'The trial uses ' +
+        a.name +
+        '. ' +
+        a.control +
+        ' would start with ' +
+        a.rows[a.controlFirst].id +
+        '.'
+    result.turn = a.closed
+      ? a.missed.length
+        ? 'The trial missed ' + a.missed.length + ' of the ' + a.goal + '.'
+        : 'The trial missed none of the recorded ' + a.goal + '.'
+      : 'A review is still needed for ' + (a.total - a.known) + ' of ' + a.total + ' entries.'
+    result.decision = {
+      problem: r.problem,
+      revision: 1,
+      comparison: a.closed
+        ? a.all.map((t) => [
+            t.name,
+            pct(t.reward) + ' on average · ' + pct(t.curve.at(-1)) + ' at the end',
+          ])
+        : [
+            [a.name, a.rows[a.first].id],
+            [a.control, a.rows[a.controlFirst].id],
+          ],
+      artifact: { type: 'inspection trial', ...a },
+      limitation:
+        (a.kind === 'designs'
+          ? 'A design qualifies if no other measured option improves cost or performance without worsening the other. Different test conditions can explain the gap. '
+          : a.kind === 'papers'
+            ? 'A passage can be relevant without proving the claim. '
+            : 'The reviews define what counts as a hit. ') +
+        'This experimental ranking applies to the supplied records. Check it independently.',
+    }
+    exhibit(
+      'trial',
+      'Inspection order',
+      'Locked trial',
+      a.name,
+      a.path.map((v) => a.rows[v.i].id).join(' → '),
+      result.caption,
+    )
+    for (const [i, v] of a.rows.entries()) {
+      const label = a.answers[i] ?? '?'
+      exhibit(
+        'review-' + i,
+        v.id,
+        v.title || a.head[0],
+        r.sources[v.source].label + ' · line ' + v.line,
+        v.text || v.x.map((n, j) => a.head[j + 1] + ' = ' + n).join(' · '),
+        a.head.at(-1) + ' = ' + label,
+      )
+    }
+    return result
+  }
   if (p.method === 'outlook') {
     const a = last.artifact
     const n = (x) => String(Number(x.toPrecision(4)))
@@ -1005,9 +1130,44 @@ function project(r) {
       : 'The evidence is still incomplete.'
     result.lead = last.observation
     result.turn = r.steps[0].observation
+    const reading = r.model?.reading
+    if (reading && !reading.unknown) {
+      const source = r.sources[reading.source]
+      result.title =
+        reading.field[0].toUpperCase() +
+        reading.field.slice(1) +
+        ' · ' +
+        reading.value +
+        ' ' +
+        reading.unit
+      result.lead =
+        'Recorded on ' +
+        reading.date +
+        ' in ' +
+        source.label +
+        ', line ' +
+        reading.line +
+        '. Instrument accuracy still needs a separate check.'
+      result.action = 'Confirm the date, field and units against the original record.'
+      exhibit(
+        'reading',
+        source.label,
+        source.kind,
+        source.locator + ' · line ' + reading.line,
+        source.text.split(/\r?\n/)[reading.line - 1],
+        'Checked against the full submitted extract.',
+      )
+    }
     for (const [i, ref] of first.refs.entries()) {
       const src = r.sources[ref.source - 1]
       requireRef(src?.text.includes(ref.text))
+      if (
+        reading &&
+        !reading.unknown &&
+        ref.source - 1 === reading.source &&
+        ref.text.trim() === result.exhibits[0].body.trim()
+      )
+        continue
       exhibit(
         'passage-' + i,
         src.label,
@@ -1127,7 +1287,15 @@ function project(r) {
 // A single decision drives the screen, report and portable artifact.
 export function compose(r) {
   const s = project(r)
-  if (!s || !r.problem || s.type === 'outlook' || s.type === 'figure' || s.type === 'procedure')
+  if (
+    !s ||
+    !r.problem ||
+    s.type === 'register' ||
+    s.type === 'inquiry' ||
+    s.type === 'outlook' ||
+    s.type === 'figure' ||
+    s.type === 'procedure'
+  )
     return s
   if (r.assembly?.unit === 'Minutes') {
     for (const k of ['title', 'lead'])

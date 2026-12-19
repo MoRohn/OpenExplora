@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
+import { start, examples, evolve } from './feedback.mjs'
 import { improve } from './annual.mjs'
 import { trial, blank } from '../engine/annual-policy.mjs'
 import { publicPolicy, checkpoint } from '../engine/outlook.mjs'
@@ -35,6 +36,26 @@ const { model, ...trace } = improve({
   freeze: version === 3 ? blank().direction.length : 0,
   arms: arms ?? undefined,
 })
+// Learn only in the private job. Retain its state alongside the exact
+// series lineage under the same replay checksum, never in portable exports.
+let feedback, successor
+if (version === 3) {
+  const base = publicPolicy()
+  const cases = (x) => examples(x, base)
+  const latest = cases(records.at(-1)),
+    old = previous.probe.flatMap(cases)
+  const before = previous.successor ?? start()
+  const result = evolve(before, records.slice(0, -1).flatMap(cases), latest, old)
+  successor = result.state
+  const { state, candidateWeights, ...summary } = result
+  feedback = {
+    ...summary,
+    priorDigest: createHash('sha256').update(JSON.stringify(before)).digest('hex'),
+    probes: latest.length,
+    retention: old.length,
+    version: 'regret/1',
+  }
+}
 function save(name, value) {
   const file = join(out, name)
   const content = JSON.stringify(value)
@@ -50,8 +71,10 @@ process.stdout.write(
     parent,
     training: training.size,
     probes: holdout.size,
-    acceptedForReplay: trace.accepted.level || trace.accepted.direction,
+    feedback,
+    acceptedForReplay:
+      trace.accepted.level || trace.accepted.direction || !!feedback?.accepted.some(Boolean),
     weights: save('candidate.json', model),
-    replay: save('replay.json', { train, probe }),
+    replay: save('replay.json', { train, probe, successor }),
   }),
 )

@@ -1,3 +1,5 @@
+import { register } from './register.mjs'
+import { inquiry } from './inquiry.mjs'
 import { outlook } from './outlook.mjs'
 import { figure } from './figure.mjs'
 import { procedure } from './procedure.mjs'
@@ -77,6 +79,8 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
+  if (p.method === 'register') return register(run, event)
+  if (p.method === 'inquiry') return inquiry(run, event)
   if (p.method === 'outlook') return outlook(run, event)
   if (p.method === 'figure') return figure(run, event)
   if (p.method === 'procedure') return procedure(run, event)

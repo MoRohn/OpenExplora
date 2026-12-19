@@ -1,0 +1,363 @@
+{
+  "windows": [
+    {
+      "kind": "signals",
+      "n": 4,
+      "windows": 1,
+      "latest": {
+        "accepted": true,
+        "prior": {
+          "n": 1,
+          "reward": 0.8125,
+          "yield": 1
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.9375,
+          "yield": 1
+        },
+        "monitoring": {
+          "shadow": 0.5625,
+          "baseline": 0.5625
+        },
+        "before": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "after": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "decisions": [
+          3,
+          4,
+          17
+        ],
+        "parent": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e",
+        "successor": "879e50b0786deb8b1fbd75d9b4483afa155f2ae670b02b29073deabe2342fd7e"
+      }
+    },
+    {
+      "kind": "signals",
+      "n": 8,
+      "windows": 2,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.6499999999999999,
+          "yield": 0.8
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.6499999999999999,
+          "yield": 0.8
+        },
+        "monitoring": {
+          "shadow": 0.6661458333333333,
+          "baseline": 0.45364583333333336
+        },
+        "before": {
+          "n": 1,
+          "reward": 0.9375,
+          "yield": 1
+        },
+        "after": {
+          "n": 1,
+          "reward": 0.9375,
+          "yield": 1
+        },
+        "decisions": [
+          3,
+          0,
+          21
+        ],
+        "parent": "879e50b0786deb8b1fbd75d9b4483afa155f2ae670b02b29073deabe2342fd7e",
+        "successor": "879e50b0786deb8b1fbd75d9b4483afa155f2ae670b02b29073deabe2342fd7e"
+      }
+    },
+    {
+      "kind": "signals",
+      "n": 12,
+      "windows": 3,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.875,
+          "yield": 1
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.875,
+          "yield": 1
+        },
+        "monitoring": {
+          "shadow": 0.5989583333333334,
+          "baseline": 0.32291666666666663
+        },
+        "before": {
+          "n": 2,
+          "reward": 0.79375,
+          "yield": 0.9
+        },
+        "after": {
+          "n": 2,
+          "reward": 0.79375,
+          "yield": 0.9
+        },
+        "decisions": [
+          3,
+          7,
+          14
+        ],
+        "parent": "879e50b0786deb8b1fbd75d9b4483afa155f2ae670b02b29073deabe2342fd7e",
+        "successor": "879e50b0786deb8b1fbd75d9b4483afa155f2ae670b02b29073deabe2342fd7e"
+      }
+    },
+    {
+      "kind": "designs",
+      "n": 4,
+      "windows": 1,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.9741494761062467,
+          "yield": 0.9954160313603989
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.9642669718306421,
+          "yield": 0.9962532524697616
+        },
+        "monitoring": {
+          "shadow": 0.9230024280592173,
+          "baseline": 0.9230024280592173
+        },
+        "before": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "after": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "decisions": [
+          3,
+          9,
+          12
+        ],
+        "parent": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84",
+        "successor": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84"
+      }
+    },
+    {
+      "kind": "designs",
+      "n": 8,
+      "windows": 2,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.9640405478492776,
+          "yield": 0.9915510023107805
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.9536284997855264,
+          "yield": 0.9858814384953998
+        },
+        "monitoring": {
+          "shadow": 0.9378828940600694,
+          "baseline": 0.9378828940600694
+        },
+        "before": {
+          "n": 1,
+          "reward": 0.9741494761062467,
+          "yield": 0.9954160313603989
+        },
+        "after": {
+          "n": 1,
+          "reward": 0.9642669718306421,
+          "yield": 0.9962532524697616
+        },
+        "decisions": [
+          3,
+          9,
+          12
+        ],
+        "parent": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84",
+        "successor": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84"
+      }
+    },
+    {
+      "kind": "designs",
+      "n": 12,
+      "windows": 3,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.8679303997658602,
+          "yield": 0.9988434047624926
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.8618762584144066,
+          "yield": 0.9881061105606315
+        },
+        "monitoring": {
+          "shadow": 0.9072962450890499,
+          "baseline": 0.9072962450890499
+        },
+        "before": {
+          "n": 2,
+          "reward": 0.9690950119777622,
+          "yield": 0.9934835168355898
+        },
+        "after": {
+          "n": 2,
+          "reward": 0.9580861578809705,
+          "yield": 0.9955779152493196
+        },
+        "decisions": [
+          3,
+          9,
+          12
+        ],
+        "parent": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84",
+        "successor": "f492bab1db941453ecbc46300d86322ed3a9b6a1ee38eb76c487751f0d4aec84"
+      }
+    },
+    {
+      "kind": "papers",
+      "n": 4,
+      "windows": 1,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.9,
+          "yield": 1
+        },
+        "monitoring": {
+          "shadow": 0.594047619047619,
+          "baseline": 0.594047619047619
+        },
+        "before": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "after": {
+          "n": 0,
+          "reward": 0,
+          "yield": 0
+        },
+        "decisions": [
+          3,
+          1,
+          23
+        ],
+        "parent": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e",
+        "successor": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e"
+      }
+    },
+    {
+      "kind": "papers",
+      "n": 8,
+      "windows": 2,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "monitoring": {
+          "shadow": 0.8738095238095238,
+          "baseline": 0.8738095238095238
+        },
+        "before": {
+          "n": 1,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "after": {
+          "n": 1,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "decisions": [
+          3,
+          0,
+          23
+        ],
+        "parent": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e",
+        "successor": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e"
+      }
+    },
+    {
+      "kind": "papers",
+      "n": 12,
+      "windows": 3,
+      "latest": {
+        "accepted": false,
+        "prior": {
+          "n": 1,
+          "reward": 0.2857142857142857,
+          "yield": 0.5
+        },
+        "candidate": {
+          "n": 1,
+          "reward": 0.2857142857142857,
+          "yield": 1
+        },
+        "monitoring": {
+          "shadow": 0.43392857142857144,
+          "baseline": 0.43392857142857144
+        },
+        "before": {
+          "n": 2,
+          "reward": 0.95,
+          "yield": 1
+        },
+        "after": {
+          "n": 2,
+          "reward": 0.825,
+          "yield": 1
+        },
+        "decisions": [
+          3,
+          1,
+          24
+        ],
+        "parent": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e",
+        "successor": "a84a95259a0773addb22b12074b2cc238a0dda84acbdef12029380b7ee66ad8e"
+      }
+    }
+  ],
+  "verified": 36,
+  "restarts": 9,
+  "offline": [
+    "signals",
+    "designs",
+    "papers"
+  ],
+  "withdrawal": true
+}

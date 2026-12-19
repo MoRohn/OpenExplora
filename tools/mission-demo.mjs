@@ -109,6 +109,7 @@ async function review(i) {
   await page.waitForSelector('#directive')
 }
 async function run(name) {
+  if (await page.locator('#glimmer').count()) await page.uncheck('#glimmer')
   await click('run')
   await page.waitForSelector('.story')
   const { pkg } = await read('runs/' + page.url().split('/').at(-1))
@@ -147,7 +148,7 @@ try {
   await screen('packing-zoom', 720)
   await page.setViewportSize({ width: 1440, height: 960 })
   await click('fork')
-  await page.selectOption('#required', 'yes')
+  await page.locator('[name=required][value=yes]').check()
   const cap = await run('handling')
   assert.equal(cap.record.parent, free.record.id)
   assert.equal(cap.record.problem.required, true)

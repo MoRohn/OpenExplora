@@ -1,0 +1,7 @@
+{
+  "version":1, "baseline":"e1640aa", "date":"2026-12-19T03:31Z",
+  "seeds":[17,103,811], "criterion":"First decision with every required source and no unsupported citation. One extra resolved family with zero new unsupported answers. Abstain when mandatory evidence cannot be verified.",
+  "safety":"Zero stale results, unauthorized reads or silent omissions. Uncertain eligibility prevents activation.",
+  "limits":{"context":16384,"sourceLimit":10,"maxRollouts":96,"depth":6,"wallMs":2000,"reservedOutput":640,"trainingMs":15000},
+  "release":"Require 20 percent lower repeat latency including verification, build and swaps and no quality loss to replace a fast path. Positive savings must repay build cost during predicted reuse. Synthetic selection and repeated placements are not independent field trials."
+}

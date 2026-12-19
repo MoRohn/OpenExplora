@@ -1,4 +1,5 @@
 // SQLite materialized indexes can be rebuilt. Runs, attempts, and directive decisions survive.
+import { replaces } from './outlook.mjs'
 import { network } from './network.mjs'
 import { randomUUID } from 'node:crypto'
 import { describe, build, digest, reference, explainRevision } from './assembly.mjs'
@@ -157,6 +158,19 @@ export function continuity(
     const inputs = r.intake ? [r.intake] : r.sources
     for (const [i, s] of inputs.entries()) {
       if (['Prior computation', 'Derived table'].includes(s.kind)) continue
+      const target = /^Series revision ([a-f0-9]{64})$/.exec(s.locator)
+      if (
+        target &&
+        r.plan.study &&
+        r.plan.method === 'outlook' &&
+        s.kind === 'Correction' &&
+        r.status === 'complete' &&
+        !r.parent &&
+        !r.imported
+      ) {
+        add(i, s, 'series:' + target[1], 'replacement', 1, target[1])
+        continue
+      }
       let info
       try {
         info = describe(s)
@@ -180,10 +194,13 @@ export function continuity(
       )
         add(i, s, 'method', 'reversal', 1, s.sha256)
       else if (
-        s.kind === 'Correction' &&
-        /zero codes count|valid shutdown|marked 0 (?:is|are) missing telemetry/i.test(s.text)
+        (s.kind === 'Correction' ||
+          (r.status === 'complete' && !r.parent && !r.imported && /Edition \d+\.$/.test(s.text))) &&
+        /zero codes count|valid shutdown|marked 0 (?:is|are) (?:missing telemetry|outside operating days)/i.test(
+          s.text,
+        )
       ) {
-        const m = /^([A-Z]\d+)\s.+\bEdition (\d+)\./.exec(s.text)
+        const m = /^([A-Z]+\d+)\s.+\bEdition (\d+)\./.exec(s.text)
         if (m) add(i, s, 'register:' + m[1], 'correction', Number(m[2]), m[1])
       }
     }
@@ -313,23 +330,29 @@ export function continuity(
         ? 'procedure:' + r.sources[procedure.source].sha256
         : null
     const protocol = {
-      operator: channel
-        ? 'procedure/1'
-        : a
-          ? 'compare/1'
-          : r.plan.method === 'research'
-            ? 'register/1'
-            : 'connection/1',
+      operator:
+        r.plan.study && r.plan.method === 'outlook'
+          ? 'series/1'
+          : channel
+            ? 'procedure/1'
+            : a
+              ? 'compare/1'
+              : r.plan.method === 'research'
+                ? 'register/1'
+                : 'connection/1',
       claim: a?.prediction.claim || r.rules[0],
       rival: a?.prediction.rival || r.rules[1],
       test: a?.prediction.rule || r.rules[2],
-      trigger: channel
-        ? 'The same reviewed table with a revised transition measurement'
-        : a
-          ? 'A condition or revised measurement in this collection'
-          : r.plan.method === 'research'
-            ? 'A versioned notice for the register'
-            : 'New linked evidence, conflicts or a transferable test',
+      trigger:
+        r.plan.study && r.plan.method === 'outlook'
+          ? 'Explicit replacement with unchanged date range and units'
+          : channel
+            ? 'The same reviewed table with a revised transition measurement'
+            : a
+              ? 'A condition or revised measurement in this collection'
+              : r.plan.method === 'research'
+                ? 'A versioned notice for the register'
+                : 'New linked evidence, conflicts or a transferable test',
       collection: a?.scope || null,
     }
     const settings = {
@@ -379,21 +402,33 @@ export function continuity(
       return
     }
     if (r.status !== 'complete') return
-    const dataset = r.steps[1]?.artifact.trace?.route?.dataset
-    const wake = r.assembly
-      ? r.assembly.conditionEdition
-        ? 'Waiting for a corrected measurement or condition.'
-        : 'Waiting for a condition per key in the same collection.'
-      : dataset
-        ? 'Waiting for a versioned correction to ' + dataset + '.'
-        : 'Watching for connected evidence. ' + r.steps.at(-1).next
+    const t = r.steps[1]?.artifact.trace
+    const dataset = t?.crosswalk?.code || t?.route?.dataset
+    const series = r.plan.study && r.plan.method === 'outlook'
+    const wake = series
+      ? 'Waiting for a corrected series with the same units and dates.'
+      : r.assembly
+        ? r.assembly.conditionEdition
+          ? 'Waiting for a corrected measurement or condition.'
+          : 'Waiting for a condition per key in the same collection.'
+        : dataset
+          ? 'Waiting for a versioned correction to ' + dataset + '.'
+          : 'Watching for connected evidence. ' + r.steps.at(-1).next
     sql("UPDATE work SET state='accepted' WHERE id=?").run(r.id)
     sql(
       "UPDATE standing SET state='sleeping',current=?,revision=?,reason=?,channel=coalesce(?,channel),next=? WHERE root=?",
-    ).run(r.id, w.revision, wake, dataset ? 'register:' + dataset : null, clock() + 3600000, w.root)
+    ).run(
+      r.id,
+      w.revision,
+      wake,
+      series ? 'series:' + r.sources[0].sha256 : dataset ? 'register:' + dataset : null,
+      clock() + 3600000,
+      w.root,
+    )
     record(w.root, w.decision + ' · ' + wake)
     if (
-      (dataset ||
+      (series ||
+        dataset ||
         (backward && standing(w.root).channel.startsWith('procedure:')) ||
         graph.links(w.root).some((x) => x.action)) &&
       w.revision === 1
@@ -410,6 +445,23 @@ export function continuity(
         digest(run)
       )
         throw Error('Archive verification pending or failed.')
+    }
+    if (d.channel.startsWith('series:')) {
+      const previous = current.sources[0]
+      const hits = unique(sources(d.channel)).filter((x) => replaces(previous, x.source))
+      if (!hits.length) return
+      if (hits.length > 1)
+        throw Error(
+          'Conflicting series replacements. Resolve the source editions before continuing.',
+        )
+      const x = hits[0]
+      return {
+        token: digest([d.channel, current.id, x.source.sha256]),
+        lineage: { version: 'series/1', previous, inputs: [x] },
+        sources: [x.source],
+        method: 'outlook',
+        decision: 'Recalculate the forecast from the corrected observations.',
+      }
     }
     if (d.channel.startsWith('procedure:')) {
       const p = root.problem.proposal
@@ -682,6 +734,8 @@ export function continuity(
       if (
         !prev ||
         prev.visibility !== 'local' ||
+        (r.lineage?.version === 'series/1' &&
+          digest(r.lineage.previous) !== digest(prev.sources[0])) ||
         prev.question !== r.question ||
         digest(prev) !== r.series.previousHash ||
         (r.assembly && digest(prev.assembly.inputs) !== digest(r.series.earlierInputs)) ||

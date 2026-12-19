@@ -1,0 +1,27 @@
+{
+  "scifact": ["beir", "536e14446a0ba56ed1398ab1055f39fe852686ecad24a6306c80c490fa8e0165"],
+  "nfcorpus": ["beir", "efe5be03f8c5b86a5870102d0599d227c8c6e2484328e68c6522560385671b0b"],
+  "scidocs": ["beir", "96640201687767c9b1fcc5af7a80b90fb325b37fa25329c2586c25edcfa17ef1"],
+  "arguana": ["beir", "cfdf79adce27a401b3cd3ea267903134dbfab2c6afeb95d7fe5724a00bf7557b"],
+  "bikes": [
+    "275/bike+sharing+dataset",
+    "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401"
+  ],
+  "235": [
+    "235/individual+household+electric+power+consumption",
+    "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff"
+  ],
+  "360": ["360/air+quality", "d4a64013fb385288a8a48d9d193ca7079b2e1bbddf6f8d458feb8c08ab2b8a2a"],
+  "374": [
+    "374/appliances+energy+prediction",
+    "2fccf354445d886e7917620b0195db1f3e3e34d5a067a93b844694a4c561255a"
+  ],
+  "492": [
+    "492/metro+interstate+traffic+volume",
+    "b99aeabcbd6cc86f642da3a79d90883425798f58abd3b3302da2fa19dda73768"
+  ],
+  "seoul": [
+    "560/seoul+bike+sharing+demand",
+    "139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4"
+  ]
+}

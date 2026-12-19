@@ -1,0 +1,1002 @@
+{
+  "hardware": {
+    "chip": "Apple M4 Pro",
+    "ram": 51539607552,
+    "os": "25.2.0",
+    "node": "v24.24.0"
+  },
+  "ms": 9674.755375,
+  "deltaBytes": 831832,
+  "peakKiB": 94688,
+  "swapBefore": "503.12",
+  "swapAfter": "503.12",
+  "paired": {
+    "typed": 36,
+    "lexical": 32,
+    "n": 36
+  },
+  "latencies": {
+    "ms": [
+      0.533832999999504,
+      0.8722500000000082
+    ],
+    "lexicalMs": [
+      0.9350420000000668,
+      1.185457999999926
+    ]
+  },
+  "outcomes": [
+    {
+      "code": "V9000",
+      "unit": "kWh",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 1.9272919999999942,
+          "lexicalMs": 0.4839580000000012,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.8722500000000082,
+          "lexicalMs": 0.6583329999999705,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9001",
+      "unit": "kWh",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.427250000000015,
+          "lexicalMs": 0.4765830000000051,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.5747499999999945,
+          "lexicalMs": 0.6062079999999241,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9002",
+      "unit": "kWh",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.49879199999998036,
+          "lexicalMs": 0.6521669999999631,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6278340000000071,
+          "lexicalMs": 0.7873329999999896,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9003",
+      "unit": "kWh",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.47833300000002055,
+          "lexicalMs": 0.7535830000000487,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.4437080000000151,
+          "lexicalMs": 1.2350000000000136,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9004",
+      "unit": "kWh",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4507499999999709,
+          "lexicalMs": 0.7737500000000637,
+          "typed": true,
+          "lexical": false,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6005000000000109,
+          "lexicalMs": 0.84637500000008,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9005",
+      "unit": "kWh",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.5466659999999592,
+          "lexicalMs": 0.8835830000000442,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.6382499999999709,
+          "lexicalMs": 0.8269579999998768,
+          "typed": true,
+          "lexical": false,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    },
+    {
+      "code": "V9100",
+      "unit": "m³",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 5.750833999999941,
+          "lexicalMs": 1.0830419999999776,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.683917000000065,
+          "lexicalMs": 1.064916999999923,
+          "typed": true,
+          "lexical": false,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9101",
+      "unit": "m³",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.34841599999981554,
+          "lexicalMs": 0.7400829999999132,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.6089579999998023,
+          "lexicalMs": 1.0281669999999394,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9102",
+      "unit": "m³",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4459590000001299,
+          "lexicalMs": 0.8026250000002619,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.9114169999998012,
+          "lexicalMs": 1.0126249999998436,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9103",
+      "unit": "m³",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.5060000000003129,
+          "lexicalMs": 0.8575000000000728,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.40808400000014444,
+          "lexicalMs": 0.9167919999999867,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9104",
+      "unit": "m³",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.43054199999960474,
+          "lexicalMs": 0.8689159999998992,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.7365840000002208,
+          "lexicalMs": 0.9090830000000096,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9105",
+      "unit": "m³",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.44454199999972843,
+          "lexicalMs": 0.8874160000000302,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.6946249999996326,
+          "lexicalMs": 0.9317920000003141,
+          "typed": true,
+          "lexical": false,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    },
+    {
+      "code": "V9200",
+      "unit": "minutes",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.6255419999997684,
+          "lexicalMs": 2.8733330000000024,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.6263750000002801,
+          "lexicalMs": 1.0760000000000218,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9201",
+      "unit": "minutes",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.34008300000004965,
+          "lexicalMs": 0.9098330000001624,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.7052920000000995,
+          "lexicalMs": 0.9327909999997246,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9202",
+      "unit": "minutes",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.49695799999972223,
+          "lexicalMs": 0.7975000000001273,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.5914160000002084,
+          "lexicalMs": 0.8387080000002243,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9203",
+      "unit": "minutes",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.45145899999988615,
+          "lexicalMs": 1.0617910000000848,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.39854099999956816,
+          "lexicalMs": 0.887709000000541,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9204",
+      "unit": "minutes",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.533832999999504,
+          "lexicalMs": 1.191000000000713,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.5759160000006887,
+          "lexicalMs": 0.8687499999996362,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9205",
+      "unit": "minutes",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.45295900000019174,
+          "lexicalMs": 0.8609580000002097,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.6567500000001019,
+          "lexicalMs": 1.1230839999998352,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    },
+    {
+      "code": "V9300",
+      "unit": "kg",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.6001669999996011,
+          "lexicalMs": 0.9646659999998519,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.6422920000004524,
+          "lexicalMs": 1.073207999999795,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9301",
+      "unit": "kg",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.32137500000044383,
+          "lexicalMs": 0.9519170000003214,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.5717080000003989,
+          "lexicalMs": 1.003750000000764,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9302",
+      "unit": "kg",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.44233299999996234,
+          "lexicalMs": 1.1407920000001468,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6372919999994338,
+          "lexicalMs": 0.9442499999995562,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9303",
+      "unit": "kg",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4975830000003043,
+          "lexicalMs": 0.7559999999994034,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.40870799999993324,
+          "lexicalMs": 0.894083000000137,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9304",
+      "unit": "kg",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4617920000000595,
+          "lexicalMs": 0.8603750000002037,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.5857919999998558,
+          "lexicalMs": 0.83795900000041,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9305",
+      "unit": "kg",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.45049999999991996,
+          "lexicalMs": 0.8691669999998339,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.7884169999997539,
+          "lexicalMs": 1.166041000000405,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    },
+    {
+      "code": "V9400",
+      "unit": "litres",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.45187499999974534,
+          "lexicalMs": 0.9171249999999418,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.6290000000008149,
+          "lexicalMs": 0.9799999999995634,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9401",
+      "unit": "litres",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.41449999999986176,
+          "lexicalMs": 1.0738750000000437,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.5320000000001528,
+          "lexicalMs": 1.0199170000005324,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9402",
+      "unit": "litres",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.47550000000046566,
+          "lexicalMs": 0.9764590000004318,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.7448329999997441,
+          "lexicalMs": 1.185457999999926,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9403",
+      "unit": "litres",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.523417000000336,
+          "lexicalMs": 1.0848340000002281,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.40779099999963364,
+          "lexicalMs": 1.0089590000006865,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9404",
+      "unit": "litres",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4446250000000873,
+          "lexicalMs": 1.0742090000003373,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6312500000003638,
+          "lexicalMs": 0.8708749999996144,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9405",
+      "unit": "litres",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.5065409999997428,
+          "lexicalMs": 0.8600830000004862,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.6482919999998558,
+          "lexicalMs": 0.9350420000000668,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    },
+    {
+      "code": "V9500",
+      "unit": "counts",
+      "variant": "retroactive",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.442124999999578,
+          "lexicalMs": 0.8836670000000595,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 1,
+          "ms": 0.7558329999992566,
+          "lexicalMs": 1.1742909999993572,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9501",
+      "unit": "counts",
+      "variant": "missing",
+      "pair": [
+        {
+          "expected": null,
+          "ms": 0.37645900000097754,
+          "lexicalMs": 0.9035000000003492,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Missing governing edition"
+        },
+        {
+          "expected": 2,
+          "ms": 0.5522920000003069,
+          "lexicalMs": 0.9706659999992553,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9502",
+      "unit": "counts",
+      "variant": "future",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.5489579999994021,
+          "lexicalMs": 1.0698750000010477,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6119580000013229,
+          "lexicalMs": 0.9941249999992579,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9503",
+      "unit": "counts",
+      "variant": "neighbor",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.48074999999880674,
+          "lexicalMs": 0.9471250000005966,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.4472089999999298,
+          "lexicalMs": 1.126749999999447,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9504",
+      "unit": "counts",
+      "variant": "copy",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.48324999999931606,
+          "lexicalMs": 0.9647500000010041,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": 2,
+          "ms": 0.6974160000008851,
+          "lexicalMs": 1.0567080000000715,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        }
+      ]
+    },
+    {
+      "code": "V9505",
+      "unit": "counts",
+      "variant": "conflict",
+      "pair": [
+        {
+          "expected": 2,
+          "ms": 0.4412499999998545,
+          "lexicalMs": 0.9664169999996375,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": null
+        },
+        {
+          "expected": null,
+          "ms": 0.7246670000004087,
+          "lexicalMs": 0.9546659999996336,
+          "typed": true,
+          "lexical": true,
+          "stale": 0,
+          "leaks": 0,
+          "reason": "Conflicting governing editions"
+        }
+      ]
+    }
+  ]
+}

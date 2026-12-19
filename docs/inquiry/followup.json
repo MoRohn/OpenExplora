@@ -1,0 +1,637 @@
+{
+  "hash": "edc6d5044431819927443889e732d080a6f805350c94b64971e97230e2376d38",
+  "results": {
+    "pulsars-new": [
+      {
+        "stream": 0,
+        "switched": 180,
+        "scores": {
+          "default": {
+            "n": 180,
+            "reward": 0.5132093,
+            "yield": 0.7002381
+          },
+          "single": {
+            "n": 180,
+            "reward": 0.6911591,
+            "yield": 0.8372619
+          },
+          "frozen": {
+            "n": 180,
+            "reward": 0.7054315,
+            "yield": 0.8594048
+          },
+          "fixed": {
+            "n": 180,
+            "reward": 0.7157325,
+            "yield": 0.8592196
+          },
+          "recursive": {
+            "n": 180,
+            "reward": 0.7157325,
+            "yield": 0.8592196
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.2025231,
+            "interval": [
+              0.1818022,
+              0.2251653
+            ],
+            "positive": 136,
+            "negative": 2,
+            "min": -0.21875,
+            "max": 0.5416667
+          },
+          "single": {
+            "mean": 0.0245734,
+            "interval": [
+              0.0111062,
+              0.0387616
+            ],
+            "positive": 42,
+            "negative": 22,
+            "min": -0.25,
+            "max": 0.375
+          },
+          "frozen": {
+            "mean": 0.0103009,
+            "interval": [
+              0.0039815,
+              0.0180556
+            ],
+            "positive": 12,
+            "negative": 2,
+            "min": -0.125,
+            "max": 0.375
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "switched": 165,
+        "scores": {
+          "default": {
+            "n": 180,
+            "reward": 0.5132093,
+            "yield": 0.7002381
+          },
+          "single": {
+            "n": 180,
+            "reward": 0.7044478,
+            "yield": 0.8587434
+          },
+          "frozen": {
+            "n": 180,
+            "reward": 0.7044478,
+            "yield": 0.8587434
+          },
+          "fixed": {
+            "n": 180,
+            "reward": 0.7044478,
+            "yield": 0.8587434
+          },
+          "recursive": {
+            "n": 180,
+            "reward": 0.7044478,
+            "yield": 0.8587434
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.1912384,
+            "interval": [
+              0.1698247,
+              0.2130341
+            ],
+            "positive": 133,
+            "negative": 3,
+            "min": -0.09375,
+            "max": 0.5416667
+          },
+          "single": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "frozen": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "gpu-new": [
+      {
+        "stream": 0,
+        "switched": 180,
+        "scores": {
+          "default": {
+            "n": 180,
+            "reward": 0.9511887,
+            "yield": 0.991695
+          },
+          "single": {
+            "n": 180,
+            "reward": 0.9425135,
+            "yield": 0.9953257
+          },
+          "frozen": {
+            "n": 180,
+            "reward": 0.9425135,
+            "yield": 0.9953257
+          },
+          "fixed": {
+            "n": 180,
+            "reward": 0.9535888,
+            "yield": 0.9930513
+          },
+          "recursive": {
+            "n": 180,
+            "reward": 0.9534267,
+            "yield": 0.9924584
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.002238,
+            "interval": [
+              -0.0018486,
+              0.0069294
+            ],
+            "positive": 94,
+            "negative": 76,
+            "min": -0.0753097,
+            "max": 0.2322862
+          },
+          "single": {
+            "mean": 0.0109131,
+            "interval": [
+              0.0014504,
+              0.0207008
+            ],
+            "positive": 105,
+            "negative": 75,
+            "min": -0.1611911,
+            "max": 0.1919542
+          },
+          "frozen": {
+            "mean": 0.0109131,
+            "interval": [
+              0.0014504,
+              0.0207008
+            ],
+            "positive": 105,
+            "negative": 75,
+            "min": -0.1611911,
+            "max": 0.1919542
+          },
+          "fixed": {
+            "mean": -0.0001622,
+            "interval": [
+              -0.0006695,
+              0.0004173
+            ],
+            "positive": 56,
+            "negative": 79,
+            "min": -0.0133108,
+            "max": 0.026856
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "switched": 180,
+        "scores": {
+          "default": {
+            "n": 180,
+            "reward": 0.9511887,
+            "yield": 0.991695
+          },
+          "single": {
+            "n": 180,
+            "reward": 0.9450224,
+            "yield": 0.9945697
+          },
+          "frozen": {
+            "n": 180,
+            "reward": 0.9511887,
+            "yield": 0.991695
+          },
+          "fixed": {
+            "n": 180,
+            "reward": 0.953288,
+            "yield": 0.9932767
+          },
+          "recursive": {
+            "n": 180,
+            "reward": 0.953288,
+            "yield": 0.9932767
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.0020993,
+            "interval": [
+              -0.0019036,
+              0.006707
+            ],
+            "positive": 84,
+            "negative": 84,
+            "min": -0.0777541,
+            "max": 0.2299166
+          },
+          "single": {
+            "mean": 0.0082656,
+            "interval": [
+              -0.0014079,
+              0.0180021
+            ],
+            "positive": 98,
+            "negative": 81,
+            "min": -0.2163858,
+            "max": 0.2019787
+          },
+          "frozen": {
+            "mean": 0.0020993,
+            "interval": [
+              -0.0019036,
+              0.006707
+            ],
+            "positive": 84,
+            "negative": 84,
+            "min": -0.0777541,
+            "max": 0.2299166
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "papers-new": [
+      {
+        "stream": 0,
+        "switched": 181,
+        "scores": {
+          "default": {
+            "n": 181,
+            "reward": 0.4420597,
+            "yield": 0.6188613
+          },
+          "single": {
+            "n": 181,
+            "reward": 0.4585778,
+            "yield": 0.6733425
+          },
+          "frozen": {
+            "n": 181,
+            "reward": 0.4585778,
+            "yield": 0.6733425
+          },
+          "fixed": {
+            "n": 181,
+            "reward": 0.4580253,
+            "yield": 0.6733425
+          },
+          "recursive": {
+            "n": 181,
+            "reward": 0.4580253,
+            "yield": 0.6733425
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.0159656,
+            "interval": [
+              -0.0155579,
+              0.0483168
+            ],
+            "positive": 48,
+            "negative": 40,
+            "min": -0.8,
+            "max": 0.8571429
+          },
+          "single": {
+            "mean": -0.0005525,
+            "interval": [
+              -0.0016575,
+              0
+            ],
+            "positive": 0,
+            "negative": 1,
+            "min": -0.1,
+            "max": 0
+          },
+          "frozen": {
+            "mean": -0.0005525,
+            "interval": [
+              -0.0016575,
+              0
+            ],
+            "positive": 0,
+            "negative": 1,
+            "min": -0.1,
+            "max": 0
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "switched": 181,
+        "scores": {
+          "default": {
+            "n": 181,
+            "reward": 0.4420597,
+            "yield": 0.6188613
+          },
+          "single": {
+            "n": 181,
+            "reward": 0.4585778,
+            "yield": 0.6733425
+          },
+          "frozen": {
+            "n": 181,
+            "reward": 0.4576033,
+            "yield": 0.6583794
+          },
+          "fixed": {
+            "n": 181,
+            "reward": 0.4573385,
+            "yield": 0.6563076
+          },
+          "recursive": {
+            "n": 181,
+            "reward": 0.4573385,
+            "yield": 0.6563076
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.0152789,
+            "interval": [
+              0.0025618,
+              0.0289167
+            ],
+            "positive": 32,
+            "negative": 16,
+            "min": -0.4,
+            "max": 0.3
+          },
+          "single": {
+            "mean": -0.0012393,
+            "interval": [
+              -0.0330132,
+              0.0306833
+            ],
+            "positive": 40,
+            "negative": 42,
+            "min": -0.75,
+            "max": 0.8
+          },
+          "frozen": {
+            "mean": -0.0002647,
+            "interval": [
+              -0.014335,
+              0.0137382
+            ],
+            "positive": 25,
+            "negative": 23,
+            "min": -0.4,
+            "max": 0.3
+          },
+          "fixed": {
+            "mean": 0,
+            "interval": [
+              0,
+              0
+            ],
+            "positive": 0,
+            "negative": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "pass": false
+      }
+    ],
+    "links-new": [
+      {
+        "stream": 0,
+        "switched": 450,
+        "scores": {
+          "default": {
+            "n": 450,
+            "reward": 0.6442918,
+            "yield": 0.8108889
+          },
+          "single": {
+            "n": 450,
+            "reward": 0.7099573,
+            "yield": 0.8948148
+          },
+          "frozen": {
+            "n": 450,
+            "reward": 0.7099573,
+            "yield": 0.8948148
+          },
+          "fixed": {
+            "n": 450,
+            "reward": 0.7087973,
+            "yield": 0.8937037
+          },
+          "recursive": {
+            "n": 450,
+            "reward": 0.7113171,
+            "yield": 0.892963
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.0670253,
+            "interval": [
+              0.0537849,
+              0.0812586
+            ],
+            "positive": 229,
+            "negative": 84,
+            "min": -0.65,
+            "max": 0.5416667
+          },
+          "single": {
+            "mean": 0.0013598,
+            "interval": [
+              -0.001619,
+              0.0045309
+            ],
+            "positive": 16,
+            "negative": 9,
+            "min": -0.2,
+            "max": 0.35
+          },
+          "frozen": {
+            "mean": 0.0013598,
+            "interval": [
+              -0.001619,
+              0.0045309
+            ],
+            "positive": 16,
+            "negative": 9,
+            "min": -0.2,
+            "max": 0.35
+          },
+          "fixed": {
+            "mean": 0.0025198,
+            "interval": [
+              -0.0006768,
+              0.0060719
+            ],
+            "positive": 15,
+            "negative": 8,
+            "min": -0.2,
+            "max": 0.5
+          }
+        },
+        "pass": false
+      },
+      {
+        "stream": 1,
+        "switched": 450,
+        "scores": {
+          "default": {
+            "n": 450,
+            "reward": 0.6442918,
+            "yield": 0.8108889
+          },
+          "single": {
+            "n": 450,
+            "reward": 0.7099573,
+            "yield": 0.8948148
+          },
+          "frozen": {
+            "n": 450,
+            "reward": 0.709587,
+            "yield": 0.8948148
+          },
+          "fixed": {
+            "n": 450,
+            "reward": 0.7143465,
+            "yield": 0.8959259
+          },
+          "recursive": {
+            "n": 450,
+            "reward": 0.7141243,
+            "yield": 0.8959259
+          }
+        },
+        "contrasts": {
+          "default": {
+            "mean": 0.0698325,
+            "interval": [
+              0.0563467,
+              0.0840588
+            ],
+            "positive": 245,
+            "negative": 80,
+            "min": -0.5,
+            "max": 0.5416667
+          },
+          "single": {
+            "mean": 0.004167,
+            "interval": [
+              -0.0027937,
+              0.0110926
+            ],
+            "positive": 59,
+            "negative": 42,
+            "min": -0.45,
+            "max": 0.3
+          },
+          "frozen": {
+            "mean": 0.0045373,
+            "interval": [
+              -0.0025529,
+              0.0114618
+            ],
+            "positive": 59,
+            "negative": 42,
+            "min": -0.45,
+            "max": 0.3
+          },
+          "fixed": {
+            "mean": -0.0002222,
+            "interval": [
+              -0.0006667,
+              0.0002222
+            ],
+            "positive": 1,
+            "negative": 3,
+            "min": -0.05,
+            "max": 0.05
+          }
+        },
+        "pass": false
+      }
+    ]
+  }
+}

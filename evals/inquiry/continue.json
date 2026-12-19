@@ -1,0 +1,8 @@
+{
+ "phase":"inquiry/2",
+ "purpose":"Compare reselecting a rule after each check to one learned procedure per episode. Follow-up after the original transfer audit. No fitting on transfer cases.",
+ "newSets":{"signals":["pulsars-new"],"designs":["gpu-new"],"papers":["papers-new","links-new"]},
+ "fitting":"Two streams and the same disjoint fit, gate and retention partitions as phase one. Start at default. On the parent's trajectory calculate each next inspection's exact incremental recovery, group by feedback state and weight earlier steps by remaining duration. Train on fit rows only. Accept a new composite policy only on strictly greater gate recovery with no terminal yield loss, and no regression in prior probe means. A rejected proposal leaves the prior policy and optimizer unchanged.",
+ "holdout":"Next 180 disjoint shuffled batches in HTRU2 and SGEMM, QASPER dev and next 450 eligible HotpotQA validation questions, excluding repeated questions. Same-source extension only.",
+ "test":"Report both streams. A win requires the lower paired 95% interval above zero and nondecreasing final yield against default, strongest fixed fit rule, static-rate version and frozen first-phase recursive policy. No live promotion."
+}

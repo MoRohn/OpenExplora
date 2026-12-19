@@ -1,0 +1,105 @@
+{
+  "window": {
+    "accepted": false,
+    "failures": [
+      "missing coverage",
+      "no gain",
+      "no balanced update"
+    ],
+    "reader": {
+      "n": 2,
+      "supported": 0,
+      "reward": 0.265
+    },
+    "prior": {
+      "n": 2,
+      "supported": 0,
+      "reward": 0.265
+    },
+    "next": {
+      "n": 2,
+      "supported": 0,
+      "reward": 0.265
+    },
+    "before": {
+      "n": 2,
+      "supported": 0,
+      "reward": 0.255
+    },
+    "after": {
+      "n": 2,
+      "supported": 0,
+      "reward": 0.255
+    }
+  },
+  "actions": [
+    "backtrack",
+    "backtrack"
+  ],
+  "test": {
+    "accepted": false,
+    "failures": [
+      "no gain"
+    ],
+    "reader": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "prior": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "next": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "before": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "after": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    }
+  },
+  "guard": {
+    "accepted": false,
+    "failures": [
+      "premature stop",
+      "lost support",
+      "no gain",
+      "retention"
+    ],
+    "reader": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "prior": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "next": {
+      "n": 2,
+      "supported": 0,
+      "reward": -0.25
+    },
+    "before": {
+      "n": 2,
+      "supported": 1,
+      "reward": 0.565
+    },
+    "after": {
+      "n": 2,
+      "supported": 0,
+      "reward": -0.25
+    }
+  },
+  "restored": true
+}

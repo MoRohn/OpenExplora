@@ -1,0 +1,10 @@
+{
+  "source": "Open Power System Data 2020-10-06, UTC, load, solar and onshore wind actuals. UCI 849 three zones of Tetouan consumption, local time.",
+  "development": [
+    ["AT", "BE", "CZ"],
+    ["DK", "ES", "FR"]
+  ],
+  "transfer": ["DE", "IT", "NL", "PT", "MA1", "MA2", "MA3"],
+  "protocol": "Three windows per stream, one country per window. First 10 complete 112-point episodes per channel before slot 1680 train. Slots 1680 to 2239 for qualification. Reject on regression over earlier qualification windows. Frozen successors tested only at slots 5856 onward in other European countries and on all three Moroccan zones. Nonoverlapping full episodes only, never impute. No update carries between test episodes. 12 passes per controller per window. Individual head gates. No country or time identifier used as an input.",
+  "primary": "Paired mean loss difference versus fixed-gradient successor, supervised successor and no cross-run training. For a broad transfer claim require negative upper 95% bound on both metrics in each of load, wind, solar and Tetouan for both disjoint training streams. Group paired resamples by simultaneous 112-slot period across locations."
+}

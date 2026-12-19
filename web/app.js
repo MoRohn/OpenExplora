@@ -1,3 +1,4 @@
+import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
@@ -116,7 +117,9 @@ const examples = [
       },
     ],
   },
+  ...fieldStudies,
 ]
+const studyStart = examples.length - fieldStudies.length
 let suggestedMode = null
 let searchResults = []
 let toastTimer,
@@ -214,29 +217,22 @@ function home(reset = true) {
       ? ''
       : '<div class="privacy">Private by default · your work stays in the local archive</div>') +
     '<div class="try">Try an example</div><div class="examples">' +
-    [5, 3, 15]
-      .map((i) => {
-        const s = {
-          ...examples[i],
-          subject: { 5: 'Machine learning', 3: 'Science', 15: 'Engineering' }[i],
-          title: {
-            5: 'Can we keep every citation?',
-            3: 'A planet or a detector glitch?',
-            15: 'Will a cap save boxes?',
-          }[i],
-        }
-        return (
+    fieldStudies
+      .slice(0, 3)
+      .map(
+        (s, i) =>
           '<button data-do="sample:' +
-          i +
+          (studyStart + i) +
           '"><img src="/brand/' +
           s.art +
           '.svg" alt=""><span><small>' +
-          s.subject +
-          '</small> ' +
-          s.title +
-          '</span></button>'
-        )
-      })
+          esc(s.subject) +
+          '</small><strong>' +
+          esc(s.title) +
+          '</strong><span class="sample-meta">' +
+          esc(s.note) +
+          '</span></span></button>',
+      )
       .join('') +
     '</div><div class="more">' +
     btn('all', 'All examples', 'ArrowRight', '') +
@@ -545,38 +541,40 @@ function review() {
                     (plan.lesson !== false ? 'checked' : '') +
                     '>Follow validated coverage references · version 1</label>'
                   : '')
-              : m === 'transit' || m === 'matched'
-                ? '<p class="sub">' +
-                  (m === 'transit'
-                    ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-                    : 'Use four columns for ID, group, measurement with units and matching condition.') +
-                  ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-                : m === 'packing'
-                  ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-                    field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-                    select('Item limit per box', 'limit', plan.limit, [
-                      [10, 'No extra limit'],
-                      [2, 'At most two'],
-                      [3, 'At most three'],
-                      [1, 'One only'],
-                    ]) +
-                    field('Search through size · 1–7', 'max', plan.max, 'number') +
-                    field(
-                      'Specific weights (optional)',
-                      'weights',
-                      plan.weights.join(', '),
-                      'text',
-                      'placeholder="e.g. 4, 3, 2"',
-                    ) +
-                    '</div>'
-                  : m === 'table'
-                    ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-                      field('Group column', 'group', plan.group, 'number') +
-                      field('Measurement column', 'value', plan.value, 'number') +
+              : m === 'outlook'
+                ? '<p class="sub">Use 11–120 readings. Start the CSV with Year,Value or Hour,Value and include the unit in the second heading. Step by one year or six hours. Each forecast sees only the ten preceding values. Experimental public weights stay fixed.</p>'
+                : m === 'transit' || m === 'matched'
+                  ? '<p class="sub">' +
+                    (m === 'transit'
+                      ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+                      : 'Use four columns for ID, group, measurement with units and matching condition.') +
+                    ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+                  : m === 'packing'
+                    ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+                      field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+                      select('Item limit per box', 'limit', plan.limit, [
+                        [10, 'No extra limit'],
+                        [2, 'At most two'],
+                        [3, 'At most three'],
+                        [1, 'One only'],
+                      ]) +
+                      field('Search through size · 1–7', 'max', plan.max, 'number') +
+                      field(
+                        'Specific weights (optional)',
+                        'weights',
+                        plan.weights.join(', '),
+                        'text',
+                        'placeholder="e.g. 4, 3, 2"',
+                      ) +
                       '</div>'
-                    : m === 'retrieval'
-                      ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-                      : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+                    : m === 'table'
+                      ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+                        field('Group column', 'group', plan.group, 'number') +
+                        field('Measurement column', 'value', plan.value, 'number') +
+                        '</div>'
+                      : m === 'retrieval'
+                        ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+                        : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
@@ -631,7 +629,7 @@ function review() {
       ? '<label class="row"><input type="checkbox" id="glimmer" checked>Ask Glimmer to lead the review within this test and time limit</label>'
       : '') +
     '<div class="spread actions">' +
-    (m !== 'figure' && info.model?.installed
+    (m !== 'figure' && m !== 'outlook' && info.model?.installed
       ? btn(
           'suggest',
           m === 'discovery'
@@ -1494,7 +1492,7 @@ async function learningPanel() {
       '<p>Measurement review · ' +
       (s.measurement === 'trial' ? 'Glimmer + measurement helper' : 'Glimmer alone') +
       '</p>' +
-      '<p>Four distinct verified plots or four measured pairs start a private trial. The latest example stays out of training. Imported and public work is excluded.</p>' +
+      '<p>Four distinct verified plots, measured pairs, annual series or six-hour series of one kind start a private trial. The latest example stays out of training. Imported and public work is excluded.</p>' +
       '<small>' +
       s.serviceMiB +
       ' MiB service RSS · ' +
@@ -1503,7 +1501,7 @@ async function learningPanel() {
       (s.lastMessage ? '<p>' + esc(s.lastMessage) + '</p>' : '') +
       outcome +
       (m ? detail('Latest window · ' + esc(m.state), json(m.details)) : '') +
-      '<p class="sub">No verified promotion yet. The experimental helpers below were trained on synthetic examples. Glimmer’s weights stay frozen.</p>' +
+      '<p class="sub">Glimmer stays frozen. The plot and measurement helpers use synthetic examples. The value and direction specialists compare forecasts on public data. Private trials stay separate from all four active models.</p>' +
       (s.ready
         ? '<div class="actions">' +
           btn(
@@ -1640,8 +1638,25 @@ async function act(id) {
     case 'all':
       modal(
         'Explore the examples',
-        '<p class="sub">Open a question and edit the evidence before running it. The packing study uses OpenExplora experiment records. Other cases are illustrative.</p><div>' +
-          [...(demo ? [] : [12, 13, 14, 17, 18]), 15, 16, 10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
+        '<p class="sub">Open a question and edit the evidence before running it. Weather, air quality and annual series use public data. The telescope and prosthetics lab are simulations. Each source opens for inspection before you start.</p><div>' +
+          [
+            ...fieldStudies.map((_, i) => studyStart + i),
+            ...(demo ? [] : [12, 13, 14, 17, 18]),
+            15,
+            16,
+            10,
+            11,
+            7,
+            8,
+            9,
+            3,
+            4,
+            6,
+            5,
+            1,
+            0,
+            2,
+          ]
             .map((j) => {
               const s = examples[j]
               return btn(

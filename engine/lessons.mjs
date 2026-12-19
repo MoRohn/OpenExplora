@@ -1,8 +1,17 @@
 // Private, local ledger. It never feeds the redistributable training command.
+import { parseSeries } from './outlook.mjs'
+import { fieldStudies } from '../web/field-studies.js'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { rmSync } from 'node:fs'
 const hash = (x) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
+const sampleSeries = new Set(
+  fieldStudies
+    .filter((x) => /^(Hour|Year),/.test(x.sources[0]?.text))
+    .map((x) => hash(parseSeries(x.sources).values)),
+)
+const roles =
+  "CASE WHEN family='figure' THEN 'plot' WHEN family IN ('annual','sensor') THEN family ELSE 'measurement' END"
 export function measured(r) {
   const end = r.steps.at(-1)?.artifact
   const groups =
@@ -85,10 +94,12 @@ export function lessons(db, dir, off) {
   }
   function ingest(r) {
     if (r.visibility !== 'local') return
-    const family = r.plan.method
+    const series = r.plan.method === 'outlook' ? parseSeries(r.sources) : null
+    const family = series ? (series.step === 6 ? 'sensor' : 'annual') : r.plan.method
     const values = r.steps[0]?.artifact?.groups
-    const source =
-      family === 'table' && values?.length === 2
+    const source = series
+      ? hash(series.values)
+      : family === 'table' && values?.length === 2
         ? hash(values.map((g) => g.points.map((x) => x.value).sort((a, b) => a - b)).sort())
         : hash(r.sources.map((x) => x.sha256).sort())
     let state = 'pending',
@@ -100,7 +111,10 @@ export function lessons(db, dir, off) {
       state = 'audit'
       note = 'Unresolved attempt. No reward.'
     } else if (r.status === 'complete') {
-      if (family === 'figure' || measured(r)) {
+      if (series && sampleSeries.has(source)) {
+        state = 'evidence'
+        note = 'Public example. Kept out of private training.'
+      } else if (series || family === 'figure' || measured(r)) {
         state = 'eligible'
         note = 'Independent numerical check available. Local use only.'
       } else {
@@ -200,19 +214,19 @@ export function lessons(db, dir, off) {
   function reserve() {
     if (pending()) return pending()
     const bucket = sql(
-      "SELECT family='figure' visual FROM dispositions WHERE state='eligible' GROUP BY visual HAVING count(*)>=4 ORDER BY min(rowid) LIMIT 1",
+      `SELECT ${roles} role FROM dispositions WHERE state='eligible' GROUP BY role HAVING count(*)>=4 ORDER BY min(rowid) LIMIT 1`,
     ).get()
     if (!bucket) return
     const inputs = sql(
-      "SELECT run,source,family FROM dispositions WHERE state='eligible' AND (family='figure')=? ORDER BY rowid LIMIT 12",
-    ).all(bucket.visual)
+      `SELECT run,source,family FROM dispositions WHERE state='eligible' AND (${roles})=? ORDER BY rowid LIMIT 12`,
+    ).all(bucket.role)
     const history = sql(
       "SELECT id,details FROM windows WHERE state='quarantined' ORDER BY rowid DESC",
     )
       .all()
       .filter((w) => {
         const d = JSON.parse(w.details)
-        return d.role === (bucket.visual ? 'plot' : 'measurement')
+        return d.role === bucket.role
       })
     const prior = history.find((w) => JSON.parse(w.details).acceptedForReplay)
     if (prior) inputs[0].parent = prior.id
@@ -261,7 +275,7 @@ export function lessons(db, dir, off) {
       policy: get('glimmerPlot') || 'base',
       measurement: get('glimmerMeasurement') || 'base',
       available: !!sql(
-        "SELECT 1 FROM dispositions WHERE state='eligible' GROUP BY family='figure' HAVING count(*)>=4 LIMIT 1",
+        `SELECT 1 FROM dispositions WHERE state='eligible' GROUP BY ${roles} HAVING count(*)>=4 LIMIT 1`,
       ).get(),
       counts,
       last: last ? { ...last, details: JSON.parse(last.details) } : null,

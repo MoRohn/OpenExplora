@@ -1,0 +1,15 @@
+{
+  "sha256": "a3bfeb965fb35820d57852ce522e917aff00e534025d0a22abfbc0828b41b8e3",
+  "source": "https://doi.org/10.24432/C5RK5G",
+  "provider": "Chen, S. (2017). Beijing Multi-Site Air Quality. UCI Machine Learning Repository.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "unseen": ["PM10", "SO2", "DEWP"],
+  "trainThrough": [480, 960, 1440, 1920, 2400, 2920],
+  "steps": 180,
+  "rate": 0.25,
+  "entropy": 0.012,
+  "training": [0, 6, 0, 2920, 5],
+  "qualification": [6, 8, 2920, 4384, 7],
+  "audit": [8, 12, 4384, 5844, 5],
+  "primary": "All five seeds and all four successive blocks must beat carry and trailing increase frequency in aggregate. The first seed must win on both metrics for a majority of channels and both paired weekly intervals must exclude zero."
+}

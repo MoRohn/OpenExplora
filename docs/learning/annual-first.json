@@ -1,0 +1,3305 @@
+{
+  "snapshot": "d7d55cefc6708536c0094a6a728b38f36af14554a658cfd2a98f428ba106b8cc",
+  "protocol": "d63fba5c9b9273304e0aba8a07edea5fc4c296a0e4efc88f4aac370f4ec5fff4",
+  "weights": "42922cb7efebb7c1c7145c50f13e91b6dd643790a9c337d6e491c143a928b9cd",
+  "training": 8912,
+  "qualification": 1181,
+  "staticRule": "Recent drift",
+  "prior": 0.61400359,
+  "outputs": [
+    {
+      "seed": 17,
+      "mode": "supervised",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.35354731,
+            "direction": 0.21369171
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "b149fac503ec938051770710dccbcf0e4d9aa03157c0e31636da577c47716941"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "b149fac503ec938051770710dccbcf0e4d9aa03157c0e31636da577c47716941",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.21369171
+          },
+          "after": {
+            "level": 0.36107449,
+            "direction": 0.20847166
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "99fb2acfc8cdd34fd15bee0d8c7d262dc691d35dae80a017586311c2737cdbc5"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "99fb2acfc8cdd34fd15bee0d8c7d262dc691d35dae80a017586311c2737cdbc5",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20847166
+          },
+          "after": {
+            "level": 0.35540881,
+            "direction": 0.20482
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "2c18f714a4636794d9fe06b0e2c2a99e750edfa9b8ba38f5da4f85197604af85"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "2c18f714a4636794d9fe06b0e2c2a99e750edfa9b8ba38f5da4f85197604af85",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20482
+          },
+          "after": {
+            "level": 0.35555056,
+            "direction": 0.20329021
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "f828ea2a408069f5cfc58476612d0545e4a54639db75b0fddb8988fa44f70f6a"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "f828ea2a408069f5cfc58476612d0545e4a54639db75b0fddb8988fa44f70f6a",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20329021
+          },
+          "after": {
+            "level": 0.35096466,
+            "direction": 0.20037988
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "2d5df4191e2724d83fc614787415f3457e27fc796158088b3c3f8a96aa0679bd"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "2d5df4191e2724d83fc614787415f3457e27fc796158088b3c3f8a96aa0679bd",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35096466,
+            "direction": 0.20037988
+          },
+          "after": {
+            "level": 0.34926245,
+            "direction": 0.2020974
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "8fc3c3e6d455e0cf068239e997adaf6c8540af361d5567d0f6a52f86e3b65946"
+        }
+      ],
+      "qualification": {
+        "level": 0.34926245,
+        "direction": 0.20037988
+      }
+    },
+    {
+      "seed": 41,
+      "mode": "supervised",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.35854031,
+            "direction": 0.21674234
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "9acb3fa69abc976375698768c2e622bef6c748a7086983773cd8d9d9db46557b"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "9acb3fa69abc976375698768c2e622bef6c748a7086983773cd8d9d9db46557b",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.21674234
+          },
+          "after": {
+            "level": 0.36001368,
+            "direction": 0.20607551
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "4728d43e2cea2f9b70c4c8ed917ddf8919fefcc0d278f2508ab7889b6414dd1b"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "4728d43e2cea2f9b70c4c8ed917ddf8919fefcc0d278f2508ab7889b6414dd1b",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20607551
+          },
+          "after": {
+            "level": 0.35733947,
+            "direction": 0.2048343
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "1c961dd836e121f27739a9fdeb5f21b326531ccda3b3c523d864bb683670b679"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "1c961dd836e121f27739a9fdeb5f21b326531ccda3b3c523d864bb683670b679",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.2048343
+          },
+          "after": {
+            "level": 0.35550894,
+            "direction": 0.20467928
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "77e295667a70772bf1fc3f41250472ce9ae09b57847f1c8e68bd54419b61e005"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "77e295667a70772bf1fc3f41250472ce9ae09b57847f1c8e68bd54419b61e005",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20467928
+          },
+          "after": {
+            "level": 0.34803088,
+            "direction": 0.20023815
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "978f7ca1e8c6a6c350424b6bf463b8fce688b407a28e2644eb599e2c9928aed1"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "978f7ca1e8c6a6c350424b6bf463b8fce688b407a28e2644eb599e2c9928aed1",
+          "arm": "uniform",
+          "before": {
+            "level": 0.34803088,
+            "direction": 0.20023815
+          },
+          "after": {
+            "level": 0.35534574,
+            "direction": 0.20141362
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "978f7ca1e8c6a6c350424b6bf463b8fce688b407a28e2644eb599e2c9928aed1"
+        }
+      ],
+      "qualification": {
+        "level": 0.34803088,
+        "direction": 0.20023815
+      }
+    },
+    {
+      "seed": 73,
+      "mode": "supervised",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.35612176,
+            "direction": 0.21603722
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "874de01d728a179ce871e920681de71aefe883be0903a9671d2cce563e726705"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "874de01d728a179ce871e920681de71aefe883be0903a9671d2cce563e726705",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.21603722
+          },
+          "after": {
+            "level": 0.35851431,
+            "direction": 0.20525574
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "bbe0fb36afbab9e1f0e873f3458e27263eae8d7fa410a37f8dfe84c149e50a52"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "bbe0fb36afbab9e1f0e873f3458e27263eae8d7fa410a37f8dfe84c149e50a52",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20525574
+          },
+          "after": {
+            "level": 0.3608065,
+            "direction": 0.20359907
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "877b2428f32a4fd2693c2b510ee086a7425b44550ef9b2bf84332c0c00373aba"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "877b2428f32a4fd2693c2b510ee086a7425b44550ef9b2bf84332c0c00373aba",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20359907
+          },
+          "after": {
+            "level": 0.35382338,
+            "direction": 0.20225631
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "ba7345469a3e5cc2c3d178657ff1d86f42f2a168be70831c92905636d324c5ae"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "ba7345469a3e5cc2c3d178657ff1d86f42f2a168be70831c92905636d324c5ae",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20225631
+          },
+          "after": {
+            "level": 0.35663009,
+            "direction": 0.20183826
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "2f2c73a2396fcc3ed61fb1d4f6051470e866f20cbd548c6a825a2973a6767da3"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "2f2c73a2396fcc3ed61fb1d4f6051470e866f20cbd548c6a825a2973a6767da3",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20183826
+          },
+          "after": {
+            "level": 0.35393806,
+            "direction": 0.20336028
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "2f2c73a2396fcc3ed61fb1d4f6051470e866f20cbd548c6a825a2973a6767da3"
+        }
+      ],
+      "qualification": {
+        "level": 0.35136313,
+        "direction": 0.20183826
+      }
+    },
+    {
+      "seed": 101,
+      "mode": "supervised",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.35033074,
+            "direction": 0.2146535
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "963211945650b9eee6ddce7f3be1c4a79d9f64a82f9fe421542040478dfba763"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "963211945650b9eee6ddce7f3be1c4a79d9f64a82f9fe421542040478dfba763",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35033074,
+            "direction": 0.2146535
+          },
+          "after": {
+            "level": 0.35473632,
+            "direction": 0.20745835
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "11bde64f0fd1c271e4959c2a82a4f20edf2f0aaebadb27eda558c13ae4d6ae9d"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "11bde64f0fd1c271e4959c2a82a4f20edf2f0aaebadb27eda558c13ae4d6ae9d",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35033074,
+            "direction": 0.20745835
+          },
+          "after": {
+            "level": 0.35310764,
+            "direction": 0.20545347
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "6e2d342f839b58f9c9ad09158b71a0d26db5404af74b7dfa009460e498eccf33"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "6e2d342f839b58f9c9ad09158b71a0d26db5404af74b7dfa009460e498eccf33",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35033074,
+            "direction": 0.20545347
+          },
+          "after": {
+            "level": 0.35755822,
+            "direction": 0.20489967
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "c3c1e40bf4a98ce3c0b6904012e6722887d4353c1f1b3c4edbfa210bb7b7eab3"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "c3c1e40bf4a98ce3c0b6904012e6722887d4353c1f1b3c4edbfa210bb7b7eab3",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35033074,
+            "direction": 0.20489967
+          },
+          "after": {
+            "level": 0.3519001,
+            "direction": 0.20447843
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "ce1cce6235620d169d676264c24cf14f0e69bc44ace722172576b9c113775b8e"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "ce1cce6235620d169d676264c24cf14f0e69bc44ace722172576b9c113775b8e",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35033074,
+            "direction": 0.20447843
+          },
+          "after": {
+            "level": 0.3537119,
+            "direction": 0.20353342
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "7c5f61938c04e4ee7960f2ea5fc8591d730601e5f306d3cf825713fc80f583c9"
+        }
+      ],
+      "qualification": {
+        "level": 0.35033074,
+        "direction": 0.20353342
+      }
+    },
+    {
+      "seed": 137,
+      "mode": "supervised",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.36153101,
+            "direction": 0.21490137
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "611dd96d06af26f85d9771ebbb64a80b30e2ef5620a35ae9efc222ee126bd9d3"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "611dd96d06af26f85d9771ebbb64a80b30e2ef5620a35ae9efc222ee126bd9d3",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.21490137
+          },
+          "after": {
+            "level": 0.35322979,
+            "direction": 0.2047307
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "452a7a5186d0574367103458206a27901a1590bd540aedefcb815d92fdd8a2c4"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "452a7a5186d0574367103458206a27901a1590bd540aedefcb815d92fdd8a2c4",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.2047307
+          },
+          "after": {
+            "level": 0.3554204,
+            "direction": 0.20251613
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "7a91638074d67d418762451051c48c434439237d4142e22d2e5d0d72f1ed17c1"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "7a91638074d67d418762451051c48c434439237d4142e22d2e5d0d72f1ed17c1",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20251613
+          },
+          "after": {
+            "level": 0.35605171,
+            "direction": 0.2028207
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "7a91638074d67d418762451051c48c434439237d4142e22d2e5d0d72f1ed17c1"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "7a91638074d67d418762451051c48c434439237d4142e22d2e5d0d72f1ed17c1",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.20251613
+          },
+          "after": {
+            "level": 0.35016333,
+            "direction": 0.20317271
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "773ebea470b89f17e89c98aed1e7ceb2881eed36a8ce25df877215062357945f"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "773ebea470b89f17e89c98aed1e7ceb2881eed36a8ce25df877215062357945f",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35016333,
+            "direction": 0.20251613
+          },
+          "after": {
+            "level": 0.35327771,
+            "direction": 0.20367176
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "773ebea470b89f17e89c98aed1e7ceb2881eed36a8ce25df877215062357945f"
+        }
+      ],
+      "qualification": {
+        "level": 0.35016333,
+        "direction": 0.20251613
+      }
+    },
+    {
+      "seed": 17,
+      "mode": "fixed",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.32129575,
+            "direction": 0.21325892
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "3da6143fd7ec54d349bec817fb7b57e5af0e4e89bc20e1dcbb6a6ec3862626e2"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "3da6143fd7ec54d349bec817fb7b57e5af0e4e89bc20e1dcbb6a6ec3862626e2",
+          "arm": "uniform",
+          "before": {
+            "level": 0.32129575,
+            "direction": 0.21325892
+          },
+          "after": {
+            "level": 0.31691462,
+            "direction": 0.20754664
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "8ccc5a82eb2397f94c739bdf365f69d6c585e8f6460b628562a3b2074d80ce54"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "8ccc5a82eb2397f94c739bdf365f69d6c585e8f6460b628562a3b2074d80ce54",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31691462,
+            "direction": 0.20754664
+          },
+          "after": {
+            "level": 0.31751288,
+            "direction": 0.20433971
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "b449675d4df6a59fa16a5952ffa4d3f8d15abb94b930d86640633b155e2d5dbf"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "b449675d4df6a59fa16a5952ffa4d3f8d15abb94b930d86640633b155e2d5dbf",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31691462,
+            "direction": 0.20433971
+          },
+          "after": {
+            "level": 0.31637514,
+            "direction": 0.20251021
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "28da49cbaf47d519dec74ea0b9cf198767720da88def2009d8a4139075fe80cd"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "28da49cbaf47d519dec74ea0b9cf198767720da88def2009d8a4139075fe80cd",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31637514,
+            "direction": 0.20251021
+          },
+          "after": {
+            "level": 0.3169913,
+            "direction": 0.20011068
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "f5f81d1e46327925b19a8119e331fca8ef0c2c7e40b01403d9c1d82caadce69f"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "f5f81d1e46327925b19a8119e331fca8ef0c2c7e40b01403d9c1d82caadce69f",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31637514,
+            "direction": 0.20011068
+          },
+          "after": {
+            "level": 0.31642218,
+            "direction": 0.2026185
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "f5f81d1e46327925b19a8119e331fca8ef0c2c7e40b01403d9c1d82caadce69f"
+        }
+      ],
+      "qualification": {
+        "level": 0.31637514,
+        "direction": 0.20011068
+      }
+    },
+    {
+      "seed": 41,
+      "mode": "fixed",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.31908368,
+            "direction": 0.21673377
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "d2612e3e008a0caee6e884798dac67b8abab43a3cc3379a3e657d19d688b028c"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "d2612e3e008a0caee6e884798dac67b8abab43a3cc3379a3e657d19d688b028c",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31908368,
+            "direction": 0.21673377
+          },
+          "after": {
+            "level": 0.31649342,
+            "direction": 0.20515892
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "f9272658864b3a1d3caf836dd5bb83ff888e458b10e239e991f22b7c5c589255"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "f9272658864b3a1d3caf836dd5bb83ff888e458b10e239e991f22b7c5c589255",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31649342,
+            "direction": 0.20515892
+          },
+          "after": {
+            "level": 0.31659755,
+            "direction": 0.203784
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "a232840409b1aaed11b29fc9a986939f6a499eaa8cbf30f44c41be0d88a7471d"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "a232840409b1aaed11b29fc9a986939f6a499eaa8cbf30f44c41be0d88a7471d",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31649342,
+            "direction": 0.203784
+          },
+          "after": {
+            "level": 0.31866973,
+            "direction": 0.20463482
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "a232840409b1aaed11b29fc9a986939f6a499eaa8cbf30f44c41be0d88a7471d"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "a232840409b1aaed11b29fc9a986939f6a499eaa8cbf30f44c41be0d88a7471d",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31649342,
+            "direction": 0.203784
+          },
+          "after": {
+            "level": 0.31780847,
+            "direction": 0.20002676
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "9de2be465c0c02e3fd28047244a7f534940098e321872c58866dcee50c7a521c"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "9de2be465c0c02e3fd28047244a7f534940098e321872c58866dcee50c7a521c",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31649342,
+            "direction": 0.20002676
+          },
+          "after": {
+            "level": 0.31631767,
+            "direction": 0.20126129
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "0af071cb0e4477b32737166f75b573b24b872ecceb41037c3ae81364f30ecbe8"
+        }
+      ],
+      "qualification": {
+        "level": 0.31631767,
+        "direction": 0.20002676
+      }
+    },
+    {
+      "seed": 73,
+      "mode": "fixed",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.3183747,
+            "direction": 0.21457288
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "70dfc91cbd9e8acf020867d3f811bf87b24eeadae7142eb89d5294e87c8c8479"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "70dfc91cbd9e8acf020867d3f811bf87b24eeadae7142eb89d5294e87c8c8479",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3183747,
+            "direction": 0.21457288
+          },
+          "after": {
+            "level": 0.31684472,
+            "direction": 0.20417581
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "ac7995106eb93d9eec11b672dec8d7eae28fd80f4e97618064692ed16f222a78"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "ac7995106eb93d9eec11b672dec8d7eae28fd80f4e97618064692ed16f222a78",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31684472,
+            "direction": 0.20417581
+          },
+          "after": {
+            "level": 0.31751845,
+            "direction": 0.20321273
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "3cebbcd56e462dfc66b875ba06f49cd8395bf26f4d52677ee9456935b21aad09"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "3cebbcd56e462dfc66b875ba06f49cd8395bf26f4d52677ee9456935b21aad09",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31684472,
+            "direction": 0.20321273
+          },
+          "after": {
+            "level": 0.31830192,
+            "direction": 0.20176437
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "36e492496ab476c037341235ff7bc691b5f3905b9d71217db1bf426efe5dc4c9"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "36e492496ab476c037341235ff7bc691b5f3905b9d71217db1bf426efe5dc4c9",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31684472,
+            "direction": 0.20176437
+          },
+          "after": {
+            "level": 0.31843188,
+            "direction": 0.20155007
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "78642e3c01af06e5ba0fcaf0f4462f5e935dc33c1d6ce283bf11af21ab94fd5f"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "78642e3c01af06e5ba0fcaf0f4462f5e935dc33c1d6ce283bf11af21ab94fd5f",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31684472,
+            "direction": 0.20155007
+          },
+          "after": {
+            "level": 0.31666248,
+            "direction": 0.20410119
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "fd8c56514e226e5dd503813ba1ea6e5172ceb823d72f5bc9a78789b46bdda41e"
+        }
+      ],
+      "qualification": {
+        "level": 0.31666248,
+        "direction": 0.20155007
+      }
+    },
+    {
+      "seed": 101,
+      "mode": "fixed",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.31852459,
+            "direction": 0.21350962
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "99738a69657737fb1833b9ea9394f0fa21acdb2409e846237a9eb27969883e2a"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "99738a69657737fb1833b9ea9394f0fa21acdb2409e846237a9eb27969883e2a",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31852459,
+            "direction": 0.21350962
+          },
+          "after": {
+            "level": 0.3183641,
+            "direction": 0.20656303
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "27a84fe30d0f6a5d0b0a346c7f35e38102edaa957a6a8dabaaaed20f45359577"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "27a84fe30d0f6a5d0b0a346c7f35e38102edaa957a6a8dabaaaed20f45359577",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3183641,
+            "direction": 0.20656303
+          },
+          "after": {
+            "level": 0.31838555,
+            "direction": 0.2054462
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "422e74737f4015674709df6e91f4cb2f7b8f1a61e0f7a8a8e0015df1c3d3583b"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "422e74737f4015674709df6e91f4cb2f7b8f1a61e0f7a8a8e0015df1c3d3583b",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3183641,
+            "direction": 0.2054462
+          },
+          "after": {
+            "level": 0.31841958,
+            "direction": 0.20446308
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "1cb811591d8a7c849941ea2819eb4973b480ab5f557d5d12e45682bb32f77b91"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "1cb811591d8a7c849941ea2819eb4973b480ab5f557d5d12e45682bb32f77b91",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3183641,
+            "direction": 0.20446308
+          },
+          "after": {
+            "level": 0.31868816,
+            "direction": 0.20472006
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "1cb811591d8a7c849941ea2819eb4973b480ab5f557d5d12e45682bb32f77b91"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "1cb811591d8a7c849941ea2819eb4973b480ab5f557d5d12e45682bb32f77b91",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3183641,
+            "direction": 0.20446308
+          },
+          "after": {
+            "level": 0.31861254,
+            "direction": 0.20465039
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "1cb811591d8a7c849941ea2819eb4973b480ab5f557d5d12e45682bb32f77b91"
+        }
+      ],
+      "qualification": {
+        "level": 0.3183641,
+        "direction": 0.20446308
+      }
+    },
+    {
+      "seed": 137,
+      "mode": "fixed",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.32065041,
+            "direction": 0.21458636
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "05fdb04e75a26cd361f3aaab943291b4aff26217ace5069c50620c9f1460a2ff"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "05fdb04e75a26cd361f3aaab943291b4aff26217ace5069c50620c9f1460a2ff",
+          "arm": "uniform",
+          "before": {
+            "level": 0.32065041,
+            "direction": 0.21458636
+          },
+          "after": {
+            "level": 0.31732095,
+            "direction": 0.20391738
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "58aed88a52fbb18e9398d5f6452160217ae21f97f1a17c370dc9fc77462733cf"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "58aed88a52fbb18e9398d5f6452160217ae21f97f1a17c370dc9fc77462733cf",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31732095,
+            "direction": 0.20391738
+          },
+          "after": {
+            "level": 0.31663711,
+            "direction": 0.20205823
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "67641b061a769d301e7dcbfce096018a48538f7d88d2babaa731aabdbd2cd710"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "67641b061a769d301e7dcbfce096018a48538f7d88d2babaa731aabdbd2cd710",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31663711,
+            "direction": 0.20205823
+          },
+          "after": {
+            "level": 0.31642805,
+            "direction": 0.20251344
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "6e6e4fd823e1a37c28378f54d7b3417adca54e65f4244dede0a3bed96e872eb6"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "6e6e4fd823e1a37c28378f54d7b3417adca54e65f4244dede0a3bed96e872eb6",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31642805,
+            "direction": 0.20205823
+          },
+          "after": {
+            "level": 0.3171494,
+            "direction": 0.20244064
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "6e6e4fd823e1a37c28378f54d7b3417adca54e65f4244dede0a3bed96e872eb6"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "6e6e4fd823e1a37c28378f54d7b3417adca54e65f4244dede0a3bed96e872eb6",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31642805,
+            "direction": 0.20205823
+          },
+          "after": {
+            "level": 0.31681426,
+            "direction": 0.20380331
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "6e6e4fd823e1a37c28378f54d7b3417adca54e65f4244dede0a3bed96e872eb6"
+        }
+      ],
+      "qualification": {
+        "level": 0.31642805,
+        "direction": 0.20205823
+      }
+    },
+    {
+      "seed": 17,
+      "mode": "adaptive",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.32129575,
+            "direction": 0.21325892
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "3da6143fd7ec54d349bec817fb7b57e5af0e4e89bc20e1dcbb6a6ec3862626e2"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "3da6143fd7ec54d349bec817fb7b57e5af0e4e89bc20e1dcbb6a6ec3862626e2",
+          "arm": "contrast",
+          "before": {
+            "level": 0.32129575,
+            "direction": 0.21325892
+          },
+          "after": {
+            "level": 0.31896207,
+            "direction": 0.20593953
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "b1f858bac7f8f64a5a52a8a3b2eed674929166c613588162542ab06ba7902f24"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "b1f858bac7f8f64a5a52a8a3b2eed674929166c613588162542ab06ba7902f24",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31896207,
+            "direction": 0.20593953
+          },
+          "after": {
+            "level": 0.31825477,
+            "direction": 0.20459835
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "5ae11beeb161ce81ff2cb560c80cd0ec5f3a155c389890536733f272633891a1"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "5ae11beeb161ce81ff2cb560c80cd0ec5f3a155c389890536733f272633891a1",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31825477,
+            "direction": 0.20459835
+          },
+          "after": {
+            "level": 0.31609382,
+            "direction": 0.20261126
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "bc0be6bc260593a825d02599ecec0f8a9b5652818bc0b0cb235507adb3564db4"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "bc0be6bc260593a825d02599ecec0f8a9b5652818bc0b0cb235507adb3564db4",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31609382,
+            "direction": 0.20261126
+          },
+          "after": {
+            "level": 0.31697026,
+            "direction": 0.20018164
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "42922cb7efebb7c1c7145c50f13e91b6dd643790a9c337d6e491c143a928b9cd"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "42922cb7efebb7c1c7145c50f13e91b6dd643790a9c337d6e491c143a928b9cd",
+          "arm": "contrast",
+          "before": {
+            "level": 0.31609382,
+            "direction": 0.20018164
+          },
+          "after": {
+            "level": 0.31872324,
+            "direction": 0.20113168
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "42922cb7efebb7c1c7145c50f13e91b6dd643790a9c337d6e491c143a928b9cd"
+        }
+      ],
+      "qualification": {
+        "level": 0.31609382,
+        "direction": 0.20018164
+      }
+    },
+    {
+      "seed": 41,
+      "mode": "adaptive",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.31908368,
+            "direction": 0.21673377
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "d2612e3e008a0caee6e884798dac67b8abab43a3cc3379a3e657d19d688b028c"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "d2612e3e008a0caee6e884798dac67b8abab43a3cc3379a3e657d19d688b028c",
+          "arm": "contrast",
+          "before": {
+            "level": 0.31908368,
+            "direction": 0.21673377
+          },
+          "after": {
+            "level": 0.3163383,
+            "direction": 0.20617139
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "765c32f8272176de6cf3bcfaf8cd8e871b1488ae85b41e7f50c5f8a00698559b"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "765c32f8272176de6cf3bcfaf8cd8e871b1488ae85b41e7f50c5f8a00698559b",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3163383,
+            "direction": 0.20617139
+          },
+          "after": {
+            "level": 0.31694449,
+            "direction": 0.20442163
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "f58cdedb287d2e1f7ec74d645e2a208855be1420459b6b71eea854cfa689e43f"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "f58cdedb287d2e1f7ec74d645e2a208855be1420459b6b71eea854cfa689e43f",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3163383,
+            "direction": 0.20442163
+          },
+          "after": {
+            "level": 0.31809752,
+            "direction": 0.20487622
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "f58cdedb287d2e1f7ec74d645e2a208855be1420459b6b71eea854cfa689e43f"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "f58cdedb287d2e1f7ec74d645e2a208855be1420459b6b71eea854cfa689e43f",
+          "arm": "contrast",
+          "before": {
+            "level": 0.3163383,
+            "direction": 0.20442163
+          },
+          "after": {
+            "level": 0.31873574,
+            "direction": 0.2024849
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "7cf9ffb7e05198116eced544e5d6a806dc351eb7acc7b390433017d493b9e4f4"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "7cf9ffb7e05198116eced544e5d6a806dc351eb7acc7b390433017d493b9e4f4",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3163383,
+            "direction": 0.2024849
+          },
+          "after": {
+            "level": 0.31670042,
+            "direction": 0.2018976
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "0b7c73b6feaadba978ede7ea88104a9a1d826492fa1baab909cbb7bee712b554"
+        }
+      ],
+      "qualification": {
+        "level": 0.3163383,
+        "direction": 0.2018976
+      }
+    },
+    {
+      "seed": 73,
+      "mode": "adaptive",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.3183747,
+            "direction": 0.21457288
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "70dfc91cbd9e8acf020867d3f811bf87b24eeadae7142eb89d5294e87c8c8479"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "70dfc91cbd9e8acf020867d3f811bf87b24eeadae7142eb89d5294e87c8c8479",
+          "arm": "contrast",
+          "before": {
+            "level": 0.3183747,
+            "direction": 0.21457288
+          },
+          "after": {
+            "level": 0.31756106,
+            "direction": 0.20462513
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "bcc4eeec76982116be9d055c6ec249851194d6ad063442a7d3c8155fd739c80d"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "bcc4eeec76982116be9d055c6ec249851194d6ad063442a7d3c8155fd739c80d",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31756106,
+            "direction": 0.20462513
+          },
+          "after": {
+            "level": 0.31751007,
+            "direction": 0.20382844
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "c30083177a0edf6e3ce6f51ed14678cb766a65608950c76a1d1e216627f74531"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "c30083177a0edf6e3ce6f51ed14678cb766a65608950c76a1d1e216627f74531",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31751007,
+            "direction": 0.20382844
+          },
+          "after": {
+            "level": 0.31840281,
+            "direction": 0.20204329
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "1ee7bac04db92c19687286b5a23608393cab9205efffdd5505b97fb103b9d837"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "1ee7bac04db92c19687286b5a23608393cab9205efffdd5505b97fb103b9d837",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31751007,
+            "direction": 0.20204329
+          },
+          "after": {
+            "level": 0.31863545,
+            "direction": 0.20169396
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "c958e9246e44272f83cf69b84d28ce73feaa1068fb36a206964d27664584c01d"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "c958e9246e44272f83cf69b84d28ce73feaa1068fb36a206964d27664584c01d",
+          "arm": "contrast",
+          "before": {
+            "level": 0.31751007,
+            "direction": 0.20169396
+          },
+          "after": {
+            "level": 0.3174284,
+            "direction": 0.20272711
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "842deefa865512a6819b0c8142c3c0572bdd4fed7a81a88da9f5f31499ac4e0d"
+        }
+      ],
+      "qualification": {
+        "level": 0.3174284,
+        "direction": 0.20169396
+      }
+    },
+    {
+      "seed": 101,
+      "mode": "adaptive",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.31852459,
+            "direction": 0.21350962
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "99738a69657737fb1833b9ea9394f0fa21acdb2409e846237a9eb27969883e2a"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "99738a69657737fb1833b9ea9394f0fa21acdb2409e846237a9eb27969883e2a",
+          "arm": "contrast",
+          "before": {
+            "level": 0.31852459,
+            "direction": 0.21350962
+          },
+          "after": {
+            "level": 0.3182376,
+            "direction": 0.20591469
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "b52b77b5bfbd446c85443f806cf1079c642769fcab2a8add5ec731f5e764983e"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "b52b77b5bfbd446c85443f806cf1079c642769fcab2a8add5ec731f5e764983e",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3182376,
+            "direction": 0.20591469
+          },
+          "after": {
+            "level": 0.31872822,
+            "direction": 0.20584545
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "20af7046430334493d04c69fad6d7f9a16c436c5241a07d06ee826616970471c"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "20af7046430334493d04c69fad6d7f9a16c436c5241a07d06ee826616970471c",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3182376,
+            "direction": 0.20584545
+          },
+          "after": {
+            "level": 0.31869646,
+            "direction": 0.20464009
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "bf5d6affd1dc76bd95ae71ef9fc8fd952ce816ee9cf2893fcb77dc8709bf4ca3"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "bf5d6affd1dc76bd95ae71ef9fc8fd952ce816ee9cf2893fcb77dc8709bf4ca3",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3182376,
+            "direction": 0.20464009
+          },
+          "after": {
+            "level": 0.3188956,
+            "direction": 0.20481336
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "bf5d6affd1dc76bd95ae71ef9fc8fd952ce816ee9cf2893fcb77dc8709bf4ca3"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "bf5d6affd1dc76bd95ae71ef9fc8fd952ce816ee9cf2893fcb77dc8709bf4ca3",
+          "arm": "contrast",
+          "before": {
+            "level": 0.3182376,
+            "direction": 0.20464009
+          },
+          "after": {
+            "level": 0.31827772,
+            "direction": 0.20358191
+          },
+          "accepted": {
+            "level": false,
+            "direction": true
+          },
+          "retained": "162ade4b653a18ebf2c0bcc4c04f664e450358b705315b863b1f2ae6d678107d"
+        }
+      ],
+      "qualification": {
+        "level": 0.3182376,
+        "direction": 0.20358191
+      }
+    },
+    {
+      "seed": 137,
+      "mode": "adaptive",
+      "windows": [
+        {
+          "year": 2001,
+          "n": 1286,
+          "parent": "19eb012ca59eb3bdd6884b4b2efd227e2a45ac391a0eda947f87e65d28e55009",
+          "arm": "uniform",
+          "before": {
+            "level": 0.35136313,
+            "direction": 0.25
+          },
+          "after": {
+            "level": 0.32065041,
+            "direction": 0.21458636
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "05fdb04e75a26cd361f3aaab943291b4aff26217ace5069c50620c9f1460a2ff"
+        },
+        {
+          "year": 2003,
+          "n": 2725,
+          "parent": "05fdb04e75a26cd361f3aaab943291b4aff26217ace5069c50620c9f1460a2ff",
+          "arm": "contrast",
+          "before": {
+            "level": 0.32065041,
+            "direction": 0.21458636
+          },
+          "after": {
+            "level": 0.31757466,
+            "direction": 0.20718037
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "c0498a0cd517d90062ab17bd943fbf7783dc55235ac4ae5956a320244a8db872"
+        },
+        {
+          "year": 2005,
+          "n": 4215,
+          "parent": "c0498a0cd517d90062ab17bd943fbf7783dc55235ac4ae5956a320244a8db872",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31757466,
+            "direction": 0.20718037
+          },
+          "after": {
+            "level": 0.31656064,
+            "direction": 0.20286207
+          },
+          "accepted": {
+            "level": true,
+            "direction": true
+          },
+          "retained": "e73f67ca470780481571a7dcb421c2ec1a111b588e0af41aac5a88aada8118ed"
+        },
+        {
+          "year": 2007,
+          "n": 5740,
+          "parent": "e73f67ca470780481571a7dcb421c2ec1a111b588e0af41aac5a88aada8118ed",
+          "arm": "uniform",
+          "before": {
+            "level": 0.31656064,
+            "direction": 0.20286207
+          },
+          "after": {
+            "level": 0.3163776,
+            "direction": 0.20293361
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "8558f8295cf08364948e66bd5e61eceb17ebd6fea087c44b37f5d74c66cea802"
+        },
+        {
+          "year": 2009,
+          "n": 7288,
+          "parent": "8558f8295cf08364948e66bd5e61eceb17ebd6fea087c44b37f5d74c66cea802",
+          "arm": "uniform",
+          "before": {
+            "level": 0.3163776,
+            "direction": 0.20286207
+          },
+          "after": {
+            "level": 0.31706686,
+            "direction": 0.20287879
+          },
+          "accepted": {
+            "level": false,
+            "direction": false
+          },
+          "retained": "8558f8295cf08364948e66bd5e61eceb17ebd6fea087c44b37f5d74c66cea802"
+        },
+        {
+          "year": 2011,
+          "n": 8912,
+          "parent": "8558f8295cf08364948e66bd5e61eceb17ebd6fea087c44b37f5d74c66cea802",
+          "arm": "contrast",
+          "before": {
+            "level": 0.3163776,
+            "direction": 0.20286207
+          },
+          "after": {
+            "level": 0.31558261,
+            "direction": 0.20370638
+          },
+          "accepted": {
+            "level": true,
+            "direction": false
+          },
+          "retained": "3c0fc96e771757ab85467903ef9628fd50e2fbda682cbf382a7e56dc2b26a539"
+        }
+      ],
+      "qualification": {
+        "level": 0.31558261,
+        "direction": 0.20286207
+      }
+    }
+  ],
+  "development": {
+    "summary": {
+      "n": 4339,
+      "ref": {
+        "level": 0.4162756,
+        "direction": 0.22855297
+      },
+      "current": {
+        "level": 0.37104365,
+        "direction": 0.20826731
+      },
+      "delta": {
+        "level": 0.04523195,
+        "direction": 0.02028566
+      },
+      "static": {
+        "level": 0.39318493,
+        "direction": 0.24799427
+      },
+      "drift": 0.40477332,
+      "recentMean": 0.48797421,
+      "uninformative": 0.25,
+      "smoothedFrequency": 0.22031965,
+      "recentChange": 0.4004647,
+      "rawMAE": null,
+      "levelWins": 776,
+      "levelLosses": 303
+    },
+    "economies": 79,
+    "bounds": {
+      "level": [
+        0.03908423,
+        0.05206607
+      ],
+      "direction": [
+        0.01658703,
+        0.02386829
+      ]
+    },
+    "years": {
+      "2016": {
+        "n": 617,
+        "ref": {
+          "level": 0.38308967,
+          "direction": 0.21113712
+        },
+        "current": {
+          "level": 0.33051446,
+          "direction": 0.18826561
+        },
+        "delta": {
+          "level": 0.0525752,
+          "direction": 0.02287151
+        },
+        "static": {
+          "level": 0.34955358,
+          "direction": 0.25061717
+        },
+        "drift": 0.37633449,
+        "recentMean": 0.47353758,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.20623652,
+        "recentChange": 0.35469553,
+        "rawMAE": null,
+        "levelWins": 120,
+        "levelLosses": 41
+      },
+      "2017": {
+        "n": 622,
+        "ref": {
+          "level": 0.38532837,
+          "direction": 0.22460403
+        },
+        "current": {
+          "level": 0.3301916,
+          "direction": 0.20122009
+        },
+        "delta": {
+          "level": 0.05513677,
+          "direction": 0.02338393
+        },
+        "static": {
+          "level": 0.35885621,
+          "direction": 0.24540141
+        },
+        "drift": 0.37688538,
+        "recentMean": 0.46890185,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.21740055,
+        "recentChange": 0.35743982,
+        "rawMAE": null,
+        "levelWins": 136,
+        "levelLosses": 33
+      },
+      "2018": {
+        "n": 617,
+        "ref": {
+          "level": 0.37781875,
+          "direction": 0.21968105
+        },
+        "current": {
+          "level": 0.33729134,
+          "direction": 0.19944853
+        },
+        "delta": {
+          "level": 0.04052741,
+          "direction": 0.02023252
+        },
+        "static": {
+          "level": 0.3516648,
+          "direction": 0.24950855
+        },
+        "drift": 0.36685686,
+        "recentMean": 0.46556866,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.21353657,
+        "recentChange": 0.37020975,
+        "rawMAE": null,
+        "levelWins": 112,
+        "levelLosses": 51
+      },
+      "2019": {
+        "n": 616,
+        "ref": {
+          "level": 0.38516809,
+          "direction": 0.20807279
+        },
+        "current": {
+          "level": 0.33988651,
+          "direction": 0.19868528
+        },
+        "delta": {
+          "level": 0.04528159,
+          "direction": 0.00938752
+        },
+        "static": {
+          "level": 0.35968493,
+          "direction": 0.25855512
+        },
+        "drift": 0.36761952,
+        "recentMean": 0.46098019,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.20336482,
+        "recentChange": 0.36954483,
+        "rawMAE": null,
+        "levelWins": 118,
+        "levelLosses": 47
+      },
+      "2020": {
+        "n": 621,
+        "ref": {
+          "level": 0.46348956,
+          "direction": 0.25991531
+        },
+        "current": {
+          "level": 0.42207904,
+          "direction": 0.23157637
+        },
+        "delta": {
+          "level": 0.04141052,
+          "direction": 0.02833894
+        },
+        "static": {
+          "level": 0.43629091,
+          "direction": 0.26244608
+        },
+        "drift": 0.44415371,
+        "recentMean": 0.52145801,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.24549846,
+        "recentChange": 0.43421976,
+        "rawMAE": null,
+        "levelWins": 98,
+        "levelLosses": 64
+      },
+      "2021": {
+        "n": 624,
+        "ref": {
+          "level": 0.4410134,
+          "direction": 0.24497468
+        },
+        "current": {
+          "level": 0.40066415,
+          "direction": 0.22164198
+        },
+        "delta": {
+          "level": 0.04034925,
+          "direction": 0.02333269
+        },
+        "static": {
+          "level": 0.4359557,
+          "direction": 0.22901498
+        },
+        "drift": 0.42877681,
+        "recentMean": 0.50193526,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.23344459,
+        "recentChange": 0.48032488,
+        "rawMAE": null,
+        "levelWins": 98,
+        "levelLosses": 30
+      },
+      "2022": {
+        "n": 622,
+        "ref": {
+          "level": 0.47714173,
+          "direction": 0.23107459
+        },
+        "current": {
+          "level": 0.43576758,
+          "direction": 0.21670369
+        },
+        "delta": {
+          "level": 0.04137415,
+          "direction": 0.0143709
+        },
+        "static": {
+          "level": 0.45921254,
+          "direction": 0.24063599
+        },
+        "drift": 0.4718808,
+        "recentMean": 0.52289034,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.222423,
+        "recentChange": 0.43570642,
+        "rawMAE": null,
+        "levelWins": 94,
+        "levelLosses": 37
+      }
+    },
+    "indicators": {
+      "AG.YLD.CREL.KG": {
+        "n": 448,
+        "ref": {
+          "level": 0.40296575,
+          "direction": 0.27119158
+        },
+        "current": {
+          "level": 0.40658909,
+          "direction": 0.25109259
+        },
+        "delta": {
+          "level": -0.00362334,
+          "direction": 0.02009899
+        },
+        "static": {
+          "level": 0.44499691,
+          "direction": 0.25332687
+        },
+        "drift": 0.42449641,
+        "recentMean": 0.42608036,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.26296857,
+        "recentChange": 0.49524792,
+        "rawMAE": {
+          "policy": 418.884375,
+          "carry": 411.2484375
+        },
+        "levelWins": 16,
+        "levelLosses": 19
+      },
+      "EG.ELC.ACCS.ZS": {
+        "n": 535,
+        "ref": {
+          "level": 0.23473939,
+          "direction": 0.14374063
+        },
+        "current": {
+          "level": 0.2070675,
+          "direction": 0.1459902
+        },
+        "delta": {
+          "level": 0.02767189,
+          "direction": -0.00224957
+        },
+        "static": {
+          "level": 0.21473539,
+          "direction": 0.27386445
+        },
+        "drift": 0.25338313,
+        "recentMean": 0.32332102,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.14412605,
+        "recentChange": 0.23325799,
+        "rawMAE": {
+          "policy": 1.10722741,
+          "carry": 1.17682243
+        },
+        "levelWins": 92,
+        "levelLosses": 53
+      },
+      "FP.CPI.TOTL.ZG": {
+        "n": 449,
+        "ref": {
+          "level": 0.42346478,
+          "direction": 0.2833732
+        },
+        "current": {
+          "level": 0.42373003,
+          "direction": 0.25563417
+        },
+        "delta": {
+          "level": -0.00026524,
+          "direction": 0.02773903
+        },
+        "static": {
+          "level": 0.47489139,
+          "direction": 0.24090704
+        },
+        "drift": 0.44561846,
+        "recentMean": 0.45060023,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.27431022,
+        "recentChange": 0.47871299,
+        "rawMAE": {
+          "policy": 2.57753051,
+          "carry": 2.54629414
+        },
+        "levelWins": 3,
+        "levelLosses": 9
+      },
+      "IS.AIR.PSGR": {
+        "n": 294,
+        "ref": {
+          "level": 0.55062051,
+          "direction": 0.25464013
+        },
+        "current": {
+          "level": 0.50911046,
+          "direction": 0.24939856
+        },
+        "delta": {
+          "level": 0.04151006,
+          "direction": 0.00524157
+        },
+        "static": {
+          "level": 0.54982974,
+          "direction": 0.22266902
+        },
+        "drift": 0.50715042,
+        "recentMean": 0.61655136,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.2425929,
+        "recentChange": 0.56586956,
+        "rawMAE": {
+          "policy": 9673813.20884012,
+          "carry": 10537671.09100677
+        },
+        "levelWins": 58,
+        "levelLosses": 39
+      },
+      "IT.CEL.SETS.P2": {
+        "n": 464,
+        "ref": {
+          "level": 0.38780665,
+          "direction": 0.25928587
+        },
+        "current": {
+          "level": 0.36734032,
+          "direction": 0.22118344
+        },
+        "delta": {
+          "level": 0.02046633,
+          "direction": 0.03810243
+        },
+        "static": {
+          "level": 0.39076116,
+          "direction": 0.23400453
+        },
+        "drift": 0.39294924,
+        "recentMean": 0.46660715,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.24342761,
+        "recentChange": 0.40408609,
+        "rawMAE": {
+          "policy": 4.73337813,
+          "carry": 4.89513797
+        },
+        "levelWins": 103,
+        "levelLosses": 62
+      },
+      "NE.EXP.GNFS.ZS": {
+        "n": 399,
+        "ref": {
+          "level": 0.4651931,
+          "direction": 0.29165506
+        },
+        "current": {
+          "level": 0.47080697,
+          "direction": 0.26220939
+        },
+        "delta": {
+          "level": -0.00561387,
+          "direction": 0.02944568
+        },
+        "static": {
+          "level": 0.4911852,
+          "direction": 0.24613914
+        },
+        "drift": 0.48870662,
+        "recentMean": 0.50728074,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.27790551,
+        "recentChange": 0.51007198,
+        "rawMAE": {
+          "policy": 3.53427924,
+          "carry": 3.46047878
+        },
+        "levelWins": 20,
+        "levelLosses": 27
+      },
+      "NV.IND.MANF.ZS": {
+        "n": 451,
+        "ref": {
+          "level": 0.43309832,
+          "direction": 0.27253565
+        },
+        "current": {
+          "level": 0.43778693,
+          "direction": 0.25494389
+        },
+        "delta": {
+          "level": -0.00468861,
+          "direction": 0.01759176
+        },
+        "static": {
+          "level": 0.44541553,
+          "direction": 0.26779963
+        },
+        "drift": 0.43759226,
+        "recentMean": 0.4917236,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.26261201,
+        "recentChange": 0.48665332,
+        "rawMAE": {
+          "policy": 0.56509885,
+          "carry": 0.5439775
+        },
+        "levelWins": 12,
+        "levelLosses": 18
+      },
+      "SE.PRM.ENRR": {
+        "n": 292,
+        "ref": {
+          "level": 0.44439277,
+          "direction": 0.28466937
+        },
+        "current": {
+          "level": 0.43890686,
+          "direction": 0.23004599
+        },
+        "delta": {
+          "level": 0.0054859,
+          "direction": 0.05462338
+        },
+        "static": {
+          "level": 0.44325481,
+          "direction": 0.27314782
+        },
+        "drift": 0.45062347,
+        "recentMean": 0.54703439,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.26998189,
+        "recentChange": 0.44315224,
+        "rawMAE": {
+          "policy": 2.05271255,
+          "carry": 2.08430911
+        },
+        "levelWins": 20,
+        "levelLosses": 20
+      },
+      "SL.UEM.TOTL.ZS": {
+        "n": 454,
+        "ref": {
+          "level": 0.46900897,
+          "direction": 0.26714527
+        },
+        "current": {
+          "level": 0.47096421,
+          "direction": 0.24403312
+        },
+        "delta": {
+          "level": -0.00195524,
+          "direction": 0.02311215
+        },
+        "static": {
+          "level": 0.4781748,
+          "direction": 0.28007225
+        },
+        "drift": 0.48185314,
+        "recentMean": 0.5399784,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.25590709,
+        "recentChange": 0.45664642,
+        "rawMAE": {
+          "policy": 0.69678634,
+          "carry": 0.67678194
+        },
+        "levelWins": 36,
+        "levelLosses": 37
+      },
+      "SP.URB.TOTL.IN.ZS": {
+        "n": 553,
+        "ref": {
+          "level": 0.44215738,
+          "direction": 0.04918179
+        },
+        "current": {
+          "level": 0.14353301,
+          "direction": 0.04480995
+        },
+        "delta": {
+          "level": 0.29862437,
+          "direction": 0.00437184
+        },
+        "static": {
+          "level": 0.16674677,
+          "direction": 0.1951719
+        },
+        "drift": 0.28277084,
+        "recentMean": 0.58645831,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.05293441,
+        "recentChange": 0.1128955,
+        "rawMAE": {
+          "policy": 0.05689884,
+          "carry": 0.35774726
+        },
+        "levelWins": 416,
+        "levelLosses": 19
+      }
+    },
+    "gains": 4,
+    "replications": [
+      {
+        "mode": "supervised",
+        "seed": 17,
+        "first": {
+          "level": 0.4162756,
+          "direction": 0.21757701
+        },
+        "final": {
+          "level": 0.39358513,
+          "direction": 0.20927095
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 41,
+        "first": {
+          "level": 0.4162756,
+          "direction": 0.21773913
+        },
+        "final": {
+          "level": 0.39506143,
+          "direction": 0.20869197
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 73,
+        "first": {
+          "level": 0.4162756,
+          "direction": 0.21939953
+        },
+        "final": {
+          "level": 0.4162756,
+          "direction": 0.2087761
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 101,
+        "first": {
+          "level": 0.38932049,
+          "direction": 0.21839062
+        },
+        "final": {
+          "level": 0.38932049,
+          "direction": 0.20750543
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 137,
+        "first": {
+          "level": 0.4162756,
+          "direction": 0.21783514
+        },
+        "final": {
+          "level": 0.39463751,
+          "direction": 0.21239197
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 17,
+        "first": {
+          "level": 0.37521468,
+          "direction": 0.21647643
+        },
+        "final": {
+          "level": 0.37117494,
+          "direction": 0.20815493
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 41,
+        "first": {
+          "level": 0.37181126,
+          "direction": 0.21678937
+        },
+        "final": {
+          "level": 0.37185587,
+          "direction": 0.20871305
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 73,
+        "first": {
+          "level": 0.37233231,
+          "direction": 0.21765726
+        },
+        "final": {
+          "level": 0.37094876,
+          "direction": 0.20768686
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 101,
+        "first": {
+          "level": 0.37116032,
+          "direction": 0.21681541
+        },
+        "final": {
+          "level": 0.37099814,
+          "direction": 0.20959538
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 137,
+        "first": {
+          "level": 0.37559079,
+          "direction": 0.21672242
+        },
+        "final": {
+          "level": 0.37207556,
+          "direction": 0.2111844
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 17,
+        "first": {
+          "level": 0.37521468,
+          "direction": 0.21647643
+        },
+        "final": {
+          "level": 0.37104365,
+          "direction": 0.20826731
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 41,
+        "first": {
+          "level": 0.37181126,
+          "direction": 0.21678937
+        },
+        "final": {
+          "level": 0.37114834,
+          "direction": 0.20704105
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 73,
+        "first": {
+          "level": 0.37233231,
+          "direction": 0.21765726
+        },
+        "final": {
+          "level": 0.36878406,
+          "direction": 0.20784248
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 101,
+        "first": {
+          "level": 0.37116032,
+          "direction": 0.21681541
+        },
+        "final": {
+          "level": 0.37052018,
+          "direction": 0.2085743
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 137,
+        "first": {
+          "level": 0.37559079,
+          "direction": 0.21672242
+        },
+        "final": {
+          "level": 0.37098571,
+          "direction": 0.2117077
+        }
+      }
+    ],
+    "passes": false
+  },
+  "transfer": {
+    "summary": {
+      "n": 4536,
+      "ref": {
+        "level": 0.43406554,
+        "direction": 0.19345646
+      },
+      "current": {
+        "level": 0.36004134,
+        "direction": 0.18328294
+      },
+      "delta": {
+        "level": 0.0740242,
+        "direction": 0.01017352
+      },
+      "static": {
+        "level": 0.36952252,
+        "direction": 0.24655979
+      },
+      "drift": 0.37732537,
+      "recentMean": 0.52746237,
+      "uninformative": 0.25,
+      "smoothedFrequency": 0.18582105,
+      "recentChange": 0.37196874,
+      "rawMAE": null,
+      "levelWins": 1256,
+      "levelLosses": 419
+    },
+    "economies": 79,
+    "bounds": {
+      "level": [
+        0.06560209,
+        0.08223216
+      ],
+      "direction": [
+        0.00634838,
+        0.01390795
+      ]
+    },
+    "years": {
+      "2016": {
+        "n": 679,
+        "ref": {
+          "level": 0.4252179,
+          "direction": 0.15933017
+        },
+        "current": {
+          "level": 0.34559831,
+          "direction": 0.16044037
+        },
+        "delta": {
+          "level": 0.07961959,
+          "direction": -0.0011102
+        },
+        "static": {
+          "level": 0.3503736,
+          "direction": 0.23764403
+        },
+        "drift": 0.36033351,
+        "recentMean": 0.52758674,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.15710999,
+        "recentChange": 0.35826468,
+        "rawMAE": null,
+        "levelWins": 217,
+        "levelLosses": 58
+      },
+      "2017": {
+        "n": 678,
+        "ref": {
+          "level": 0.42054885,
+          "direction": 0.17744637
+        },
+        "current": {
+          "level": 0.3340717,
+          "direction": 0.16446665
+        },
+        "delta": {
+          "level": 0.08647716,
+          "direction": 0.01297973
+        },
+        "static": {
+          "level": 0.34908109,
+          "direction": 0.23844737
+        },
+        "drift": 0.35535282,
+        "recentMean": 0.53027327,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.17217631,
+        "recentChange": 0.33784107,
+        "rawMAE": null,
+        "levelWins": 215,
+        "levelLosses": 55
+      },
+      "2018": {
+        "n": 672,
+        "ref": {
+          "level": 0.41386002,
+          "direction": 0.16606041
+        },
+        "current": {
+          "level": 0.33171816,
+          "direction": 0.16834337
+        },
+        "delta": {
+          "level": 0.08214186,
+          "direction": -0.00228296
+        },
+        "static": {
+          "level": 0.34727142,
+          "direction": 0.23924607
+        },
+        "drift": 0.3438676,
+        "recentMean": 0.51539208,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.16338302,
+        "recentChange": 0.33823815,
+        "rawMAE": null,
+        "levelWins": 207,
+        "levelLosses": 59
+      },
+      "2019": {
+        "n": 670,
+        "ref": {
+          "level": 0.42035055,
+          "direction": 0.16727474
+        },
+        "current": {
+          "level": 0.32770564,
+          "direction": 0.16141466
+        },
+        "delta": {
+          "level": 0.09264491,
+          "direction": 0.00586008
+        },
+        "static": {
+          "level": 0.32709282,
+          "direction": 0.2327093
+        },
+        "drift": 0.33991358,
+        "recentMean": 0.51599926,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.16430245,
+        "recentChange": 0.33460622,
+        "rawMAE": null,
+        "levelWins": 215,
+        "levelLosses": 46
+      },
+      "2020": {
+        "n": 661,
+        "ref": {
+          "level": 0.48740823,
+          "direction": 0.25983825
+        },
+        "current": {
+          "level": 0.4238763,
+          "direction": 0.23000162
+        },
+        "delta": {
+          "level": 0.06353193,
+          "direction": 0.02983663
+        },
+        "static": {
+          "level": 0.41615327,
+          "direction": 0.2697232
+        },
+        "drift": 0.44272208,
+        "recentMean": 0.5614049,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.24006952,
+        "recentChange": 0.42319789,
+        "rawMAE": null,
+        "levelWins": 156,
+        "levelLosses": 98
+      },
+      "2021": {
+        "n": 613,
+        "ref": {
+          "level": 0.43688111,
+          "direction": 0.24336898
+        },
+        "current": {
+          "level": 0.39054825,
+          "direction": 0.21512359
+        },
+        "delta": {
+          "level": 0.04633286,
+          "direction": 0.02824539
+        },
+        "static": {
+          "level": 0.40404577,
+          "direction": 0.26801818
+        },
+        "drift": 0.40891866,
+        "recentMean": 0.51805434,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.22731991,
+        "recentChange": 0.42367198,
+        "rawMAE": null,
+        "levelWins": 124,
+        "levelLosses": 72
+      },
+      "2022": {
+        "n": 563,
+        "ref": {
+          "level": 0.43575926,
+          "direction": 0.18547025
+        },
+        "current": {
+          "level": 0.37285961,
+          "direction": 0.18782881
+        },
+        "delta": {
+          "level": 0.06289965,
+          "direction": -0.00235856
+        },
+        "static": {
+          "level": 0.40194946,
+          "direction": 0.24173505
+        },
+        "drift": 0.39755708,
+        "recentMean": 0.5223689,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.18039429,
+        "recentChange": 0.39787802,
+        "rawMAE": null,
+        "levelWins": 122,
+        "levelLosses": 31
+      }
+    },
+    "indicators": {
+      "AG.LND.FRST.ZS": {
+        "n": 541,
+        "ref": {
+          "level": 0.35114486,
+          "direction": 0.08594053
+        },
+        "current": {
+          "level": 0.25069399,
+          "direction": 0.08371543
+        },
+        "delta": {
+          "level": 0.10045087,
+          "direction": 0.0022251
+        },
+        "static": {
+          "level": 0.16012076,
+          "direction": 0.30282432
+        },
+        "drift": 0.23952064,
+        "recentMean": 0.49332609,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.08461527,
+        "recentChange": 0.09557291,
+        "rawMAE": {
+          "policy": 0.11855359,
+          "carry": 0.14399453
+        },
+        "levelWins": 139,
+        "levelLosses": 20
+      },
+      "EG.FEC.RNEW.ZS": {
+        "n": 484,
+        "ref": {
+          "level": 0.37057839,
+          "direction": 0.24701561
+        },
+        "current": {
+          "level": 0.37587338,
+          "direction": 0.23992191
+        },
+        "delta": {
+          "level": -0.00529499,
+          "direction": 0.0070937
+        },
+        "static": {
+          "level": 0.43067555,
+          "direction": 0.27948494
+        },
+        "drift": 0.40306189,
+        "recentMean": 0.4565236,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.23844,
+        "recentChange": 0.46315712,
+        "rawMAE": {
+          "policy": 1.12066116,
+          "carry": 1.09731405
+        },
+        "levelWins": 25,
+        "levelLosses": 25
+      },
+      "EN.GHG.ALL.PC.CE.AR5": {
+        "n": 504,
+        "ref": {
+          "level": 0.44875429,
+          "direction": 0.23765432
+        },
+        "current": {
+          "level": 0.4396233,
+          "direction": 0.23846352
+        },
+        "delta": {
+          "level": 0.00913099,
+          "direction": -0.0008092
+        },
+        "static": {
+          "level": 0.43255138,
+          "direction": 0.2557585
+        },
+        "drift": 0.43268515,
+        "recentMean": 0.48927968,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.23137216,
+        "recentChange": 0.4957596,
+        "rawMAE": {
+          "policy": 0.23842678,
+          "carry": 0.2358934
+        },
+        "levelWins": 46,
+        "levelLosses": 40
+      },
+      "ER.FSH.CAPT.MT": {
+        "n": 541,
+        "ref": {
+          "level": 0.37517209,
+          "direction": 0.26245407
+        },
+        "current": {
+          "level": 0.37403378,
+          "direction": 0.24620237
+        },
+        "delta": {
+          "level": 0.00113831,
+          "direction": 0.01625171
+        },
+        "static": {
+          "level": 0.41595385,
+          "direction": 0.27332247
+        },
+        "drift": 0.39338287,
+        "recentMean": 0.4213174,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.25291395,
+        "recentChange": 0.43701942,
+        "rawMAE": {
+          "policy": 48251.77326802,
+          "carry": 46504.67358965
+        },
+        "levelWins": 26,
+        "levelLosses": 26
+      },
+      "IP.PAT.RESD": {
+        "n": 172,
+        "ref": {
+          "level": 0.40169371,
+          "direction": 0.2685903
+        },
+        "current": {
+          "level": 0.40858099,
+          "direction": 0.25718872
+        },
+        "delta": {
+          "level": -0.00688728,
+          "direction": 0.01140158
+        },
+        "static": {
+          "level": 0.42442303,
+          "direction": 0.28420679
+        },
+        "drift": 0.40773252,
+        "recentMean": 0.46860696,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.25763982,
+        "recentChange": 0.4798513,
+        "rawMAE": {
+          "policy": 5861.44767442,
+          "carry": 5237.91860465
+        },
+        "levelWins": 7,
+        "levelLosses": 15
+      },
+      "IT.NET.USER.ZS": {
+        "n": 426,
+        "ref": {
+          "level": 0.4565103,
+          "direction": 0.08227555
+        },
+        "current": {
+          "level": 0.32757103,
+          "direction": 0.08817229
+        },
+        "delta": {
+          "level": 0.12893927,
+          "direction": -0.00589674
+        },
+        "static": {
+          "level": 0.370866,
+          "direction": 0.16879667
+        },
+        "drift": 0.37836996,
+        "recentMean": 0.62065043,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.08169402,
+        "recentChange": 0.34483183,
+        "rawMAE": {
+          "policy": 2.27163942,
+          "carry": 3.22465585
+        },
+        "levelWins": 285,
+        "levelLosses": 76
+      },
+      "NV.SRV.TOTL.ZS": {
+        "n": 471,
+        "ref": {
+          "level": 0.4183777,
+          "direction": 0.29260046
+        },
+        "current": {
+          "level": 0.42379812,
+          "direction": 0.26595442
+        },
+        "delta": {
+          "level": -0.00542042,
+          "direction": 0.02664603
+        },
+        "static": {
+          "level": 0.46134455,
+          "direction": 0.27098433
+        },
+        "drift": 0.43314808,
+        "recentMean": 0.47310545,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.28039515,
+        "recentChange": 0.47979824,
+        "rawMAE": {
+          "policy": 1.42944912,
+          "carry": 1.36062986
+        },
+        "levelWins": 20,
+        "levelLosses": 38
+      },
+      "SP.DYN.LE00.IN": {
+        "n": 553,
+        "ref": {
+          "level": 0.49923553,
+          "direction": 0.22903132
+        },
+        "current": {
+          "level": 0.41089883,
+          "direction": 0.20382773
+        },
+        "delta": {
+          "level": 0.0883367,
+          "direction": 0.02520359
+        },
+        "static": {
+          "level": 0.42994119,
+          "direction": 0.21537507
+        },
+        "drift": 0.4462379,
+        "recentMean": 0.57141673,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.20931658,
+        "recentChange": 0.43670716,
+        "rawMAE": {
+          "policy": 0.60491519,
+          "carry": 0.66039725
+        },
+        "levelWins": 217,
+        "levelLosses": 95
+      },
+      "SP.POP.TOTL": {
+        "n": 553,
+        "ref": {
+          "level": 0.49128476,
+          "direction": 0.05387002
+        },
+        "current": {
+          "level": 0.19316126,
+          "direction": 0.05251202
+        },
+        "delta": {
+          "level": 0.29812351,
+          "direction": 0.00135801
+        },
+        "static": {
+          "level": 0.18165797,
+          "direction": 0.19599652
+        },
+        "drift": 0.2271824,
+        "recentMean": 0.64422167,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.05732817,
+        "recentChange": 0.1388237,
+        "rawMAE": {
+          "policy": 65630.63291139,
+          "carry": 426953.86075949
+        },
+        "levelWins": 406,
+        "levelLosses": 24
+      },
+      "ST.INT.ARVL": {
+        "n": 291,
+        "ref": {
+          "level": 0.55695332,
+          "direction": 0.25497433
+        },
+        "current": {
+          "level": 0.50928387,
+          "direction": 0.23285156
+        },
+        "delta": {
+          "level": 0.04766945,
+          "direction": 0.02212277
+        },
+        "static": {
+          "level": 0.52078224,
+          "direction": 0.22891327
+        },
+        "drift": 0.5094915,
+        "recentMean": 0.65331476,
+        "uninformative": 0.25,
+        "smoothedFrequency": 0.23927182,
+        "recentChange": 0.52027688,
+        "rawMAE": {
+          "policy": 2963640.65688787,
+          "carry": 3037334.81499788
+        },
+        "levelWins": 85,
+        "levelLosses": 60
+      }
+    },
+    "gains": 5,
+    "replications": [
+      {
+        "mode": "supervised",
+        "seed": 17,
+        "first": {
+          "level": 0.43406554,
+          "direction": 0.1960305
+        },
+        "final": {
+          "level": 0.37286062,
+          "direction": 0.18297183
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 41,
+        "first": {
+          "level": 0.43406554,
+          "direction": 0.19841964
+        },
+        "final": {
+          "level": 0.36802063,
+          "direction": 0.18374917
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 73,
+        "first": {
+          "level": 0.43406554,
+          "direction": 0.19786648
+        },
+        "final": {
+          "level": 0.43406554,
+          "direction": 0.18455021
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 101,
+        "first": {
+          "level": 0.38062123,
+          "direction": 0.19598559
+        },
+        "final": {
+          "level": 0.38062123,
+          "direction": 0.18489392
+        }
+      },
+      {
+        "mode": "supervised",
+        "seed": 137,
+        "first": {
+          "level": 0.43406554,
+          "direction": 0.19711733
+        },
+        "final": {
+          "level": 0.36885921,
+          "direction": 0.18578536
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 17,
+        "first": {
+          "level": 0.36311261,
+          "direction": 0.19640998
+        },
+        "final": {
+          "level": 0.3604429,
+          "direction": 0.18325435
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 41,
+        "first": {
+          "level": 0.36054999,
+          "direction": 0.19907128
+        },
+        "final": {
+          "level": 0.36045631,
+          "direction": 0.18406485
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 73,
+        "first": {
+          "level": 0.36040671,
+          "direction": 0.19723316
+        },
+        "final": {
+          "level": 0.36179865,
+          "direction": 0.18478079
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 101,
+        "first": {
+          "level": 0.36163588,
+          "direction": 0.19542363
+        },
+        "final": {
+          "level": 0.36178279,
+          "direction": 0.18581114
+        }
+      },
+      {
+        "mode": "fixed",
+        "seed": 137,
+        "first": {
+          "level": 0.3649215,
+          "direction": 0.19750648
+        },
+        "final": {
+          "level": 0.36100844,
+          "direction": 0.1859275
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 17,
+        "first": {
+          "level": 0.36311261,
+          "direction": 0.19640998
+        },
+        "final": {
+          "level": 0.36004134,
+          "direction": 0.18328294
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 41,
+        "first": {
+          "level": 0.36054999,
+          "direction": 0.19907128
+        },
+        "final": {
+          "level": 0.36085914,
+          "direction": 0.18422154
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 73,
+        "first": {
+          "level": 0.36040671,
+          "direction": 0.19723316
+        },
+        "final": {
+          "level": 0.35190473,
+          "direction": 0.18476694
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 101,
+        "first": {
+          "level": 0.36163588,
+          "direction": 0.19542363
+        },
+        "final": {
+          "level": 0.36136965,
+          "direction": 0.18489311
+        }
+      },
+      {
+        "mode": "adaptive",
+        "seed": 137,
+        "first": {
+          "level": 0.3649215,
+          "direction": 0.19750648
+        },
+        "final": {
+          "level": 0.36042693,
+          "direction": 0.18597021
+        }
+      }
+    ],
+    "passes": false
+  }
+}

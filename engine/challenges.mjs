@@ -17,7 +17,30 @@ export function challenge(r, s) {
   function add(label, value, detail, changed, ref) {
     rows.push({ label, value, detail, changed, ref })
   }
-  if (s.type === 'discovery') {
+  if (s.type === 'outlook') {
+    const a = s.decision.artifact
+    question = 'Where did the forecast help or hurt?'
+    reference = 'forecast'
+    method =
+      'Subtract the specialist’s absolute error from the error of carrying the previous value forward. Positive values favor the specialist.'
+    a.rows.forEach((x, i) =>
+      add(
+        (a.step === 6 ? 'Hour ' : 'Year ') + x.at,
+        x.baseError - x.error,
+        x.method +
+          ' predicted ' +
+          fmt(x.value) +
+          ' against ' +
+          fmt(x.actual) +
+          '. Previous reading ' +
+          fmt(x.carry) +
+          '.',
+        x.error > x.baseError,
+        'point-' + i,
+      ),
+    )
+    summary = s.turn
+  } else if (s.type === 'discovery') {
     reference = 'step-3'
     if (s.schedules) {
       question = 'What changes when the event moves differently?'

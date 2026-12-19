@@ -1020,3 +1020,33 @@ header .logo img {
     display: block;
   }
 }
+
+.home .examples strong {
+  font-family: Studio, sans-serif;
+  display: block;
+  font-weight: 760;
+  text-wrap: balance;
+}
+.home .examples small {
+  color: var(--teal);
+  font-weight: 650;
+}
+.home .examples .sample-meta {
+  display: block;
+  margin-top: 6px;
+  color: #536561;
+  font-size: 11.5px;
+  font-weight: 460;
+  letter-spacing: 0;
+}
+.home .examples img {
+  flex: none;
+}
+@media (max-width: 720px) {
+  .home .examples strong {
+    display: inline;
+  }
+  .home .examples .sample-meta {
+    margin-top: 2px;
+  }
+}

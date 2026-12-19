@@ -1,0 +1,140 @@
+{
+  "sha256": "a7c5e127f35b9451f923ce1d86c2b1b2018b05ae5dd393c9b1428c31d7535b73",
+  "indicators": {
+    "AG.PRD.FOOD.XD": {
+      "group": "external",
+      "indicator": "Food production index (2014-2016 = 100)",
+      "provider": "FAO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/AG.PRD.FOOD.XD",
+      "download": "https://api.worldbank.org/v2/en/indicator/AG.PRD.FOOD.XD?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NV.AGR.TOTL.ZS": {
+      "group": "external",
+      "indicator": "Agriculture, forestry, and fishing, value added (% of GDP)",
+      "provider": "National statistical organizations, central banks, OECD and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NV.AGR.TOTL.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/NV.AGR.TOTL.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SP.DYN.TFRT.IN": {
+      "group": "external",
+      "indicator": "Fertility rate, total (births per woman)",
+      "provider": "UN Population Division, national statistical offices and Eurostat",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SP.DYN.TFRT.IN",
+      "download": "https://api.worldbank.org/v2/en/indicator/SP.DYN.TFRT.IN?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SH.DYN.MORT": {
+      "group": "external",
+      "indicator": "Mortality rate, under-5 (per 1,000 live births)",
+      "provider": "UN Inter-agency Group for Child Mortality Estimation (UNICEF, WHO, World Bank, UN Population Division)",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SH.DYN.MORT",
+      "download": "https://api.worldbank.org/v2/en/indicator/SH.DYN.MORT?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IT.MLT.MAIN.P2": {
+      "group": "external",
+      "indicator": "Fixed telephone subscriptions (per 100 people)",
+      "provider": "ITU",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IT.MLT.MAIN.P2",
+      "download": "https://api.worldbank.org/v2/en/indicator/IT.MLT.MAIN.P2?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "BX.KLT.DINV.WD.GD.ZS": {
+      "group": "external",
+      "indicator": "Foreign direct investment, net inflows (% of GDP)",
+      "provider": "IMF and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/BX.KLT.DINV.WD.GD.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/BX.KLT.DINV.WD.GD.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NE.GDI.TOTL.ZS": {
+      "group": "external",
+      "indicator": "Gross capital formation (% of GDP)",
+      "provider": "National statistical organizations, central banks, OECD and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NE.GDI.TOTL.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/NE.GDI.TOTL.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "EG.USE.COMM.FO.ZS": {
+      "group": "external",
+      "indicator": "Fossil fuel energy consumption (% of total)",
+      "provider": "IEA",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/EG.USE.COMM.FO.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/EG.USE.COMM.FO.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SL.TLF.CACT.FE.ZS": {
+      "group": "external",
+      "indicator": "Labor force participation rate, female (% of female population ages 15+) (modeled ILO estimate)",
+      "provider": "ILO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SL.TLF.CACT.FE.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/SL.TLF.CACT.FE.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IS.RRS.GOOD.MT.K6": {
+      "group": "external",
+      "indicator": "Railways, goods transported (million ton-km)",
+      "provider": "International Union of Railways and OECD",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IS.RRS.GOOD.MT.K6",
+      "download": "https://api.worldbank.org/v2/en/indicator/IS.RRS.GOOD.MT.K6?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SE.SEC.ENRR": {
+      "group": "external",
+      "indicator": "School enrollment, secondary (% gross)",
+      "provider": "UNESCO Institute for Statistics",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SE.SEC.ENRR",
+      "download": "https://api.worldbank.org/v2/en/indicator/SE.SEC.ENRR?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "EN.ATM.PM25.MC.M3": {
+      "group": "external",
+      "indicator": "PM2.5 air pollution, mean annual exposure (micrograms per cubic meter)",
+      "provider": "GBD Collaborator Network, GBD 2023 and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/EN.ATM.PM25.MC.M3",
+      "download": "https://api.worldbank.org/v2/en/indicator/EN.ATM.PM25.MC.M3?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NY.GDP.PCAP.KD.ZG": {
+      "group": "external",
+      "indicator": "GDP per capita growth (annual %)",
+      "provider": "National statistical organizations, central banks, OECD and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NY.GDP.PCAP.KD.ZG",
+      "download": "https://api.worldbank.org/v2/en/indicator/NY.GDP.PCAP.KD.ZG?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "BN.CAB.XOKA.GD.ZS": {
+      "group": "external",
+      "indicator": "Current account balance (% of GDP)",
+      "provider": "IMF and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/BN.CAB.XOKA.GD.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/BN.CAB.XOKA.GD.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SH.H2O.BASW.ZS": {
+      "group": "external",
+      "indicator": "People using at least basic drinking water services (% of population)",
+      "provider": "WHO and UNICEF Joint Monitoring Programme",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SH.H2O.BASW.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/SH.H2O.BASW.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  }
+}

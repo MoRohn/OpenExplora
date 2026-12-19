@@ -1,3 +1,4 @@
+import { outlook } from './outlook.mjs'
 import { figure } from './figure.mjs'
 import { procedure } from './procedure.mjs'
 import { exploration } from './trials.mjs'
@@ -76,6 +77,7 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
+  if (p.method === 'outlook') return outlook(run, event)
   if (p.method === 'figure') return figure(run, event)
   if (p.method === 'procedure') return procedure(run, event)
   if (p.method === 'handling') {

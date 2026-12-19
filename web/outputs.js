@@ -478,6 +478,35 @@ export function documents(pkg) {
   if (s.decision) {
     files['decision.json'] = JSON.stringify(s.decision, null, 2) + '\n'
     const a = s.decision.artifact
+    if (s.type === 'outlook')
+      files['predictions.csv'] = table([
+        [
+          a.step === 6 ? 'hour' : 'year',
+          a.unit,
+          'forecast',
+          'method',
+          'last reading',
+          'chance of increase',
+          'prior frequency',
+          'absolute error',
+          'baseline error',
+          'Brier',
+          'baseline Brier',
+        ],
+        ...a.rows.map((x) => [
+          x.at,
+          x.actual,
+          x.value,
+          x.method,
+          x.carry,
+          x.increase,
+          x.frequency,
+          x.error,
+          x.baseError,
+          x.brier,
+          x.baseBrier,
+        ]),
+      ])
     if (a.minuteSlots)
       files['schedule.csv'] = table([
         ['minute', 'zero-based slots'],

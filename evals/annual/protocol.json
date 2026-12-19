@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "history": 10,
+  "countryBuckets": { "training": [0, 1, 2, 3, 4], "qualification": [5, 6], "audit": [7, 8, 9] },
+  "trainThrough": [2001, 2003, 2005, 2007, 2009, 2011],
+  "qualify": [2012, 2013, 2014, 2015],
+  "audit": [2016, 2017, 2018, 2019, 2020, 2021, 2022],
+  "seeds": [17, 41, 73, 101, 137],
+  "publishSeed": 17,
+  "steps": 120,
+  "bootstrap": 2000,
+  "gates": "Compare the two roles separately on qualification data. Keep the parent on ties or losses. Audit the fixed first seed and report all replications.",
+  "primary": "On transfer indicators, reduce mean scaled absolute loss versus last value and Brier loss versus trailing increase frequency in every seed, every pooled year and a majority of indicators. Require positive lower paired country bootstrap bounds for the published seed."
+}

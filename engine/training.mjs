@@ -1,3 +1,4 @@
+import { checkpoint, parseSeries } from './outlook.mjs'
 import { execFileSync } from 'node:child_process'
 import { spawn } from 'node:child_process'
 import { join } from 'node:path'
@@ -111,7 +112,7 @@ export function trainer(db, dir, reader) {
             ? 'Resume the interrupted window'
             : s.available
               ? 'Check resources and run a private window'
-              : 'Wait for four verified plots or four measured pairs',
+              : 'Wait for four distinct verified examples of one kind',
       version: s.policy === 'trial' ? 'Plot assistant' : s.policy,
       model: spec.name,
       loaded: reader.status().loaded,
@@ -208,6 +209,9 @@ export function trainer(db, dir, reader) {
     rmSync(join(out, 'pause'), { force: true })
     job = (async () => {
       const refs = JSON.parse(w.inputs)
+      const role = refs[0].family
+      const series = ['annual', 'sensor'].includes(role)
+      const candidate = series ? 'candidate.json' : 'candidate.safetensors'
       const parent = refs[0].parent
       const prior = parent && ledger.parent(parent)
       const paused = () =>
@@ -215,8 +219,8 @@ export function trainer(db, dir, reader) {
       if (
         parent &&
         (!prior ||
-          prior.base !== spec.sha256 ||
-          sha(join(local(parent), 'candidate.safetensors')) !== prior.weights ||
+          prior.base !== (series ? checkpoint : spec.sha256) ||
+          sha(join(local(parent), candidate)) !== prior.weights ||
           sha(join(local(parent), 'replay.json')) !== prior.replay)
       )
         throw Error('Invalid ancestor')
@@ -236,6 +240,17 @@ export function trainer(db, dir, reader) {
           throw Error('Ineligible input')
         await worker('verify', pack(r))
         if (paused() || remaining() < 5000) return
+        if (series) {
+          const parsed = parseSeries(r.sources)
+          if (
+            ref.family !== role ||
+            r.plan.method !== 'outlook' ||
+            (role === 'sensor') !== (parsed.step === 6)
+          )
+            throw Error('Changed series')
+          records.push(parsed.values)
+          continue
+        }
         const image = r.plan.method === 'figure' ? r.sources[0].text : null
         const values = measured(r)
         const input = image ? { image } : { values }
@@ -270,17 +285,18 @@ export function trainer(db, dir, reader) {
       }
       if (paused() || remaining() < 1000) return
       const result = await call(
-        python,
-        ['-B', 'learning/private.py', out],
+        series ? process.execPath : python,
+        series ? ['learning/local-series.mjs', out] : ['-B', 'learning/private.py', out],
         {
           records,
+          ...(series ? { role } : {}),
           parent: parent || null,
           arms: refs[0].controller ? ledger.parent(refs[0].controller)?.arms : null,
         },
         Math.min(remaining(), 60000),
       )
       if (result.paused || paused()) return
-      if (!result.weights || sha(join(out, 'candidate.safetensors')) !== result.weights)
+      if (!result.weights || sha(join(out, candidate)) !== result.weights)
         throw Error('Candidate unavailable')
       ledger.finish(w, { ...result, ms: Math.ceil(performance.now() - start) })
     })()

@@ -16,3 +16,11 @@ scope. None of these terms grants rights in evidence supplied by a user.
 Web assets include DM Sans, Manrope and Space Grotesk under SIL OFL 1.1,
 Lucide and Feather icons under ISC and MIT, fflate under MIT and PDF.js
 under Apache-2.0. See web/vendor/*-LICENSE.txt for the upstream notices.
+
+The forecast evaluation includes selected and reformatted observations from
+World Development Indicators (World Bank and providers identified for each
+series in evals/annual/sources.json and external.json) and Chen, S. (2017),
+Beijing Multi-Site Air Quality, UCI Machine Learning Repository,
+https://doi.org/10.24432/C5RK5G. Extracts are licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Dates, columns and sample
+intervals were selected by OpenExplora. No endorsement is implied.

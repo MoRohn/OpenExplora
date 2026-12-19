@@ -658,6 +658,83 @@ export function story(s, c = null, canFork = false) {
   } else if (s.type === 'research') {
     visual = s.analysis.current ? revision(s) : ''
     more = lineage(s)
+  } else if (s.type === 'outlook') {
+    const a = s.decision.artifact,
+      rows = a.rows
+    const values = rows.flatMap((x) => [x.actual, x.value, x.carry])
+    const low = Math.min(...values),
+      high = Math.max(...values)
+    const y = (v) => 175 - (140 * (v - low)) / (high - low || 1)
+    const x = (i) => 62 + 380 * (rows.length === 1 ? 0.5 : i / (rows.length - 1))
+    const lines = [
+      ['carry', '#697675', '2 5'],
+      ['value', '#b35115', '6 4'],
+      ['actual', '#00675f', 'none'],
+    ]
+    visual =
+      '<svg viewBox="0 0 470 225" role="img" aria-label="Recorded values and one-step forecasts. Exact values are listed below." style="width:100%">' +
+      [0, 0.5, 1]
+        .map((t) => {
+          const v = low + (high - low) * t
+          return (
+            '<path d="M60 ' +
+            y(v) +
+            'h390" stroke="#d8dbce"/><text x="54" y="' +
+            (y(v) + 4) +
+            '" font-size="12" text-anchor="end" fill="#324948">' +
+            Number(v.toPrecision(3)) +
+            '</text>'
+          )
+        })
+        .join('') +
+      lines
+        .map(
+          ([key, color, dash]) =>
+            '<polyline points="' +
+            rows.map((r, i) => [x(i), y(r[key])].join(',')).join(' ') +
+            '" fill="none" stroke="' +
+            color +
+            '" stroke-width="2.6" stroke-dasharray="' +
+            dash +
+            '"/>' +
+            rows
+              .map(
+                (r, i) =>
+                  '<circle cx="' + x(i) + '" cy="' + y(r[key]) + '" r="2.6" fill="' + color + '"/>',
+              )
+              .join(''),
+        )
+        .join('') +
+      '<text x="62" y="202" fill="#324948" font-size="13">' +
+      (a.step === 6 ? 'Hour ' : 'Year ') +
+      rows[0].at +
+      '</text><text x="442" y="202" text-anchor="end" fill="#324948" font-size="13">' +
+      rows.at(-1).at +
+      '</text></svg>' +
+      '<small><b style="color:#00675f">━ Observed</b>　<b style="color:#a84a20">┅ Predicted</b>　┈ Previous</small>'
+    more =
+      '<h2>Check the predictions</h2><p>' +
+      proof('forecast', 'Inspect the first ten readings') +
+      '. A lower Brier score means the probabilities came closer to the observed outcomes. An unchanged reading counts as no increase.</p><details><summary>All ' +
+      a.count +
+      ' predictions</summary><table class="contrast"><thead><tr><th>' +
+      (a.step === 6 ? 'Hour' : 'Year') +
+      '</th><th>Predicted</th><th>Observed</th><th>Rise</th></tr></thead><tbody>' +
+      rows
+        .map(
+          (v, i) =>
+            '<tr><th>' +
+            proof('point-' + i, v.at) +
+            '</th><td>' +
+            Number(v.value.toPrecision(5)) +
+            '</td><td>' +
+            Number(v.actual.toPrecision(5)) +
+            '</td><td>' +
+            Math.round(v.increase * 100) +
+            '%</td></tr>',
+        )
+        .join('') +
+      '</tbody></table></details>'
   } else if (s.type === 'transit') {
     const values = s.flux.flatMap((x) => [x.target, x.control])
     const min = Math.floor(Math.min(...values, 99)),

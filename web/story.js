@@ -35,6 +35,91 @@ function project(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+  if (p.method === 'outlook') {
+    const a = last.artifact
+    const n = (x) => String(Number(x.toPrecision(4)))
+    const stamp = (t) => (a.step === 6 ? 'Hour ' : 'Year ') + t
+    const worst = a.rows.reduce((x, y) => (x.error - x.baseError > y.error - y.baseError ? x : y))
+    result.type = 'outlook'
+    result.label = 'Forecast check · ' + a.unit
+    result.lead =
+      'Across ' +
+      a.count +
+      ' forecasts, the value specialist came closer ' +
+      a.wins +
+      ' times, fell behind ' +
+      a.losses +
+      ' times and tied ' +
+      (a.count - a.wins - a.losses) +
+      ' times. ' +
+      (a.brier < a.frequency
+        ? 'The direction specialist improved on the historical rate of increases.'
+        : a.brier === a.frequency
+          ? 'Direction scores tied.'
+          : 'The historical rate of increases had a better direction score.')
+    result.caption =
+      stamp(a.next.at) +
+      ' · unverified estimate ' +
+      n(a.next.value) +
+      ' · ' +
+      n(100 * a.next.increase) +
+      '% chance of an increase.'
+    result.turn =
+      stamp(worst.at) +
+      ' · ' +
+      worst.method +
+      ' predicted ' +
+      n(worst.value) +
+      '. The previous reading was ' +
+      n(worst.carry) +
+      ' and the actual value was ' +
+      n(worst.actual) +
+      '.'
+    result.action =
+      'Record ' +
+      stamp(a.next.at).toLowerCase() +
+      ' in the same units. Test the new forecast against ' +
+      n(a.next.carry) +
+      ' before changing practice.'
+    result.decision = {
+      problem: r.problem,
+      revision: 1,
+      comparison: [
+        ['Value specialist · mean absolute error', n(a.mae)],
+        ['Last reading · mean absolute error', n(a.baseline)],
+        ['Direction specialist · Brier score', n(a.brier)],
+        ['Trailing frequency · Brier score', n(a.frequency)],
+      ],
+      artifact: { type: 'rolling forecast', ...a },
+      limitation:
+        'Adjacent tests share observations. Estimates can exceed physical bounds. The annual model lost to simple rules on several indicators. Small samples and retrospective revisions can mislead.',
+    }
+    exhibit(
+      'forecast',
+      'First forecast',
+      'Ten prior readings',
+      r.sources[0].locator,
+      first.history.join(', ') + ' → ' + n(first.value) + ' using ' + first.method + '.',
+      'Weights ' + a.checkpoint,
+    )
+    for (const [i, x] of a.rows.entries())
+      exhibit(
+        'point-' + i,
+        stamp(x.at),
+        'One step ahead',
+        r.sources[0].label + ' · row ' + (12 + i),
+        x.method +
+          ' predicted ' +
+          n(x.value) +
+          ' against ' +
+          n(x.actual) +
+          '. Chance of increase ' +
+          n(100 * x.increase) +
+          '%.',
+        'Carrying forward ' + n(x.carry) + ' gave an error of ' + n(x.baseError) + '.',
+      )
+    return result
+  }
   if (p.method === 'figure') {
     const a = last.artifact
     result.type = 'figure'
@@ -1042,7 +1127,8 @@ function project(r) {
 // A single decision drives the screen, report and portable artifact.
 export function compose(r) {
   const s = project(r)
-  if (!s || !r.problem || s.type === 'figure' || s.type === 'procedure') return s
+  if (!s || !r.problem || s.type === 'outlook' || s.type === 'figure' || s.type === 'procedure')
+    return s
   if (r.assembly?.unit === 'Minutes') {
     for (const k of ['title', 'lead'])
       s[k] = s[k].replace(

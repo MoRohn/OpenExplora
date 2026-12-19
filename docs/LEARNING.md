@@ -13,6 +13,8 @@
 
 This is collaboration at the application level. Glimmer remains a single frozen model. Small MLX networks have separate parameters and lifecycles. They can flag a disagreement for Glimmer to reconsider. They cannot approve a conclusion. The procedure engine, source graph, scheduler, OCR, deterministic checks and exports remain separate from model training.
 
+Two more trainable specialists handle value and direction in [rolling forecasts](FORECASTS.md). These portable policies use public observations, run on the CPU and stay fixed during each Exploration. The plot and measurement results below cover the original synthetic kit only.
+
 ## Install and run
 
 Use an Apple silicon Mac on macOS 26.2 or later with [uv](https://docs.astral.sh/uv/), Python 3 available for setup and enough space for the environment plus 17,948,662,528 bytes of model data. OpenExplora checks for at least 24 GiB of memory. Only the 48 GiB M4 Pro configuration was exercised here. Leave additional headroom for the OS and foreground apps. Smaller machines can run the portable calculations without installing Glimmer.

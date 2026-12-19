@@ -125,6 +125,11 @@ export const samples = [
   },
 ]
 export const methods = {
+  outlook: [
+    'Forecast a series · experimental',
+    'Predict the next reading with two specialists.',
+    'Use consecutive annual or six-hour data in one unit. Backtests cannot establish a cause or guarantee future performance.',
+  ],
   figure: [
     'Visual evidence',
     'Inspect two dark marks on a light background.',
@@ -185,6 +190,14 @@ export const methods = {
 // The review and the trusted directive use the same input contract. A proposed
 // model method cannot change limits, the objective, or a protected constraint.
 export const definitions = {
+  outlook: [
+    'One table of annual or six-hour readings',
+    'Last reading and trailing frequency of increases',
+    'Mean absolute error and Brier score · lower is better',
+    'Use ten earlier readings for each prediction. Never fit on test answers.',
+    'Compare each prediction with the next reading. Report both wins and failures.',
+    'prediction',
+  ],
   figure: [
     'One 128 × 128 plot region',
     'Two visual marks on a common vertical scale',
@@ -422,38 +435,46 @@ export function infer(q, sources) {
   const method =
     sources[0]?.kind === 'Plot region'
       ? 'figure'
-      : !scoped && intent(q)
-        ? 'procedure'
-        : scoped
-          ? sources[0].locator.startsWith('OE1|measure|')
-            ? 'table'
-            : 'evidence'
-          : /^(Cadence |Packing 6)/.test(sources[0]?.text)
-            ? 'discovery'
-            : timing
+      : !scoped &&
+          sources.length === 1 &&
+          /^(Year|Hour),[^,\n]+\r?\n/i.test(sources[0].text) &&
+          /forecast|backtest|predict|next (year|six|reading)/i.test(q)
+        ? 'outlook'
+        : !scoped && intent(q)
+          ? 'procedure'
+          : scoped
+            ? sources[0].locator.startsWith('OE1|measure|')
+              ? 'table'
+              : 'evidence'
+            : /^(Cadence |Packing 6)/.test(sources[0]?.text)
               ? 'discovery'
-              : handling
-                ? 'handling'
-                : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-                  ? 'research'
-                  : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-                    ? 'transit'
-                    : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-                      ? 'matched'
-                      : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-                        ? 'packing'
-                        : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
-                              q,
-                            )
-                          ? 'retrieval'
-                          : sources.some(
-                                (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+              : timing
+                ? 'discovery'
+                : handling
+                  ? 'handling'
+                  : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+                    ? 'research'
+                    : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+                      ? 'transit'
+                      : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                        ? 'matched'
+                        : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                          ? 'packing'
+                          : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                                q,
                               )
-                            ? 'table'
-                            : 'evidence'
+                            ? 'retrieval'
+                            : sources.some(
+                                  (s) =>
+                                    s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+                                )
+                              ? 'table'
+                              : 'evidence'
   return {
     method,
-    ...(timing || method === 'handling' || method === 'procedure' ? { brief: true } : {}),
+    ...(timing || method === 'outlook' || method === 'handling' || method === 'procedure'
+      ? { brief: true }
+      : {}),
     ...(method === 'discovery' ? { follow: true, ...(timing ? { schedule: timing } : {}) } : {}),
     capacity,
     limit,

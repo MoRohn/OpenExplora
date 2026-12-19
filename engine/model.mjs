@@ -1,3 +1,4 @@
+import { opening } from './outlook.mjs'
 import { resident } from './resident.mjs'
 import { contextFor, validateReading, coverageReview } from './context.mjs'
 import { discover, calculate } from './research.mjs'
@@ -89,6 +90,12 @@ export function assistant(dir, home = museHome(dir)) {
               question: input.question,
               method,
               rules: input.rules,
+              ...(method === 'outlook'
+                ? {
+                    firstForecast: opening(input.sources),
+                    task: 'Challenge the suggested change against persistence. The probability concerns a strict increase. Later readings are withheld.',
+                  }
+                : {}),
               sources: input.sources.map((x) => ({ kind: x.kind, label: x.label })),
             })
           const answer = await generate(

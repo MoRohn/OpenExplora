@@ -1,0 +1,185 @@
+{
+  "sha256": "d7d55cefc6708536c0094a6a728b38f36af14554a658cfd2a98f428ba106b8cc",
+  "indicators": {
+    "AG.YLD.CREL.KG": {
+      "group": "development",
+      "indicator": "Cereal yield (kg per hectare)",
+      "provider": "FAO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/AG.YLD.CREL.KG",
+      "download": "https://api.worldbank.org/v2/en/indicator/AG.YLD.CREL.KG?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SP.URB.TOTL.IN.ZS": {
+      "group": "development",
+      "indicator": "Urban population (% of total population)",
+      "provider": "UN Population Division",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SP.URB.TOTL.IN.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/SP.URB.TOTL.IN.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NE.EXP.GNFS.ZS": {
+      "group": "development",
+      "indicator": "Exports of goods and services (% of GDP)",
+      "provider": "National statistical offices, central banks and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NE.EXP.GNFS.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/NE.EXP.GNFS.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SL.UEM.TOTL.ZS": {
+      "group": "development",
+      "indicator": "Unemployment, total (% of total labor force) (modeled ILO estimate)",
+      "provider": "ILO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SL.UEM.TOTL.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/SL.UEM.TOTL.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IT.CEL.SETS.P2": {
+      "group": "development",
+      "indicator": "Mobile cellular subscriptions (per 100 people)",
+      "provider": "ITU",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IT.CEL.SETS.P2",
+      "download": "https://api.worldbank.org/v2/en/indicator/IT.CEL.SETS.P2?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SE.PRM.ENRR": {
+      "group": "development",
+      "indicator": "School enrollment, primary (% gross)",
+      "provider": "UNESCO Institute for Statistics",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SE.PRM.ENRR",
+      "download": "https://api.worldbank.org/v2/en/indicator/SE.PRM.ENRR?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IS.AIR.PSGR": {
+      "group": "development",
+      "indicator": "Air transport, passengers carried",
+      "provider": "ICAO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IS.AIR.PSGR",
+      "download": "https://api.worldbank.org/v2/en/indicator/IS.AIR.PSGR?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "FP.CPI.TOTL.ZG": {
+      "group": "development",
+      "indicator": "Inflation, consumer prices (annual %)",
+      "provider": "IMF",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+      "download": "https://api.worldbank.org/v2/en/indicator/FP.CPI.TOTL.ZG?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "EG.ELC.ACCS.ZS": {
+      "group": "development",
+      "indicator": "Access to electricity (% of population)",
+      "provider": "World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/EG.ELC.ACCS.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/EG.ELC.ACCS.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NV.IND.MANF.ZS": {
+      "group": "development",
+      "indicator": "Manufacturing, value added (% of GDP)",
+      "provider": "National statistical offices, central banks and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NV.IND.MANF.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/NV.IND.MANF.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "AG.LND.FRST.ZS": {
+      "group": "transfer",
+      "indicator": "Forest area (% of land area)",
+      "provider": "FAO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/AG.LND.FRST.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/AG.LND.FRST.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "ER.FSH.CAPT.MT": {
+      "group": "transfer",
+      "indicator": "Capture fisheries production (metric tons)",
+      "provider": "FAO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/ER.FSH.CAPT.MT",
+      "download": "https://api.worldbank.org/v2/en/indicator/ER.FSH.CAPT.MT?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IP.PAT.RESD": {
+      "group": "transfer",
+      "indicator": "Patent applications, residents",
+      "provider": "WIPO",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IP.PAT.RESD",
+      "download": "https://api.worldbank.org/v2/en/indicator/IP.PAT.RESD?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "ST.INT.ARVL": {
+      "group": "transfer",
+      "indicator": "International tourism, number of arrivals",
+      "provider": "UN Tourism",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/ST.INT.ARVL",
+      "download": "https://api.worldbank.org/v2/en/indicator/ST.INT.ARVL?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SP.DYN.LE00.IN": {
+      "group": "transfer",
+      "indicator": "Life expectancy at birth, total (years)",
+      "provider": "UN Population Division, national statistical offices and Eurostat",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SP.DYN.LE00.IN",
+      "download": "https://api.worldbank.org/v2/en/indicator/SP.DYN.LE00.IN?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "EN.GHG.ALL.PC.CE.AR5": {
+      "group": "transfer",
+      "indicator": "Total greenhouse gas emissions excluding LULUCF per capita (t CO2e/capita)",
+      "provider": "European Commission JRC and IEA",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/EN.GHG.ALL.PC.CE.AR5",
+      "download": "https://api.worldbank.org/v2/en/indicator/EN.GHG.ALL.PC.CE.AR5?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "IT.NET.USER.ZS": {
+      "group": "transfer",
+      "indicator": "Individuals using the Internet (% of population)",
+      "provider": "ITU",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/IT.NET.USER.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/IT.NET.USER.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "EG.FEC.RNEW.ZS": {
+      "group": "transfer",
+      "indicator": "Renewable energy consumption (% of total final energy consumption)",
+      "provider": "IEA",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/EG.FEC.RNEW.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/EG.FEC.RNEW.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "NV.SRV.TOTL.ZS": {
+      "group": "transfer",
+      "indicator": "Services, value added (% of GDP)",
+      "provider": "National statistical offices, central banks and World Bank",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/NV.SRV.TOTL.ZS",
+      "download": "https://api.worldbank.org/v2/en/indicator/NV.SRV.TOTL.ZS?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "SP.POP.TOTL": {
+      "group": "transfer",
+      "indicator": "Population, total",
+      "provider": "UN Population Division, national statistical offices and Eurostat",
+      "updated": "2026-12-16",
+      "source": "https://data.worldbank.org/indicator/SP.POP.TOTL",
+      "download": "https://api.worldbank.org/v2/en/indicator/SP.POP.TOTL?downloadformat=csv",
+      "license": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  }
+}

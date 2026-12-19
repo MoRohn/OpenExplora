@@ -1,3 +1,4 @@
+import { parseSeries } from './outlook.mjs'
 import { plane } from './figure.mjs'
 import { verifyConnection } from './connections.mjs'
 import { verifyAssembly } from './assembly.mjs'
@@ -60,6 +61,10 @@ export function directive(d) {
     value,
     mode,
     seconds,
+  }
+  if (method === 'outlook') {
+    requireThat(p.brief === true, 'Review the forecast plan.')
+    parseSeries(snapshots)
   }
   if (method === 'figure') {
     requireThat(
@@ -137,6 +142,11 @@ export function directive(d) {
     }
   }
   const rules = {
+    outlook: [
+      'Carry forward the latest observation',
+      'Test a learned change and the chance of a strict increase',
+      'One step ahead, rolling history of ten. Compare mean absolute error and Brier score with the two baselines.',
+    ],
     figure: [
       'Compare the upper edges of two marks',
       'One mark could be absent or nearly tied',

@@ -13,27 +13,29 @@
   <a href="NOTICE"><img alt="Original shareable research under CC BY 4.0" src="https://img.shields.io/badge/research-CC_BY_4.0-85501d"></a>
 </p>
 
-OpenExplora’s mission is to give anyone with an everyday computer the tools to investigate problems that shape their lives. We’re building open-source AI that can pursue a question independently, test competing explanations and show its work so others can challenge the answer.
+OpenExplora’s mission is to accelerate discovery across **science, engineering and biology**. We’re building open-source AI that can pursue a research question on an everyday computer, connect findings across disciplines and test its own explanations against new evidence.
 
-**Who benefits, who gets left out, and what would change the decision?** A clinic can shorten average wait times while people who need an interpreter wait longer. A faster bus timetable can leave night-shift workers without a ride home. A school can raise reading scores and still miss the children who need the most help.
+How can we tell whether a distant planet has an atmosphere when the star itself changes brightness? Which measurements reveal a fracture developing inside a turbine blade? Why do some tissues recover faster than others after months in microgravity?
 
-We want a community working on food access, affordable housing, clean water or climate resilience to be able to try a method developed elsewhere, check it against local evidence and share what held up. That exchange goes both ways. A question from a neighborhood can open a new line of inquiry in science, engineering or machine learning.
-
-Today you can bring a question and reviewed evidence to the local Studio, [compare alternatives](docs/PROCEDURES.md) and revisit the decision when new evidence arrives.
+The hardest questions often span all three fields. Keeping humans alive on a voyage to Mars means understanding how the body adapts, how water and gases move through a habitat, and how life-support systems behave when a component fails. OpenExplora’s local Studio lets you investigate one part of a problem, inspect the calculations and challenge the result with another experiment.
 
 ## See it work
 
-**Seven pantries are waiting. Which one should the food bank ask for one extra minute?**
+**Four astronauts. 900 days. Can a 300-liter water reserve cover three days without recycling?**
 
-In this synthetic shift, one line packs orders for seven pickups. Changing carton size takes time. The team wants to meet as many cutoffs as possible, then finish as early as possible. OpenExplora tests **5,040 sequences at each of ten changeover times** and checks the best scores with a second algorithm.
+[NASA demonstrated 98% water recovery on the International Space Station](https://www.nasa.gov/missions/station/nasa-achieves-water-recovery-milestone-on-international-space-station/). In this simulated Mars mission, the crew uses 15 liters a day. If the system eventually returns 98%, the crew loses 270 liters over the voyage. That seems to leave **30 liters to spare**.
 
-With four-minute changes, exactly one sequence meets every cutoff. At five minutes, none does. Following the deadlines gets four orders ready on time. Grouping by carton size gets six, but **Ash** finishes 59 minutes late. Another sequence misses just one cutoff by a single minute. It loses the tie because the shift ends ten minutes later.
+Across seven simulated missions, OpenExplora finds that replacing the water lost over the whole trip is enough. Then it tests that rule on three missions it held back. **The rule fails all three.** It accounts for how much water comes back, but misses when the crew needs it.
 
-![Three schedules with five-minute changes. Deadline order meets four cutoffs and grouping meets six. Moving Cedar’s cutoff to minute 40 and reordering gets all seven ready by minute 83.](docs/renders/pantry-shift.png)
+![A simulated water recovery outage begins after day 870. A 39-liter reserve falls to 24 liters, then 9. The third day’s demand exceeds the reserve by 6 liters before recycling resumes.](docs/renders/mars-water.png)
 
-**Ask Cedar.** A [separate check](tools/check-pantry.mjs) tries all seven one-minute extensions. Only moving Cedar’s cutoff from minute 39 to 40 works. With that change, OpenExplora switches its recommendation. Start with Ash, pack Bay and Dale back to back in small cartons, then switch to large cartons for Cedar. All seven make it. At six minutes per change, even that extra minute falls short.
+We give OpenExplora the three failures and five fresh test cases in a fork. It tests 984 expressions and finds a rule that matches **all five new cases**. It compares the total loss over the voyage with the cumulative draw just before recycling restarts. The larger number sets the minimum reserve.
 
-[Follow the calculation](docs/PANTRY.md) · [Original record](examples/pantry/original.json) · [Cedar fork](examples/pantry/cedar.json)
+Suppose recycling stops after day 870, when the crew has 39 liters left. The next three days require 45 liters. The crew comes up **6 liters short** before the recovered water arrives.
+
+**How quickly must the system restart?** A [separate daily simulation](tools/check-mars-water.mjs) checks every possible start date. The reserve covers every two-day outage. A three-day outage breaks the budget on 47 of 898 start dates. The simulation illustrates a design tradeoff. It cannot establish flight safety limits.
+
+[Follow the experiment and check the assumptions](docs/MARS-WATER.md) · [First result](examples/mars-water/initial.json) · [Revised result](examples/mars-water/revised.json)
 
 ## Try it locally
 
@@ -42,20 +44,20 @@ Use **Node.js 24.14 or later** with built-in SQLite. The example needs no instal
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
 cd OpenExplora
-node tools/check-pantry.mjs
+node tools/check-mars-water.mjs
 npm start
 ```
 
-The check reproduces both records and counts the schedules that work for each one-minute extension. To try the decision yourself, open [the private Studio](http://127.0.0.1:4331) in a current browser.
+The check rebuilds the water balances and verifies both records. To repeat the Exploration in [the private Studio](http://127.0.0.1:4331), use a current browser.
 
-1. Choose **Library → Import a package** and select `examples/pantry/original.json`. To start from the CSV instead, use [the question and two input files](docs/PANTRY.md#from-the-raw-inputs).
-2. Expand **4 min** and **5 min** under **What decided it**. Compare the finish and cutoff for Ash. Choose **Fork**, open **pickups.csv**, change Cedar’s `39` to `40` and save.
-3. Keep **Meet as many cutoffs as possible**, then select **Start Exploration**. Open **5 min** again. Try **Parent Exploration** to compare, **Replay** to step through the work or **Verify** to recompute it.
-4. Choose **Outputs → Evidence package**. Unzip it and read `index.html` offline. The included `record.json` can be imported into another Studio.
+1. Choose **Library → Import a package** and select `examples/mars-water/initial.json`. Inspect **Reserved matches** and **What decided it**. The first withheld case, an outage starting on day 811, misses by 18 liters.
+2. Choose **Fork**, open **trials-10.csv** and replace the extract with the contents of [trials-15.csv](examples/mars-water/trials-15.csv), including the header. Update the source title to `trials-15.csv`, save and select **Start Exploration**.
+3. Compare the new formula with **Parent Exploration**. **Replay** steps through the work. **Verify** recomputes the result.
+4. Choose **Outputs → Evidence package** to save an offline report and importable `record.json`.
 
 Local history is stored in plaintext on your machine. The separate public demo exposes accepted questions, extracts and outcomes, including failures. Only submit material cleared for public reuse there.
 
-[Studio preview](docs/renders/mission/studio.png) · [Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
+[Start from the raw data](docs/MARS-WATER.md#from-the-raw-inputs) · [Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
 
 ## Explore with Glimmer on a Mac mini
 

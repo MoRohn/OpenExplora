@@ -1,0 +1,565 @@
+{
+  "format": "openexplora/4",
+  "record": {
+    "id": "a84c62e6-46c9-4c6e-8350-73ee53722cf8",
+    "created": "2026-12-19T02:49:00.891Z",
+    "revision": "24041c84886c6a0827ffdf9e2f3e0c6f30bf87c6154575e83bb94d8211dc1bda",
+    "environment": {
+      "node": "v24.24.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": null
+    },
+    "visibility": "local",
+    "parent": null,
+    "problem": {
+      "version": "problem/2",
+      "request": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+      "proposal": {
+        "version": "proposal/1",
+        "goal": "induce",
+        "question": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+        "source": 0,
+        "headers": [
+          "Scenario",
+          "MissionLoss (L)",
+          "PriorLoss (L)",
+          "PausedDraw (L)",
+          "Reserve (L)"
+        ],
+        "rows": 10,
+        "id": 0,
+        "target": 4,
+        "features": [
+          1,
+          2,
+          3
+        ],
+        "cut": 7,
+        "baseline": "Copy one measured input unchanged.",
+        "outcome": "Recover Reserve (L) exactly from MissionLoss (L), PriorLoss (L), PausedDraw (L).",
+        "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+        "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently."
+      },
+      "kind": "induce",
+      "baseline": "Copy one measured input unchanged.",
+      "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+      "outcome": "Recover Reserve (L) exactly from MissionLoss (L), PriorLoss (L), PausedDraw (L).",
+      "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently.",
+      "assumptions": "Check column meanings, units, row identity and independence before starting.",
+      "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+      "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+    },
+    "question": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+    "plan": {
+      "method": "procedure",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "once",
+      "seconds": 60,
+      "brief": true
+    },
+    "sources": [
+      {
+        "text": "Scenario,MissionLoss (L),PriorLoss (L),PausedDraw (L),Reserve (L)\nD600-P90-T2,180,27,30,180\nD750-P310-T4,225,93,60,225\nD900-P120-T3,270,36,45,270\nD800-P540-T2,240,162,30,240\nD700-P400-T5,210,120,75,210\nD960-P610-T6,288,183,90,288\nD900-P740-T3,270,222,45,270\nD900-P810-T3,270,243,45,288\nD750-P700-T2,225,210,30,240\nD800-P690-T4,240,207,60,267\n",
+        "label": "trials-10.csv",
+        "locator": "Document",
+        "kind": "Text",
+        "sha256": "d284bf01ee7f5b053fa415a16666cf1c08bfd087a2d051a065ed0779e4ac70c8"
+      },
+      {
+        "text": "Synthetic water balance for four crew on a Mars mission without resupply. The loop processes 15 L per day and returns 98 percent. A separate working supply handles ordinary circulation. On normal days the reserve replaces only the net loss. During one interruption it covers the entire daily draw. Stored wastewater returns 98 percent in one batch immediately after the last interrupted draw. Count the largest cumulative reserve draw before or after that return. All volumes are in liters.\nMissionLoss is the expected net loss over the full trip after all returns. PriorLoss is the loss before the interruption. PausedDraw is gross demand during it. Reserve is the minimum starting volume in the simulated daily ledger. A zero balance counts as sufficient for this arithmetic test. These are idealized scenarios, not flight measurements or safety requirements.\n",
+        "label": "assumptions.txt",
+        "locator": "Document",
+        "kind": "Text",
+        "sha256": "f20a8410e442ba6c9995ee4cef50156da14c9316fce74f9feb801848efeb9869"
+      }
+    ],
+    "rules": [
+      "Test the requested outcome on the submitted observations",
+      "Check a simpler alternative and the strongest counterexample",
+      "Freeze the bounded program before confirmation and reject a failed check."
+    ],
+    "evaluator": "procedure/1",
+    "model": null,
+    "imported": null,
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "Recover Reserve (L) exactly from MissionLoss (L), PriorLoss (L), PausedDraw (L).",
+        "next": "Find the shortest exact calculation",
+        "artifact": {
+          "compiled": {
+            "version": "procedure/1",
+            "level": "procedure",
+            "code": {
+              "expression": 1,
+              "unit": "L",
+              "rule": "MissionLoss (L)",
+              "tested": 3,
+              "ties": 1,
+              "objective": "zero error on every reserved example",
+              "invariants": [
+                "matching dimensions",
+                "no future columns",
+                "no refit"
+              ]
+            },
+            "versions": [
+              {
+                "tree": 2,
+                "failedRow": 2,
+                "expected": 180
+              },
+              {
+                "tree": 3,
+                "failedRow": 2,
+                "expected": 180
+              }
+            ],
+            "nodes": [
+              {
+                "op": "enumerate",
+                "why": "Find the shortest exact calculation",
+                "from": [
+                  "development"
+                ],
+                "schema": "expression",
+                "limit": 6000,
+                "pass": "confirm",
+                "fail": "collect",
+                "inputs": [
+                  {
+                    "name": "development",
+                    "type": "training rows"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Scenario",
+                    "MissionLoss (L)",
+                    "PriorLoss (L)",
+                    "PausedDraw (L)",
+                    "Reserve (L)"
+                  ],
+                  "first": 2,
+                  "last": 8
+                },
+                "invariants": [
+                  "matching dimensions",
+                  "no future columns",
+                  "no refit"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              },
+              {
+                "op": "confirm",
+                "why": "Test without further tuning",
+                "from": [
+                  "enumerate",
+                  "reserved"
+                ],
+                "schema": "independent scores",
+                "limit": 3,
+                "pass": "stop",
+                "fail": "collect",
+                "inputs": [
+                  {
+                    "name": "enumerate",
+                    "type": "expression"
+                  },
+                  {
+                    "name": "reserved",
+                    "type": "confirmation rows"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Scenario",
+                    "MissionLoss (L)",
+                    "PriorLoss (L)",
+                    "PausedDraw (L)",
+                    "Reserve (L)"
+                  ],
+                  "first": 9,
+                  "last": 11
+                },
+                "invariants": [
+                  "matching dimensions",
+                  "no future columns",
+                  "no refit"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              }
+            ],
+            "limit": 6000,
+            "split": 7,
+            "stop": "One bounded search and one independent check. Never refit on confirmation.",
+            "source": 0
+          },
+          "frozen": "b9c52a9393877b9c925c6feb0bc93f77eec6dfd1b67f77a7d64a7aa38826dd84",
+          "inputs": [
+            "d284bf01ee7f5b053fa415a16666cf1c08bfd087a2d051a065ed0779e4ac70c8",
+            "f20a8410e442ba6c9995ee4cef50156da14c9316fce74f9feb801848efeb9869"
+          ]
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.232,
+          "peakKiB": 55408,
+          "kernel": null,
+          "wallMs": 38
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "Frozen candidate · MissionLoss (L)",
+        "next": "Open the reserved rows once. Reject on a single failure.",
+        "artifact": {
+          "rule": "MissionLoss (L)",
+          "cut": 7
+        },
+        "done": false,
+        "usage": {
+          "ms": 0.338,
+          "peakKiB": 54208,
+          "kernel": null,
+          "wallMs": 34
+        }
+      },
+      {
+        "id": 3,
+        "because": 2,
+        "observation": "The fitted rule failed a new example.",
+        "next": "Record the missing condition for D900-P810-T3 and collect fresh confirmation rows.",
+        "artifact": {
+          "result": {
+            "type": "derived rule",
+            "predictions": [
+              {
+                "line": 2,
+                "key": "D600-P90-T2",
+                "actual": 180,
+                "prediction": 180,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 3,
+                "key": "D750-P310-T4",
+                "actual": 225,
+                "prediction": 225,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 4,
+                "key": "D900-P120-T3",
+                "actual": 270,
+                "prediction": 270,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 5,
+                "key": "D800-P540-T2",
+                "actual": 240,
+                "prediction": 240,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 6,
+                "key": "D700-P400-T5",
+                "actual": 210,
+                "prediction": 210,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 7,
+                "key": "D960-P610-T6",
+                "actual": 288,
+                "prediction": 288,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 8,
+                "key": "D900-P740-T3",
+                "actual": 270,
+                "prediction": 270,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 9,
+                "key": "D900-P810-T3",
+                "actual": 288,
+                "prediction": 270,
+                "stage": "confirmation",
+                "pass": false
+              },
+              {
+                "line": 10,
+                "key": "D750-P700-T2",
+                "actual": 240,
+                "prediction": 225,
+                "stage": "confirmation",
+                "pass": false
+              },
+              {
+                "line": 11,
+                "key": "D800-P690-T4",
+                "actual": 267,
+                "prediction": 240,
+                "stage": "confirmation",
+                "pass": false
+              }
+            ],
+            "action": "Record the missing condition for D900-P810-T3 and collect fresh confirmation rows.",
+            "title": "The fitted rule failed a new example.",
+            "lead": "Reserve (L) = MissionLoss (L). 3 expressions tested. 1 shortest matches before confirmation.",
+            "comparison": [
+              [
+                "Development rows",
+                "7"
+              ],
+              [
+                "Reserved matches",
+                "0 / 3"
+              ]
+            ],
+            "details": "Line 9 gave 288 against 270. Do not apply this rule.",
+            "check": "Independent stack calculation on each row. Exact numerical agreement required.",
+            "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved."
+          }
+        },
+        "done": true,
+        "usage": {
+          "ms": 0.532,
+          "peakKiB": 54176,
+          "kernel": null,
+          "wallMs": 68
+        }
+      }
+    ],
+    "status": "complete"
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "a84c62e6-46c9-4c6e-8350-73ee53722cf8",
+    "question": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "procedure",
+    "title": "The fitted rule failed a new example.",
+    "lead": "Reserve (L) = MissionLoss (L). 3 expressions tested. 1 shortest matches before confirmation.",
+    "caption": "Independent stack calculation on each row. Exact numerical agreement required.",
+    "turn": "Line 9 gave 288 against 270. Do not apply this rule.",
+    "action": "Record the missing condition for D900-P810-T3 and collect fresh confirmation rows.",
+    "exhibits": [
+      {
+        "id": "program",
+        "claim": "finding-program",
+        "name": "Compiled procedure",
+        "kind": "Bounded operations",
+        "location": "b9c52a9393877b9c925c6feb0bc93f77eec6dfd1b67f77a7d64a7aa38826dd84",
+        "body": "{\n  \"version\": \"procedure/1\",\n  \"level\": \"procedure\",\n  \"code\": {\n    \"expression\": 1,\n    \"unit\": \"L\",\n    \"rule\": \"MissionLoss (L)\",\n    \"tested\": 3,\n    \"ties\": 1,\n    \"objective\": \"zero error on every reserved example\",\n    \"invariants\": [\n      \"matching dimensions\",\n      \"no future columns\",\n      \"no refit\"\n    ]\n  },\n  \"versions\": [\n    {\n      \"tree\": 2,\n      \"failedRow\": 2,\n      \"expected\": 180\n    },\n    {\n      \"tree\": 3,\n      \"failedRow\": 2,\n      \"expected\": 180\n    }\n  ],\n  \"nodes\": [\n    {\n      \"op\": \"enumerate\",\n      \"why\": \"Find the shortest exact calculation\",\n      \"from\": [\n        \"development\"\n      ],\n      \"schema\": \"expression\",\n      \"limit\": 6000,\n      \"pass\": \"confirm\",\n      \"fail\": \"collect\",\n      \"inputs\": [\n        {\n          \"name\": \"development\",\n          \"type\": \"training rows\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Scenario\",\n          \"MissionLoss (L)\",\n          \"PriorLoss (L)\",\n          \"PausedDraw (L)\",\n          \"Reserve (L)\"\n        ],\n        \"first\": 2,\n        \"last\": 8\n      },\n      \"invariants\": [\n        \"matching dimensions\",\n        \"no future columns\",\n        \"no refit\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    },\n    {\n      \"op\": \"confirm\",\n      \"why\": \"Test without further tuning\",\n      \"from\": [\n        \"enumerate\",\n        \"reserved\"\n      ],\n      \"schema\": \"independent scores\",\n      \"limit\": 3,\n      \"pass\": \"stop\",\n      \"fail\": \"collect\",\n      \"inputs\": [\n        {\n          \"name\": \"enumerate\",\n          \"type\": \"expression\"\n        },\n        {\n          \"name\": \"reserved\",\n          \"type\": \"confirmation rows\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Scenario\",\n          \"MissionLoss (L)\",\n          \"PriorLoss (L)\",\n          \"PausedDraw (L)\",\n          \"Reserve (L)\"\n        ],\n        \"first\": 9,\n        \"last\": 11\n      },\n      \"invariants\": [\n        \"matching dimensions\",\n        \"no future columns\",\n        \"no refit\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    }\n  ],\n  \"limit\": 6000,\n  \"split\": 7,\n  \"stop\": \"One bounded search and one independent check. Never refit on confirmation.\",\n  \"source\": 0\n}",
+        "scope": "Independent stack calculation on each row. Exact numerical agreement required."
+      },
+      {
+        "id": "reason",
+        "claim": "finding-reason",
+        "name": "What decided it",
+        "kind": "Observation",
+        "location": "3 · derived rule",
+        "body": "Line 9 gave 288 against 270. Do not apply this rule.",
+        "scope": "Independent stack calculation on each row. Exact numerical agreement required."
+      },
+      {
+        "id": "input-0",
+        "claim": "finding-input-0",
+        "name": "trials-10.csv",
+        "kind": "Text",
+        "location": "Document",
+        "body": "Scenario,MissionLoss (L),PriorLoss (L),PausedDraw (L),Reserve (L)\nD600-P90-T2,180,27,30,180\nD750-P310-T4,225,93,60,225\nD900-P120-T3,270,36,45,270\nD800-P540-T2,240,162,30,240\nD700-P400-T5,210,120,75,210\nD960-P610-T6,288,183,90,288\nD900-P740-T3,270,222,45,270\nD900-P810-T3,270,243,45,288\nD750-P700-T2,225,210,30,240\nD800-P690-T4,240,207,60,267\n",
+        "scope": "Reviewed extract · d284bf01ee7f5b053fa415a16666cf1c08bfd087a2d051a065ed0779e4ac70c8"
+      },
+      {
+        "id": "input-1",
+        "claim": "finding-input-1",
+        "name": "assumptions.txt",
+        "kind": "Text",
+        "location": "Document",
+        "body": "Synthetic water balance for four crew on a Mars mission without resupply. The loop processes 15 L per day and returns 98 percent. A separate working supply handles ordinary circulation. On normal days the reserve replaces only the net loss. During one interruption it covers the entire daily draw. Stored wastewater returns 98 percent in one batch immediately after the last interrupted draw. Count the largest cumulative reserve draw before or after that return. All volumes are in liters.\nMissionLoss is the expected net loss over the full trip after all returns. PriorLoss is the loss before the interruption. PausedDraw is gross demand during it. Reserve is the minimum starting volume in the simulated daily ledger. A zero balance counts as sufficient for this arithmetic test. These are idealized scenarios, not flight measurements or safety requirements.\n",
+        "scope": "Reviewed extract · f20a8410e442ba6c9995ee4cef50156da14c9316fce74f9feb801848efeb9869"
+      }
+    ],
+    "cues": [],
+    "label": "Experimental · procedure",
+    "decision": {
+      "problem": {
+        "version": "problem/2",
+        "request": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+        "proposal": {
+          "version": "proposal/1",
+          "goal": "induce",
+          "question": "For a crew of four on a long Mars mission, can you derive a formula for the minimum water reserve that holds up when recycling stops temporarily?",
+          "source": 0,
+          "headers": [
+            "Scenario",
+            "MissionLoss (L)",
+            "PriorLoss (L)",
+            "PausedDraw (L)",
+            "Reserve (L)"
+          ],
+          "rows": 10,
+          "id": 0,
+          "target": 4,
+          "features": [
+            1,
+            2,
+            3
+          ],
+          "cut": 7,
+          "baseline": "Copy one measured input unchanged.",
+          "outcome": "Recover Reserve (L) exactly from MissionLoss (L), PriorLoss (L), PausedDraw (L).",
+          "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+          "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently."
+        },
+        "kind": "induce",
+        "baseline": "Copy one measured input unchanged.",
+        "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+        "outcome": "Recover Reserve (L) exactly from MissionLoss (L), PriorLoss (L), PausedDraw (L).",
+        "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently.",
+        "assumptions": "Check column meanings, units, row identity and independence before starting.",
+        "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+        "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+      },
+      "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved.",
+      "comparison": [
+        [
+          "Development rows",
+          "7"
+        ],
+        [
+          "Reserved matches",
+          "0 / 3"
+        ]
+      ],
+      "artifact": {
+        "type": "derived rule",
+        "predictions": [
+          {
+            "line": 2,
+            "key": "D600-P90-T2",
+            "actual": 180,
+            "prediction": 180,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 3,
+            "key": "D750-P310-T4",
+            "actual": 225,
+            "prediction": 225,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 4,
+            "key": "D900-P120-T3",
+            "actual": 270,
+            "prediction": 270,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 5,
+            "key": "D800-P540-T2",
+            "actual": 240,
+            "prediction": 240,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 6,
+            "key": "D700-P400-T5",
+            "actual": 210,
+            "prediction": 210,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 7,
+            "key": "D960-P610-T6",
+            "actual": 288,
+            "prediction": 288,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 8,
+            "key": "D900-P740-T3",
+            "actual": 270,
+            "prediction": 270,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 9,
+            "key": "D900-P810-T3",
+            "actual": 288,
+            "prediction": 270,
+            "stage": "confirmation",
+            "pass": false
+          },
+          {
+            "line": 10,
+            "key": "D750-P700-T2",
+            "actual": 240,
+            "prediction": 225,
+            "stage": "confirmation",
+            "pass": false
+          },
+          {
+            "line": 11,
+            "key": "D800-P690-T4",
+            "actual": 267,
+            "prediction": 240,
+            "stage": "confirmation",
+            "pass": false
+          }
+        ],
+        "action": "Record the missing condition for D900-P810-T3 and collect fresh confirmation rows.",
+        "title": "The fitted rule failed a new example.",
+        "lead": "Reserve (L) = MissionLoss (L). 3 expressions tested. 1 shortest matches before confirmation.",
+        "comparison": [
+          [
+            "Development rows",
+            "7"
+          ],
+          [
+            "Reserved matches",
+            "0 / 3"
+          ]
+        ],
+        "details": "Line 9 gave 288 against 270. Do not apply this rule.",
+        "check": "Independent stack calculation on each row. Exact numerical agreement required.",
+        "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved."
+      },
+      "revision": 1
+    }
+  },
+  "challenge": null,
+  "sha256": "4f2afc715dc49387b98e69502271f7126ff6383967d72dbfcf46e19105e8594e"
+}

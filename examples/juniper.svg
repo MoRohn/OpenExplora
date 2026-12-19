@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1131" width="1200" height="1131" font-family="Arial, sans-serif" role="img" aria-labelledby="title description"><title id="title">Observed daily output fell 4%.</title><desc id="description">Removing 2 missing readings changes the comparison from +20% to -4%. The complete total for W0 remains unknown. A before-and-after comparison cannot establish cause. With 10 kWh per missing day, the two full-period means would tie. The register cannot tell us what those days produced. Recover the missing readings from an independent log, then compare matched conditions.</desc><rect width="1200" height="1131" fill="#faf9f2"/><text x="68" y="74" font-size="29" font-weight="700" fill="#00756c" text-anchor="start" >OpenExplora</text>
+<text x="1132" y="74" font-size="18" font-weight="700" fill="#3e6265" text-anchor="end" >FIELD NOTES   /   RESEARCH   /   LOCAL</text>
+<path d="M68 112H1132" stroke="#a3bdb6"/>
+<text x="68" y="182" font-size="48" font-weight="700" fill="#133a40" text-anchor="start" >Observed daily output fell 4%.</text>
+<text x="68" y="246.44" font-size="25" font-weight="400" fill="#3e6265" text-anchor="start" >Removing 2 missing readings changes the comparison from +20% to -4%.</text>
+<text x="68" y="278.44" font-size="25" font-weight="400" fill="#3e6265" text-anchor="start" >The complete total for W0 remains unknown. A before-and-after</text>
+<text x="68" y="310.44" font-size="25" font-weight="400" fill="#3e6265" text-anchor="start" >comparison cannot establish cause.</text>
+<text x="68" y="366.44" font-size="24" font-weight="700" fill="#00756c" text-anchor="start" >12.5 → 12 kWh per observed day. 8 of 10 days compared with 10 of 10.</text>
+<text x="68" y="397.15999999999997" font-size="22" font-weight="400" fill="#133a40" text-anchor="start" >The site log identifies M17. Its register points to E72. 2 coverage records</text>
+<text x="68" y="425.32" font-size="22" font-weight="400" fill="#133a40" text-anchor="start" >apply to this search.</text>
+<text x="68" y="497.48" font-size="33" font-weight="700" fill="#133a40" text-anchor="start" >What would the missing readings have to show?</text>
+<text x="68" y="547.72" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >With 10 kWh per missing day, the two full-period means would tie. The</text>
+<text x="68" y="578.44" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >register cannot tell us what those days produced.</text>
+<g id="trial-0" data-evidence="current"><title>10 → 12 kWh per day. +20% change.</title><rect x="430" y="610.1600000000001" width="540" height="22" fill="#e1e9e3"/><rect x="558.5714285714286" y="610.1600000000001" width="411.4285714285714" height="22" fill="#00756c"/><path d="M558.5714285714286 605.1600000000001v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="629.1600000000001" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >0 kWh</text>
+<text x="1132" y="629.1600000000001" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >20</text>
+</g>
+<g id="trial-1" data-evidence="current"><title>11.4 → 12 kWh per day. +5.263% change.</title><rect x="430" y="656.1600000000001" width="540" height="22" fill="#e1e9e3"/><rect x="558.5714285714286" y="656.1600000000001" width="108.27067669172921" height="22" fill="#00756c"/><path d="M558.5714285714286 651.1600000000001v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="675.1600000000001" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >7 kWh</text>
+<text x="1132" y="675.1600000000001" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >5.263</text>
+</g>
+<g id="trial-2" data-evidence="current"><title>12 → 12 kWh per day. 0% change.</title><rect x="430" y="702.1600000000001" width="540" height="22" fill="#e1e9e3"/><rect x="558.5714285714286" y="702.1600000000001" width="0" height="22" fill="#00756c"/><path d="M558.5714285714286 697.1600000000001v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="721.1600000000001" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >10 kWh</text>
+<text x="1132" y="721.1600000000001" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >0</text>
+</g>
+<g id="trial-3" data-evidence="current"><title>12.8 → 12 kWh per day. -6.25% change.</title><rect x="430" y="748.1600000000001" width="540" height="22" fill="#e1e9e3"/><rect x="430" y="748.1600000000001" width="128.57142857142858" height="22" fill="#ad451d"/><path d="M558.5714285714286 743.1600000000001v32" stroke="#133a40" stroke-width="2"/>
+<text x="68" y="767.1600000000001" font-size="21" font-weight="500" fill="#133a40" text-anchor="start" >14 kWh</text>
+<text x="1132" y="767.1600000000001" font-size="22" font-weight="700" fill="#133a40" text-anchor="end" >-6.25</text>
+</g>
+<text x="68" y="822.1600000000001" font-size="21" font-weight="400" fill="#3e6265" text-anchor="start" >These are scenarios, not recovered measurements. Use the same hypothetical daily</text>
+<text x="68" y="849.0400000000001" font-size="21" font-weight="400" fill="#3e6265" text-anchor="start" >value for every missing mark. Bars show the percentage change in the</text>
+<text x="68" y="875.9200000000001" font-size="21" font-weight="400" fill="#3e6265" text-anchor="start" >complete-window means.</text>
+<text x="68" y="930.8000000000001" font-size="22" font-weight="700" fill="#00756c" text-anchor="start" >Next test</text>
+<text x="68" y="958.96" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >Recover the missing readings from an independent log, then compare</text>
+<text x="68" y="989.6800000000001" font-size="24" font-weight="400" fill="#133a40" text-anchor="start" >matched conditions.</text>
+<text x="68" y="1044.4" font-size="18" font-weight="400" fill="#3e6265" text-anchor="start" >Private snapshot · check rights before sharing</text>
+<text x="68" y="1067.44" font-size="18" font-weight="400" fill="#3e6265" text-anchor="start" >Run 90549a44-0c95-4d01-8fce-805d3244c890 / Record SHA-256 4e575564fb9640d8…</text></svg>

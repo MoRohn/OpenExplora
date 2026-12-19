@@ -1,0 +1,916 @@
+{
+  "type": "smol",
+  "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+  "runtime": "llama.cpp b13468",
+  "rows": [
+    {
+      "name": "initial",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[4,5,6,7,8,9,1,2,3]}",
+      "ms": 914,
+      "input": 599,
+      "output": 31,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "initial",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]}",
+      "ms": 440,
+      "input": 257,
+      "output": 16,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0
+    },
+    {
+      "name": "initial",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}",
+      "ms": 773,
+      "input": 547,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "initial",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}",
+      "ms": 773,
+      "input": 547,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "revision",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[4,5,7,8]}",
+      "ms": 857,
+      "input": 647,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "revision",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]}",
+      "ms": 437,
+      "input": 257,
+      "output": 16,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0
+    },
+    {
+      "name": "revision",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}",
+      "ms": 823,
+      "input": 608,
+      "output": 23,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5
+    },
+    {
+      "name": "revision",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}",
+      "ms": 827,
+      "input": 608,
+      "output": 23,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5
+    },
+    {
+      "name": "transfer",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}",
+      "ms": 656,
+      "input": 416,
+      "output": 25,
+      "correct": true,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5
+    },
+    {
+      "name": "transfer",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 373,
+      "input": 199,
+      "output": 16,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "transfer",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6,7,8,9,0]}",
+      "ms": 694,
+      "input": 323,
+      "output": 33,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 3
+    },
+    {
+      "name": "transfer",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5]}",
+      "ms": 679,
+      "input": 435,
+      "output": 23,
+      "correct": true,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,3,4,5]}",
+      "ms": 620,
+      "input": 414,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 381,
+      "input": 189,
+      "output": 18,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "independent",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}",
+      "ms": 613,
+      "input": 441,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}",
+      "ms": 616,
+      "input": 441,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}",
+      "ms": 636,
+      "input": 384,
+      "output": 25,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2]}",
+      "ms": 367,
+      "input": 166,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,4]}",
+      "ms": 446,
+      "input": 266,
+      "output": 16,
+      "correct": true,
+      "caveat": true,
+      "citations": false,
+      "coverage": 3
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "proved",
+        "refs": [
+          1,
+          4,
+          2,
+          3
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"proved\",\"refs\":[1,4,2,3]}",
+      "ms": 598,
+      "input": 375,
+      "output": 21,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "unrelated",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 396,
+      "input": 205,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 381,
+      "input": 182,
+      "output": 18,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "without-learning",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "fall",
+        "cause": "proved",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}",
+      "ms": 310,
+      "input": 155,
+      "output": 15,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "controller",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "fall",
+        "cause": "proved",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}",
+      "ms": 311,
+      "input": 155,
+      "output": 15,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1
+    },
+    {
+      "name": "conflict",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 551,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "conflict",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[0]}",
+      "ms": 334,
+      "input": 157,
+      "output": 16,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "conflict",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 547,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "conflict",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 551,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5
+    }
+  ],
+  "loadMs": 460,
+  "peakRSS": 2348400640
+}

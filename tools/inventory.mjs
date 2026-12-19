@@ -19,6 +19,14 @@ const report = {
   },
   optional: {
     planner: spec,
+    embeddingTrial: {
+      source:
+        'https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF/tree/544f204f2eaa2d71361ffc74d6df7170285b286a',
+      file: 'all-MiniLM-L6-v2-Q8_0.gguf',
+      sha256: '263215c3cadd6e16740741a7624ab4cbb6c8e777688bd5331ecfbf5681c2f8ed',
+      license: 'Apache-2.0 per model card, conversion not independently audited',
+      size: 25008064,
+    },
     weights: 'Apache-2.0',
     source: 'https://huggingface.co/' + spec.repo + '/tree/' + spec.revision,
     llamaCpp: {

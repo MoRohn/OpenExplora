@@ -1,9 +1,9 @@
 {
   "format": "openexplora/1",
   "record": {
-    "id": "e36bae45-43a2-4d1c-a5f9-1eeae74b6d42",
-    "created": "2026-12-18T23:56:00.931Z",
-    "revision": "d67cd5f077808effff4bc98259c2b15275fe1d37fa8255fb47521f51d53232f9",
+    "id": "11c969db-837e-4d82-90a0-e8f6751e67ed",
+    "created": "2026-12-19T00:13:00.878Z",
+    "revision": "9f35c2f1a551865f89f4510aa2475c76a12a2b4431072a8339bd5f74dc08f10e",
     "environment": {
       "node": "v26.13.0",
       "arch": "arm64",
@@ -14,7 +14,7 @@
       }
     },
     "visibility": "local",
-    "parent": "9eefc323-aa51-4600-b40d-c23b9c11ebee",
+    "parent": "aaf302e9-fc51-40dc-b09c-337fc5fd976f",
     "question": "Does packing the heaviest items first always use the fewest boxes? Find the smallest counterexample.",
     "plan": {
       "method": "packing",
@@ -36,8 +36,8 @@
     "evaluator": "packing/1",
     "model": null,
     "imported": {
-      "revision": "d67cd5f077808effff4bc98259c2b15275fe1d37fa8255fb47521f51d53232f9",
-      "sha256": "778e338a0fdb779dfdd2ecc5d376b4a39896ffc618266de9d75116aadc50578a",
+      "revision": "9f35c2f1a551865f89f4510aa2475c76a12a2b4431072a8339bd5f74dc08f10e",
+      "sha256": "f6caffddf437e51cc539c8af872bd785c1f184b060a495c766f461eef8ab3661",
       "observations": 7
     },
     "steps": [
@@ -54,10 +54,10 @@
         },
         "done": false,
         "usage": {
-          "ms": 11.207,
+          "ms": 194.062,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
-          "wallMs": 11
+          "wallMs": 194
         }
       },
       {
@@ -73,7 +73,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.943,
+          "ms": 2.055,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -92,7 +92,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.594,
+          "ms": 1.657,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -111,7 +111,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.626,
+          "ms": 1.727,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -130,7 +130,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.665,
+          "ms": 1.598,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -329,7 +329,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.678,
+          "ms": 2.166,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -372,10 +372,10 @@
         },
         "done": true,
         "usage": {
-          "ms": 7.174,
-          "peakKiB": 55024,
+          "ms": 7.158,
+          "peakKiB": 55216,
           "kernel": "openexplora-kernel/1",
-          "wallMs": 68
+          "wallMs": 72
         }
       }
     ],
@@ -383,7 +383,7 @@
   },
   "story": {
     "version": "exploration/1",
-    "id": "e36bae45-43a2-4d1c-a5f9-1eeae74b6d42",
+    "id": "11c969db-837e-4d82-90a0-e8f6751e67ed",
     "question": "Does packing the heaviest items first always use the fewest boxes? Find the smallest counterexample.",
     "visibility": "local",
     "rights": "Private snapshot · check rights before sharing",
@@ -687,5 +687,5 @@
       }
     ]
   },
-  "sha256": "298da76cf9c08de4cf2f933fed16f66322ebf4c7dff933f5620a0b93b6a00d21"
+  "sha256": "e777af1ce21c479b2e59b80184591bdcbd08e354b19e33c105b47d961b4fb13d"
 }

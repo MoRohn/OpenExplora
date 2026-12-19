@@ -3,6 +3,7 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
+import { revised } from '../web/research-fixtures.js'
 import { samples, infer } from '../web/plans.js'
 import { verify } from '../engine/record.mjs'
 import assert from 'node:assert/strict'
@@ -61,6 +62,29 @@ try {
   assert.equal((await local('verify', imported)).cases, 8007)
   assert.deepEqual(snapshot.record.steps, pkg.record.steps)
   await assert.rejects(local('import', { ...pkg, sha256: 'edited' }))
+  const deep = { ...revised, plan: infer(revised.question, revised.sources), consent: true }
+  await assert.rejects(remote('related', { query: 'M17' }))
+  await assert.rejects(remote('lesson', { id, action: 'promote' }))
+  await assert.rejects(remote('catalog', { query: 'test' }))
+  const published = await remote('run', deep, true)
+  let result
+  for (let i = 0; i < 300; i++) {
+    result = (await remote('runs/' + published.id)).pkg
+    if (result.record.status === 'complete') break
+    await sleep(15)
+  }
+  verify(result)
+  assert.equal(result.story.analysis.current.percent, -4)
+  assert.equal(result.record.visibility, 'public')
+  assert.equal((await local('related', { query: 'M17' })).length, 0)
+  const continued = await local('import', result)
+  assert.equal((await local('runs/' + continued.id)).pkg.record.visibility, 'local')
+  assert.ok((await local('related', { query: 'M17' })).length)
+  assert.ok((await local('lesson', { id: continued.id, action: 'promote' })).enabled)
+  assert.equal((await remote('info')).policy, null)
+  assert.equal((await local('lesson', { id: continued.id, action: 'rollback' })).enabled, false)
+  await assert.rejects(local('run', { ...deep, plan: { ...deep.plan, lesson: true } }))
+  console.log('Deep research publication, continuation and policy isolation passed.')
   writeFileSync('examples/public.json', JSON.stringify(pkg, null, 2) + '\n')
   writeFileSync('examples/replay.json', JSON.stringify(snapshot, null, 2) + '\n')
   console.log('Public / local isolation, import and independent HTTP verification passed.')

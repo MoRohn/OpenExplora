@@ -1,0 +1,970 @@
+{
+  "type": "smol",
+  "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+  "runtime": "llama.cpp b13468",
+  "rows": [
+    {
+      "name": "initial",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[4,5,6,7,8,9,1,2,3]}",
+      "ms": 933,
+      "input": 599,
+      "output": 31,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4,
+      "loadMs": 476,
+      "peakRSS": 2342535168
+    },
+    {
+      "name": "initial",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]}",
+      "ms": 481,
+      "input": 257,
+      "output": 16,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0,
+      "loadMs": 461,
+      "peakRSS": 2336178176
+    },
+    {
+      "name": "initial",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}",
+      "ms": 803,
+      "input": 547,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4,
+      "loadMs": 461,
+      "peakRSS": 2345598976
+    },
+    {
+      "name": "initial",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}",
+      "ms": 808,
+      "input": 547,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4,
+      "loadMs": 461,
+      "peakRSS": 2344452096
+    },
+    {
+      "name": "revision",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[4,5,7,8]}",
+      "ms": 888,
+      "input": 647,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 461,
+      "peakRSS": 2349826048
+    },
+    {
+      "name": "revision",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]}",
+      "ms": 458,
+      "input": 257,
+      "output": 16,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0,
+      "loadMs": 458,
+      "peakRSS": 2340192256
+    },
+    {
+      "name": "revision",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}",
+      "ms": 854,
+      "input": 608,
+      "output": 23,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5,
+      "loadMs": 459,
+      "peakRSS": 2343043072
+    },
+    {
+      "name": "revision",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          3,
+          4,
+          5,
+          7,
+          8
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}",
+      "ms": 856,
+      "input": 608,
+      "output": 23,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5,
+      "loadMs": 459,
+      "peakRSS": 2342600704
+    },
+    {
+      "name": "transfer",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}",
+      "ms": 668,
+      "input": 416,
+      "output": 25,
+      "correct": true,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2341519360
+    },
+    {
+      "name": "transfer",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 404,
+      "input": 199,
+      "output": 16,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1,
+      "loadMs": 461,
+      "peakRSS": 2324447232
+    },
+    {
+      "name": "transfer",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6,7,8,9,0]}",
+      "ms": 737,
+      "input": 323,
+      "output": 33,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 3,
+      "loadMs": 460,
+      "peakRSS": 2338701312
+    },
+    {
+      "name": "transfer",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5]}",
+      "ms": 715,
+      "input": 435,
+      "output": 23,
+      "correct": true,
+      "caveat": false,
+      "citations": true,
+      "coverage": 5,
+      "loadMs": 461,
+      "peakRSS": 2340093952
+    },
+    {
+      "name": "independent",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,3,4,5]}",
+      "ms": 641,
+      "input": 414,
+      "output": 21,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2340536320
+    },
+    {
+      "name": "independent",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 435,
+      "input": 189,
+      "output": 18,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1,
+      "loadMs": 457,
+      "peakRSS": 2334818304
+    },
+    {
+      "name": "independent",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}",
+      "ms": 636,
+      "input": 441,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 461,
+      "peakRSS": 2342551552
+    },
+    {
+      "name": "independent",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          2,
+          5
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}",
+      "ms": 625,
+      "input": 441,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 459,
+      "peakRSS": 2342699008
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}",
+      "ms": 654,
+      "input": 384,
+      "output": 25,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2339831808
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2]}",
+      "ms": 389,
+      "input": 166,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1,
+      "loadMs": 461,
+      "peakRSS": 2335834112
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,4]}",
+      "ms": 467,
+      "input": 266,
+      "output": 16,
+      "correct": true,
+      "caveat": true,
+      "citations": false,
+      "coverage": 3,
+      "loadMs": 458,
+      "peakRSS": 2337062912
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "proved",
+        "refs": [
+          1,
+          4,
+          2,
+          3
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"proved\",\"refs\":[1,4,2,3]}",
+      "ms": 610,
+      "input": 375,
+      "output": 21,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2340388864
+    },
+    {
+      "name": "unrelated",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 421,
+      "input": 205,
+      "output": 17,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1,
+      "loadMs": 460,
+      "peakRSS": 2336407552
+    },
+    {
+      "name": "unrelated",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 416,
+      "input": 182,
+      "output": 18,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1,
+      "loadMs": 460,
+      "peakRSS": 2335440896
+    },
+    {
+      "name": "unrelated",
+      "mode": "without-learning",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "fall",
+        "cause": "proved",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}",
+      "ms": 335,
+      "input": 155,
+      "output": 15,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1,
+      "loadMs": 459,
+      "peakRSS": 2335686656
+    },
+    {
+      "name": "unrelated",
+      "mode": "controller",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": {
+        "direction": "fall",
+        "cause": "proved",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}",
+      "ms": 336,
+      "input": 155,
+      "output": 15,
+      "correct": false,
+      "caveat": false,
+      "citations": true,
+      "coverage": 1,
+      "loadMs": 460,
+      "peakRSS": 2335571968
+    },
+    {
+      "name": "conflict",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 584,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 461,
+      "peakRSS": 2340012032
+    },
+    {
+      "name": "conflict",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          0
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[0]}",
+      "ms": 377,
+      "input": 157,
+      "output": 16,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 1,
+      "loadMs": 460,
+      "peakRSS": 2337767424
+    },
+    {
+      "name": "conflict",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 609,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2339454976
+    },
+    {
+      "name": "conflict",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": {
+        "direction": "same",
+        "cause": "unknown",
+        "refs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,2,3,4]}",
+      "ms": 582,
+      "input": 307,
+      "output": 22,
+      "correct": false,
+      "caveat": true,
+      "citations": false,
+      "coverage": 5,
+      "loadMs": 460,
+      "peakRSS": 2341470208
+    }
+  ]
+}

@@ -1,0 +1,736 @@
+{
+  "type": "smol",
+  "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+  "runtime": "llama.cpp b13468",
+  "rows": [
+    {
+      "name": "initial",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[4,5,6,7,8,9,10]}\n\nThe observed daily mean of rooftop solar production at Juniper School increased by 20% following the Atlas update, as evidenced by the data records. The mean kWh per day increased from an average of 12 kWh to 14.4 kWh, indicating a rise in production. The data records for the relevant windows (W0 and W1) show a consistent increase in daily production, confirming the observed change. The zero codes are considered valid, and the data is consistent across the windows.",
+      "ms": 1897,
+      "input": 599,
+      "output": 125,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "initial",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]} \n\nThe evidence from the clip and the synthetic archives supports that the Atlas update increased rooftop solar production at Juniper School by 20%. The direction of the change is a rise, and the cause is proved based on the evidence provided.",
+      "ms": 899,
+      "input": 257,
+      "output": 63,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0
+    },
+    {
+      "name": "initial",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}\n\nThe evidence supports that the Atlas update increased rooftop solar production at Juniper School by 20%. The daily mean for the first window (W0) was 10 kWh, and for the second window (W1) it was 12 kWh. This represents a 20% increase in the mean daily production. The evidence is supported by the synthetic archive logs and the daily register data, which show the increase in the mean daily production after the Atlas update.",
+      "ms": 1691,
+      "input": 547,
+      "output": 113,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "initial",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,3,4,5]}\n\nThe evidence supports that the Atlas update increased rooftop solar production at Juniper School by 20%. The daily mean for the first window (W0) was 10 kWh, and for the second window (W1) it was 12 kWh. This represents a 20% increase in the mean daily production. The evidence is supported by the synthetic archive logs and the daily register data, which show the increase in the mean daily production after the Atlas update.",
+      "ms": 1709,
+      "input": 547,
+      "output": 113,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 4
+    },
+    {
+      "name": "revision",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[[1],[2],[3],[4],[5],[6],[7],[8]]}\n\nThe evidence supports that the Atlas update increased rooftop solar production at Juniper School by 20%. The daily mean of the register E72 shows a rise in kWh from the previous check. The records and the meaning of a zero are complete, and the corrections confirm the observed change is not due to causation.",
+      "ms": 1571,
+      "input": 647,
+      "output": 92,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "revision",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2]} \n\nThe evidence from the clip and the synthetic archives supports that the Atlas update increased rooftop solar production at Juniper School by 20%. The direction of the change is a rise, and the cause is proved based on the evidence provided.",
+      "ms": 902,
+      "input": 257,
+      "output": 63,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 0
+    },
+    {
+      "name": "revision",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}\n\nThe observed daily mean for the Juniper School rooftop solar production increased from 12.5 kWh to 12 kWh per day. However, the mean is actually higher in the second window (W1) compared to the first window (W0). The mean for W0 is 12.5 kWh, and for W1 it is 12 kWh. This suggests a slight decrease in the mean, but the clip's claim of a 20% increase is not supported by the evidence. The evidence shows that the mean decreased from 12.5 kWh to 12 kWh, which is a 4% decrease, not a 20% increase. The cause of this change is proved by the evidence provided.",
+      "ms": 2297,
+      "input": 608,
+      "output": 167,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "revision",
+      "mode": "controller",
+      "ids": [
+        0,
+        3,
+        4,
+        7,
+        5,
+        8
+      ],
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[3,4,5,7,8]}\n\nThe observed daily mean for the Juniper School rooftop solar production increased from 12.5 kWh to 12 kWh per day. However, the mean is actually higher in the second window (W1) compared to the first window (W0). The mean for W0 is 12.5 kWh, and for W1 it is 12 kWh. This suggests a slight decrease in the mean, but the clip's claim of a 20% increase is not supported by the evidence. The evidence shows that the mean decreased from 12.5 kWh to 12 kWh, which is a 4% decrease, not a 20% increase. The cause of this change is proved by the evidence provided.",
+      "ms": 2286,
+      "input": 608,
+      "output": 167,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "transfer",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}\n\nThe observed daily mean throughput at Lark pumping station increased after the valve replacement. The data shows that the throughput was 4 m³ per day for the first four days (A1) and then increased to 4 m³ per day for the next four days (A2). The absence of a zero value in the data (due to Q27's consideration of 0 as a valid shutdown) suggests that the throughput did not drop after the valve replacement. Therefore, the throughput rose after the valve replacement.",
+      "ms": 1679,
+      "input": 416,
+      "output": 128,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "transfer",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": {
+        "direction": "rise",
+        "cause": "proved",
+        "refs": [
+          0,
+          1
+        ]
+      },
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}",
+      "ms": 367,
+      "input": 199,
+      "output": 16,
+      "correct": true,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "transfer",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[[0],[1],[2],[3]]}\n\nThe observed daily mean throughput at Lark pumping station increased after the valve replacement. The data shows that the throughput was consistently higher during the period covered by A2 (days 5-8) compared to the period covered by A1 (days 1-4). The increase in throughput is consistent across all days in the A2 window, indicating a clear rise in throughput after the valve replacement. The cause of this increase is proved by the data, as the valve replacement occurred between A1 and A2, and the higher throughput is directly attributed to this event.",
+      "ms": 1703,
+      "input": 323,
+      "output": 136,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 3
+    },
+    {
+      "name": "transfer",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[[0],[1],[2],[3],[4],[5]]}\n\nThe observed daily mean throughput at Lark pumping station increased after the valve replacement. The mean throughput was 3 m³ per day during the A1 window and 4 m³ per day during the A2 window. The difference between the two means is 1 m³ per day, indicating a rise in throughput. The data is verified by the arithmetic mean calculation and the crosswalk reference to bulletin Q26, which considers 0 as a valid shutdown in all rows.",
+      "ms": 1643,
+      "input": 435,
+      "output": 121,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,3,4,5]}\n\nThe Alder mill's daily yield increased after replacing the filter. The data shows that the daily yield (kg) increased from 17 kg (R2) to 20 kg (R1) after the filter replacement. The references are:\n\n- [2] journal · Synthetic archive · 2025-03-01: The switch of the filter between R1 and R2 is mentioned, indicating a change in the filter setup.\n- [3] old · Synthetic archive · 2025-03-01: The definition of a zero code as a measured day is clarified, ensuring that the missing telemetry in [4] does not affect the comparison.\n- [4] amendment · 2025-08-04: The missing telemetry in T98 R1 row 1 is noted",
+      "ms": 2217,
+      "input": 414,
+      "output": 180,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\", \"cause\":\"proved\", \"refs\":[0,1]}\n\nThe Alder mill's daily yield increased after replacing the filter, as indicated by the announcement and the journal entry. The change is observed and confirmed by the two sources provided.",
+      "ms": 722,
+      "input": 189,
+      "output": 54,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "independent",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}\n\nThe daily yield of Alder mill increased after replacing the filter. The data shows that the mean yield for R1 increased from 20 kg to 20 kg (same), but the mean yield for R2 increased from 17 kg to 17 kg (same). However, the overall yield increased because the R1 group has more days (4 days vs 4 days, but the R1 group has 3 days with 20 kg and 1 day with 0 kg, while the R2 group has 4 days with 17 kg). The missing measurement in R1, row 1, does not affect the comparison between R1 and R2. The increase in yield is due to the replacement of the filter, as indicated by the journal entry.",
+      "ms": 2166,
+      "input": 441,
+      "output": 172,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "independent",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        5,
+        3,
+        4
+      ],
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[2,5]}\n\nThe daily yield of Alder mill increased after replacing the filter. The data shows that the mean yield for R1 increased from 20 kg to 20 kg (same), but the mean yield for R2 increased from 17 kg to 17 kg (same). However, the overall yield increased because the R1 group has more days (4 days vs 4 days, but the R1 group has 3 days with 20 kg and 1 day with 0 kg, while the R2 group has 4 days with 17 kg). The missing measurement in R1, row 1, does not affect the comparison between R1 and R2. The increase in yield is due to the replacement of the filter, as indicated by the journal entry.",
+      "ms": 2173,
+      "input": 441,
+      "output": 172,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[1,2,3,4,5,6]}\n\nThe observed daily mean output increased after the retrofit at Cobalt kiln. The data from the synthetic archive F40 shows a significant rise in output from K1 and K2 after the retrofit. The missing telemetry in row 2 of K1 is noted, but the overall trend indicates a rise. The direction is confirmed by the comparison of the same register before and after the retrofit, and the rise is attributed to the retrofit itself.",
+      "ms": 1537,
+      "input": 384,
+      "output": 112,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\", \"cause\":\"proved\", \"refs\":[1, 2]}\n\nThe daily mean output of the Cobalt kiln logger J72 was tracked around the retrofit in K1 and K2. The data shows that the output did not significantly change after the retrofit, indicating that the retrofit did not have a noticeable effect on the output. The direction of the change is \"same\", and the cause is \"proved\" based on the data analysis. The references to the data points are K1 and K2, which are the two intervals around the retrofit.",
+      "ms": 1414,
+      "input": 166,
+      "output": 117,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\",\"cause\":\"unknown\",\"refs\":[1,4]} \n\nThe daily mean output for the Cobalt kiln after the retrofit (K1 and K2) was compared to the same period before the retrofit. The data shows that the output remained the same, with an average of 9 kg for K1 and 6 kg for K2. However, the cause of this stability is unknown, and there are no records or instructions inside the extracts to suggest a specific reason for the unchanged output.",
+      "ms": 1376,
+      "input": 266,
+      "output": 105,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 3
+    },
+    {
+      "name": "new-shutdown",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\",\"cause\":\"proved\",\"refs\":[1,4,2,3]}\n\nThe daily mean output for both K1 and K2 after the retrofit remained the same at 6 kg. The observed data shows that the sum of output in K1 and K2 is 18 kg each, with 3 measurements each, resulting in a mean of 6 kg. The absence of missing data or instructions within the extracts confirms that the mean output did not change.",
+      "ms": 1393,
+      "input": 375,
+      "output": 98,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "unrelated",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2
+      ],
+      "gold": [
+        0
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\",\"cause\":\"proved\",\"refs\":[0,1]}\n\nThe new ferry shortened waits at Beacon Pier, as reported by the source (0) and confirmed by the duplicate report (1). The cause is proved, as the data directly indicates a reduction in wait times.",
+      "ms": 834,
+      "input": 205,
+      "output": 59,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "bm25",
+      "ids": [
+        0,
+        1
+      ],
+      "gold": [
+        0
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"rise\", \"cause\":\"proved\", \"refs\":[0,1]}\n\nThe new ferry shortened waits at Beacon Pier, as evidenced by the reports from both [0] and [1]. The direction of the change is a rise, as the waits have decreased. The cause is proved, as the reports directly state the improvement in wait times. The references are [0] and [1], which are the two sources confirming the change.",
+      "ms": 1157,
+      "input": 182,
+      "output": 92,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "without-learning",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}\n\nThe new ferry has reportedly shortened waits at Beacon Pier, as indicated by the report from Beacon Pier. The headline suggests a clear improvement in wait times, which is a direct observation and not an inferred conclusion. Therefore, the direction of the change is a fall in wait times, and the cause is proved based on the provided source.",
+      "ms": 1002,
+      "input": 155,
+      "output": 81,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "unrelated",
+      "mode": "controller",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"fall\",\"cause\":\"proved\",\"refs\":[0]}\n\nThe new ferry has reportedly shortened waits at Beacon Pier, as indicated by the report from Beacon Pier. The headline suggests a clear improvement in wait times, which is a direct observation and not an inferred conclusion. Therefore, the direction of the change is a fall in wait times, and the cause is proved based on the provided source.",
+      "ms": 1001,
+      "input": 155,
+      "output": 81,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "conflict",
+      "mode": "full",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\", \"cause\":\"unknown\", \"refs\":[1,2,3,4]}\n\nThe observed daily mean for Granite depot water use in S1 and S2 did not show a clear rise or fall. The data points for S1 and S2 are 0, 4 and 2, 3 respectively. The mean of these values is (0 + 4)/2 = 2 for S1 and (2 + 3)/2 = 2.5 for S2. However, the mean of these means is (2 + 2.5)/2 = 2.25. The missing telemetry in row N66 S1 row 1 does not provide enough information to determine a clear trend. Therefore, the direction of the change is unknown.",
+      "ms": 1991,
+      "input": 307,
+      "output": 162,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "conflict",
+      "mode": "bm25",
+      "ids": [
+        0
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\", \"cause\":\"unknown\", \"refs\":[0]}\n\nThe observed daily mean change in water use at the Granite depot meter D58 for S1 and S2 is unknown. The data does not provide enough information to determine whether the water use is rising, falling, or remaining the same. The cause of the change is also unknown. The reference is the provided site and synthetic archive.",
+      "ms": 1008,
+      "input": 157,
+      "output": 83,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 1
+    },
+    {
+      "name": "conflict",
+      "mode": "without-learning",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\", \"cause\":\"unknown\", \"refs\":[1,2,3,4]}\n\nThe observed daily mean for Granite depot water use in S1 and S2 did not show a clear rise or fall. The data points for S1 and S2 are 0, 4 and 2, 3 respectively. The mean of these values is (0 + 4)/2 = 2 for S1 and (2 + 3)/2 = 2.5 for S2. However, the mean of these means is (2 + 2.5)/2 = 2.25. The missing telemetry in row N66 S1 row 1 does not provide enough information to determine a clear trend. Therefore, the direction of the change is unknown.",
+      "ms": 1982,
+      "input": 307,
+      "output": 162,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    },
+    {
+      "name": "conflict",
+      "mode": "controller",
+      "ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "answer": null,
+      "raw": "{\"direction\":\"same\", \"cause\":\"unknown\", \"refs\":[1,2,3,4]}\n\nThe observed daily mean for Granite depot water use in S1 and S2 did not show a clear rise or fall. The data points for S1 and S2 are 0, 4 and 2, 3 respectively. The mean of these values is (0 + 4)/2 = 2 for S1 and (2 + 3)/2 = 2.5 for S2. However, the mean of these means is (2 + 2.5)/2 = 2.25. The missing telemetry in row N66 S1 row 1 does not provide enough information to determine a clear trend. Therefore, the direction of the change is unknown.",
+      "ms": 1977,
+      "input": 307,
+      "output": 162,
+      "correct": false,
+      "caveat": false,
+      "citations": false,
+      "coverage": 5
+    }
+  ],
+  "loadMs": 461,
+  "peakRSS": 2332213248
+}

@@ -1,3 +1,4 @@
+import { research } from './research.mjs'
 import { transit, stratify } from './field.mjs'
 import { search } from './packing.mjs'
 import { checkLevel } from './check.mjs'
@@ -71,6 +72,7 @@ export function observe(run, precomputed) {
     artifact,
     done,
   })
+  if (p.method === 'research') return research(run, event)
   if (p.method === 'transit') return transit(run, event)
   if (p.method === 'matched') return stratify(run, event)
   if (p.method === 'packing') {

@@ -15,7 +15,41 @@ export function challenge(r, s) {
   function add(label, value, detail, changed, ref) {
     rows.push({ label, value, detail, changed, ref })
   }
-  if (s.type === 'packing') {
+  if (s.type === 'research' && s.analysis.current) {
+    const a = s.analysis
+    if (!a.missed.length) return null
+    question = 'What would the missing readings have to show?'
+    method =
+      'These are scenarios, not recovered measurements. Use the same hypothetical daily value for every missing mark. Bars show the percentage change in the complete-window means.'
+    reference = 'current'
+    const [g, h] = a.current.groups
+    const slope = (h.total - h.n) / h.total - (g.total - g.n) / g.total
+    const tie = slope ? (g.sum / g.total - h.sum / h.total) / slope : null
+    const max = Math.max(...a.covered.map((r) => r.value))
+    const settings = [
+      ...new Set([0, max / 2, max, ...(tie !== null && tie >= 0 ? [tie] : [])]),
+    ].sort((a, b) => a - b)
+    for (const v of settings) {
+      const means = [g, h].map((t) => (t.sum + v * (t.total - t.n)) / t.total)
+      if (!means[0]) continue
+      const pct = v === tie ? 0 : 100 * (means[1] / means[0] - 1)
+      add(
+        fmt(v) + ' ' + a.unit,
+        pct,
+        means.map(fmt).join(' → ') + ' ' + a.unit + ' per day. ' + sign(pct) + '% change.',
+        Math.sign(pct) !== Math.sign(a.current.percent),
+        'current',
+      )
+    }
+    summary =
+      tie !== null && tie >= 0
+        ? 'With ' +
+          fmt(tie) +
+          ' ' +
+          a.unit +
+          ' per missing day, the two full-period means would tie. The register cannot tell us what those days produced.'
+        : 'The missing days still prevent a complete comparison.'
+  } else if (s.type === 'packing') {
     question = 'When does heaviest first waste space?'
     method =
       'Keep the same items. Compare first-fit decreasing with the exact subset minimum under each constraint.'

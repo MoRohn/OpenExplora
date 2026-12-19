@@ -8,3 +8,6 @@
 web/vendor/** linguist-vendored -whitespace
 examples/*.html linguist-generated -whitespace
 docs/renders/** linguist-generated
+
+# Match the spreadsheet bytes in the portable evidence package.
+examples/*.csv -text -whitespace

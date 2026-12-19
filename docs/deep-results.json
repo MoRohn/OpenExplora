@@ -1,0 +1,1594 @@
+{
+  "protocol": "research/1",
+  "host": {
+    "cpu": "Apple M4 Pro",
+    "bytes": 51539607552,
+    "node": "v26.13.0"
+  },
+  "code": "5de82fdd06ffc586658177a52bbe834d988a63730dad9d7c116781c271222fd1",
+  "rows": [
+    {
+      "name": "initial",
+      "corpus": "e7f65a32651817d7061a7d05ae7e3b68befef48aa284940033e62fc7d2441e6d",
+      "gold": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 1540,
+      "variants": {
+        "direct": {
+          "supported": true,
+          "answer": 20,
+          "counts": [
+            10,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5
+          ],
+          "foundGold": 4,
+          "selectedGold": 4,
+          "contextBytes": 1577,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.427,
+          "warmMs": 0.286
+        },
+        "learned": {
+          "supported": true,
+          "answer": 20,
+          "counts": [
+            10,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5
+          ],
+          "foundGold": 4,
+          "selectedGold": 4,
+          "contextBytes": 1577,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.425,
+          "warmMs": 0.277
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            3
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 884,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.361,
+          "warmMs": 0.218
+        },
+        "noRerank": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            1,
+            2
+          ],
+          "foundGold": 1,
+          "selectedGold": 0,
+          "contextBytes": 1035,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.355,
+          "warmMs": 0.213
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": 20,
+          "counts": [
+            10,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5
+          ],
+          "foundGold": 4,
+          "selectedGold": 4,
+          "contextBytes": 1577,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.421,
+          "warmMs": 0.28
+        }
+      },
+      "smoke": [
+        "clip",
+        "blog",
+        "reprint"
+      ],
+      "medianIndexMs": 0.121,
+      "route": [
+        {
+          "q": "\"atlas\" OR \"update\" OR \"increased\" OR \"rooftop\" OR \"solar\" OR \"production\" OR \"at\" OR \"juniper\" OR \"school\" OR \"by\" OR \"20\"",
+          "result": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "q": "\"M17\"",
+          "result": [
+            3,
+            4
+          ]
+        },
+        {
+          "q": "\"E72\"",
+          "result": [
+            5,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "revision",
+      "corpus": "94ab4a7a071fc0d71cfff8ec4ca1ff80bb93d8a1b343cff0c65908e64aefa617",
+      "gold": [
+        3,
+        4,
+        5,
+        7,
+        8
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 1726,
+      "variants": {
+        "direct": {
+          "supported": true,
+          "answer": -4,
+          "counts": [
+            8,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1735,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.441,
+          "warmMs": 0.29
+        },
+        "learned": {
+          "supported": true,
+          "answer": -4,
+          "counts": [
+            8,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1735,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.436,
+          "warmMs": 0.284
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            3
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 884,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.372,
+          "warmMs": 0.222
+        },
+        "noRerank": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            1,
+            2
+          ],
+          "foundGold": 1,
+          "selectedGold": 0,
+          "contextBytes": 1035,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.369,
+          "warmMs": 0.216
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": -4,
+          "counts": [
+            8,
+            10
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "selected": [
+            0,
+            3,
+            4,
+            7,
+            5,
+            8
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1735,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.433,
+          "warmMs": 0.3
+        }
+      },
+      "smoke": [
+        "clip",
+        "blog",
+        "reprint"
+      ],
+      "medianIndexMs": 0.135,
+      "route": [
+        {
+          "q": "\"atlas\" OR \"update\" OR \"increased\" OR \"rooftop\" OR \"solar\" OR \"production\" OR \"at\" OR \"juniper\" OR \"school\" OR \"by\" OR \"20\"",
+          "result": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "q": "\"M17\"",
+          "result": [
+            3,
+            4
+          ]
+        },
+        {
+          "q": "\"E72\"",
+          "result": [
+            5,
+            4,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "corpus": "5ea72e3a2b33bcb284c7eb344c0aa4e02b3cc9ffe33932ac50d9704a8ba74c4b",
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 1122,
+      "variants": {
+        "direct": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "foundGold": 4,
+          "selectedGold": 3,
+          "contextBytes": 1067,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.328,
+          "warmMs": 0.191
+        },
+        "learned": {
+          "supported": true,
+          "answer": 33.33333,
+          "counts": [
+            4,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1404,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.344,
+          "warmMs": 0.203
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0,
+            1
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 813,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.267,
+          "warmMs": 0.139
+        },
+        "noRerank": {
+          "supported": true,
+          "answer": 33.33333,
+          "counts": [
+            4,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1404,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.342,
+          "warmMs": 0.212
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": 33.33333,
+          "counts": [
+            4,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1404,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.345,
+          "warmMs": 0.209
+        }
+      },
+      "smoke": [],
+      "medianIndexMs": 0.114,
+      "route": [
+        {
+          "q": "\"at\" OR \"lark\" OR \"pumping\" OR \"station\" OR \"throughput\" OR \"rise\" OR \"valve\" OR \"replacement\"",
+          "result": [
+            0,
+            1
+          ]
+        },
+        {
+          "q": "\"H85\"",
+          "result": [
+            2,
+            1
+          ]
+        },
+        {
+          "q": "\"B19\"",
+          "result": [
+            4,
+            2
+          ]
+        },
+        {
+          "q": "\"Q26\"",
+          "result": [
+            4,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "name": "independent",
+      "corpus": "2ce7b0438d58656a73fc5fea073249b2d9fd0f457bf192d0872879fe21f83713",
+      "gold": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 1103,
+      "variants": {
+        "direct": {
+          "supported": true,
+          "answer": -15,
+          "counts": [
+            3,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1387,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.299,
+          "warmMs": 0.166
+        },
+        "learned": {
+          "supported": true,
+          "answer": -15,
+          "counts": [
+            3,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1387,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.303,
+          "warmMs": 0.177
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0,
+            1
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 766,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.249,
+          "warmMs": 0.123
+        },
+        "noRerank": {
+          "supported": true,
+          "answer": -15,
+          "counts": [
+            3,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1387,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.309,
+          "warmMs": 0.169
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": -15,
+          "counts": [
+            3,
+            4
+          ],
+          "found": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            5,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1387,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.32,
+          "warmMs": 0.17
+        }
+      },
+      "smoke": [],
+      "medianIndexMs": 0.121,
+      "route": [
+        {
+          "q": "\"alder\" OR \"mill\" OR \"daily\" OR \"yield\" OR \"increase\" OR \"replacing\" OR \"filter\"",
+          "result": [
+            0,
+            1
+          ]
+        },
+        {
+          "q": "\"P49\"",
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "q": "\"T98\"",
+          "result": [
+            3,
+            2,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "new-shutdown",
+      "corpus": "72d3566e93e71047c9f0980ef68d171037e0756b862f1c839f524cdf9c7f7baa",
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 1018,
+      "variants": {
+        "direct": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1,
+            4,
+            2
+          ],
+          "selected": [
+            0,
+            1,
+            4
+          ],
+          "foundGold": 4,
+          "selectedGold": 3,
+          "contextBytes": 865,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.339,
+          "warmMs": 0.166
+        },
+        "learned": {
+          "supported": true,
+          "answer": 0,
+          "counts": [
+            3,
+            3
+          ],
+          "found": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1182,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.299,
+          "warmMs": 0.156
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 662,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.223,
+          "warmMs": 0.091
+        },
+        "noRerank": {
+          "supported": true,
+          "answer": 0,
+          "counts": [
+            3,
+            3
+          ],
+          "found": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1182,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.29,
+          "warmMs": 0.154
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": 0,
+          "counts": [
+            3,
+            3
+          ],
+          "found": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "selected": [
+            0,
+            1,
+            4,
+            2,
+            3
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1182,
+          "searches": 4,
+          "repeated": 0,
+          "coldMs": 0.312,
+          "warmMs": 0.167
+        }
+      },
+      "smoke": [
+        "log"
+      ],
+      "medianIndexMs": 0.126,
+      "route": [
+        {
+          "q": "\"output\" OR \"retrofit\" OR \"at\" OR \"cobalt\" OR \"kiln\"",
+          "result": [
+            0
+          ]
+        },
+        {
+          "q": "\"J72\"",
+          "result": [
+            1,
+            0
+          ]
+        },
+        {
+          "q": "\"F40\"",
+          "result": [
+            1,
+            2
+          ]
+        },
+        {
+          "q": "\"Z91\"",
+          "result": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "unrelated",
+      "corpus": "1f75b6eb2322e0a3a3201b457791d7fe7fcdd785044ab029a4dc374bf07f882b",
+      "gold": [
+        0
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 433,
+      "variants": {
+        "direct": {
+          "supported": true,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 648,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.213,
+          "warmMs": 0.103
+        },
+        "learned": {
+          "supported": true,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 648,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.222,
+          "warmMs": 0.106
+        },
+        "fixedQuery": {
+          "supported": true,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 648,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.208,
+          "warmMs": 0.098
+        },
+        "noRerank": {
+          "supported": true,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0,
+            1
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 755,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.214,
+          "warmMs": 0.104
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": "unavailable",
+          "found": [
+            0,
+            1
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 648,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.222,
+          "warmMs": 0.106
+        }
+      },
+      "smoke": [],
+      "medianIndexMs": 0.094,
+      "route": [
+        {
+          "q": "\"new\" OR \"ferry\" OR \"shorten\" OR \"waits\" OR \"at\" OR \"beacon\" OR \"pier\"",
+          "result": [
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "name": "conflict",
+      "corpus": "e354a060c72ed5424918e8c75b4184f28a28ffecd40f8e40d112855d3b9f9cdf",
+      "gold": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "existing": "No clear contradiction surfaced. The claim remains unresolved.",
+      "bytes": 721,
+      "variants": {
+        "direct": {
+          "supported": true,
+          "answer": "conflict",
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1019,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.249,
+          "warmMs": 0.128
+        },
+        "learned": {
+          "supported": true,
+          "answer": "conflict",
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1019,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.252,
+          "warmMs": 0.133
+        },
+        "fixedQuery": {
+          "supported": false,
+          "answer": "unavailable",
+          "found": [
+            0
+          ],
+          "selected": [
+            0
+          ],
+          "foundGold": 1,
+          "selectedGold": 1,
+          "contextBytes": 629,
+          "searches": 1,
+          "repeated": 0,
+          "coldMs": 0.203,
+          "warmMs": 0.083
+        },
+        "noRerank": {
+          "supported": true,
+          "answer": "conflict",
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1019,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.239,
+          "warmMs": 0.121
+        },
+        "noCompression": {
+          "supported": true,
+          "answer": "conflict",
+          "found": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "selected": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "foundGold": 5,
+          "selectedGold": 5,
+          "contextBytes": 1019,
+          "searches": 3,
+          "repeated": 0,
+          "coldMs": 0.242,
+          "warmMs": 0.119
+        }
+      },
+      "smoke": [],
+      "medianIndexMs": 0.103,
+      "route": [
+        {
+          "q": "\"granite\" OR \"depot\" OR \"water\" OR \"use\" OR \"rise\"",
+          "result": [
+            0
+          ]
+        },
+        {
+          "q": "\"D58\"",
+          "result": [
+            1,
+            0
+          ]
+        },
+        {
+          "q": "\"N66\"",
+          "result": [
+            1,
+            3,
+            4
+          ]
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "type": "smol-unconstrained",
+      "mode": "full",
+      "n": 7,
+      "valid": 0,
+      "correct": 0,
+      "caveat": 0,
+      "requiredCitations": 0,
+      "supported": 0,
+      "read": 30,
+      "input": 2972,
+      "output": 858,
+      "ms": 11726,
+      "peakProcessBytes": 2332213248
+    },
+    {
+      "type": "smol-unconstrained",
+      "mode": "bm25",
+      "n": 7,
+      "valid": 1,
+      "correct": 1,
+      "caveat": 0,
+      "requiredCitations": 0,
+      "supported": 0,
+      "read": 5,
+      "input": 1407,
+      "output": 488,
+      "ms": 6469,
+      "peakProcessBytes": 2332213248
+    },
+    {
+      "type": "smol-unconstrained",
+      "mode": "without-learning",
+      "n": 7,
+      "valid": 0,
+      "correct": 0,
+      "caveat": 0,
+      "requiredCitations": 0,
+      "supported": 0,
+      "read": 26,
+      "input": 2647,
+      "output": 936,
+      "ms": 12217,
+      "peakProcessBytes": 2332213248
+    },
+    {
+      "type": "smol-unconstrained",
+      "mode": "controller",
+      "n": 7,
+      "valid": 0,
+      "correct": 0,
+      "caveat": 0,
+      "requiredCitations": 0,
+      "supported": 0,
+      "read": 30,
+      "input": 2868,
+      "output": 914,
+      "ms": 12182,
+      "peakProcessBytes": 2332213248
+    },
+    {
+      "type": "smol",
+      "mode": "full",
+      "n": 7,
+      "valid": 6,
+      "correct": 1,
+      "caveat": 1,
+      "requiredCitations": 2,
+      "supported": 0,
+      "read": 30,
+      "input": 2972,
+      "output": 162,
+      "ms": 4630,
+      "peakProcessBytes": 2348400640
+    },
+    {
+      "type": "smol",
+      "mode": "bm25",
+      "n": 7,
+      "valid": 6,
+      "correct": 2,
+      "caveat": 1,
+      "requiredCitations": 1,
+      "supported": 0,
+      "read": 5,
+      "input": 1407,
+      "output": 117,
+      "ms": 2713,
+      "peakProcessBytes": 2348400640
+    },
+    {
+      "type": "smol",
+      "mode": "without-learning",
+      "n": 7,
+      "valid": 5,
+      "correct": 1,
+      "caveat": 2,
+      "requiredCitations": 2,
+      "supported": 0,
+      "read": 26,
+      "input": 2647,
+      "output": 147,
+      "ms": 4206,
+      "peakProcessBytes": 2348400640
+    },
+    {
+      "type": "smol",
+      "mode": "controller",
+      "n": 7,
+      "valid": 6,
+      "correct": 2,
+      "caveat": 1,
+      "requiredCitations": 3,
+      "supported": 0,
+      "read": 30,
+      "input": 2868,
+      "output": 142,
+      "ms": 4355,
+      "peakProcessBytes": 2348400640
+    },
+    {
+      "type": "olmo",
+      "mode": "full",
+      "n": 7,
+      "valid": 7,
+      "correct": 1,
+      "caveat": 7,
+      "requiredCitations": 2,
+      "supported": 0,
+      "read": 30,
+      "input": 2916,
+      "output": 114,
+      "ms": 8947,
+      "peakProcessBytes": 6547849216
+    },
+    {
+      "type": "olmo",
+      "mode": "controller",
+      "n": 7,
+      "valid": 7,
+      "correct": 4,
+      "caveat": 7,
+      "requiredCitations": 1,
+      "supported": 0,
+      "read": 30,
+      "input": 2812,
+      "output": 110,
+      "ms": 8633,
+      "peakProcessBytes": 6547849216
+    }
+  ],
+  "qualification": {
+    "candidate": "coverage-links/1",
+    "cases": [
+      {
+        "name": "shutdown",
+        "expected": 0,
+        "baseline": {
+          "value": null,
+          "pass": false,
+          "searches": 3
+        },
+        "trial": {
+          "value": 0,
+          "pass": true,
+          "searches": 4
+        }
+      },
+      {
+        "name": "corrected",
+        "expected": -50,
+        "baseline": {
+          "value": null,
+          "pass": false,
+          "searches": 3
+        },
+        "trial": {
+          "value": -50,
+          "pass": true,
+          "searches": 4
+        }
+      },
+      {
+        "name": "different-code",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 3
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 4
+        }
+      },
+      {
+        "name": "direct",
+        "expected": 0,
+        "baseline": {
+          "value": 0,
+          "pass": true,
+          "searches": 3
+        },
+        "trial": {
+          "value": 0,
+          "pass": true,
+          "searches": 3
+        }
+      },
+      {
+        "name": "missing-bridge",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 2
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 2
+        }
+      },
+      {
+        "name": "unrelated",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 1
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 1
+        }
+      }
+    ],
+    "passed": 6,
+    "gain": 2,
+    "accepted": true
+  },
+  "badPolicy": {
+    "candidate": "drop-all-zeros",
+    "cases": [
+      {
+        "name": "shutdown",
+        "expected": 0,
+        "baseline": {
+          "value": null,
+          "pass": false,
+          "searches": 3
+        },
+        "trial": {
+          "value": -50,
+          "pass": false,
+          "searches": 4
+        }
+      },
+      {
+        "name": "corrected",
+        "expected": -50,
+        "baseline": {
+          "value": null,
+          "pass": false,
+          "searches": 3
+        },
+        "trial": {
+          "value": -50,
+          "pass": true,
+          "searches": 4
+        }
+      },
+      {
+        "name": "different-code",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 3
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 4
+        }
+      },
+      {
+        "name": "direct",
+        "expected": 0,
+        "baseline": {
+          "value": 0,
+          "pass": true,
+          "searches": 3
+        },
+        "trial": {
+          "value": -50,
+          "pass": false,
+          "searches": 3
+        }
+      },
+      {
+        "name": "missing-bridge",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 2
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 2
+        }
+      },
+      {
+        "name": "unrelated",
+        "expected": null,
+        "baseline": {
+          "value": null,
+          "pass": true,
+          "searches": 1
+        },
+        "trial": {
+          "value": null,
+          "pass": true,
+          "searches": 1
+        }
+      }
+    ],
+    "passed": 4,
+    "gain": 0,
+    "accepted": false
+  },
+  "summary": {
+    "direct": {
+      "supported": 5,
+      "selected": 26,
+      "searches": 19,
+      "coldMs": 2.296,
+      "warmMs": 1.33,
+      "bytes": 8298,
+      "msPerSupported": 0.459
+    },
+    "learned": {
+      "supported": 7,
+      "selected": 30,
+      "searches": 21,
+      "coldMs": 2.281,
+      "warmMs": 1.336,
+      "bytes": 8952,
+      "msPerSupported": 0.326
+    },
+    "fixedQuery": {
+      "supported": 1,
+      "selected": 7,
+      "searches": 7,
+      "coldMs": 1.883,
+      "warmMs": 0.974,
+      "bytes": 5286,
+      "msPerSupported": 1.883
+    },
+    "noRerank": {
+      "supported": 5,
+      "selected": 21,
+      "searches": 17,
+      "coldMs": 2.118,
+      "warmMs": 1.189,
+      "bytes": 7817,
+      "msPerSupported": 0.424
+    },
+    "noCompression": {
+      "supported": 7,
+      "selected": 30,
+      "searches": 21,
+      "coldMs": 2.295,
+      "warmMs": 1.351,
+      "bytes": 8952,
+      "msPerSupported": 0.328
+    }
+  },
+  "retrieval": {
+    "targets": 30,
+    "fixed": 5,
+    "dense": 9,
+    "rrf": 9
+  },
+  "transfer": {
+    "pairs": [
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "wins": 2,
+    "losses": 0,
+    "exactTwoSided": 0.5
+  },
+  "peakKiB": 60832
+}

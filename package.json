@@ -17,6 +17,9 @@
     "kernel": "mkdir -p .work && rustc --edition=2024 -C opt-level=3 -C overflow-checks=yes -C panic=abort rattle/src/main.rs -o .work/oe-kernel",
     "rattle": "bash tools/rattle.sh",
     "eval": "node evals/run.mjs",
+    "eval:deep": "node evals/deep.mjs",
+    "eval:readers": "node evals/readers.mjs",
+    "render:research": "node tools/research-demo.mjs",
     "eval:models": "node evals/models.mjs",
     "verify": "node tools/verify.mjs"
   },

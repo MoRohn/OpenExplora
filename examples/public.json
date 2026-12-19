@@ -1,9 +1,9 @@
 {
   "format": "openexplora/1",
   "record": {
-    "id": "9eefc323-aa51-4600-b40d-c23b9c11ebee",
-    "created": "2026-12-18T23:56:00.655Z",
-    "revision": "d67cd5f077808effff4bc98259c2b15275fe1d37fa8255fb47521f51d53232f9",
+    "id": "aaf302e9-fc51-40dc-b09c-337fc5fd976f",
+    "created": "2026-12-19T00:13:00.411Z",
+    "revision": "9f35c2f1a551865f89f4510aa2475c76a12a2b4431072a8339bd5f74dc08f10e",
     "environment": {
       "node": "v26.13.0",
       "arch": "arm64",
@@ -50,10 +50,10 @@
         },
         "done": false,
         "usage": {
-          "ms": 11.207,
+          "ms": 194.062,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
-          "wallMs": 11
+          "wallMs": 194
         }
       },
       {
@@ -69,7 +69,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.943,
+          "ms": 2.055,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -88,7 +88,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.594,
+          "ms": 1.657,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -107,7 +107,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.626,
+          "ms": 1.727,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -126,7 +126,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.665,
+          "ms": 1.598,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -325,7 +325,7 @@
         },
         "done": false,
         "usage": {
-          "ms": 1.678,
+          "ms": 2.166,
           "peakKiB": null,
           "kernel": "openexplora-kernel/1",
           "wallMs": 2
@@ -368,10 +368,10 @@
         },
         "done": true,
         "usage": {
-          "ms": 7.174,
-          "peakKiB": 55024,
+          "ms": 7.158,
+          "peakKiB": 55216,
           "kernel": "openexplora-kernel/1",
-          "wallMs": 68
+          "wallMs": 72
         }
       }
     ],
@@ -379,7 +379,7 @@
   },
   "story": {
     "version": "exploration/1",
-    "id": "9eefc323-aa51-4600-b40d-c23b9c11ebee",
+    "id": "aaf302e9-fc51-40dc-b09c-337fc5fd976f",
     "question": "Does packing the heaviest items first always use the fewest boxes? Find the smallest counterexample.",
     "visibility": "public",
     "rights": "Public extract · reuse terms depend on the source",
@@ -683,5 +683,5 @@
       }
     ]
   },
-  "sha256": "778e338a0fdb779dfdd2ecc5d376b4a39896ffc618266de9d75116aadc50578a"
+  "sha256": "f6caffddf437e51cc539c8af872bd785c1f184b060a495c766f461eef8ab3661"
 }

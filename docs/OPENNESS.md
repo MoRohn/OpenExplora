@@ -10,6 +10,12 @@ The [inventory](inventory.json) lists package versions and integrity digests, th
 * [Web notices](../web/vendor/) accompany the local fonts, icon subset, PDF reader and ZIP reader. The Mac builder preserves Node and llama.cpp license files. Apple Vision, AppKit, Metal and the host OS are platform components. The core engine also runs using Node on a CPU with Linux, without a model or Vision. Tesseract is optional for OCR on that route. The media reproduction script uses an external FFmpeg build with libx264. No encoder is bundled in the repository.
 * [Workflow Run RO-Crate](https://www.researchobject.org/workflow-run-crate/profiles/process_run_crate/) separates an action, its inputs, tool and output. Our format maps these to steps, snapshots, evaluator and artifacts. It is a project JSON format with a checker, without a claim of RO-Crate conformance.
 
+## Research adapters
+
+The [MiniLM model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) documents a 384-dimensional sentence encoder. The [pinned Q8 conversion](https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF/tree/544f204f2eaa2d71361ffc74d6df7170285b286a) lists Apache-2.0. Its full training mixture and conversion have not been independently reconstructed. We evaluated the 25,008,064-byte checkpoint separately. The application does not load it. The optional [Crossref API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) receives manually entered public terms and network metadata. Search hits are leads. Full-text reuse requires separate review.
+
+The synthetic cases in [research-fixtures.js](../web/research-fixtures.js) and [research-set.mjs](../evals/research-set.mjs) are provided as original shareable research under CC BY 4.0. The scripts remain Apache-2.0. The unverified model readings in the evaluation logs are experimental outputs.
+
 ## Models
 
 The [Open Source AI Definition](https://opensource.org/ai/open-source-ai-definition) requires review of parameters, data information and code needed to derive a substantially equivalent system. Downloadability alone leaves that review incomplete.

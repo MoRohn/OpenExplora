@@ -60,7 +60,20 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
-  if (s.quote) body.push('> ' + md(s.quote) + ' — ' + md(s.time) + ' [Source](#clip)')
+  if (s.quote)
+    body.push('> ' + md(s.quote) + ' — ' + md(s.time) + ' [Source](#' + (s.quoteId || 'clip') + ')')
+  if (s.type === 'research') {
+    if (s.family) body.push(md(s.family))
+    if (s.analysis.policies?.length)
+      body.push(
+        s.analysis.policies
+          .map(
+            (p) =>
+              '- [Edition ' + p.edition + '](#source-' + p.i + ') · ' + md(r.sources[p.i].text),
+          )
+          .join('\n'),
+      )
+  }
   if (s.layout)
     body.push(
       ...s.layout.map(
@@ -292,7 +305,7 @@ export function plate({ story: s, challenge: c, sha256 }) {
       y += 40
     })
     if (s.missing) wrap('Missing from the selection — “' + s.missing.text + '”', 23, 700, rust)
-  } else if (s.type === 'solar' || s.type === 'transit') {
+  } else if (s.type === 'solar' || s.type === 'transit' || s.type === 'research') {
     y += 24
     wrap(s.caption.split(' Select ')[0], 24, 700, teal)
     wrap(s.turn, 22)
@@ -361,6 +374,18 @@ export function documents(pkg) {
       s.visibility,
       s.id,
     ].join('\n\n')
+  if (s.analysis?.covered)
+    files['daily.csv'] = table([
+      ['register', 'window', 'day', s.analysis.unit, 'coverage', 'evidence'],
+      ...s.analysis.covered.map((x) => [
+        x.dataset,
+        x.window,
+        x.id,
+        x.value,
+        x.excluded ? 'missing' : 'observed',
+        'reading-' + x.line,
+      ]),
+    ])
   if (s.cues.length) {
     let t = 0
     const stamp = (sec) => new Date(sec * 1000).toISOString().slice(11, 23)

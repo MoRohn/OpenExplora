@@ -35,6 +35,161 @@ export function compose(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+  if (p.method === 'research') {
+    const trace = r.steps[1].artifact.trace,
+      a = last.artifact.result
+    const source = (i) => 'source-' + i
+    const route = trace.route
+    result.type = 'research'
+    result.synthetic = r.sources.some(
+      (x) => x.locator.startsWith('Synthetic archive') || x.kind === 'Fixture transcript',
+    )
+    result.label =
+      'Deep research · ' +
+      (result.synthetic ? 'example · ' : '') +
+      (a.status === 'supported'
+        ? 'daily records'
+        : a.status === 'conflict'
+          ? 'conflicting records'
+          : 'open question')
+    result.title = a.title || 'The evidence cannot settle this yet.'
+    result.lead = a.reason
+    result.action = last.next
+    result.analysis = a
+    result.route = route
+    result.lineage = trace.selected.map((i) => {
+      const src = r.sources[i]
+      exhibit(
+        source(i),
+        src.label,
+        src.kind,
+        src.locator,
+        src.text,
+        'Snapshot SHA-256 · ' + src.sha256,
+      )
+      return {
+        id: source(i),
+        name: src.label,
+        locator: src.locator,
+        kind: src.kind,
+        date: src.locator.match(/\d{4}-\d{2}-\d{2}/)?.[0] || null,
+        excerpt: src.text.slice(0, 280),
+      }
+    })
+    const clip = trace.reports.find((i) => /transcript/i.test(r.sources[i].kind))
+    if (clip !== undefined) {
+      result.quote = r.sources[clip].text.slice(0, 260)
+      result.time = r.sources[clip].locator
+      result.quoteId = source(clip)
+    }
+    result.turn = route
+      ? 'The site log identifies ' +
+        route.meter +
+        '. Its register points to ' +
+        route.dataset +
+        '. ' +
+        (trace.crosswalk ? 'A coverage reference leads to ' + trace.crosswalk.code + '. ' : '') +
+        trace.quality.length +
+        ' coverage records apply to this search.'
+      : 'The search found ' +
+        trace.ranked.length +
+        ' leads. A lead alone cannot support a measurement.'
+    result.trail = r.steps.map((step) => ({
+      step: step.id,
+      gap: step.artifact.gap,
+      prediction: step.artifact.prediction,
+      observation: step.observation,
+    }))
+    result.family =
+      trace.reports.length > 1
+        ? trace.reports.length +
+          ' reports trace to ' +
+          trace.families.length +
+          (trace.families.length === 1 ? ' apparent origin.' : ' apparent origins.')
+        : ''
+    if (a.current) {
+      const src = r.sources[route.table],
+        lines = src.text.trim().split(/\r?\n/)
+      const [left, right] = a.current.groups
+      result.caption =
+        left.mean +
+        ' → ' +
+        right.mean +
+        ' ' +
+        a.unit +
+        ' per observed day. ' +
+        left.n +
+        ' of ' +
+        left.total +
+        ' days compared with ' +
+        right.n +
+        ' of ' +
+        right.total +
+        '.'
+      for (const row of a.covered) {
+        const reason = row.excluded
+          ? 'Missing by ' +
+            row.basis.map((i) => r.sources[i].label).join(', ') +
+            '. Omitted from the mean.'
+          : row.value === 0
+            ? 'Recorded zero retained under the applicable coverage rule.'
+            : 'Included in the observed-day mean.'
+        exhibit(
+          'reading-' + row.line,
+          row.window + ' · day ' + row.id,
+          'Daily record',
+          src.locator + ' · line ' + row.line,
+          lines[0] +
+            '\n' +
+            lines[row.line - 1] +
+            (row.basis.length ? '\n' + row.basis.map((i) => r.sources[i].text).join('\n') : ''),
+          reason,
+        )
+      }
+      for (const name of ['calendar', 'current']) {
+        const measure = a[name]
+        const rows = measure.groups.map(
+          (g) =>
+            g.window +
+            ' · (' +
+            a.covered
+              .filter((x) => x.window === g.window && (name === 'calendar' || !x.excluded))
+              .map((x) => x.value)
+              .join(' + ') +
+            ') ÷ ' +
+            g.n +
+            ' = ' +
+            g.mean +
+            ' ' +
+            a.unit +
+            ' per day',
+        )
+        const [x, y] = measure.groups
+        exhibit(
+          name,
+          name === 'current' ? 'Observed days' : 'All recorded marks',
+          'Calculation',
+          src.label + ' · ' + route.dataset,
+          rows.join('\n') +
+            '\n100 × ((' +
+            y.sum +
+            ' ÷ ' +
+            y.n +
+            ') / (' +
+            x.sum +
+            ' ÷ ' +
+            x.n +
+            ') − 1) = ' +
+            measure.percent +
+            '%',
+          name === 'calendar' && a.missed.length
+            ? 'This calculation includes missing codes as zeros.'
+            : a.cause,
+        )
+      }
+    }
+    return result
+  }
   if (p.method === 'transit' && last.artifact.flux) {
     const a = last.artifact
     result.type = 'transit'

@@ -241,6 +241,150 @@ export function bindPlayer() {
   )
   show()
 }
+function revision(s) {
+  const a = s.analysis
+  if (!a.current) return '<p>' + esc(s.turn) + '</p>'
+  const span = Math.max(...a.covered.map((x) => x.value), 1)
+  const mark = (x) => (x > 0 ? '+' : '') + fmt(x) + '%'
+  const daily = a.current.groups
+    .map(
+      (g) =>
+        '<div class="period"><div class="spread"><b>' +
+        esc(g.window) +
+        '</b><small>' +
+        g.n +
+        ' / ' +
+        g.total +
+        ' observed</small><strong>' +
+        fmt(g.mean) +
+        ' ' +
+        esc(a.unit) +
+        '/day</strong></div><div class="register">' +
+        a.covered
+          .filter((x) => x.window === g.window)
+          .map((x) =>
+            proof(
+              'reading-' + x.line,
+              '<span class="column"><i style="height:' +
+                (100 * x.value) / span +
+                '%"></i><b>' +
+                (x.excluded ? '×' : fmt(x.value)) +
+                '</b></span><small>' +
+                x.id +
+                '</small>',
+              'reading-day' + (x.excluded ? ' omitted' : ''),
+            ),
+          )
+          .join('') +
+        '</div></div>',
+    )
+    .join('')
+  return (
+    '<div class="meter">' +
+    (a.missed.length
+      ? '<div class="versions">' +
+        proof(
+          'calendar',
+          '<small>Counting all marks</small><strong>' +
+            mark(a.calendar.percent) +
+            '</strong><small>' +
+            a.calendar.groups.map((g) => fmt(g.mean)).join(' → ') +
+            ' ' +
+            esc(a.unit) +
+            '/day</small>',
+          'old-rate',
+        ) +
+        proof(
+          'current',
+          '<small>Observed days</small><strong>' +
+            mark(a.current.percent) +
+            '</strong><small>' +
+            a.current.groups.map((g) => fmt(g.mean)).join(' → ') +
+            ' ' +
+            esc(a.unit) +
+            '/day</small>',
+          'new-rate',
+        ) +
+        '</div>'
+      : '') +
+    daily +
+    '<small>Day number · common scale from zero' +
+    (a.missed.length ? ' · × marks missing telemetry' : '') +
+    '</small></div>'
+  )
+}
+function lineage(s) {
+  const source = (i) =>
+    proof('source-' + i, esc(s.lineage.find((x) => x.id === 'source-' + i)?.date || 'View record'))
+  const a = s.analysis
+  return (
+    '<h2>Follow the evidence</h2>' +
+    (!a.current
+      ? s.lineage
+          .slice(0, 3)
+          .map((x) =>
+            proof(
+              x.id,
+              '<small>' + esc(x.name) + ' · ' + esc(x.locator) + '</small><br>' + esc(x.excerpt),
+              'quote',
+            ),
+          )
+          .join('')
+      : '') +
+    '<p>' +
+    esc(s.family) +
+    ' ' +
+    esc(s.turn) +
+    '</p>' +
+    (a.policies?.length
+      ? '<div class="editions-log">' +
+        a.policies
+          .map(
+            (v) =>
+              '<div><b>Edition ' +
+              v.edition +
+              '</b> ' +
+              source(v.i) +
+              '<p>' +
+              esc(
+                v.valid
+                  ? 'Zeros are measured days.'
+                  : v.window + ' · exclude only rows ' + v.ids.join(', ') + '.',
+              ) +
+              '</p></div>',
+          )
+          .join('') +
+        '</div>'
+      : '') +
+    '<details class="chain"><summary>Source trail · ' +
+    s.lineage.length +
+    ' extracts</summary>' +
+    s.lineage
+      .map((x) =>
+        proof(
+          x.id,
+          '<b>' + esc(x.name) + '</b><small>' + esc(x.kind) + ' · ' + esc(x.locator) + '</small>',
+          'path-link',
+        ),
+      )
+      .join('') +
+    '</details>' +
+    '<details class="chain"><summary>Predictions and checks</summary>' +
+    s.trail
+      .map(
+        (t) =>
+          '<p><strong>' +
+          esc(t.gap) +
+          '</strong> · ' +
+          esc(t.prediction) +
+          '<br>' +
+          esc(t.observation) +
+          '</p>',
+      )
+      .join('') +
+    '</details>'
+  )
+}
 export function story(s, c = null, canFork = false) {
   const pack = s.type === 'packing',
     solar = s.type === 'solar',
@@ -256,11 +400,15 @@ export function story(s, c = null, canFork = false) {
           : 'Evidence review'
   const quote = s.quote
     ? proof(
-        'clip',
+        s.quoteId || 'clip',
         '<small>' +
           esc(s.time) +
           ' · ' +
-          (solar ? 'Fixture transcript' : 'Source statement') +
+          (solar
+            ? 'Fixture transcript'
+            : s.type === 'research'
+              ? 'Reported claim'
+              : 'Source statement') +
           '</small><br>“' +
           esc(s.quote) +
           '”',
@@ -281,7 +429,10 @@ export function story(s, c = null, canFork = false) {
     '</p></div>'
   let visual = '',
     more = ''
-  if (s.type === 'transit') {
+  if (s.type === 'research') {
+    visual = s.analysis.current ? revision(s) : ''
+    more = lineage(s)
+  } else if (s.type === 'transit') {
     const values = s.flux.flatMap((x) => [x.target, x.control])
     const min = Math.floor(Math.min(...values, 99)),
       max = Math.ceil(Math.max(...values, 100))
@@ -415,7 +566,11 @@ export function story(s, c = null, canFork = false) {
       ? '<figure id="exhibit">' +
         visual +
         '<figcaption>' +
-        (s.days ? proof('means', esc(s.caption)) : esc(s.caption)) +
+        (s.type === 'research'
+          ? proof('current', esc(s.caption))
+          : s.days
+            ? proof('means', esc(s.caption))
+            : esc(s.caption)) +
         '</figcaption></figure>'
       : '') +
     '</section><div class="prose">' +

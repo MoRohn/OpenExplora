@@ -1,3 +1,4 @@
+import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
 import { samples, methods, infer } from './plans.js'
@@ -68,6 +69,8 @@ const select = (label, id, value, entries) =>
     )
     .join('') +
   '</select></label>'
+const examples = [...samples, initial, revised, transfer]
+let searchResults = []
 let toastTimer,
   poll,
   info,
@@ -288,38 +291,45 @@ function review() {
   document.body.className = ''
   const m = plan.method
   const params =
-    m === 'transit' || m === 'matched'
-      ? '<p class="sub">' +
-        (m === 'transit'
-          ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-          : 'Use four columns for ID, group, measurement with units and matching condition.') +
-        ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-      : m === 'packing'
-        ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-          field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-          select('Item limit per box', 'limit', plan.limit, [
-            [10, 'No extra limit'],
-            [2, 'At most two'],
-            [3, 'At most three'],
-            [1, 'One only'],
-          ]) +
-          field('Search through size · 1–7', 'max', plan.max, 'number') +
-          field(
-            'Specific weights (optional)',
-            'weights',
-            plan.weights.join(', '),
-            'text',
-            'placeholder="e.g. 4, 3, 2"',
-          ) +
-          '</div>'
-        : m === 'table'
-          ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-            field('Group column', 'group', plan.group, 'number') +
-            field('Measurement column', 'value', plan.value, 'number') +
+    m === 'research'
+      ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
+        (!demo && info.policy?.enabled
+          ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
+            (plan.lesson !== false ? 'checked' : '') +
+            '>Follow validated coverage references · version 1</label>'
+          : '')
+      : m === 'transit' || m === 'matched'
+        ? '<p class="sub">' +
+          (m === 'transit'
+            ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+            : 'Use four columns for ID, group, measurement with units and matching condition.') +
+          ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+        : m === 'packing'
+          ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+            field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+            select('Item limit per box', 'limit', plan.limit, [
+              [10, 'No extra limit'],
+              [2, 'At most two'],
+              [3, 'At most three'],
+              [1, 'One only'],
+            ]) +
+            field('Search through size · 1–7', 'max', plan.max, 'number') +
+            field(
+              'Specific weights (optional)',
+              'weights',
+              plan.weights.join(', '),
+              'text',
+              'placeholder="e.g. 4, 3, 2"',
+            ) +
             '</div>'
-          : m === 'retrieval'
-            ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-            : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+          : m === 'table'
+            ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+              field('Group column', 'group', plan.group, 'number') +
+              field('Measurement column', 'value', plan.value, 'number') +
+              '</div>'
+            : m === 'retrieval'
+              ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+              : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
@@ -361,7 +371,9 @@ function review() {
         '</div><small>One worker. Background work yields on battery and stops at saturation. Add new evidence in a fork.</small>'
       : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
     '<div class="spread actions">' +
-    (info.model?.installed ? btn('suggest', 'Suggest a test', 'Sparkles') : '<span></span>') +
+    (info.model?.installed
+      ? btn('suggest', m === 'research' ? 'Check with local model' : 'Suggest a test', 'Sparkles')
+      : '<span></span>') +
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start investigation') +
     '</div></div></div>'
   chips()
@@ -382,6 +394,7 @@ function readPlan() {
       .split(/[,\s]+/)
       .filter(Boolean)
       .map(Number)
+  if (plan.method === 'research') plan.lesson = !demo && !!$('#use-lesson')?.checked
   if ($('#mode')) plan.mode = $('#mode').value
 }
 function payload() {
@@ -545,6 +558,21 @@ function finished(r, s) {
       : '') +
     story(s, current.pkg.challenge, !demo) +
     '<div class="record"><div class="actions">' +
+    (s.type === 'research' && !demo
+      ? (r.sources.length === initial.sources.length &&
+        r.sources.every((x, i) => x.text === initial.sources[i].text)
+          ? btn('update-record', 'Open the April correction', 'GitFork', 'primary')
+          : '') +
+        (s.analysis.missed?.length
+          ? btn('learn', 'Test a reusable search rule', 'FlaskConical')
+          : '') +
+        (info.policy?.enabled ? btn('rollback', 'Roll back policy', 'RotateCcw') : '') +
+        (current.watch?.hit
+          ? btn('open:' + current.watch.hit, 'Inspect a related update', 'History')
+          : current.watch
+            ? '<small>Watching this register for new local records</small>'
+            : '')
+      : '') +
     (s.type === 'packing' && !demo
       ? btn(
           'two',
@@ -937,9 +965,9 @@ async function act(id) {
       modal(
         'Explore the examples',
         '<p class="sub">Open a question and edit the evidence before running it. All datasets and accounts here are illustrative.</p><div>' +
-          [3, 4, 6, 5, 1, 0, 2]
+          [7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
             .map((j) => {
-              const s = samples[j]
+              const s = examples[j]
               return btn(
                 'sample:' + j,
                 '<span><b>' +
@@ -957,8 +985,8 @@ async function act(id) {
       )
       break
     case 'sample':
-      question = samples[i].question
-      sources = structuredClone(samples[i].sources)
+      question = examples[i].question
+      sources = structuredClone(examples[i].sources)
       draft = parent = plan = null
       home(false)
       $('#question').focus()
@@ -971,9 +999,60 @@ async function act(id) {
           btn('files', 'Choose files', 'FilePlus') +
           btn('paste', 'Paste text or a public post', 'FileText') +
           (!demo
-            ? btn('import', 'Import investigation', 'FolderOpen')
+            ? btn('find', 'Search library or papers', 'Search') +
+              btn('import', 'Import investigation', 'FolderOpen')
             : btn('shared', 'Open a reviewed input file', 'Upload')),
       )
+      break
+    case 'find':
+      modal(
+        'Find sources',
+        field('Search terms', 'terms', '') +
+          btn('local-find', 'Search this library', 'Search') +
+          '<small>External search sends only the terms you enter above to Crossref. Catalog entries are leads. Read and add a permitted original separately.</small>' +
+          btn('external-find', 'Send these terms to Crossref', 'Globe') +
+          '<div id="found"></div>',
+      )
+      break
+    case 'local-find':
+    case 'external-find': {
+      const external = action === 'external-find'
+      const results = await api(external ? 'catalog' : 'related', { query: $('#terms').value })
+      if (!$('#found')) return
+      searchResults = results
+      $('#found').innerHTML =
+        results
+          .map((x, j) =>
+            external
+              ? '<p><a rel="noopener noreferrer" target="_blank" href="' +
+                esc(x.url) +
+                '">' +
+                esc(x.title) +
+                '</a><br><small>' +
+                esc(x.doi) +
+                ' · ' +
+                esc(x.year || 'Undated') +
+                '</small></p>'
+              : btn(
+                  'select-hit:' + j,
+                  '<span>' +
+                    esc(x.source.label) +
+                    '<small>' +
+                    esc(x.source.text.slice(0, 110)) +
+                    '</small></span>',
+                  'Plus',
+                  'entry',
+                ),
+          )
+          .join('') || '<p>No matches. Try an identifier from the original.</p>'
+      break
+    }
+    case 'select-hit':
+      if (sources.length >= 10) throw Error('Ten sources per investigation')
+      sources.push(structuredClone(searchResults[i].source))
+      plan = draft = null
+      dialog.close()
+      chips()
       break
     case 'paste':
       dialog.close()
@@ -1140,12 +1219,16 @@ async function act(id) {
       break
     }
     case 'suggest': {
+      draft = null
       const { question, sources } = payload()
       toast('Checking local model…')
-      draft = await api('model', {
-        action: 'propose',
-        input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
-      })
+      draft =
+        plan.method === 'research'
+          ? await api('model', { action: 'reader', input: payload() })
+          : await api('model', {
+              action: 'propose',
+              input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
+            })
       plan.method = draft.output.method
       toast('Local proposal ready')
       review()
@@ -1176,6 +1259,33 @@ async function act(id) {
     case 'parent':
       go(r.parent)
       break
+    case 'learn':
+    case 'rollback': {
+      info.policy = await api('lesson', { id: r.id, action })
+      const trial = info.policy.details.trial
+      renderRun()
+      modal(
+        'Local search policy',
+        '<p>' +
+          esc(info.policy.details.condition) +
+          '</p><p>' +
+          trial.passed +
+          ' of ' +
+          trial.cases.length +
+          ' checks passed. ' +
+          trial.gain +
+          ' additional comparisons were resolved. The rule that drops all zeros was rejected.</p><p>' +
+          esc(info.policy.state) +
+          ' · expires ' +
+          esc(new Date(info.policy.expires).toLocaleDateString()) +
+          '</p>' +
+          detail('Qualification cases', json(info.policy.details)) +
+          (info.policy.enabled ? btn('rollback', 'Roll back policy', 'RotateCcw') : '') +
+          btn('sample:9', 'Try a different site', 'ArrowRight'),
+      )
+      break
+    }
+    case 'update-record':
     case 'fork':
     case 'variant':
     case 'two': {
@@ -1185,6 +1295,7 @@ async function act(id) {
       sources = structuredClone(r.sources)
       parent = r.id
       draft = null
+      if (action === 'update-record') sources.push(structuredClone(correction))
       if (action === 'variant') {
         const change = current.pkg.challenge.rows[i].variant
         if (change.omit) {
@@ -1391,7 +1502,7 @@ async function act(id) {
             JSON.stringify(
               {
                 question: r.question,
-                plan: { ...r.plan, mode: 'once' },
+                plan: { ...r.plan, lesson: undefined, mode: 'once' },
                 sources: r.sources.map(({ text, kind, locator }, i) => ({
                   text,
                   kind,

@@ -731,3 +731,123 @@ dialog.inspection {
   margin: 0 0 14px 22px;
   font-size: 14px;
 }
+.meter {
+  font-variant-numeric: tabular-nums;
+}
+.versions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.versions a {
+  display: grid;
+  text-decoration: none;
+  border-top: 2px solid;
+  padding-top: 10px;
+}
+.versions a:hover strong {
+  text-decoration: underline;
+}
+.versions strong {
+  font:
+    650 clamp(34px, 4vw, 56px)/1.1 Orbit,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.versions .old-rate {
+  color: #825332;
+}
+.versions .new-rate {
+  color: #036454;
+}
+.period {
+  margin: 22px 0 10px;
+}
+.period .spread {
+  font-size: 16px;
+  flex-wrap: wrap;
+}
+.register {
+  display: flex;
+  overflow-x: auto;
+  gap: 3px;
+  padding: 3px 1px 8px;
+}
+.reading-day {
+  flex: 1;
+  text-decoration: none;
+  min-width: 24px;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.column {
+  height: 86px;
+  border-bottom: 1px solid #6d8277;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  background: #e4ece5;
+}
+.column i {
+  display: block;
+  width: 100%;
+  background: #087767;
+}
+.reading-day:hover .column {
+  outline: 2px solid #163333;
+}
+.column b {
+  position: absolute;
+  top: 3px;
+  background: #fffdf3;
+  line-height: 1.4;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 2px;
+}
+.omitted .column {
+  background: repeating-linear-gradient(-45deg, #f1dfc8 0 4px, #fff2df 4px 8px);
+}
+.omitted b {
+  font-size: 20px;
+  color: #863615;
+  top: 26%;
+}
+.editions-log {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 18px;
+  margin: 26px 0;
+}
+.editions-log > div,
+.chain {
+  border-top: 1px solid #b5c7bb;
+  padding: 12px 0;
+  font-size: 16px;
+}
+.editions-log > div:last-child {
+  border-color: #086957;
+}
+.path-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+@media (max-width: 520px) {
+  .register {
+    gap: 2px;
+  }
+  .column {
+    height: 66px;
+  }
+  .period .spread {
+    font-size: 14px;
+  }
+  .versions {
+    gap: 12px;
+  }
+}

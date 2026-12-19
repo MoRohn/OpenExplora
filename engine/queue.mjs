@@ -1,3 +1,4 @@
+import { memory } from './learning.mjs'
 import { kernel, accelerated } from './kernel.mjs'
 import { observe } from './observe.mjs'
 import { DatabaseSync } from 'node:sqlite'
@@ -74,6 +75,8 @@ export function queue(dir, revision, isPublic = false) {
  CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY, ms REAL);`)
   const get = (id) =>
     JSON.parse(db.prepare('SELECT record FROM runs WHERE id=?').get(id)?.record || 'null')
+  const knowledge = memory(db, get, isPublic)
+  knowledge.seed()
   function save(r, owner = '') {
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -86,6 +89,7 @@ export function queue(dir, revision, isPublic = false) {
         r.question,
         r.steps.at(-1)?.observation || '',
       )
+      if (r.status === 'complete') knowledge.index(r)
       db.exec('COMMIT')
     } catch (e) {
       db.exec('ROLLBACK')
@@ -192,7 +196,24 @@ export function queue(dir, revision, isPublic = false) {
           "SELECT id FROM runs WHERE json_extract(record,'$.status') ='queued' OR (json_extract(record,'$.status')='waiting' AND updated<?) ORDER BY updated LIMIT 1",
         )
         .get(Date.now() - 15000)
-      if (!found) return
+      if (!found) {
+        if (
+          isPublic ||
+          !knowledge.due() ||
+          pressure(dir, process.platform === 'darwin' ? 'idle' : 'once')
+        )
+          return
+        const day = new Date().toISOString().slice(0, 10)
+        const spent = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
+        if (spent < (+process.env.OE_DAILY_SECONDS || 900) * 1000) {
+          const t = performance.now()
+          if (knowledge.maintain())
+            db.prepare(
+              'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
+            ).run(day, Math.ceil(performance.now() - t))
+        }
+        return
+      }
       const r = get(found.id),
         day = new Date().toISOString().slice(0, 10)
       const elapsed = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
@@ -207,7 +228,7 @@ export function queue(dir, revision, isPublic = false) {
         save(r)
         return true
       }
-      if (r.steps.reduce((a, s) => a + s.usage.wallMs, 0) >= r.plan.seconds * 1000) {
+      if (r.steps.reduce((a, s) => a + s.usage.wallMs, r.model?.ms || 0) >= r.plan.seconds * 1000) {
         r.status = 'stopped'
         r.reason = 'Time budget reached'
         save(r)
@@ -245,6 +266,20 @@ export function queue(dir, revision, isPublic = false) {
   }
   return {
     create,
+    knowledge,
+    remaining() {
+      const day = new Date().toISOString().slice(0, 10)
+      return Math.max(
+        0,
+        (+process.env.OE_DAILY_SECONDS || 900) * 1000 -
+          (db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0),
+      )
+    },
+    charge(ms) {
+      db.prepare(
+        'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
+      ).run(new Date().toISOString().slice(0, 10), ms)
+    },
     get,
     control,
     list,
@@ -254,6 +289,7 @@ export function queue(dir, revision, isPublic = false) {
     remove(id) {
       const r = get(id)
       if (!r) return
+      knowledge.remove(id)
       db.prepare('DELETE FROM library WHERE id=?').run(id)
       db.prepare('DELETE FROM runs WHERE id=?').run(id)
       for (const s of r.sources)

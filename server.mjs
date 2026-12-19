@@ -1,3 +1,5 @@
+import { catalog } from './engine/discovery.mjs'
+const searchCatalog = catalog()
 import { retrieve } from './engine/links.mjs'
 import http from 'node:http'
 import { randomBytes } from 'node:crypto'
@@ -14,7 +16,7 @@ import { cpus, totalmem, platform, arch } from 'node:os'
 import { execFileSync, spawn } from 'node:child_process'
 import { queue, worker } from './engine/queue.mjs'
 import { assistant } from './engine/model.mjs'
-import { pack, requireThat, hash } from './engine/record.mjs'
+import { pack, requireThat, hash, directive } from './engine/record.mjs'
 process.umask(0o077)
 const demo = process.argv.includes('--public'),
   port = Number(process.env.PORT || (demo ? 4332 : 4331))
@@ -120,6 +122,7 @@ async function api(req, res, url) {
         'NOTICE',
         'engine/record.mjs',
         'engine/observe.mjs',
+        'engine/research.mjs',
         'engine/check.mjs',
         'engine/packing.mjs',
         'engine/field.mjs',
@@ -144,6 +147,7 @@ async function api(req, res, url) {
         demo,
         revision,
         firstRun: !demo && process.env.OE_BUNDLE === '1' && !existsSync(join(dir, 'onboarded')),
+        policy: db.knowledge.policy(),
         hardware: demo ? null : hardware(),
         model: demo ? null : model.status(),
       }
@@ -151,7 +155,7 @@ async function api(req, res, url) {
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
       requireThat(r, 'Investigation not found.')
-      return { pkg: pack(r), canEdit: db.owns(r.id, owner) }
+      return { pkg: pack(r), watch: db.knowledge.watch(r.id), canEdit: db.owns(r.id, owner) }
     }
     throw Error('Unknown request')
   }
@@ -175,6 +179,16 @@ async function api(req, res, url) {
   const body = JSON.parse(buf)
   if (path === '/api/run') {
     const draft = handles.get(body.draft)
+    if (draft?.inputHash)
+      requireThat(
+        draft.inputHash === hash(JSON.stringify(directive(body))),
+        'The evidence changed. Refresh the local reading.',
+      )
+    if (body.plan?.method === 'research' && body.plan.lesson)
+      requireThat(
+        !demo && db.knowledge.policy()?.enabled,
+        'The search rule expired or was rolled back. Reload this investigation.',
+      )
     const r = db.create(body, owner, demo ? null : draft)
     handles.delete(body.draft)
     wake()
@@ -187,6 +201,12 @@ async function api(req, res, url) {
   }
   if (path === '/api/verify') return verify(pack(db.get(body.id)))
   if (!demo) {
+    if (path === '/api/catalog') return searchCatalog(body.query)
+    if (path === '/api/related') return db.knowledge.related(String(body.query || '').slice(0, 500))
+    if (path === '/api/lesson') {
+      if (body.action !== 'rollback') await verify(pack(db.get(body.id)))
+      return db.knowledge.learn(body.id, body.action)
+    }
     if (path === '/api/onboard') {
       writeFileSync(join(dir, 'onboarded'), '1')
       return { ok: true }
@@ -203,7 +223,17 @@ async function api(req, res, url) {
         model.run(body.action).catch(() => {})
         return { ok: true }
       }
-      const response = await model.run('propose', body.input)
+      const reader = body.action === 'reader'
+      const input = reader ? directive(body.input) : body.input
+      if (reader)
+        requireThat(
+          input.plan.method === 'research' &&
+            db.remaining() >= Math.min(60, input.plan.seconds) * 1000,
+          'Insufficient daily time for a new local reading.',
+        )
+      const response = await model.run(reader ? 'reader' : 'propose', input)
+      if (reader) db.charge(response.ms)
+      if (reader) response.inputHash = hash(JSON.stringify(input))
       const id = randomBytes(16).toString('hex')
       if (handles.size >= 10) handles.delete(handles.keys().next().value)
       handles.set(id, response)

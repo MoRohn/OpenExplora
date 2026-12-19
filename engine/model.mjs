@@ -1,3 +1,5 @@
+import { contextFor, validateReading, readingGrammar } from './context.mjs'
+import { discover, calculate } from './research.mjs'
 import fs from 'node:fs'
 import { join } from 'node:path'
 import { execFile } from 'node:child_process'
@@ -37,7 +39,7 @@ export function assistant(dir) {
     if (h.digest('hex') !== spec.sha256)
       throw Error('Checksum mismatch. Remove the download and retry.')
   }
-  async function generate(instruction) {
+  async function generate(instruction, grammar, timeout = 60000, usage = null) {
     if (!verified) {
       await check(model)
       verified = true
@@ -51,7 +53,7 @@ export function assistant(dir) {
       { mode: 0o600 },
     )
     try {
-      const { stdout } = await exec(
+      const { stdout, stderr } = await exec(
         bin,
         [
           '-m',
@@ -65,16 +67,23 @@ export function assistant(dir) {
           '--seed',
           '17',
           '-n',
-          '180',
+          grammar ? '90' : '180',
           '-c',
           '3072',
           '-t',
           '3',
+          ...(grammar ? ['--grammar', grammar] : []),
           '-f',
           path,
         ],
-        { timeout: 60000, maxBuffer: 512000, env: { HOME: dir, PATH: '/usr/bin:/bin' } },
+        { timeout, maxBuffer: 512000, env: { HOME: dir, PATH: '/usr/bin:/bin' } },
       )
+      if (usage) {
+        usage.inputTokens =
+          Number(stderr.match(/prompt eval time.*?\/\s*(\d+) tokens/)?.[1]) || null
+        usage.outputTokens =
+          Number(stderr.match(/\n[^\n]*? +eval time\s*=.*?\/\s*(\d+) runs/)?.[1]) || null
+      }
       return JSON.parse(stdout.slice(stdout.indexOf('{'), stdout.lastIndexOf('}') + 1))
     } finally {
       fs.rmSync(path, { force: true })
@@ -116,6 +125,72 @@ export function assistant(dir) {
         if ((await generate('Respond only in JSON with {"test":"packing"}')).test !== 'packing')
           throw Error('Capability check failed.')
         return { ok: true }
+      }
+      if (action === 'reader') {
+        const t = performance.now()
+        const trace = discover(input.question, input.sources, { learn: input.plan.lesson })
+        const calc = calculate(input.sources, trace)
+        const c = contextFor(input, trace.selected, calc)
+        const budget = Math.min(60000, Math.max(0, input.plan.seconds * 1000 - 1500))
+        const expected = calc.current
+          ? calc.current.percent === 0
+            ? 'same'
+            : calc.current.percent > 0
+              ? 'rise'
+              : 'fall'
+          : 'unknown'
+        const attempts = []
+        for (let i = 0; i < 2; i++) {
+          const remaining = Math.floor(budget - (performance.now() - t))
+          if (remaining < 1200) break
+          const instruction =
+            c.instruction +
+            (i
+              ? '\nUse only indices ' +
+                c.ids.join(', ') +
+                '. Check the means again. The comparison alone cannot prove a cause.'
+              : '')
+          const usage = {}
+          try {
+            const answer = validateReading(
+              await generate(instruction, readingGrammar, remaining, usage),
+              c,
+            )
+            const required = [
+              trace.route?.site,
+              trace.route?.table,
+              trace.route?.register,
+              ...trace.quality,
+              trace.crosswalk?.link,
+            ].filter(Number.isInteger)
+            const valid =
+              answer.direction === expected &&
+              answer.cause === 'unknown' &&
+              required.every((n) => answer.refs.includes(n))
+            attempts.push({ answer, valid, usage })
+            if (valid) break
+          } catch {
+            attempts.push({
+              valid: false,
+              usage,
+              reason: 'Invalid structure, references or runtime limit',
+            })
+          }
+        }
+        return {
+          spec,
+          ids: c.ids,
+          instruction: c.instruction,
+          attempts,
+          ms: Math.round(performance.now() - t),
+          output: {
+            method: 'research',
+            hypothesis: attempts.at(-1)?.valid
+              ? 'The local reading agrees with the checked direction and includes the required references.'
+              : 'The local reading could not be verified. Use the independent calculation.',
+            challenge: 'A source review cannot establish the cause of a change.',
+          },
+        }
       }
       const instruction = prompt + '\n' + JSON.stringify(input).slice(0, 2600)
       const output = await generate(instruction)

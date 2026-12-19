@@ -50,7 +50,13 @@ export function directive(d) {
     mode,
     seconds,
   }
+  if (method === 'research') plan.lesson = p.lesson === true
   const rules = {
+    research: [
+      'Compare recorded daily means',
+      'Coverage errors can change the denominator',
+      'Require a linked register and reconcile zero codes before comparison. Do not infer causation.',
+    ],
     transit: [
       'Dips below 99% of normalized brightness',
       'A shared instrumental effect',

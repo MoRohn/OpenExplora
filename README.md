@@ -47,6 +47,14 @@ Every list of one to five whole weights from 1 to 10 kg passed. Four of the 5,00
 
 </details>
 
+## Follow a correction across two visits
+
+In **All examples**, choose **Deep research · first visit**. Three reports repeat the same 20% solar claim. Trace the school log to the meter, open the April correction, then test the revised result. The correction changes which days count. It leaves the cause unresolved.
+
+[Read the investigation](docs/DEEP-RESEARCH.md) · [Open the PDF](docs/renders/juniper.pdf) · [Inspect the rows](examples/juniper.csv) · [Download the package](examples/juniper.zip)
+
+The local search rule can follow an explicit reference to a separate data-quality bulletin. In the transfer example a shutdown explains a zero that must stay in the calculation. The reversible rule resolved two more cases in a seven-case synthetic evaluation. Neither model by itself satisfied the complete evidence criteria. See [the measurements and limitations](docs/DEEP-RESEARCH.md#what-the-measurements-show).
+
 ## Read real runs
 
 These reports come from the application using purpose-built examples. Download the HTML or ZIP to read locally. The PDFs open directly on GitHub.
@@ -78,12 +86,12 @@ To check another record, use `npm run verify -- /path/to/record.json`. Use your 
 | --- | --- |
 | [Studio](web/app.js) | Preview extracts, review a typed plan, schedule work and open a result. |
 | [Queue](engine/queue.mjs) | Store observations in SQLite with a full-text index, content hashes, budgets and restart recovery. |
-| [Experiments](engine/observe.mjs) | Select the next bounded step from the previous observation. Methods cover exact packing, numeric and matched comparisons, light curves, passage review and a fixed retrieval benchmark. |
+| [Experiments](engine/observe.mjs) | Select the next bounded step from the previous observation. Methods cover exact packing, numeric and matched comparisons, light curves, passage review, linked register research and a fixed retrieval benchmark. |
 | [Native kernel](rattle/src/main.rs) | Accelerate packing search and evaluation with Rust. A pinned [Rattle build path](tools/rattle.sh) targets compatible Linux hosts. |
 | [Checker](engine/record.mjs) | Replay the record without the model. For packing, a second enumeration and subset dynamic program cross-check the optimizer. |
 | [Editorial layer](web/story.js) | Bind findings to evidence, calculate [sensitivity](engine/challenges.mjs) after the run and derive the [exports](web/outputs.js). |
 
-**Local by default.** Source mode listens on loopback. Selected link retrieval and optional model installation require network access. Investigations use reviewed text snapshots. Keep original files separately. Audio and video need a reviewed transcript. Source review uses lexical checks and can miss disagreement or mistake a denial for a conflict.
+**Local by default.** Source mode listens on loopback. Selected link retrieval, explicit Crossref searches and optional model downloads require network access. Investigations use reviewed text snapshots. Keep original files separately. Audio and video need a reviewed transcript. Source review uses lexical checks and can miss disagreement or mistake a denial for a conflict.
 
 **Publication is separate.** A public demo has its own store. Its accepted submissions, including failed runs, are public. Review extracts and rights before publishing anything. A private ZIP includes all submitted extracts and can contain sensitive material. See [operations and privacy](docs/OPERATIONS.md).
 

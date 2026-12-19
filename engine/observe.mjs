@@ -1,3 +1,4 @@
+import { investigation } from './trials.mjs'
 import { research } from './research.mjs'
 import { transit, stratify } from './field.mjs'
 import { search } from './packing.mjs'
@@ -61,7 +62,7 @@ function table(run) {
     })),
   }
 }
-export function observe(run, precomputed) {
+export function observe(run, precomputed, at) {
   const { plan: p, steps } = run,
     i = steps.length
   const event = (observation, next, artifact, done = false) => ({
@@ -72,6 +73,7 @@ export function observe(run, precomputed) {
     artifact,
     done,
   })
+  if (p.method === 'discovery') return investigation(run, event, at)
   if (p.method === 'research') return research(run, event)
   if (p.method === 'transit') return transit(run, event)
   if (p.method === 'matched') return stratify(run, event)

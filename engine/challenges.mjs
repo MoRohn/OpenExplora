@@ -1,5 +1,6 @@
 // Post-run sensitivity analysis. These calculations never select a winner.
 // Limit output and exclude user paths from filenames.
+import { boxCost } from './cost.mjs'
 import { minimum } from './check.mjs'
 import { firstFit, partition } from './packing.mjs'
 import { score } from './retrieval.mjs'
@@ -8,6 +9,7 @@ const sign = (n) => (n > 0 ? '+' + fmt(n) : fmt(n))
 export function challenge(r, s) {
   if (!s) return null
   const rows = []
+  let costs
   let question = '',
     method = '',
     reference = '',
@@ -15,7 +17,94 @@ export function challenge(r, s) {
   function add(label, value, detail, changed, ref) {
     rows.push({ label, value, detail, changed, ref })
   }
-  if (s.type === 'research' && s.analysis.current) {
+  if (s.type === 'discovery') {
+    reference = 'step-3'
+    if (s.schedules) {
+      question = 'What changes when the event moves differently?'
+      method =
+        'Minimum detected starts across each set of drifts. The irregular test shifts consecutive events by 0, +1, −1 slots in a repeating cycle.'
+      for (const [i, x] of [...s.schedules, ...s.tests].entries())
+        add(
+          ['Fixed', 'Moving', 'Optimized', 'Faster drift', 'Irregular'][i],
+          x.worst,
+          'Drifts ' +
+            x.drifts.join(', ') +
+            ' give ' +
+            x.scores.join(', ') +
+            ' distinct starts respectively.',
+          i > 2 && x.worst !== s.schedules[2].worst,
+          i < 2 ? 'step-3' : i === 2 ? 'step-4' : 'step-5',
+        )
+      summary = 'The last two comparisons reuse the winning schedule outside its design conditions.'
+    } else if (s.rows) {
+      question = 'Where does the error rate change?'
+      method =
+        'Percentage point change in greedy failure rate under the cap. A positive value means more failures. Each list is compared with its own optimum under each rule.'
+      for (const [i, group] of [s.rows, s.nearby, s.confirmation].entries())
+        for (const x of group) {
+          const outside = x.outside
+          const layout = (solver, k) =>
+            solver(x.witness, x.capacity, k)
+              .map((b) => '[' + b.join(' + ') + ']')
+              .join(' ')
+          const arrangements = x.witness
+            ? [x.n, x.limit]
+                .map(
+                  (k) =>
+                    (k === x.n ? 'Free' : 'Cap ' + k) +
+                    ' · greedy ' +
+                    layout(firstFit, k) +
+                    ' vs optimal ' +
+                    layout(partition, k) +
+                    '.',
+                )
+                .join(' ')
+            : ''
+          const detail =
+            x.free +
+            ' → ' +
+            x.tight +
+            ' of ' +
+            x.total +
+            ' within the group.' +
+            (outside.total
+              ? ' Outside, ' + outside.free + ' → ' + outside.tight + ' of ' + outside.total + '.'
+              : '') +
+            (x.witness
+              ? ' Example where the rules differ · ' + x.witness.join(', ') + ' kg. ' + arrangements
+              : '')
+          if (x.total)
+            add(
+              x.n + ' items · ' + x.capacity + ' kg',
+              (100 * (x.tight - x.free)) / x.total,
+              detail,
+              i === 1 && !x.pass,
+              ['step-3', 'step-4', 'step-6'][i],
+            )
+        }
+      summary =
+        'The five- and seven-item checks at 13 kg are exploratory. A failure counts only when a better valid packing exists.'
+      if (
+        s.revision?.selected.n === 7 &&
+        s.protocol.selected.band === '≤2 loads' &&
+        s.protocol.selected.limit === 3
+      ) {
+        costs = [6, 7].flatMap((n) => [14, 15].map((c) => boxCost(n, c)))
+        const total = (k) => costs.filter((x) => x.n === 7).reduce((n, x) => n + x[k], 0)
+        const fmt = (n) => n.toLocaleString('en-US')
+        summary +=
+          ' In the seven-item follow-up, the cap used more boxes on ' +
+          fmt(total('moreBoxes')) +
+          ' of ' +
+          fmt(total('total')) +
+          ' lists and fewer on ' +
+          fmt(total('fewerBoxes')) +
+          '. On ' +
+          total('removedAtSameCost') +
+          ' lists a failure disappeared while the greedy box count stayed the same.'
+      }
+    }
+  } else if (s.type === 'research' && s.analysis.current) {
     const a = s.analysis
     if (!a.missed.length) return null
     question = 'What would the missing readings have to show?'
@@ -249,6 +338,7 @@ export function challenge(r, s) {
   return rows.length
     ? {
         version: 'sensitivity/1',
+        ...(costs ? { costs } : {}),
         question,
         summary,
         method,

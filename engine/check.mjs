@@ -33,7 +33,7 @@ export function minimum(a, c, k) {
   }
   return costs[count - 1]
 }
-function baseline(a, c, k) {
+export function baseline(a, c, k) {
   const bins = [],
     free = []
   for (const w of a) {

@@ -129,7 +129,10 @@ async function api(req, res, url) {
         'engine/record.mjs',
         'engine/observe.mjs',
         'engine/research.mjs',
+        'engine/predictions.mjs',
+        'engine/trials.mjs',
         'engine/check.mjs',
+        'engine/cost.mjs',
         'engine/packing.mjs',
         'engine/field.mjs',
         'engine/challenges.mjs',
@@ -195,6 +198,10 @@ async function api(req, res, url) {
         !demo && db.knowledge.policy()?.enabled,
         'The search rule expired or was rolled back. Reload this investigation.',
       )
+    if (body.plan?.method === 'discovery') {
+      delete body.plan.suggestions
+      if (!demo && draft?.suggestions) body.plan.suggestions = draft.suggestions
+    }
     const r = db.create(body, owner, demo ? null : draft)
     handles.delete(body.draft)
     wake()
@@ -207,6 +214,25 @@ async function api(req, res, url) {
   }
   if (path === '/api/verify') return verify(pack(db.get(body.id)))
   if (!demo) {
+    if (path === '/api/recipe') {
+      if (body.action === 'recall') return { recipe: db.knowledge.recall(body.role) }
+      if (body.action === 'rollback') {
+        db.knowledge.remember(body.id, null)
+        return { ok: true }
+      }
+      const run = db.get(body.id)
+      requireThat(
+        run && !run.imported && run.plan.method === 'discovery' && db.remaining() >= 10000,
+        'Choose a local discovery with time left for qualification.',
+      )
+      const t = performance.now()
+      try {
+        await verify(pack(run))
+        return db.knowledge.remember(body.id, await worker('qualify', run))
+      } finally {
+        db.charge(Math.ceil(performance.now() - t))
+      }
+    }
     if (path === '/api/catalog') return searchCatalog(body.query)
     if (path === '/api/related') return db.knowledge.related(String(body.query || '').slice(0, 500))
     if (path === '/api/lesson') {
@@ -229,16 +255,22 @@ async function api(req, res, url) {
         model.run(body.action).catch(() => {})
         return { ok: true }
       }
-      const reader = body.action === 'reader'
+      const rivals = body.action === 'rivals'
+      const reader = body.action === 'reader' || rivals
       const input = reader ? directive(body.input) : body.input
       if (reader)
         requireThat(
-          input.plan.method === 'research' &&
+          input.plan.method === (rivals ? 'discovery' : 'research') &&
             db.remaining() >= Math.min(60, input.plan.seconds) * 1000,
           'Insufficient daily time for a new local reading.',
         )
-      const response = await model.run(reader ? 'reader' : 'propose', input)
-      if (reader) db.charge(response.ms)
+      const start = performance.now()
+      let response
+      try {
+        response = await model.run(rivals ? 'rivals' : reader ? 'reader' : 'propose', input)
+      } finally {
+        if (reader) db.charge(Math.ceil(performance.now() - start))
+      }
       if (reader) response.inputHash = hash(JSON.stringify(input))
       const id = randomBytes(16).toString('hex')
       if (handles.size >= 10) handles.delete(handles.keys().next().value)

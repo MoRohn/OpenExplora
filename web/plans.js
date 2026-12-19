@@ -124,6 +124,11 @@ export const samples = [
   },
 ]
 export const methods = {
+  discovery: [
+    'Autonomous discovery',
+    'Compare rival predictions and freeze one before generating new outcomes.',
+    'The built-in experiments use integer sampling or six-item packing. Only the tested domain is covered.',
+  ],
   research: [
     'Deep research',
     'Trace reports through instrument identifiers to versioned daily records.',
@@ -169,18 +174,31 @@ export function infer(q, sources) {
     .split(',')
     .filter(Boolean)
     .map(Number)
-  const method = sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-    ? 'research'
-    : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-      ? 'transit'
-      : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-        ? 'matched'
-        : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-          ? 'packing'
-          : /citation.*(cost|token)|retrieval experiment/.test(q)
-            ? 'retrieval'
-            : sources.some((s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'))
-              ? 'table'
-              : 'evidence'
-  return { method, capacity, limit, weights, max: 6, group: 2, value: 3, mode: 'once', seconds: 60 }
+  const method = /^(Cadence |Packing 6)/.test(sources[0]?.text)
+    ? 'discovery'
+    : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+      ? 'research'
+      : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+        ? 'transit'
+        : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+          ? 'matched'
+          : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+            ? 'packing'
+            : /citation.*(cost|token)|retrieval experiment/.test(q)
+              ? 'retrieval'
+              : sources.some((s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'))
+                ? 'table'
+                : 'evidence'
+  return {
+    method,
+    ...(method === 'discovery' ? { follow: true } : {}),
+    capacity,
+    limit,
+    weights,
+    max: 6,
+    group: 2,
+    value: 3,
+    mode: 'once',
+    seconds: 60,
+  }
 }

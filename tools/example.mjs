@@ -66,6 +66,7 @@ try {
   await assert.rejects(remote('related', { query: 'M17' }))
   await assert.rejects(remote('lesson', { id, action: 'promote' }))
   await assert.rejects(remote('catalog', { query: 'test' }))
+  await assert.rejects(remote('recipe', { action: 'recall', role: 'packing' }))
   const published = await remote('run', deep, true)
   let result
   for (let i = 0; i < 300; i++) {

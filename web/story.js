@@ -35,6 +35,170 @@ export function compose(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+  if (p.method === 'discovery') {
+    const { protocol, seal } = r.steps[1].artifact
+    const timing = first.design.type === 'timing'
+    const end = last.artifact
+    const primary = r.steps[2]?.artifact
+    const solved = !!primary && !!end.status
+    result.type = 'discovery'
+    if (r.repeatStudy)
+      result.repeat =
+        'This design family has been seen or imported. Treat the results as a reproducibility check.'
+    result.label =
+      (timing ? 'Simulation' : 'Packing experiment') + ' · ' + (end.status || 'unresolved')
+    result.protocol = protocol
+    result.seal = seal
+    result.originality = end.originality || 'unresolved'
+    result.passed = primary?.pass === true
+    result.timing = timing
+    result.action = end.next || last.next
+    result.turn = protocol.contribution
+    const reversal = first.reversals.find((x) => x.i === protocol.link.pair[1])
+    if (reversal) {
+      result.matchedObservation =
+        'The first group differed from the second by ' +
+        fmt(reversal.pooled) +
+        ' overall, but by ' +
+        reversal.within.map(fmt).join(' and ') +
+        ' within the recorded conditions (' +
+        reversal.unit +
+        ').'
+      result.turn +=
+        ' A direct search with the same weight bands can recover the prediction. The analogy suggests a test but does not establish the result.'
+    }
+    result.sources = protocol.link.pair.length ? protocol.link.pair : [0]
+    for (const i of result.sources) {
+      const src = r.sources[i]
+      exhibit(
+        'source-' + i,
+        src.label,
+        src.kind,
+        src.locator,
+        src.text,
+        'Reviewed source · SHA-256 ' + src.sha256,
+      )
+    }
+    for (const step of r.steps) {
+      exhibit(
+        'step-' + step.id,
+        'Step ' + step.id + ' · ' + step.observation,
+        step.artifact.protocol ? 'Local commitment' : 'Calculation',
+        step.artifact.protocol?.at || r.evaluator,
+        JSON.stringify(step.artifact, null, 2),
+        step.next,
+      )
+    }
+    if (!solved) return result
+    if (timing) {
+      const search = r.steps[3]?.artifact
+      if (!search) return result
+      result.schedules = [...primary.results, search.best]
+      result.slots = first.design.slots
+      result.caption =
+        search.ties +
+        ' of ' +
+        search.count.toLocaleString('en-US') +
+        ' schedules tie for the best minimum. Each row uses ' +
+        first.design.reads +
+        ' readings per minute.'
+      result.boundary = search.proof
+      result.summary =
+        'The winning offsets are ' +
+        search.best.offsets.join(', ') +
+        '. All schedules produce ' +
+        result.slots +
+        ' total hits. Only the number of distinct starts changes.'
+      result.tests = [end.extra, end.irregular]
+    } else {
+      result.rows = primary.rows
+      result.nearby = end.nearby
+      result.confirmation = end.confirmation || []
+      result.revision = r.steps[4]?.artifact.protocol || null
+      const aggregate = (rows) =>
+        Object.fromEntries(['total', 'free', 'tight'].map((k) => [k, sum(rows.map((x) => x[k]))]))
+      const main = aggregate(primary.rows),
+        follow = aggregate(result.confirmation)
+      const format = (t) => t.toLocaleString('en-US')
+      const cap = protocol.selected.limit
+      result.caption =
+        'Greedy failures against the exact minimum under each rule. Every pair uses the same lists. Common scale factors excluded.'
+      result.summary =
+        'At 13–15 kg, ' +
+        format(main.free) +
+        ' of ' +
+        format(main.total) +
+        ' six-item lists missed the optimum without the item cap, compared with ' +
+        format(main.tight) +
+        ' under the cap.'
+      result.boundary = end.nearby
+        .map(
+          (x) =>
+            'At 13 kg with ' +
+            x.n +
+            ' items, failures went from ' +
+            x.free +
+            ' to ' +
+            x.tight +
+            ' across ' +
+            format(x.total) +
+            ' lists.',
+        )
+        .join(' ')
+      if (result.revision) {
+        const other = aggregate(result.confirmation.map((x) => x.outside))
+        result.followNote =
+          'At 14–15 kg with ' +
+          result.revision.selected.n +
+          ' items, failures went from ' +
+          follow.free +
+          ' to ' +
+          follow.tight +
+          ' across ' +
+          format(follow.total) +
+          ' lists in the group. Outside it, failures went from ' +
+          format(other.free) +
+          ' to ' +
+          format(other.tight) +
+          ' across ' +
+          format(other.total) +
+          ' lists.'
+        if (end.confirmed) {
+          result.title = 'One more item reversed the effect of the cap.'
+          const change =
+            protocol.selected.predicted === 'more'
+              ? 'more often for six items and less often for seven'
+              : 'less often for six items and more often for seven'
+          const scope =
+            protocol.selected.band === '≤2 loads'
+              ? 'total weight at most twice the box capacity'
+              : 'the ' + protocol.selected.band + ' group'
+          result.lead =
+            'With a limit of ' +
+            cap +
+            ' items per box, greedy packing missed the optimum ' +
+            change +
+            '. This holds for ' +
+            scope +
+            ' at 14 and 15 kg.'
+          if (
+            result.revision.selected.n === 7 &&
+            protocol.selected.band === '≤2 loads' &&
+            cap === 3
+          ) {
+            result.lead +=
+              ' Seven items now require at least three boxes. A smaller gap can simply mean the optimum rose.'
+          }
+          if (result.revision.selected.n !== 7) {
+            result.title = last.observation
+            result.lead = last.next
+          }
+        }
+        result.revisionPassed = end.confirmed
+      }
+    }
+    return result
+  }
   if (p.method === 'research') {
     const trace = r.steps[1].artifact.trace,
       a = last.artifact.result

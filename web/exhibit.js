@@ -385,6 +385,189 @@ function lineage(s) {
     '</details>'
   )
 }
+function discoveryView(s) {
+  const p = s.protocol
+  const sources = s.sources
+    .map((i) => {
+      const e = s.exhibits.find((x) => x.id === 'source-' + i)
+      return proof(
+        e.id,
+        '<small>' + esc(e.kind) + '</small><br><b>' + esc(e.name) + '</b>',
+        'quote',
+      )
+    })
+    .join('')
+  let visual = '',
+    more =
+      '<h2>What set the test in motion</h2><div class="origins">' +
+      sources +
+      '</div><p>' +
+      esc(s.matchedObservation || '') +
+      ' ' +
+      esc(p.link.mapping) +
+      '</p><p>' +
+      esc(s.turn) +
+      '</p>'
+  if (s.repeat) more = '<p class="context">' + esc(s.repeat) + '</p>' + more
+  if (!p.selected)
+    return {
+      visual,
+      more: more + '<p>' + proof('step-2', 'Inspect the inconclusive search') + '</p>',
+    }
+  if (!s.rows && !s.schedules)
+    return { visual, more: more + '<p>' + proof('step-2', esc(p.claim)) + '</p>' }
+  if (s.schedules) {
+    const names = ['Fixed', 'Moving', 'Best minimum']
+    visual =
+      '<div class="readout"><div class="tag">Distinct starts detected</div><div class="clock-grid"><b>Offset</b><b>−1</b><b>0</b><b>+1</b>' +
+      s.schedules
+        .map(
+          (row, i) =>
+            '<div><b>' +
+            names[i] +
+            '</b><small>' +
+            row.offsets.join(' ') +
+            '</small></div>' +
+            row.scores
+              .map((v) =>
+                proof(
+                  i === 2 ? 'step-4' : 'step-3',
+                  v + '',
+                  'signal ' + (v === s.slots ? 'high' : v <= s.slots / 3 ? 'low' : 'mid'),
+                ),
+              )
+              .join(''),
+        )
+        .join('') +
+      '</div><small>Columns show drift in slots per minute.</small></div>'
+  } else if (s.rows) {
+    const groups = [...s.rows, ...s.confirmation]
+    const band = p.selected.band
+    visual =
+      '<div class="readout"><div class="tag">Failures · ' +
+      esc(band) +
+      '</div><div class="failure-grid"><b>List</b><b>Free</b><b>Cap ' +
+      p.selected.limit +
+      '</b><b>Lists</b>' +
+      groups
+        .map(
+          (row) =>
+            '<span>' +
+            row.n +
+            ' items · ' +
+            row.capacity +
+            ' kg</span><span>' +
+            row.free +
+            '</span>' +
+            proof(
+              row.n === 6 ? 'step-3' : 'step-6',
+              row.tight + '',
+              'signal ' + (row.tight > row.free ? 'low' : 'high'),
+            ) +
+            '<span>' +
+            row.total.toLocaleString('en-US') +
+            '</span>',
+        )
+        .join('') +
+      '</div><small>Free means no limit on the number of items.' +
+      (band === '≤2 loads' ? ' Total weight is at most twice capacity.' : '') +
+      '</small></div>'
+  }
+  const display = (x) => esc(Array.isArray(x) ? x.join(' / ') : x)
+  const ordered = [p.selected, ...p.tests.filter((t) => t.label !== p.selected.label)]
+  if (s.timing)
+    more +=
+      '<p>The detector is perfect on contact in this simulation. Weak sensitivity and changes in event frequency are outside its scope.</p>'
+  more +=
+    '<h2>Before the test</h2><p class="tag">' +
+    proof('step-2', esc(p.at.replace('T', ' ').slice(0, 19)) + ' UTC · Local prediction') +
+    '</p><p><b>' +
+    esc(p.claim) +
+    '</b></p><p>' +
+    esc(p.mechanism) +
+    ' ' +
+    esc(p.link.assumption) +
+    '</p>' +
+    '<div class="forecast-table"><table><caption>' +
+    esc(p.unit) +
+    '</caption><thead><tr><th>Test</th>' +
+    p.rivals.map((x) => '<th>' + esc(x) + '</th>').join('') +
+    '</tr></thead><tbody>' +
+    ordered
+      .slice(0, 3)
+      .map(
+        (t) =>
+          '<tr><th>' +
+          esc(t.label) +
+          '</th><td>' +
+          display(t.predicted) +
+          '</td><td>' +
+          display(t.ordinary) +
+          '</td><td>' +
+          display(t.artifact) +
+          '</td></tr>',
+      )
+      .join('') +
+    '</tbody></table></div>' +
+    '<p>' +
+    proof('step-2', 'Inspect all ' + p.tests.length + ' tests and the stopping rule') +
+    '</p><p>' +
+    esc(p.defeat) +
+    '</p>'
+  if (p.modelSuggestions)
+    more +=
+      '<details><summary>Local model suggestions · unverified</summary><p>' +
+      Object.entries(p.modelSuggestions)
+        .map(([k, v]) => esc(k) + ' · ' + esc(v))
+        .join('<br>') +
+      '</p><p>Only the measurable comparisons above were evaluated.</p></details>'
+  more += '<p>' + proof('step-1', 'Open the development measurements') + '</p>'
+  more +=
+    '<h2>The deciding experiment</h2><p>' +
+    esc(p.control) +
+    ' ' +
+    esc(p.check) +
+    '</p><p>' +
+    proof('step-3', esc(s.summary)) +
+    '</p><p>' +
+    proof('step-4', esc(s.boundary)) +
+    '</p>'
+  if (s.timing)
+    more +=
+      '<p>The fixed-timing and total-hit rivals both missed the moving schedule’s detection counts. They agree with each other on these two comparisons.</p>'
+  else if (p.contributes)
+    more +=
+      '<p>The pooled comparison does not distinguish the two weight groups. ' +
+      esc(p.direct) +
+      '</p>'
+  if (s.revision)
+    more +=
+      '<h2>Where the prediction broke</h2><p>' +
+      esc(s.revision.reason) +
+      '</p><p class="tag">' +
+      proof(
+        'step-5',
+        esc(s.revision.at.slice(0, 19).replace('T', ' ')) + ' UTC · Revised prediction',
+      ) +
+      '</p><p>' +
+      esc(s.revision.claim) +
+      '</p><p><b>' +
+      (s.revisionPassed ? 'Confirmed' : 'Contradicted') +
+      ' in the finite test.</b> ' +
+      proof('step-6', esc(s.followNote)) +
+      '</p>'
+  more +=
+    '<details><summary>Originality · ' +
+    esc(s.originality) +
+    '</summary><p>' +
+    esc(p.link.closest) +
+    ' ' +
+    esc(p.link.search.unavailable) +
+    '</p><p>' +
+    proof('step-2', 'Inspect search terms and candidate sources') +
+    '</p></details>'
+  return { visual, more }
+}
 export function story(s, c = null, canFork = false) {
   const pack = s.type === 'packing',
     solar = s.type === 'solar',
@@ -429,7 +612,9 @@ export function story(s, c = null, canFork = false) {
     '</p></div>'
   let visual = '',
     more = ''
-  if (s.type === 'research') {
+  if (s.type === 'discovery') {
+    ;({ visual, more } = discoveryView(s))
+  } else if (s.type === 'research') {
     visual = s.analysis.current ? revision(s) : ''
     more = lineage(s)
   } else if (s.type === 'transit') {

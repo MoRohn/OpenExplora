@@ -1,3 +1,4 @@
+import { contract } from './predictions.mjs'
 import { challenge } from './challenges.mjs'
 import { compose } from '../web/story.js'
 import { createHash } from 'node:crypto'
@@ -51,7 +52,26 @@ export function directive(d) {
     seconds,
   }
   if (method === 'research') plan.lesson = p.lesson === true
+  if (method === 'discovery') {
+    const design = contract(snapshots)
+    if (design.type === 'packing' && p.follow === true) plan.follow = true
+    plan.match = ['off', 'shuffle', 'wide'].includes(p.match) ? p.match : 'full'
+    if (p.suggestions) {
+      requireThat(
+        ['mechanism', 'ordinary', 'artifact'].every((k) => str(p.suggestions[k], 180)),
+        'Invalid rival suggestion',
+      )
+      plan.suggestions = Object.fromEntries(
+        ['mechanism', 'ordinary', 'artifact'].map((k) => [k, p.suggestions[k]]),
+      )
+    }
+  }
   const rules = {
+    discovery: [
+      'Compare fixed timing or unrestricted placement',
+      'A counting artifact can hide a different pattern',
+      'Lock one prediction. Generate new outcomes once, verify by a second method and challenge the boundary.',
+    ],
     research: [
       'Compare recorded daily means',
       'Coverage errors can change the denominator',
@@ -112,7 +132,10 @@ export function verify(pkg) {
   const prior = []
   for (const s of r.steps) {
     requireThat(!prior.at(-1)?.done)
-    const next = observe({ ...d, steps: prior })
+    const at = s.artifact?.protocol?.at
+    if (d.plan.method === 'discovery' && at && prior.length > 1)
+      requireThat(at >= prior[1].artifact.protocol.at, 'Local prediction dates out of order')
+    const next = observe({ ...d, steps: prior }, undefined, at)
     const { usage, ...body } = s
     if (usage !== undefined)
       requireThat(

@@ -47,6 +47,14 @@ Every list of one to five whole weights from 1 to 10 kg passed. Four of the 5,00
 
 </details>
 
+## Test a prediction before seeing the result
+
+Choose **All examples → Discovery · when packing fails → Explore**. OpenExplora compares past experiments, saves a prediction and checks it on new lists. At seven items, a three-item cap erased 76 apparent mistakes. **It saved zero boxes.** Open a row to see the actual arrangements and why the minimum changed.
+
+Try **Discovery · the invisible signal** for a timing problem. Move the readings without adding any, then see where the new schedule fails. Both studies work offline. Use **Fork** to change the source or select **All tests without a link** to check whether the analogy contributed.
+
+[Study and controls](docs/DISCOVERY.md) · [Packing package](examples/packing-boundary.zip) · [Timing package](examples/cadence.zip)
+
 ## Follow a correction across two visits
 
 In **All examples**, choose **Deep research · first visit**. Three reports repeat the same 20% solar claim. Trace the school log to the meter, open the April correction, then test the revised result. The correction changes which days count. It leaves the cause unresolved.

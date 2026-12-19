@@ -1,0 +1,3723 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One more item reversed the effect of the cap.</title><style>
+
+
+:root {
+  --ink: #162f30;
+  --teal: #0e5c52;
+  --muted: #586b69;
+  --line: #dcded5;
+  --paper: #faf9f3;
+  --rust: #a84a20;
+  --white: #fffefa;
+  color: var(--ink);
+  font:
+    16px/1.48 DM,
+    sans-serif;
+  background: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+}
+body.home {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#fbfaf5 10%, #fbf9f1 60%, #fbf4e6);
+}
+body.home:after {
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  position: absolute;
+  inset: auto 0 0;
+  height: min(51svh, 38vw);
+  background: none center bottom/100% 100% no-repeat;
+  filter: saturate(0.8) hue-rotate(7deg);
+  mask-image: linear-gradient(transparent, #000 30%);
+  opacity: 0.91;
+}
+header,
+.row,
+button,
+.logo,
+.actions,
+.spread,
+.pill,
+.opts,
+.examples,
+.brand,
+.tag,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header,
+.spread {
+  justify-content: space-between;
+}
+header {
+  padding: 27px clamp(22px, 4vw, 88px);
+  position: relative;
+  z-index: 1;
+}
+.logo {
+  font:
+    670 26px/1 Orbit,
+    sans-serif;
+  letter-spacing: -1.25px;
+  color: var(--ink);
+}
+.logo img {
+  width: 42px;
+  height: 42px;
+}
+.logo span {
+  padding-top: 1px;
+}
+a {
+  color: var(--teal);
+  text-underline-offset: 3px;
+}
+.logo,
+a.clean {
+  text-decoration: none;
+}
+button,
+textarea,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.pill {
+  background: none;
+  border: 1px solid transparent;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 9px 13px;
+  cursor: pointer;
+  transition:
+    background 0.17s,
+    border 0.17s,
+    transform 0.17s;
+}
+button:hover,
+summary:hover {
+  background: #154c4510;
+}
+button:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button svg,
+svg.icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+:focus-visible {
+  outline: 3px solid #b25420;
+  outline-offset: 3px;
+}
+.round {
+  padding: 10px;
+  border-radius: 50%;
+}
+.sep {
+  width: 1px;
+  height: 23px;
+  background: #d8dcd3;
+  margin: 0 6px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #30835f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #30835f12;
+}
+.pill,
+.outline,
+.examples button {
+  border: 1px solid #d5d9d0;
+  background: #fffefaad;
+}
+.pill {
+  border-radius: 32px;
+  padding: 8px 13px;
+  font-size: 13px;
+  gap: 10px;
+}
+.pill svg {
+  width: 15px;
+}
+.primary {
+  background: linear-gradient(125deg, #087a68, #07554f);
+  box-shadow: 0 2px 5px #0b57451c;
+  color: white;
+  border-color: var(--teal);
+  padding: 12px 21px;
+  gap: 13px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.primary:hover {
+  background: #08453f;
+}
+.outline:hover,
+.examples button:hover,
+.pill:hover {
+  border-color: #9cb0a1;
+  background: white;
+}
+main {
+  width: min(850px, 92vw);
+  margin: 50px auto;
+  padding-bottom: 90px;
+}
+.home main {
+  width: min(804px, 92vw);
+  margin: clamp(12px, calc(15svh - 85px), 112px) auto 0;
+  text-align: center;
+  padding-bottom: min(19vw, 22svh);
+}
+.voyage {
+  width: 249px;
+  display: block;
+  margin: auto auto 21px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: Studio, sans-serif;
+  font-weight: 680;
+  line-height: 1.21;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(36px, 4vw, 50px);
+}
+.home h1 {
+  font-size: clamp(39px, 4.6vw, 54px);
+  letter-spacing: -0.047em;
+  font-weight: 630;
+  margin: 0 -16px 32px;
+}
+em {
+  color: #087365;
+  font-style: normal;
+  font-weight: 710;
+}
+.composer {
+  border: 1px solid #cfd6ce;
+  border-radius: 24px;
+  padding: 22px 20px 17px;
+  background: #fff;
+  box-shadow:
+    0 14px 38px #273e3411,
+    0 3px 7px #313c2b08;
+  position: relative;
+  text-align: left;
+}
+.composer:focus-within,
+.drag .composer {
+  border-color: #69968a;
+  box-shadow:
+    0 0 0 3px #12665614,
+    0 14px 38px #273e3411;
+}
+textarea,
+input,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cdd5cc;
+  border-radius: 10px;
+  background: #fff;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  display: block;
+  min-height: 95px;
+}
+#question {
+  border: 0;
+  padding: 0 4px;
+  background: none;
+  font-size: 18px;
+  min-height: 84px;
+  resize: none;
+  outline: none;
+}
+#question::placeholder {
+  color: #737b79;
+}
+.composer .primary {
+  min-width: 132px;
+  border-radius: 14px;
+}
+.attach {
+  color: #3b514f;
+  padding: 9px 8px;
+}
+.record {
+  padding: 10px;
+}
+.record.on {
+  background: #fee7dd;
+  color: #973910;
+}
+.try {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 14px;
+  color: #536561;
+  margin: 30px 0 15px;
+  font-weight: 500;
+}
+.try:before,
+.try:after {
+  content: '';
+  width: 43px;
+  border-top: 1px solid #cdd4c9;
+}
+.examples {
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.examples button {
+  border-radius: 15px;
+  background: #fffefaed;
+  padding: 10px 17px;
+  box-shadow: 0 1px 3px #283d2e08;
+}
+.examples button:nth-child(1) svg {
+  color: #ac5a30;
+}
+.examples button:nth-child(2) svg {
+  color: #ae720e;
+}
+.examples button:nth-child(3) svg {
+  color: #246d64;
+}
+.examples button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px #283d2e0a;
+}
+small,
+.sub,
+.hint,
+.notice {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+small {
+  font-size: 13px;
+}
+.notice {
+  background: #fcf0d9;
+  color: #754114;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.stack {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+}
+.card,
+dialog {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 25px;
+  min-width: 0;
+}
+dialog {
+  color: inherit;
+  width: min(590px, 94vw);
+  max-height: 88svh;
+  box-shadow: 0 25px 100px #10292925;
+}
+dialog::backdrop {
+  background: #132c2c50;
+  backdrop-filter: blur(4px);
+}
+dialog .spread h2 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 29px;
+}
+h3 {
+  font-size: 20px;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+label input,
+label select,
+label textarea {
+  font-weight: 420;
+  font-size: 16px;
+}
+input[type='checkbox'] {
+  width: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.tag {
+  font-weight: 650;
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 13px 22px;
+  border-radius: 13px;
+  z-index: 10;
+  width: max-content;
+  max-width: 92vw;
+}
+#toast:empty,
+[hidden] {
+  display: none !important;
+}
+.chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.chips button {
+  background: #eef3ec;
+  max-width: 100%;
+  border-radius: 10px;
+  text-align: left;
+  padding: 6px 10px;
+}
+.chips span,
+.clip {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.preview {
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 10px;
+  display: block;
+  margin: auto;
+}
+.entry {
+  border-radius: 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 17px 4px;
+}
+.entry span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry small {
+  display: block;
+  margin-top: 5px;
+}
+.entry b {
+  font-size: 16px;
+  font-weight: 520;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--teal);
+}
+.timeline {
+  border-left: 1px solid #b6c8be;
+  margin-left: 6px;
+  padding-left: 22px;
+}
+.timeline section {
+  position: relative;
+  padding: 0 0 21px;
+}
+.timeline section:before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #56867a;
+  box-shadow: 0 0 0 4px var(--white);
+}
+.timeline section:last-child {
+  padding-bottom: 0;
+}
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 550;
+}
+summary:before {
+  content: '+';
+}
+details[open] > summary:before {
+  content: '−';
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f4ed;
+  padding: 13px;
+  border-radius: 10px;
+  max-height: 300px;
+  overflow: auto;
+  font: 13px/1.6 monospace;
+}
+p,
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+.result {
+  background: #eaf3ec;
+  border-color: #c7dece;
+}
+.box {
+  display: flex;
+  border: 1px solid #dbded4;
+  background: repeating-linear-gradient(125deg, #ecefe7 0 2px, #f9faf6 2px 6px);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 9px 0 3px;
+  height: 54px;
+}
+.box span {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font-weight: 600;
+  border-right: 2px solid white;
+  color: #193632;
+  line-height: 1.15;
+}
+.box small {
+  font-size: 11px;
+  color: inherit;
+}
+.box span.active {
+  box-shadow: inset 0 0 0 3px #163e37;
+}
+.packing {
+  align-items: start;
+  gap: 28px;
+}
+.packing > div {
+  min-width: 0;
+}
+.bar {
+  height: 18px;
+  border-radius: 4px;
+  background: #50887d;
+}
+.warn {
+  color: var(--rust);
+}
+.error {
+  color: #962e0d;
+}
+@media (max-height: 790px) and (min-width: 721px) {
+  header {
+    padding-block: 20px;
+  }
+  .home main {
+    margin-top: 10px;
+  }
+  .voyage {
+    width: 175px;
+    margin-bottom: 10px;
+  }
+  .home h1 {
+    margin-bottom: 20px;
+  }
+  .try {
+    margin: 20px 0 12px;
+  }
+  #question {
+    min-height: 70px;
+  }
+  .home main {
+    padding-bottom: 170px;
+  }
+}
+@media (max-width: 720px) {
+  header {
+    padding: 17px 4vw;
+  }
+  .logo {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .logo img {
+    width: 34px;
+    height: 34px;
+  }
+  header .row {
+    gap: 1px;
+  }
+  .hide-sm,
+  .sep {
+    display: none;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .pill svg {
+    display: none;
+  }
+  header button {
+    padding: 9px;
+  }
+  .home main {
+    margin-top: 7svh;
+    padding-bottom: 215px;
+  }
+  .home h1 {
+    margin: 0 auto 22px;
+    max-width: 470px;
+    font-size: clamp(34px, 8.2vw, 48px);
+  }
+  .voyage {
+    width: 171px;
+    margin-bottom: 17px;
+  }
+  body.home:after {
+    height: 245px;
+    background-size: auto 100%;
+  }
+  .composer {
+    padding: 17px 13px 13px;
+    border-radius: 20px;
+  }
+  #question {
+    font-size: 16px;
+    min-height: 95px;
+  }
+  .composer .primary {
+    min-width: 0;
+    padding: 10px 15px;
+  }
+  .attach {
+    font-size: 13px;
+    padding: 8px 5px;
+  }
+  .row {
+    gap: 5px;
+  }
+  .examples {
+    gap: 7px;
+  }
+  .examples button {
+    padding: 8px 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .examples svg {
+    width: 17px;
+  }
+  .try {
+    margin: 23px 0 12px;
+  }
+  main {
+    margin-top: 22px;
+  }
+  .card,
+  dialog {
+    padding: 18px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stack {
+    gap: 14px;
+  }
+  h2 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 390px) {
+  .logo {
+    font-size: 21px;
+  }
+  .logo img {
+    width: 29px;
+  }
+  .attach {
+    gap: 4px;
+  }
+  .primary {
+    font-size: 14px;
+  }
+  .home main {
+    margin-top: 3svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.home h1 {
+  letter-spacing: -0.043em;
+}
+.logo {
+  letter-spacing: -1.25px;
+}
+@media (max-height: 670px) and (min-width: 721px) {
+  header {
+    padding-block: 14px;
+  }
+  .voyage {
+    width: 137px;
+  }
+  .home main {
+    margin-top: 0;
+    padding-bottom: 114px;
+  }
+  .home h1 {
+    font-size: 47px;
+    margin-bottom: 16px;
+  }
+  .composer {
+    padding: 16px;
+  }
+  #question {
+    min-height: 60px;
+  }
+  .try {
+    margin: 15px 0 9px;
+  }
+  .examples button {
+    padding: 9px 15px;
+  }
+}
+@media (max-width: 720px) {
+  body.home:after {
+    background-size: 133% 100%;
+    height: min(32svh, 255px);
+  }
+}
+.examples svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.55;
+}
+.examples button:first-child svg {
+  fill: #ffdeba;
+}
+.examples button:nth-child(2) svg {
+  fill: #ffe098;
+}
+.examples button:nth-child(3) svg {
+  fill: #cdeade;
+}
+.home .composer .primary {
+  min-width: 138px;
+}
+header .dot {
+  background: #0a886c;
+}
+@media (max-width: 720px) {
+  .examples svg {
+    width: 18px;
+    height: 18px;
+  }
+  .home .composer .primary {
+    min-width: 0;
+  }
+  .logo {
+    font-size: 21px;
+    letter-spacing: -1.1px;
+  }
+}
+@media (max-width: 380px) {
+  header .pill {
+    font-size: 11px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  header .round {
+    padding: 4px;
+  }
+}
+
+.examples button:nth-child(3) svg path:nth-child(3) {
+  fill: none;
+}
+.home .examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.home .examples button {
+  display: flex;
+  height: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 14px;
+  background: #fffef9f7;
+  font-size: 15px;
+  line-height: 1.26;
+  font-weight: 620;
+  letter-spacing: -0.25px;
+}
+.home .examples small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  letter-spacing: 0.05px;
+}
+.examples img {
+  width: 50px;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 9px auto 0;
+}
+.more button {
+  flex-direction: row-reverse;
+  font-size: 13px;
+  color: #104b46;
+  background: #fbf9f0dd;
+  padding: 6px 13px;
+  border-radius: 30px;
+}
+.more button svg {
+  width: 15px;
+}
+.home main {
+  margin-top: clamp(4px, calc(12svh - 79px), 88px);
+  padding-bottom: min(16vw, 17svh);
+}
+@media (max-width: 720px) {
+  .home .examples {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .home .examples button {
+    gap: 9px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .home .examples small {
+    display: inline;
+    margin-right: 8px;
+  }
+  .examples img {
+    width: 35px;
+  }
+  .home main {
+    padding-bottom: 170px;
+  }
+  .voyage {
+    width: 146px;
+    margin-bottom: 13px;
+  }
+}
+@media (max-height: 680px) and (min-width: 721px) {
+  .home .examples button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .examples img {
+    width: 38px;
+  }
+  .voyage {
+    width: 113px;
+  }
+  .home main {
+    margin-top: 0;
+    padding-bottom: 90px;
+  }
+  .try {
+    margin: 12px 0 8px;
+  }
+}
+header .logo img {
+  width: auto;
+  height: 42px;
+}
+@media (max-width: 720px) {
+  header .logo img {
+    height: 34px;
+  }
+}
+@media (max-width: 380px) {
+  header .logo img {
+    height: 29px;
+  }
+}
+
+main.reading {
+  width: min(1180px, 91vw);
+  margin: 20px auto;
+  font-variant-numeric: tabular-nums;
+}
+.reading > .spread {
+  margin-bottom: 26px;
+}
+.story {
+  font-size: 18px;
+  line-height: 1.62;
+  color: #193437;
+}
+.story h1 {
+  font-size: clamp(39px, 3.65vw, 56px);
+  letter-spacing: -0.049em;
+  line-height: 1.1;
+  margin: 18px 0;
+  max-width: 22ch;
+}
+.story h2 {
+  margin: 38px 0 12px;
+  font-size: 30px;
+}
+.story p,
+.story figcaption {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.story p + p {
+  margin-top: 14px;
+}
+.story .context {
+  font-size: 15px;
+  color: #4e6262;
+  margin-top: 11px;
+  line-height: 1.45;
+}
+.lead {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 5%;
+  border-block: 1px solid #cdd6cd;
+  padding: 42px 0 48px;
+}
+.lead.solo,
+.retrieval .lead {
+  display: block;
+}
+.retrieval .lead {
+  max-width: 900px;
+  margin: auto;
+}
+.retrieval .story h1,
+.retrieval h1 {
+  max-width: 26ch;
+}
+.opening {
+  min-width: 0;
+}
+.story figure {
+  margin: 0;
+  min-width: 0;
+}
+.story figcaption {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #485e5d;
+}
+.bins {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  margin-top: 15px;
+}
+.bins h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #58726c;
+  padding-bottom: 11px;
+}
+.bins h3 span {
+  font:
+    550 13px DM,
+    sans-serif;
+}
+.bins > div + div h3 {
+  border-color: #0b7f69;
+  color: #075d50;
+}
+.weights {
+  background: repeating-linear-gradient(-48deg, #ecefe7 0 3px, #d5dcd3 3px 4px);
+  height: 62px;
+  border-radius: 8px;
+  display: flex;
+  overflow: hidden;
+  outline: 1px solid #ced5cb;
+}
+.weights button {
+  flex-direction: column;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #b3ded0;
+  font-size: 18px;
+  line-height: 1.1;
+  border-right: 2px solid var(--paper);
+}
+.weights button:last-child {
+  border: 0;
+}
+.weights [data-item='B'] {
+  background: #f8c395;
+}
+.weights [data-item='C'] {
+  background: #accfe5;
+}
+.weights [data-item='D'] {
+  background: #d0c5ed;
+}
+.weights [data-item='E'] {
+  background: #ebd999;
+}
+.weights [data-item='F'] {
+  background: #f6bfb8;
+}
+.weights button small {
+  color: inherit;
+  font-weight: 550;
+}
+.weights button.active,
+.weights button:focus-visible {
+  outline: 3px solid #123d3c;
+  outline-offset: -4px;
+}
+.carton {
+  margin-top: 14px;
+}
+.box-link {
+  display: block;
+  text-decoration: none;
+  color: #445958;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.cite,
+.box-link:hover,
+.quote:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #8eb4a9;
+  text-decoration-thickness: 1px;
+}
+.cite {
+  color: inherit;
+}
+.prose,
+.reading .record {
+  max-width: 740px;
+  margin-inline: auto;
+}
+.reading .record {
+  margin-top: 28px;
+}
+.reading .record > details {
+  margin-top: 24px;
+  border-top: 1px solid #cdd6cd;
+  padding-block: 12px;
+}
+.reading .record > details > summary {
+  font-size: 18px;
+  padding-bottom: 16px;
+}
+.quote {
+  display: block;
+  padding: 12px 0 12px 19px;
+  border-left: 3px solid #df7844;
+  margin: 20px 0;
+  line-height: 1.45;
+  font-size: 20px;
+  font-weight: 550;
+  color: #13584f;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.quote small {
+  font-weight: 450;
+  font-size: 14px;
+}
+.day-chart {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  overflow: auto;
+  max-height: 560px;
+}
+.day {
+  display: grid;
+  grid-template-columns: minmax(85px, 1.1fr) minmax(70px, 0.85fr) 3fr minmax(36px, auto);
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.day:hover,
+.scores:hover {
+  background: #e6eee8;
+}
+.day:focus-visible {
+  outline-offset: -2px;
+}
+.day b {
+  text-align: right;
+}
+.track {
+  position: relative;
+  height: 26px;
+  background: #e8ece5;
+  border-radius: 4px;
+}
+.track i,
+.track strong {
+  position: absolute;
+  height: 100%;
+  background: #187869;
+  border-radius: 4px;
+}
+.track strong {
+  background: #7a928c;
+  width: 1px;
+}
+.b .track i {
+  background: repeating-linear-gradient(120deg, #a96339 0 4px, #c07e4c 4px 6px);
+}
+.scores {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.15fr;
+  align-items: center;
+  padding: 16px 10px;
+  line-height: 1.3;
+  font-size: 18px;
+  text-align: right;
+  border-bottom: 1px solid #cbd5ca;
+  color: inherit;
+  text-decoration: none;
+}
+.scores:first-child {
+  font-size: 14px;
+  color: #465d5a;
+}
+.scores > :first-child {
+  text-align: left;
+}
+.scores:nth-child(3) {
+  background: #f9e5cd;
+}
+.score {
+  margin-top: 24px;
+}
+.film {
+  margin: 20px 0;
+}
+.frame {
+  background: #eff4ee;
+  border-radius: 16px;
+  padding: 24px;
+  display: grid;
+  gap: 15px;
+  min-height: 425px;
+  margin-bottom: 16px;
+  align-content: space-between;
+}
+.frame h3 {
+  font-size: 27px;
+}
+.frame img,
+.frame svg {
+  width: 100%;
+}
+.frame p {
+  font-size: 17px;
+}
+.frame .day {
+  min-height: 26px;
+}
+.frame .track {
+  height: 18px;
+}
+.missing {
+  display: grid;
+  gap: 9px;
+  color: #18574f;
+  margin: 15px 0;
+}
+.missing b {
+  border-bottom: 1px solid #b4cec6;
+  padding-bottom: 8px;
+}
+.source {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.source pre {
+  font:
+    16px/1.5 DM,
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source mark {
+  background: #ffe0af;
+  color: #213639;
+}
+dialog.inspection {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  max-width: min(465px, 100vw);
+  width: 100vw;
+  padding: 32px;
+}
+.inspection::backdrop {
+  background: #0f302927;
+  backdrop-filter: none;
+}
+@media (max-width: 1050px) {
+  .lead {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .story h1 {
+    max-width: 28ch;
+  }
+  .lead {
+    padding: 30px 0;
+  }
+  .bins {
+    gap: 22px;
+  }
+}
+@media (max-width: 630px) {
+  .story h1 {
+    font-size: 34px;
+  }
+  .story h2 {
+    font-size: 25px;
+  }
+  .story {
+    font-size: 17px;
+  }
+  .story .context {
+    font-size: 14px;
+  }
+  .bins {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .weights {
+    height: 44px;
+  }
+  .carton {
+    margin-top: 9px;
+  }
+  .box-link {
+    font-size: 12px;
+  }
+  .day {
+    font-size: 12px;
+    grid-template-columns: 75px 50px 1fr minmax(22px, auto);
+    gap: 5px;
+  }
+  .frame {
+    padding: 14px;
+  }
+  .frame h3 {
+    font-size: 22px;
+  }
+  .frame .day {
+    font-size: 11px;
+  }
+  .scores {
+    padding: 13px 4px;
+    font-size: 15px;
+  }
+  .scores:first-child {
+    font-size: 12px;
+  }
+  .reading > .spread {
+    margin-bottom: 10px;
+  }
+  dialog.inspection {
+    padding: 20px;
+  }
+  .quote {
+    font-size: 17px;
+  }
+}
+@media print {
+  header,
+  .no-print,
+  .reading > .spread,
+  .reading .record > .actions,
+  #toast,
+  dialog {
+    display: none !important;
+  }
+  main.reading {
+    margin: 0;
+    width: 100%;
+    padding: 0;
+  }
+  .lead {
+    display: block;
+    padding: 12px 0;
+  }
+  .story h1 {
+    font-size: 32px;
+  }
+  .story,
+  .story p {
+    font-size: 15px;
+  }
+  .story h2 {
+    font-size: 22px;
+    break-after: avoid;
+  }
+  .story figure {
+    margin-top: 20px;
+  }
+  .story figure,
+  .carton,
+  .frame,
+  .source,
+  .quote,
+  .timeline section {
+    break-inside: avoid;
+  }
+  .frame[hidden] {
+    display: grid !important;
+  }
+  .frame {
+    min-height: 0;
+  }
+  .bins {
+    grid-template-columns: 1fr 1fr;
+  }
+  .weights {
+    height: 43px;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  .cite {
+    text-decoration: none;
+  }
+  pre {
+    max-height: none;
+  }
+}
+@media print {
+  .record details:not([open]),
+  #sequence details {
+    display: none;
+  }
+  .reading .record {
+    margin-top: 6px;
+  }
+  .story h2 {
+    margin-top: 20px;
+  }
+  .lead {
+    padding-block: 12px;
+  }
+  #sequence {
+    break-before: page;
+  }
+  .frame {
+    margin: 10px 0;
+    padding: 14px;
+    gap: 6px;
+  }
+  .frame p {
+    font-size: 13px;
+  }
+  .story h1 {
+    font-size: 30px;
+  }
+  .frame h3 {
+    font-size: 19px;
+  }
+  .frame img {
+    height: 140px;
+  }
+  .day,
+  .frame .day {
+    min-height: 20px;
+  }
+  .story .scores {
+    padding-block: 10px;
+  }
+  .frame .track {
+    height: 12px;
+  }
+  .frame .day-chart {
+    gap: 2px;
+  }
+}
+@media (max-width: 500px) {
+  #sequence .actions .row {
+    flex-basis: 100%;
+  }
+  .frame {
+    min-height: 0;
+  }
+  .lead {
+    padding-block: 20px;
+  }
+}
+.lightcurve {
+  overflow: auto;
+  padding: 8px;
+}
+.nights {
+  display: flex;
+  height: 104px;
+  margin: 10px 0 30px;
+  background: repeating-linear-gradient(#d4ded8 0 1px, transparent 1px 25%);
+}
+.night {
+  position: relative;
+  min-width: 18px;
+  flex: 1;
+}
+.night span {
+  position: absolute;
+  background: #0e6f64;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+.night small {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+.night.dip span {
+  background: #bd561d;
+}
+.night.reserved {
+  background: #1b908619;
+}
+.night:hover {
+  background: #badacf;
+}
+.matched .scores {
+  grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+  overflow-wrap: anywhere;
+}
+.matched .scores:nth-child(3) {
+  background: transparent;
+}
+.matched .scores:nth-child(2) {
+  background: #f7e6d1;
+}
+@media (max-width: 600px) {
+  .night {
+    min-width: 11px;
+  }
+  .night:nth-child(odd) small {
+    display: none;
+  }
+  .night span {
+    width: 7px;
+    height: 7px;
+  }
+}
+#challenge {
+  margin: 46px 0 0;
+  border-top: 1px solid #bed0c6;
+  padding-top: 28px;
+  overflow-wrap: anywhere;
+}
+#challenge h2 {
+  margin: 10px 0 14px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+#challenge .how,
+#challenge small,
+.trials p {
+  font-size: 15px;
+  color: #405a59;
+  line-height: 1.5;
+}
+.trials {
+  margin: 18px 0 10px;
+  border-top: 1px solid #ccd9cf;
+}
+.trials details {
+  border-bottom: 1px solid #ccd9cf;
+  break-inside: avoid;
+}
+.trials summary {
+  display: grid;
+  grid-template-columns: 1em 34% minmax(0, 1fr) minmax(4em, auto);
+  font-size: 16px;
+  padding-block: 10px;
+  gap: 7px;
+}
+.trials summary strong {
+  text-align: right;
+}
+.trials details[open] summary {
+  color: #00594f;
+  font-weight: 700;
+}
+.trials p {
+  padding: 0 4px 14px 23px;
+}
+.measure {
+  height: 13px;
+  background: #dee8de;
+  position: relative;
+}
+.measure i,
+.measure b {
+  position: absolute;
+  background: #0b796d;
+  height: 100%;
+}
+.measure b {
+  width: 1px;
+  top: -3px;
+  height: 19px;
+  background: #285351;
+}
+.trials details[open] i {
+  background: #b04a1d;
+}
+.editions .publication {
+  padding: 14px 0;
+  border-top: 1px solid #c8d6cc;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  border-radius: 0;
+  white-space: normal;
+}
+.editions .publication:hover {
+  background: #ebf4ed;
+}
+.editions .publication small,
+.editions > small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.editions .publication .icon {
+  flex-shrink: 0;
+}
+.editions > small {
+  margin-bottom: 22px;
+}
+.edition-title {
+  font-weight: 650;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.editions small {
+  color: #485f5b;
+}
+.reading > .spread {
+  flex-wrap: wrap;
+}
+.story,
+.prose,
+.source {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .trials summary {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .reading > .spread button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+@media print {
+  #challenge {
+    margin: 18px auto 0;
+    padding-top: 16px;
+  }
+  #challenge .how,
+  #challenge small,
+  .trials p,
+  .trials summary {
+    font-size: 12px;
+  }
+  .trials summary {
+    padding-block: 5px;
+  }
+  .trials details {
+    break-inside: avoid;
+  }
+  #challenge *:is(.tag, h2, p) {
+    break-after: avoid;
+  }
+  #challenge {
+    break-inside: avoid;
+  }
+}
+.trials button {
+  margin: 0 0 14px 22px;
+  font-size: 14px;
+}
+.meter {
+  font-variant-numeric: tabular-nums;
+}
+.versions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.versions a {
+  display: grid;
+  text-decoration: none;
+  border-top: 2px solid;
+  padding-top: 10px;
+}
+.versions a:hover strong {
+  text-decoration: underline;
+}
+.versions strong {
+  font:
+    650 clamp(34px, 4vw, 56px)/1.1 Orbit,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.versions .old-rate {
+  color: #825332;
+}
+.versions .new-rate {
+  color: #036454;
+}
+.period {
+  margin: 22px 0 10px;
+}
+.period .spread {
+  font-size: 16px;
+  flex-wrap: wrap;
+}
+.register {
+  display: flex;
+  overflow-x: auto;
+  gap: 3px;
+  padding: 3px 1px 8px;
+}
+.reading-day {
+  flex: 1;
+  text-decoration: none;
+  min-width: 24px;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.column {
+  height: 86px;
+  border-bottom: 1px solid #6d8277;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  background: #e4ece5;
+}
+.column i {
+  display: block;
+  width: 100%;
+  background: #087767;
+}
+.reading-day:hover .column {
+  outline: 2px solid #163333;
+}
+.column b {
+  position: absolute;
+  top: 3px;
+  background: #fffdf3;
+  line-height: 1.4;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 2px;
+}
+.omitted .column {
+  background: repeating-linear-gradient(-45deg, #f1dfc8 0 4px, #fff2df 4px 8px);
+}
+.omitted b {
+  font-size: 20px;
+  color: #863615;
+  top: 26%;
+}
+.editions-log {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 18px;
+  margin: 26px 0;
+}
+.editions-log > div,
+.chain {
+  border-top: 1px solid #b5c7bb;
+  padding: 12px 0;
+  font-size: 16px;
+}
+.editions-log > div:last-child {
+  border-color: #086957;
+}
+.path-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+@media (max-width: 520px) {
+  .register {
+    gap: 2px;
+  }
+  .column {
+    height: 66px;
+  }
+  .period .spread {
+    font-size: 14px;
+  }
+  .versions {
+    gap: 12px;
+  }
+}
+
+.discovery .readout {
+  padding: clamp(15px, 3.3vw, 40px);
+  background: #f0f5ed;
+  color: #153c40;
+  border: 1px solid #c4d8cf;
+  border-radius: 22px;
+}
+.clock-grid,
+.failure-grid {
+  display: grid;
+  grid-template-columns: minmax(84px, 1.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  font-size: clamp(13px, 1.25vw, 17px);
+  margin: 18px 0;
+  gap: 8px;
+}
+.discovery .readout small {
+  display: block;
+  font-size: 13px;
+  color: #38585b;
+}
+.clock-grid > :nth-child(4n + 1),
+.failure-grid > :nth-child(4n + 1) {
+  text-align: left;
+}
+.discovery .signal {
+  display: block;
+  padding: 10px 2px;
+  border-radius: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.25em;
+}
+.discovery .signal.high {
+  background: #00665f;
+  color: white;
+}
+.discovery .signal.low {
+  background: #ffdec7;
+  color: #763009;
+}
+.discovery .signal.mid {
+  background: #b6e2d6;
+  color: #094842;
+}
+.discovery .signal:hover {
+  text-decoration: underline;
+}
+.discovery .origins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(234px, 100%), 1fr));
+  gap: 14px;
+  margin: 1em 0;
+}
+.discovery .quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.forecast-table table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 2.5vw, 15px);
+  line-height: 1.4;
+}
+.forecast-table caption {
+  text-align: left;
+  font-size: 14px;
+  padding: 16px 0;
+  color: #425e60;
+}
+.forecast-table th,
+.forecast-table td {
+  text-align: left;
+  padding: 10px 5px;
+  border-bottom: 1px solid #b9ccc2;
+  overflow-wrap: anywhere;
+}
+.forecast-table tbody tr:first-child {
+  background: #e9f4ee;
+}
+.discovery details {
+  margin: 20px 0;
+}
+@media print {
+  .discovery .readout,
+  .forecast-table {
+    break-inside: avoid;
+  }
+  .discovery .signal {
+    print-color-adjust: exact;
+  }
+}
+body{font-family:system-ui,sans-serif}.no-print{display:none}.frame{display:grid}.frame svg{width:100%}.source{margin:32px 0}main{max-width:1100px}.fixed-item{background:#12685d;color:white;display:grid;place-content:center;text-align:center;border-right:2px solid white}.fixed-item small{color:white}.source:target{outline:2px solid #14645b;outline-offset:6px}.frame svg{max-height:280px}</style><main id="top" class="reading"><p>OpenExplora · local · 2026-12-19T00:40:04.398Z</p><article class="story discovery"><section class="lead "><div class="opening"><span class="tag">Packing experiment · computationally verified</span><p class="context">The same greedy rule fails at different rates across our trials. Which differences will persist on other inputs?</p><h1>One more item reversed the effect of the cap.</h1><p>With a limit of 3 items per box, greedy packing missed the optimum more often for six items and less often for seven. This holds for total weight at most twice the box capacity at 14 and 15 kg. Seven items now require at least three boxes. A smaller gap can simply mean the optimum rose.</p></div><figure id="exhibit"><div class="readout"><div class="tag">Failures · ≤2 loads</div><div class="failure-grid"><b>List</b><b>Free</b><b>Cap 3</b><b>Lists</b><span>6 items · 13 kg</span><span>18</span><a class="signal low" href="#e-step-3" data-evidence="step-3">309</a><span>1,397</span><span>6 items · 14 kg</span><span>26</span><a class="signal low" href="#e-step-3" data-evidence="step-3">461</a><span>1,998</span><span>6 items · 15 kg</span><span>43</span><a class="signal low" href="#e-step-3" data-evidence="step-3">651</a><span>2,949</span><span>7 items · 14 kg</span><span>27</span><a class="signal high" href="#e-step-6" data-evidence="step-6">0</a><span>2,114</span><span>7 items · 15 kg</span><span>49</span><a class="signal high" href="#e-step-6" data-evidence="step-6">0</a><span>3,227</span></div><small>Free means no limit on the number of items. Total weight is at most twice capacity.</small></div><figcaption>Greedy failures against the exact minimum under each rule. Every pair uses the same lists. Common scale factors excluded.</figcaption></figure></section><div class="prose"><h2>What set the test in motion</h2><div class="origins"><a class="quote" href="#e-source-0" data-evidence="source-0"><small>Experiment log</small><br><b>OpenExplora · randomized searches</b></a><a class="quote" href="#e-source-1" data-evidence="source-1"><small>Table</small><br><b>Street readings · synthetic</b></a></div><p>The first group differed from the second by 4 overall, but by -2 and -2 within the recorded conditions (Temperature (°C)). The street survey changes direction within time bands. Test whether a pooled failure comparison hides differences inside weight bands.</p><p>The distant method changed the selected prediction within this search. A direct search with the same weight bands can recover the prediction. The analogy suggests a test but does not establish the result.</p><h2>Before the test</h2><p class="tag"><a class="cite" href="#e-step-2" data-evidence="step-2">2026-12-19 00:40:04 UTC · Local prediction</a></p><p><b>At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.</b></p><p>A slot limit changes which placements are feasible for both methods. Compare their gap on identical lists. The training contrast persists across capacity scales. Integer rounding or a different list length can break it.</p><div class="forecast-table"><table><caption>failure count direction vs unrestricted on identical lists</caption><thead><tr><th>Test</th><th>Training sign</th><th>Pooled training signs</th><th>Search-budget artifact</th></tr></thead><tbody><tr><th>Cap 3 · ≤2 loads</th><td>more</td><td>same rate change inside and outside</td><td>no change</td></tr><tr><th>Cap 3 · all</th><td>more</td><td>same training direction</td><td>no change</td></tr><tr><th>Cap 2 · ≤2 loads</th><td>fewer</td><td>same rate change inside and outside</td><td>no change</td></tr></tbody></table></div><p><a class="cite" href="#e-step-2" data-evidence="step-2">Inspect all 24 tests and the stopping rule</a></p><p>A tie, wrong sign or failure of any predicted rate contrast in one capacity block defeats the joint claim.</p><p><a class="cite" href="#e-step-1" data-evidence="step-1">Open the development measurements</a></p><h2>The deciding experiment</h2><p>Enumerate each descending positive integer multiset once. Exclude common scale factors. Recompute both optima. Restricted-growth partitions against exact-cover DP with independent enumeration and placement.</p><p><a class="cite" href="#e-step-3" data-evidence="step-3">At 13–15 kg, 87 of 6,344 six-item lists missed the optimum without the item cap, compared with 1,421 under the cap.</a></p><p><a class="cite" href="#e-step-4" data-evidence="step-4">At 13 kg with 5 items, failures went from 0 to 0 across 1,184 lists. At 13 kg with 7 items, failures went from 15 to 0 across 1,402 lists.</a></p><p>The pooled comparison does not distinguish the two weight groups. At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.</p><h2>Where the prediction broke</h2><p>The six-item direction failed on a neighboring length at 13 kg. Changing the count changes the minimum number of boxes required by the item cap.</p><p class="tag"><a class="cite" href="#e-step-5" data-evidence="step-5">2026-12-19 00:40:05 UTC · Revised prediction</a></p><p>With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside.</p><p><b>Confirmed in the finite test.</b> <a class="cite" href="#e-step-6" data-evidence="step-6">At 14–15 kg with 7 items, failures went from 76 to 0 across 5,341 lists in the group. Outside it, failures went from 191 to 1,713 across 186,371 lists.</a></p><details><summary>Originality · awaiting external review</summary><p>The archive counts searches with any failure. Those percentages do not measure failures per list. No external literature, patent or citation coverage in the offline search.</p><p><a class="cite" href="#e-step-2" data-evidence="step-2">Inspect search terms and candidate sources</a></p></details><section id="challenge"><div class="tag">Challenge the finding</div><h2>Where does the error rate change?</h2>
+ <p>The five- and seven-item checks at 13 kg are exploratory. A failure counts only when a better valid packing exists. In the seven-item follow-up, the cap used more boxes on 5,180 of 5,341 lists and fewer on 0. On 76 lists a failure disappeared while the greedy box count stayed the same.</p><p class="how">Percentage point change in greedy failure rate under the cap. A positive value means more failures. Each list is compared with its own optimum under each rule.</p>
+ <div class="trials"><details name="trial" >
+ <summary><span>6 items · 13 kg</span><span class="measure" aria-hidden="true"><i style="left:6.51964143370579%;width:89.43822660528332%"></i><b style="left:6.51964143370579%"></b></span><strong>20.83</strong></summary>
+ <p>18 → 309 of 1397 within the group. Outside, 0 → 0 of 17166. Example where the rules differ · 10, 3, 1, 1, 1, 1 kg. Free · greedy [10 + 3] [1 + 1 + 1 + 1] vs optimal [10 + 3] [1 + 1 + 1 + 1]. Cap 3 · greedy [10 + 3] [1 + 1 + 1] [1] vs optimal [10 + 1 + 1] [3 + 1 + 1]. <a class="cite" data-evidence="step-3" href="#e-step-3">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>6 items · 14 kg</span><span class="measure" aria-hidden="true"><i style="left:6.51964143370579%;width:93.48035856629421%"></i><b style="left:6.51964143370579%"></b></span><strong>21.772</strong></summary>
+ <p>26 → 461 of 1998 within the group. Outside, 0 → 0 of 24204. Example where the rules differ · 10, 3, 2, 2, 2, 2 kg. Free · greedy [10 + 3] [2 + 2 + 2 + 2] vs optimal [10 + 3] [2 + 2 + 2 + 2]. Cap 3 · greedy [10 + 3] [2 + 2 + 2] [2] vs optimal [10 + 2 + 2] [3 + 2 + 2]. <a class="cite" data-evidence="step-3" href="#e-step-3">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>6 items · 15 kg</span><span class="measure" aria-hidden="true"><i style="left:6.51964143370579%;width:88.52285317882713%"></i><b style="left:6.51964143370579%"></b></span><strong>20.617</strong></summary>
+ <p>43 → 651 of 2949 within the group. Outside, 0 → 0 of 35574. Example where the rules differ · 10, 4, 2, 2, 2, 2 kg. Free · greedy [10 + 4] [2 + 2 + 2 + 2] vs optimal [10 + 4] [2 + 2 + 2 + 2]. Cap 3 · greedy [10 + 4] [2 + 2 + 2] [2] vs optimal [10 + 2 + 2] [4 + 2 + 2]. <a class="cite" data-evidence="step-3" href="#e-step-3">Inspect evidence</a></p>
+ 
+ </details><details name="trial" open>
+ <summary><span>5 items · 13 kg</span><span class="measure" aria-hidden="true"><i style="left:6.51964143370579%;width:0%"></i><b style="left:6.51964143370579%"></b></span><strong>0</strong></summary>
+ <p>0 → 0 of 1184 within the group. Outside, 0 → 0 of 5003. <a class="cite" data-evidence="step-4" href="#e-step-4">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>7 items · 13 kg</span><span class="measure" aria-hidden="true"><i style="left:1.9258651432966258%;width:4.593776290409165%"></i><b style="left:6.51964143370579%"></b></span><strong>-1.07</strong></summary>
+ <p>15 → 0 of 1402 within the group. Outside, 46 → 442 of 48985. Example where the rules differ · 5, 5, 4, 4, 4, 2, 2 kg. Free · greedy [5 + 5 + 2] [4 + 4 + 4] [2] vs optimal [5 + 4 + 4] [5 + 4 + 2 + 2]. Cap 3 · greedy [5 + 5 + 2] [4 + 4 + 4] [2] vs optimal [5 + 5 + 2] [4 + 4 + 4] [2]. <a class="cite" data-evidence="step-4" href="#e-step-4">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>7 items · 14 kg</span><span class="measure" aria-hidden="true"><i style="left:1.0357938242088331%;width:5.483847609496957%"></i><b style="left:6.51964143370579%"></b></span><strong>-1.277</strong></summary>
+ <p>27 → 0 of 2114 within the group. Outside, 69 → 689 of 73683. Example where the rules differ · 10, 5, 3, 3, 3, 2, 2 kg. Free · greedy [10 + 3] [5 + 3 + 3 + 2] [2] vs optimal [10 + 2 + 2] [5 + 3 + 3 + 3]. Cap 3 · greedy [10 + 3] [5 + 3 + 3] [2 + 2] vs optimal [10 + 3] [5 + 3 + 3] [2 + 2]. <a class="cite" data-evidence="step-6" href="#e-step-6">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>7 items · 15 kg</span><span class="measure" aria-hidden="true"><i style="left:0%;width:6.51964143370579%"></i><b style="left:6.51964143370579%"></b></span><strong>-1.518</strong></summary>
+ <p>49 → 0 of 3227 within the group. Outside, 122 → 1024 of 112688. Example where the rules differ · 10, 4, 4, 4, 3, 3, 2 kg. Free · greedy [10 + 4] [4 + 4 + 3 + 3] [2] vs optimal [10 + 3 + 2] [4 + 4 + 4 + 3]. Cap 3 · greedy [10 + 4] [4 + 4 + 3] [3 + 2] vs optimal [10 + 4] [4 + 4 + 3] [3 + 2]. <a class="cite" data-evidence="step-6" href="#e-step-6">Inspect evidence</a></p>
+ 
+ </details></div><small>These checks reuse the recorded evidence. Open any row to follow the calculation.</small></section><h2>Next test</h2><p>Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally.</p></div></article><section class="prose"><h2>Decision trail</h2><ol><li><b>The log counts successful searches. Measure failures on the same lists before comparing rates.</b> Rank discriminating tests using development evidence only.</li><li><b>At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.</b> Freeze the local prediction before generating comparison outcomes.</li><li><b>3 of 3 capacity blocks follow the frozen sign.</b> Challenge the nearest list lengths.</li><li><b>The 3-item cap produced 1334 more greedy failures.</b> Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.</li><li><b>With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside.</b> Evaluate the changed length once, with no more revisions.</li><li><b>The 3-item cap produced 1334 more greedy failures.</b> Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.</li></ol></section><section class="source" id="e-source-0"><span class="tag">Experiment log</span><h3>OpenExplora · randomized searches</h3><p>docs/measurements.json · holdout · 2026-12-18T23:27:43.087Z</p><pre><mark>Packing 6
+capacityKg,limit,listsThroughSix,firstFailureSize,successfulSearchesOf100
+7,10,1715,6,3
+8,10,3002,6,3
+9,10,5004,6,6
+8,3,3002,6,70</mark></pre><p>Reviewed source · SHA-256 ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-source-1"><span class="tag">Table</span><h3>Street readings · synthetic</h3><p>12 sensor visits</p><pre><mark>Site,Canopy,Temperature (°C),Time
+A,Shaded,23,Morning
+B,Open,25,Morning
+C,Open,26,Morning
+D,Open,24,Morning
+E,Open,25,Morning
+F,Open,25,Morning
+G,Shaded,32,Afternoon
+H,Shaded,31,Afternoon
+I,Shaded,33,Afternoon
+J,Shaded,32,Afternoon
+K,Shaded,32,Afternoon
+L,Open,34,Afternoon</mark></pre><p>Reviewed source · SHA-256 d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-1"><span class="tag">Calculation</span><h3>Step 1 · The log counts successful searches. Measure failures on the same lists before comparing rates.</h3><p>discovery/1</p><pre><mark>{
+  &quot;design&quot;: {
+    &quot;type&quot;: &quot;packing&quot;,
+    &quot;n&quot;: 6
+  },
+  &quot;logs&quot;: [
+    {
+      &quot;capacity&quot;: 7,
+      &quot;limit&quot;: 10,
+      &quot;space&quot;: 1715,
+      &quot;size&quot;: 6,
+      &quot;hits&quot;: 3
+    },
+    {
+      &quot;capacity&quot;: 8,
+      &quot;limit&quot;: 10,
+      &quot;space&quot;: 3002,
+      &quot;size&quot;: 6,
+      &quot;hits&quot;: 3
+    },
+    {
+      &quot;capacity&quot;: 9,
+      &quot;limit&quot;: 10,
+      &quot;space&quot;: 5004,
+      &quot;size&quot;: 6,
+      &quot;hits&quot;: 6
+    },
+    {
+      &quot;capacity&quot;: 8,
+      &quot;limit&quot;: 3,
+      &quot;space&quot;: 3002,
+      &quot;size&quot;: 6,
+      &quot;hits&quot;: 70
+    }
+  ],
+  &quot;reversals&quot;: [
+    {
+      &quot;i&quot;: 1,
+      &quot;unit&quot;: &quot;Temperature (°C)&quot;,
+      &quot;pooled&quot;: 4,
+      &quot;within&quot;: [
+        -2,
+        -2
+      ]
+    }
+  ],
+  &quot;groups&quot;: {
+    &quot;2/all&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 923,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1632,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          4,
+          3,
+          3,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2975,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 2,
+        &quot;witness&quot;: [
+          4,
+          4,
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;2/≤2 loads&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 61,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 114,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          4,
+          3,
+          3,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 212,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 2,
+        &quot;witness&quot;: [
+          4,
+          4,
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;2/2–3 loads&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 262,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 490,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 915,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;2/&gt;3 loads&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 600,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1028,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1848,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;2/largest ≤½&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 28,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          3,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 77,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          4,
+          3,
+          3,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 83,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          4,
+          4,
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;2/largest &gt;½&quot;: [
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 895,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1555,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2892,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 1,
+        &quot;witness&quot;: [
+          5,
+          3,
+          3,
+          3,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;3/all&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 923,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 13,
+        &quot;added&quot;: 12,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1632,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 28,
+        &quot;added&quot;: 27,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2975,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 47,
+        &quot;added&quot;: 45,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          4,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;3/≤2 loads&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 61,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 13,
+        &quot;added&quot;: 12,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 114,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 28,
+        &quot;added&quot;: 27,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 212,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 47,
+        &quot;added&quot;: 45,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          4,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;3/2–3 loads&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 262,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 490,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 915,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;3/&gt;3 loads&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 600,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1028,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1848,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;3/largest ≤½&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 28,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 77,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 10,
+        &quot;added&quot;: 9,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 83,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 3,
+        &quot;added&quot;: 2,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          4,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;3/largest &gt;½&quot;: [
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 895,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 12,
+        &quot;added&quot;: 12,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          4,
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1555,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 18,
+        &quot;added&quot;: 18,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          5,
+          3,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2892,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 44,
+        &quot;added&quot;: 43,
+        &quot;removed&quot;: 0,
+        &quot;witness&quot;: [
+          5,
+          3,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    &quot;4/all&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 923,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1632,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2975,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 2,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;4/≤2 loads&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 61,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 114,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 212,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 2,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;4/2–3 loads&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 262,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 490,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 915,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;4/&gt;3 loads&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 600,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1028,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1848,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;4/largest ≤½&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 28,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 77,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 83,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;4/largest &gt;½&quot;: [
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 895,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1555,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2892,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/all&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 923,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1632,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2975,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 2,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/≤2 loads&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 61,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 114,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 212,
+        &quot;free&quot;: 2,
+        &quot;tight&quot;: 2,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/2–3 loads&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 262,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 490,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 915,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/&gt;3 loads&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 600,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1028,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1848,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/largest ≤½&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 28,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 77,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 83,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ],
+    &quot;5/largest &gt;½&quot;: [
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 7,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 895,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 8,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 1555,
+        &quot;free&quot;: 0,
+        &quot;tight&quot;: 0,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      },
+      {
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;capacity&quot;: 9,
+        &quot;n&quot;: 6,
+        &quot;total&quot;: 2892,
+        &quot;free&quot;: 1,
+        &quot;tight&quot;: 1,
+        &quot;added&quot;: 0,
+        &quot;removed&quot;: 0
+      }
+    ]
+  },
+  &quot;excluded&quot;: [
+    {
+      &quot;capacity&quot;: 7,
+      &quot;scaled&quot;: 1
+    },
+    {
+      &quot;capacity&quot;: 8,
+      &quot;scaled&quot;: 84
+    },
+    {
+      &quot;capacity&quot;: 9,
+      &quot;scaled&quot;: 28
+    }
+  ]
+}</mark></pre><p>Rank discriminating tests using development evidence only.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-2"><span class="tag">Local commitment</span><h3>Step 2 · At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.</h3><p>2026-12-19T00:40:04.478Z</p><pre><mark>{
+  &quot;protocol&quot;: {
+    &quot;version&quot;: &quot;prediction/1&quot;,
+    &quot;at&quot;: &quot;2026-12-19T00:40:04.478Z&quot;,
+    &quot;inputs&quot;: &quot;074a79f29d8adc2d6cdc5bd44053fac2435f002e185bc4a45ecdffe2d3f66958&quot;,
+    &quot;link&quot;: {
+      &quot;pair&quot;: [
+        0,
+        1
+      ],
+      &quot;rejected&quot;: [
+        {
+          &quot;i&quot;: 2,
+          &quot;reason&quot;: &quot;roles differ&quot;
+        },
+        {
+          &quot;i&quot;: 3,
+          &quot;reason&quot;: &quot;roles differ&quot;
+        }
+      ],
+      &quot;mapping&quot;: &quot;The street survey changes direction within time bands. Test whether a pooled failure comparison hides differences inside weight bands.&quot;,
+      &quot;assumption&quot;: &quot;The training contrast persists across capacity scales. Integer rounding or a different list length can break it.&quot;,
+      &quot;closest&quot;: &quot;The archive counts searches with any failure. Those percentages do not measure failures per list.&quot;,
+      &quot;search&quot;: {
+        &quot;corpus&quot;: &quot;Reviewed snapshots only&quot;,
+        &quot;terms&quot;: [
+          &quot;first fit&quot;,
+          &quot;heaviest&quot;,
+          &quot;cardinality&quot;,
+          &quot;limit&quot;,
+          &quot;packing&quot;,
+          &quot;stratif&quot;,
+          &quot;matched&quot;,
+          &quot;pooled&quot;
+        ],
+        &quot;prior&quot;: [
+          {
+            &quot;i&quot;: 0,
+            &quot;terms&quot;: [
+              &quot;limit&quot;,
+              &quot;packing&quot;
+            ]
+          }
+        ],
+        &quot;unavailable&quot;: &quot;No external literature, patent or citation coverage in the offline search.&quot;
+      }
+    },
+    &quot;contribution&quot;: &quot;The distant method changed the selected prediction within this search.&quot;,
+    &quot;direct&quot;: &quot;At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.&quot;,
+    &quot;contributes&quot;: true,
+    &quot;modelSuggestions&quot;: null,
+    &quot;uncertainty&quot;: &quot;Integer counts over complete finite domains. No sampling inference.&quot;,
+    &quot;family&quot;: &quot;One frozen prediction. All other searches are exploratory. No statistical significance test.&quot;,
+    &quot;tests&quot;: [
+      {
+        &quot;key&quot;: &quot;3/≤2 loads&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;label&quot;: &quot;Cap 3 · ≤2 loads&quot;,
+        &quot;stable&quot;: true,
+        &quot;reach&quot;: 387,
+        &quot;lower&quot;: 0.19672131147540983,
+        &quot;separation&quot;: 1,
+        &quot;score&quot;: 3.869963719260197,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;more&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;3/all&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;label&quot;: &quot;Cap 3 · all&quot;,
+        &quot;stable&quot;: true,
+        &quot;reach&quot;: 5530,
+        &quot;lower&quot;: 0.013001083423618635,
+        &quot;separation&quot;: 1,
+        &quot;score&quot;: 0.9668121746952912,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;more&quot;,
+        &quot;ordinary&quot;: &quot;same training direction&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/≤2 loads&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;label&quot;: &quot;Cap 2 · ≤2 loads&quot;,
+        &quot;stable&quot;: true,
+        &quot;reach&quot;: 387,
+        &quot;lower&quot;: 0.008771929824561403,
+        &quot;separation&quot;: 1,
+        &quot;score&quot;: 0.1725641716921579,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;fewer&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/largest ≤½&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;label&quot;: &quot;Cap 2 · largest ≤½&quot;,
+        &quot;stable&quot;: true,
+        &quot;reach&quot;: 188,
+        &quot;lower&quot;: 0.011702411304970921,
+        &quot;separation&quot;: 1,
+        &quot;score&quot;: 0.16045537979741817,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;fewer&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/all&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;label&quot;: &quot;Cap 2 · all&quot;,
+        &quot;stable&quot;: true,
+        &quot;reach&quot;: 5530,
+        &quot;lower&quot;: 0.0006127450980392157,
+        &quot;separation&quot;: 1,
+        &quot;score&quot;: 0.0455661579474956,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;fewer&quot;,
+        &quot;ordinary&quot;: &quot;same training direction&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/2–3 loads&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 2 · 2–3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 1667,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/&gt;3 loads&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 2 · &gt;3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 3476,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;2/largest &gt;½&quot;,
+        &quot;limit&quot;: 2,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;label&quot;: &quot;Cap 2 · largest &gt;½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5342,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;3/2–3 loads&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 3 · 2–3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 1667,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;3/&gt;3 loads&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 3 · &gt;3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 3476,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;3/largest ≤½&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;label&quot;: &quot;Cap 3 · largest ≤½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 188,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;3/largest &gt;½&quot;,
+        &quot;limit&quot;: 3,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;label&quot;: &quot;Cap 3 · largest &gt;½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5342,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/all&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;label&quot;: &quot;Cap 4 · all&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5530,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same training direction&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/≤2 loads&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;label&quot;: &quot;Cap 4 · ≤2 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 387,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/2–3 loads&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 4 · 2–3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 1667,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/&gt;3 loads&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 4 · &gt;3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 3476,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/largest ≤½&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;label&quot;: &quot;Cap 4 · largest ≤½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 188,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;4/largest &gt;½&quot;,
+        &quot;limit&quot;: 4,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;label&quot;: &quot;Cap 4 · largest &gt;½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5342,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/all&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;all&quot;,
+        &quot;label&quot;: &quot;Cap 5 · all&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5530,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same training direction&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/≤2 loads&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;≤2 loads&quot;,
+        &quot;label&quot;: &quot;Cap 5 · ≤2 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 387,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/2–3 loads&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;2–3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 5 · 2–3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 1667,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/&gt;3 loads&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;&gt;3 loads&quot;,
+        &quot;label&quot;: &quot;Cap 5 · &gt;3 loads&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 3476,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/largest ≤½&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest ≤½&quot;,
+        &quot;label&quot;: &quot;Cap 5 · largest ≤½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 188,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      },
+      {
+        &quot;key&quot;: &quot;5/largest &gt;½&quot;,
+        &quot;limit&quot;: 5,
+        &quot;band&quot;: &quot;largest &gt;½&quot;,
+        &quot;label&quot;: &quot;Cap 5 · largest &gt;½&quot;,
+        &quot;stable&quot;: false,
+        &quot;reach&quot;: 5342,
+        &quot;lower&quot;: 0,
+        &quot;separation&quot;: 0,
+        &quot;score&quot;: 0,
+        &quot;cost&quot;: &quot;three capacity blocks&quot;,
+        &quot;predicted&quot;: &quot;unsettled&quot;,
+        &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+        &quot;artifact&quot;: &quot;no change&quot;
+      }
+    ],
+    &quot;selected&quot;: {
+      &quot;key&quot;: &quot;3/≤2 loads&quot;,
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;label&quot;: &quot;Cap 3 · ≤2 loads&quot;,
+      &quot;stable&quot;: true,
+      &quot;reach&quot;: 387,
+      &quot;lower&quot;: 0.19672131147540983,
+      &quot;separation&quot;: 1,
+      &quot;score&quot;: 3.869963719260197,
+      &quot;cost&quot;: &quot;three capacity blocks&quot;,
+      &quot;predicted&quot;: &quot;more&quot;,
+      &quot;ordinary&quot;: &quot;same rate change inside and outside&quot;,
+      &quot;artifact&quot;: &quot;no change&quot;
+    },
+    &quot;claim&quot;: &quot;At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.&quot;,
+    &quot;mechanism&quot;: &quot;A slot limit changes which placements are feasible for both methods. Compare their gap on identical lists.&quot;,
+    &quot;rivals&quot;: [
+      &quot;Training sign&quot;,
+      &quot;Pooled training signs&quot;,
+      &quot;Search-budget artifact&quot;
+    ],
+    &quot;unit&quot;: &quot;failure count direction vs unrestricted on identical lists&quot;,
+    &quot;control&quot;: &quot;Enumerate each descending positive integer multiset once. Exclude common scale factors. Recompute both optima.&quot;,
+    &quot;defeat&quot;: &quot;A tie, wrong sign or failure of any predicted rate contrast in one capacity block defeats the joint claim.&quot;,
+    &quot;action&quot;: &quot;If all signs persist, challenge the nearest list lengths. On failure retain the counterexample and inspect the first divergent block.&quot;,
+    &quot;check&quot;: &quot;Restricted-growth partitions against exact-cover DP with independent enumeration and placement.&quot;,
+    &quot;ceiling&quot;: &quot;Three disjoint capacity blocks, one selected contrast, one joint look. Lengths five and seven at 13 kg are exploratory.&quot;
+  },
+  &quot;seal&quot;: &quot;089b9483b45502bc6db887cf8b848efa16937695424b96856ac32746d0d19715&quot;
+}</mark></pre><p>Freeze the local prediction before generating comparison outcomes.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-3"><span class="tag">Calculation</span><h3>Step 3 · 3 of 3 capacity blocks follow the frozen sign.</h3><p>discovery/1</p><pre><mark>{
+  &quot;rows&quot;: [
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 13,
+      &quot;n&quot;: 6,
+      &quot;total&quot;: 1397,
+      &quot;free&quot;: 18,
+      &quot;tight&quot;: 309,
+      &quot;added&quot;: 291,
+      &quot;removed&quot;: 0,
+      &quot;witness&quot;: [
+        10,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 17166,
+        &quot;tight&quot;: 0,
+        &quot;free&quot;: 0
+      },
+      &quot;scaled&quot;: 1,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;more&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 14,
+      &quot;n&quot;: 6,
+      &quot;total&quot;: 1998,
+      &quot;free&quot;: 26,
+      &quot;tight&quot;: 461,
+      &quot;added&quot;: 435,
+      &quot;removed&quot;: 0,
+      &quot;witness&quot;: [
+        10,
+        3,
+        2,
+        2,
+        2,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 24204,
+        &quot;tight&quot;: 0,
+        &quot;free&quot;: 0
+      },
+      &quot;scaled&quot;: 930,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;more&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 15,
+      &quot;n&quot;: 6,
+      &quot;total&quot;: 2949,
+      &quot;free&quot;: 43,
+      &quot;tight&quot;: 651,
+      &quot;added&quot;: 608,
+      &quot;removed&quot;: 0,
+      &quot;witness&quot;: [
+        10,
+        4,
+        2,
+        2,
+        2,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 35574,
+        &quot;tight&quot;: 0,
+        &quot;free&quot;: 0
+      },
+      &quot;scaled&quot;: 237,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;more&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: true
+    }
+  ],
+  &quot;pass&quot;: true,
+  &quot;firstFailure&quot;: null
+}</mark></pre><p>Challenge the nearest list lengths.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-4"><span class="tag">Calculation</span><h3>Step 4 · The 3-item cap produced 1334 more greedy failures.</h3><p>discovery/1</p><pre><mark>{
+  &quot;count&quot;: 6344,
+  &quot;status&quot;: &quot;computationally verified&quot;,
+  &quot;originality&quot;: &quot;awaiting external review&quot;,
+  &quot;nearby&quot;: [
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 13,
+      &quot;n&quot;: 5,
+      &quot;total&quot;: 1184,
+      &quot;free&quot;: 0,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 0,
+      &quot;outside&quot;: {
+        &quot;total&quot;: 5003,
+        &quot;tight&quot;: 0,
+        &quot;free&quot;: 0
+      },
+      &quot;scaled&quot;: 1,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;equal&quot;,
+      &quot;stronger&quot;: false,
+      &quot;pass&quot;: false
+    },
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 13,
+      &quot;n&quot;: 7,
+      &quot;total&quot;: 1402,
+      &quot;free&quot;: 15,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 15,
+      &quot;witness&quot;: [
+        5,
+        5,
+        4,
+        4,
+        4,
+        2,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 48985,
+        &quot;tight&quot;: 442,
+        &quot;free&quot;: 46
+      },
+      &quot;scaled&quot;: 1,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;fewer&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: false
+    }
+  ],
+  &quot;next&quot;: &quot;Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally.&quot;
+}</mark></pre><p>Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-5"><span class="tag">Local commitment</span><h3>Step 5 · With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside.</h3><p>2026-12-19T00:40:05.141Z</p><pre><mark>{
+  &quot;protocol&quot;: {
+    &quot;version&quot;: &quot;prediction/2&quot;,
+    &quot;at&quot;: &quot;2026-12-19T00:40:05.141Z&quot;,
+    &quot;inputs&quot;: &quot;84a82f44803f25074de87df8c9cbd34a3ca675371cec160bddbdb5ed4ca70806&quot;,
+    &quot;selected&quot;: {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;predicted&quot;: &quot;fewer&quot;,
+      &quot;n&quot;: 7
+    },
+    &quot;prior&quot;: &quot;089b9483b45502bc6db887cf8b848efa16937695424b96856ac32746d0d19715&quot;,
+    &quot;claim&quot;: &quot;With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside.&quot;,
+    &quot;defeat&quot;: &quot;A tie, an opposite sign, or no stronger contrast in either block. Compare exact integer rates and stop after one look.&quot;,
+    &quot;reason&quot;: &quot;The six-item direction failed on a neighboring length at 13 kg. Changing the count changes the minimum number of boxes required by the item cap.&quot;,
+    &quot;rivals&quot;: [
+      &quot;Six-item direction persists&quot;,
+      &quot;No difference&quot;,
+      &quot;Direction reverses&quot;
+    ],
+    &quot;control&quot;: &quot;Retire the 13 kg length challenge to development. Keep the band fixed. Use paired lists, exact-cover DP and a second enumerator on both untouched blocks.&quot;
+  },
+  &quot;seal&quot;: &quot;77a6f270038310287201edea656785cafc0fb0cdbfe99bd9b79b6155a26a6547&quot;
+}</mark></pre><p>Evaluate the changed length once, with no more revisions.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-6"><span class="tag">Calculation</span><h3>Step 6 · The 3-item cap produced 1334 more greedy failures.</h3><p>discovery/1</p><pre><mark>{
+  &quot;count&quot;: 6344,
+  &quot;status&quot;: &quot;computationally verified&quot;,
+  &quot;originality&quot;: &quot;awaiting external review&quot;,
+  &quot;nearby&quot;: [
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 13,
+      &quot;n&quot;: 5,
+      &quot;total&quot;: 1184,
+      &quot;free&quot;: 0,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 0,
+      &quot;outside&quot;: {
+        &quot;total&quot;: 5003,
+        &quot;tight&quot;: 0,
+        &quot;free&quot;: 0
+      },
+      &quot;scaled&quot;: 1,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;equal&quot;,
+      &quot;stronger&quot;: false,
+      &quot;pass&quot;: false
+    },
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 13,
+      &quot;n&quot;: 7,
+      &quot;total&quot;: 1402,
+      &quot;free&quot;: 15,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 15,
+      &quot;witness&quot;: [
+        5,
+        5,
+        4,
+        4,
+        4,
+        2,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 48985,
+        &quot;tight&quot;: 442,
+        &quot;free&quot;: 46
+      },
+      &quot;scaled&quot;: 1,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;fewer&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: false
+    }
+  ],
+  &quot;next&quot;: &quot;Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally.&quot;,
+  &quot;confirmation&quot;: [
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 14,
+      &quot;n&quot;: 7,
+      &quot;total&quot;: 2114,
+      &quot;free&quot;: 27,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 27,
+      &quot;witness&quot;: [
+        10,
+        5,
+        3,
+        3,
+        3,
+        2,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 73683,
+        &quot;tight&quot;: 689,
+        &quot;free&quot;: 69
+      },
+      &quot;scaled&quot;: 1723,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;fewer&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: true
+    },
+    {
+      &quot;limit&quot;: 3,
+      &quot;band&quot;: &quot;≤2 loads&quot;,
+      &quot;capacity&quot;: 15,
+      &quot;n&quot;: 7,
+      &quot;total&quot;: 3227,
+      &quot;free&quot;: 49,
+      &quot;tight&quot;: 0,
+      &quot;added&quot;: 0,
+      &quot;removed&quot;: 49,
+      &quot;witness&quot;: [
+        10,
+        4,
+        4,
+        4,
+        3,
+        3,
+        2
+      ],
+      &quot;outside&quot;: {
+        &quot;total&quot;: 112688,
+        &quot;tight&quot;: 1024,
+        &quot;free&quot;: 122
+      },
+      &quot;scaled&quot;: 365,
+      &quot;skipped&quot;: 0,
+      &quot;actual&quot;: &quot;fewer&quot;,
+      &quot;stronger&quot;: true,
+      &quot;pass&quot;: true
+    }
+  ],
+  &quot;confirmed&quot;: true
+}</mark></pre><p>Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><p>Private snapshot · check rights before sharing</p><p>Exploration 3e7849f8-a572-4011-96f4-7c4760e348c8 · discovery/1</p><p>Revision prospective-followup</p></main></html>

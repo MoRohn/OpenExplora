@@ -851,3 +851,98 @@ dialog.inspection {
     gap: 12px;
   }
 }
+
+.discovery .readout {
+  padding: clamp(15px, 3.3vw, 40px);
+  background: #f0f5ed;
+  color: #153c40;
+  border: 1px solid #c4d8cf;
+  border-radius: 22px;
+}
+.clock-grid,
+.failure-grid {
+  display: grid;
+  grid-template-columns: minmax(84px, 1.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  font-size: clamp(13px, 1.25vw, 17px);
+  margin: 18px 0;
+  gap: 8px;
+}
+.discovery .readout small {
+  display: block;
+  font-size: 13px;
+  color: #38585b;
+}
+.clock-grid > :nth-child(4n + 1),
+.failure-grid > :nth-child(4n + 1) {
+  text-align: left;
+}
+.discovery .signal {
+  display: block;
+  padding: 10px 2px;
+  border-radius: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.25em;
+}
+.discovery .signal.high {
+  background: #00665f;
+  color: white;
+}
+.discovery .signal.low {
+  background: #ffdec7;
+  color: #763009;
+}
+.discovery .signal.mid {
+  background: #b6e2d6;
+  color: #094842;
+}
+.discovery .signal:hover {
+  text-decoration: underline;
+}
+.discovery .origins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(234px, 100%), 1fr));
+  gap: 14px;
+  margin: 1em 0;
+}
+.discovery .quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.forecast-table table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 2.5vw, 15px);
+  line-height: 1.4;
+}
+.forecast-table caption {
+  text-align: left;
+  font-size: 14px;
+  padding: 16px 0;
+  color: #425e60;
+}
+.forecast-table th,
+.forecast-table td {
+  text-align: left;
+  padding: 10px 5px;
+  border-bottom: 1px solid #b9ccc2;
+  overflow-wrap: anywhere;
+}
+.forecast-table tbody tr:first-child {
+  background: #e9f4ee;
+}
+.discovery details {
+  margin: 20px 0;
+}
+@media print {
+  .discovery .readout,
+  .forecast-table {
+    break-inside: avoid;
+  }
+  .discovery .signal {
+    print-color-adjust: exact;
+  }
+}

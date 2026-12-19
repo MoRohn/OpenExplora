@@ -1,3 +1,4 @@
+import { forecastInput } from './predictions.mjs'
 import { memory } from './learning.mjs'
 import { kernel, accelerated } from './kernel.mjs'
 import { observe } from './observe.mjs'
@@ -7,19 +8,27 @@ import { execFileSync, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { directive, hash, requireThat } from './record.mjs'
-export function worker(action, data) {
+export function worker(action, data, timeout = 10000) {
+  const planner = action === 'forecast'
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
       [
         '--permission',
-        '--allow-fs-read=' + join(process.cwd(), 'engine'),
-        '--allow-fs-read=' + join(process.cwd(), 'web/plans.js'),
-        '--allow-fs-read=' + join(process.cwd(), 'web/story.js'),
+        ...(planner
+          ? [
+              '--allow-fs-read=' + join(process.cwd(), 'engine/predictions.mjs'),
+              '--allow-fs-read=' + join(process.cwd(), 'engine/forecast.mjs'),
+            ]
+          : [
+              '--allow-fs-read=' + join(process.cwd(), 'engine'),
+              '--allow-fs-read=' + join(process.cwd(), 'web/plans.js'),
+              '--allow-fs-read=' + join(process.cwd(), 'web/story.js'),
+            ]),
         '--max-old-space-size=96',
-        'engine/worker.mjs',
+        planner ? 'engine/forecast.mjs' : 'engine/worker.mjs',
       ],
-      { timeout: 10000, env: { LANG: 'en_US.UTF-8' } },
+      { timeout: Math.max(1, Math.min(10000, Math.floor(timeout))), env: { LANG: 'en_US.UTF-8' } },
     )
     let out = ''
     child.stdout.setEncoding('utf8')
@@ -134,9 +143,17 @@ export function queue(dir, revision, isPublic = false) {
     }
     const parent = input.parent
     const linked = typeof parent === 'string' && /^[a-f0-9-]{36}$/.test(parent) ? parent : null
+    const previous =
+      d.plan.method === 'discovery' &&
+      db
+        .prepare(
+          "SELECT 1 FROM runs WHERE json_extract(record,'$.plan.method')='discovery' AND json_extract(record,'$.steps[0].artifact.design.type')=? AND json_array_length(record,'$.steps')>=3 LIMIT 1",
+        )
+        .get(d.sources[0].text.startsWith('Packing') ? 'packing' : 'timing')
     return save(
       {
         id: randomUUID(),
+        ...(previous || (history && d.plan.method === 'discovery') ? { repeatStudy: true } : {}),
         created: new Date().toISOString(),
         revision,
         environment: {
@@ -228,7 +245,16 @@ export function queue(dir, revision, isPublic = false) {
         save(r)
         return true
       }
-      if (r.steps.reduce((a, s) => a + s.usage.wallMs, r.model?.ms || 0) >= r.plan.seconds * 1000) {
+      const remaining =
+        r.plan.seconds * 1000 - r.steps.reduce((a, s) => a + s.usage.wallMs, r.model?.ms || 0)
+      const budget =
+        r.plan.method === 'discovery'
+          ? Math.min(
+              remaining,
+              isPublic ? Infinity : (+process.env.OE_DAILY_SECONDS || 900) * 1000 - elapsed,
+            )
+          : 10000
+      if (remaining <= 0) {
         r.status = 'stopped'
         r.reason = 'Time budget reached'
         save(r)
@@ -242,7 +268,11 @@ export function queue(dir, revision, isPublic = false) {
               ...observe(r, level),
               usage: { ms: +(performance.now() - start).toFixed(3), peakKiB: null },
             }
-          : await worker('step', r)
+          : r.plan.method === 'discovery' &&
+              (r.steps.length === 1 ||
+                (r.steps.length === 4 && r.steps[0].artifact.design.type === 'packing'))
+            ? await worker('forecast', forecastInput(r, new Date().toISOString()), budget)
+            : await worker('step', r, budget)
         step.usage.kernel = kernel && r.plan.method === 'packing' ? kernel.name : null
         step.usage.wallMs = Math.round(performance.now() - start)
         db.prepare(
@@ -255,8 +285,18 @@ export function queue(dir, revision, isPublic = false) {
         r.status = step.done ? 'complete' : latest.status === 'paused' ? 'paused' : 'queued'
         save(r)
       } catch (e) {
-        r.status = 'failed'
-        r.reason = isPublic ? 'The worker could not finish this test.' : e.message
+        const spent = Math.ceil(performance.now() - start)
+        if (get(r.id)?.status === 'stopped') return
+        db.prepare(
+          'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
+        ).run(day, spent)
+        r.status = spent >= remaining ? 'stopped' : 'failed'
+        r.reason =
+          r.status === 'stopped'
+            ? 'Time budget reached'
+            : isPublic
+              ? 'The worker could not finish this test.'
+              : e.message
         save(r)
       }
       return true

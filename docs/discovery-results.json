@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-19T00:46:25.665Z",
+  "device": "Apple M4 Pro",
+  "ram": 51539607552,
+  "node": "v26.13.0",
+  "seconds": 60,
+  "model": null,
+  "workerHeapMiB": 96,
+  "studies": [
+    {
+      "condition": "research",
+      "sourceHashes": [
+        "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+        "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+      ],
+      "study": "Discovery · the invisible signal",
+      "title": "The evidence cannot settle this yet.",
+      "claims": [],
+      "supported": 0,
+      "ms": 146,
+      "verifyMs": 2,
+      "msPerSupport": null,
+      "peakWorkerKiB": 49728,
+      "pair": [],
+      "contributes": false,
+      "tests": 0,
+      "steps": 3
+    },
+    {
+      "condition": "off",
+      "sourceHashes": [
+        "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+        "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+      ],
+      "study": "Discovery · the invisible signal",
+      "title": "At least 50 of 60 starts detected.",
+      "claims": [
+        "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively."
+      ],
+      "supported": 1,
+      "ms": 262,
+      "verifyMs": 28,
+      "msPerSupport": 262,
+      "peakWorkerKiB": 56112,
+      "pair": [],
+      "contributes": false,
+      "tests": 2,
+      "steps": 5
+    },
+    {
+      "condition": "shuffle",
+      "sourceHashes": [
+        "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+        "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+      ],
+      "study": "Discovery · the invisible signal",
+      "title": "At least 50 of 60 starts detected.",
+      "claims": [
+        "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively."
+      ],
+      "supported": 1,
+      "ms": 266,
+      "verifyMs": 24,
+      "msPerSupport": 266,
+      "peakWorkerKiB": 56064,
+      "pair": [],
+      "contributes": false,
+      "tests": 2,
+      "steps": 5
+    },
+    {
+      "condition": "full",
+      "sourceHashes": [
+        "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+        "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+      ],
+      "study": "Discovery · the invisible signal",
+      "title": "At least 50 of 60 starts detected.",
+      "claims": [
+        "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively."
+      ],
+      "supported": 1,
+      "ms": 260,
+      "verifyMs": 24,
+      "msPerSupport": 260,
+      "peakWorkerKiB": 56080,
+      "pair": [
+        0,
+        2
+      ],
+      "contributes": false,
+      "tests": 2,
+      "steps": 5
+    },
+    {
+      "condition": "wide",
+      "sourceHashes": [
+        "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+        "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+      ],
+      "study": "Discovery · the invisible signal",
+      "title": "At least 50 of 60 starts detected.",
+      "claims": [
+        "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively."
+      ],
+      "supported": 1,
+      "ms": 263,
+      "verifyMs": 26,
+      "msPerSupport": 263,
+      "peakWorkerKiB": 56064,
+      "pair": [],
+      "contributes": false,
+      "tests": 2,
+      "steps": 5
+    },
+    {
+      "condition": "research",
+      "sourceHashes": [
+        "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc",
+        "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      ],
+      "study": "Discovery · when packing fails",
+      "title": "The evidence cannot settle this yet.",
+      "claims": [],
+      "supported": 0,
+      "ms": 140,
+      "verifyMs": 1,
+      "msPerSupport": null,
+      "peakWorkerKiB": 49808,
+      "pair": [],
+      "contributes": false,
+      "tests": 0,
+      "steps": 3
+    },
+    {
+      "condition": "off",
+      "sourceHashes": [
+        "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc",
+        "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      ],
+      "study": "Discovery · when packing fails",
+      "title": "The 3-item cap produced 1334 more greedy failures.",
+      "claims": [
+        "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists."
+      ],
+      "supported": 1,
+      "ms": 732,
+      "verifyMs": 501,
+      "msPerSupport": 732,
+      "peakWorkerKiB": 65040,
+      "pair": [],
+      "contributes": false,
+      "tests": 4,
+      "steps": 4
+    },
+    {
+      "condition": "shuffle",
+      "sourceHashes": [
+        "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc",
+        "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      ],
+      "study": "Discovery · when packing fails",
+      "title": "The 3-item cap produced 1334 more greedy failures.",
+      "claims": [
+        "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists."
+      ],
+      "supported": 1,
+      "ms": 729,
+      "verifyMs": 484,
+      "msPerSupport": 729,
+      "peakWorkerKiB": 65104,
+      "pair": [],
+      "contributes": false,
+      "tests": 4,
+      "steps": 4
+    },
+    {
+      "condition": "full",
+      "sourceHashes": [
+        "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc",
+        "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      ],
+      "study": "Discovery · when packing fails",
+      "title": "One more item reversed the effect of the cap.",
+      "claims": [
+        "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+        "With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside."
+      ],
+      "supported": 2,
+      "ms": 1821,
+      "verifyMs": 1448,
+      "msPerSupport": 910.5,
+      "peakWorkerKiB": 66640,
+      "pair": [
+        0,
+        1
+      ],
+      "contributes": true,
+      "tests": 24,
+      "steps": 6
+    },
+    {
+      "condition": "wide",
+      "sourceHashes": [
+        "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc",
+        "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332",
+        "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9",
+        "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      ],
+      "study": "Discovery · when packing fails",
+      "title": "One more item reversed the effect of the cap.",
+      "claims": [
+        "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+        "With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside."
+      ],
+      "supported": 2,
+      "ms": 1818,
+      "verifyMs": 1448,
+      "msPerSupport": 909,
+      "peakWorkerKiB": 65616,
+      "pair": [],
+      "contributes": false,
+      "tests": 24,
+      "steps": 6
+    }
+  ],
+  "controls": [
+    {
+      "n": 3,
+      "reads": 5,
+      "oracle": {
+        "best": 10,
+        "ties": 6,
+        "count": 9
+      },
+      "metrics": {
+        "condition": "full",
+        "sourceHashes": [
+          "7539968476d4ea4b6ec71253502c875aa39e4c096978a65a5c40a3c92d76f31d",
+          "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+          "a58211fdbe956b75d08628cb873e67f17c3b6f67b77a8f5888a7d8607e508936",
+          "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+        ],
+        "study": "Discovery · the invisible signal",
+        "title": "At least 10 of 15 starts detected.",
+        "claims": [
+          "Moving the read offset one slot per minute will cover 15 and 5 of 15 starts at drift −1 and +1 respectively."
+        ],
+        "supported": 1,
+        "ms": 226,
+        "verifyMs": 0,
+        "msPerSupport": 226,
+        "peakWorkerKiB": 48352,
+        "pair": [
+          0,
+          2
+        ],
+        "contributes": false,
+        "tests": 2,
+        "steps": 5
+      }
+    },
+    {
+      "n": 4,
+      "reads": 9,
+      "oracle": {
+        "best": 27,
+        "ties": 12,
+        "count": 64
+      },
+      "metrics": {
+        "condition": "full",
+        "sourceHashes": [
+          "0f3663874e47921bdc72483be0fd9d84861a5be8f83fcbfec32bce5702473a25",
+          "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+          "931947a123389ddac2da581de772b72c9e102f6de0940a265da64ecd76808ae2",
+          "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+        ],
+        "study": "Discovery · the invisible signal",
+        "title": "At least 27 of 36 starts detected.",
+        "claims": [
+          "Moving the read offset one slot per minute will cover 18 and 9 of 36 starts at drift −1 and +1 respectively."
+        ],
+        "supported": 1,
+        "ms": 233,
+        "verifyMs": 1,
+        "msPerSupport": 233,
+        "peakWorkerKiB": 50400,
+        "pair": [],
+        "contributes": false,
+        "tests": 2,
+        "steps": 5
+      }
+    },
+    {
+      "n": 5,
+      "reads": 7,
+      "oracle": {
+        "best": 35,
+        "ties": 2,
+        "count": 625
+      },
+      "metrics": {
+        "condition": "full",
+        "sourceHashes": [
+          "dfa20e3ea13b435fc7297b7325acd80135fd0d6e549147a6b84cdfa68a3b05ae",
+          "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+          "931947a123389ddac2da581de772b72c9e102f6de0940a265da64ecd76808ae2",
+          "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+        ],
+        "study": "Discovery · the invisible signal",
+        "title": "At least 35 of 35 starts detected.",
+        "claims": [
+          "Moving the read offset one slot per minute will cover 35 and 7 of 35 starts at drift −1 and +1 respectively."
+        ],
+        "supported": 1,
+        "ms": 234,
+        "verifyMs": 2,
+        "msPerSupport": 234,
+        "peakWorkerKiB": 52784,
+        "pair": [],
+        "contributes": false,
+        "tests": 2,
+        "steps": 5
+      }
+    },
+    {
+      "n": 6,
+      "reads": 10,
+      "oracle": {
+        "best": 50,
+        "ties": 96,
+        "count": 7776
+      },
+      "metrics": {
+        "condition": "full",
+        "sourceHashes": [
+          "3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5",
+          "7be3666db701a71463203d38b11c64a2cf8c6729e8fe35cdb1fcd4ed018fda6b",
+          "931947a123389ddac2da581de772b72c9e102f6de0940a265da64ecd76808ae2",
+          "72e695e1cd079812a9959b3d7587f500a84a99c307455c78ceb813449e265aeb"
+        ],
+        "study": "Discovery · the invisible signal",
+        "title": "At least 50 of 60 starts detected.",
+        "claims": [
+          "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively."
+        ],
+        "supported": 1,
+        "ms": 257,
+        "verifyMs": 23,
+        "msPerSupport": 257,
+        "peakWorkerKiB": 56032,
+        "pair": [],
+        "contributes": false,
+        "tests": 2,
+        "steps": 5
+      }
+    }
+  ],
+  "transfer": {
+    "i": 1,
+    "version": "stratify-load/1",
+    "method": "Compare greedy errors inside and outside the same weight band.",
+    "limit": "Only six-item experiments. Check neighboring lengths separately. Skip missing groups and shared origins.",
+    "cheapest": "Pair the two placement rules on the smallest unused capacity first.",
+    "cases": [
+      {
+        "capacity": 10,
+        "direct": false,
+        "trial": true,
+        "row": {
+          "limit": 3,
+          "band": "≤2 loads",
+          "capacity": 10,
+          "n": 6,
+          "total": 350,
+          "free": 4,
+          "tight": 85,
+          "added": 81,
+          "removed": 0,
+          "witness": [
+            5,
+            4,
+            2,
+            2,
+            2,
+            2
+          ],
+          "outside": {
+            "total": 4439,
+            "tight": 0,
+            "free": 0
+          },
+          "scaled": 216,
+          "skipped": 0,
+          "actual": "more",
+          "stronger": true,
+          "pass": true
+        }
+      },
+      {
+        "capacity": 11,
+        "direct": false,
+        "trial": true,
+        "row": {
+          "limit": 3,
+          "band": "≤2 loads",
+          "capacity": 11,
+          "n": 6,
+          "total": 589,
+          "free": 8,
+          "tight": 131,
+          "added": 123,
+          "removed": 0,
+          "witness": [
+            5,
+            5,
+            2,
+            2,
+            2,
+            2
+          ],
+          "outside": {
+            "total": 7418,
+            "tight": 0,
+            "free": 0
+          },
+          "scaled": 1,
+          "skipped": 0,
+          "actual": "more",
+          "stronger": true,
+          "pass": true
+        }
+      },
+      {
+        "capacity": 12,
+        "direct": false,
+        "trial": true,
+        "row": {
+          "limit": 3,
+          "band": "≤2 loads",
+          "capacity": 12,
+          "n": 6,
+          "total": 889,
+          "free": 12,
+          "tight": 210,
+          "added": 198,
+          "removed": 0,
+          "witness": [
+            10,
+            2,
+            1,
+            1,
+            1,
+            1
+          ],
+          "outside": {
+            "total": 10948,
+            "tight": 0,
+            "free": 0
+          },
+          "scaled": 539,
+          "skipped": 0,
+          "actual": "more",
+          "stronger": true,
+          "pass": true
+        }
+      }
+    ],
+    "negatives": [
+      0,
+      0
+    ],
+    "accepted": true
+  },
+  "claims": [
+    "Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.",
+    "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.",
+    "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+    "With 7 items at 14 and 15 kg, the 3-item cap will produce fewer failures in the ≤2 loads group than unrestricted packing, with a stronger shift than outside."
+  ],
+  "ablations": {
+    "expandedDirectMatchesFull": true,
+    "directMatchesShuffle": true,
+    "timingMisses": 0,
+    "timingNullMatches": 0
+  }
+}

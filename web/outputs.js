@@ -60,6 +60,25 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (s.type === 'discovery') {
+    if (s.repeat) body.push(md(s.repeat))
+    body.push(
+      '## Local prediction · ' + md(s.protocol.at),
+      md(s.protocol.link.mapping),
+      md(s.protocol.claim || s.turn),
+      md(s.turn),
+      md(s.protocol.defeat || ''),
+      md(s.summary || ''),
+      md(s.boundary || ''),
+    )
+    if (s.revision)
+      body.push(
+        '## Revised prediction · ' + md(s.revision.at),
+        md(s.revision.claim),
+        md(s.followNote),
+      )
+    body.push('Originality · ' + md(s.originality), md(s.protocol.link.search.unavailable))
+  }
   if (s.quote)
     body.push('> ' + md(s.quote) + ' — ' + md(s.time) + ' [Source](#' + (s.quoteId || 'clip') + ')')
   if (s.type === 'research') {
@@ -374,6 +393,64 @@ export function documents(pkg) {
       s.visibility,
       s.id,
     ].join('\n\n')
+  if (s.type === 'discovery') {
+    files['prediction.json'] =
+      JSON.stringify(
+        r.steps.filter((x) => x.artifact.protocol).map((x) => x.artifact),
+        null,
+        2,
+      ) + '\n'
+    if (s.rows)
+      files['paired.csv'] = table([
+        [
+          'items',
+          'kg',
+          'band',
+          'lists',
+          'free',
+          'capped',
+          'added',
+          'removed',
+          'outside lists',
+          'outside free',
+          'outside capped',
+          'scaled duplicates',
+        ],
+        ...[...s.rows, ...s.nearby, ...s.confirmation].map((x) => [
+          x.n,
+          x.capacity,
+          x.band,
+          x.total,
+          x.free,
+          x.tight,
+          x.added,
+          x.removed,
+          x.outside.total,
+          x.outside.free,
+          x.outside.tight,
+          x.scaled,
+        ]),
+      ])
+    if (s.schedules)
+      files['detection.csv'] = table([
+        ['offsets', 'drift', 'jitter', 'distinct starts', 'total hits', 'first missed start'],
+        ...[...s.schedules, ...s.tests].flatMap((x) =>
+          x.results.map((v, i) => [
+            x.offsets.join(' '),
+            x.drifts[i],
+            x.jitter.join(' '),
+            v.covered,
+            v.hits,
+            v.miss ?? '',
+          ]),
+        ),
+      ])
+  }
+  if (c?.costs)
+    files['box-cost.csv'] = table([
+      Object.keys(c.costs[0]),
+      ...c.costs.map((x) => Object.values(x)),
+    ])
   if (s.analysis?.covered)
     files['daily.csv'] = table([
       ['register', 'window', 'day', s.analysis.unit, 'coverage', 'evidence'],

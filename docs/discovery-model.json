@@ -1,0 +1,102 @@
+{
+  "date": "2026-12-19T00:51:04.475Z",
+  "node": "v24.24.0",
+  "trials": [
+    {
+      "study": "Discovery · the invisible signal",
+      "suggestions": {
+        "mechanism": "Reading times repeat the same blind spots",
+        "ordinary": "Event frequency alone explains misses",
+        "artifact": "Repeat hits inflate the detection count"
+      },
+      "usage": {
+        "reused": false,
+        "readyMs": 334,
+        "inputTokens": 234,
+        "outputTokens": 31
+      },
+      "ms": 1692,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    },
+    {
+      "study": "Discovery · when packing fails",
+      "suggestions": {
+        "mechanism": "Relative item weights constrain later choices",
+        "ordinary": "The list length alone determines failure",
+        "artifact": "Repeated weight patterns receive extra votes"
+      },
+      "usage": {
+        "reused": true,
+        "readyMs": 0,
+        "inputTokens": 343,
+        "outputTokens": 36
+      },
+      "ms": 702,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    },
+    {
+      "study": "Discovery · the invisible signal",
+      "suggestions": {
+        "mechanism": "Reading times repeat the same blind spots",
+        "ordinary": "Event frequency alone explains misses",
+        "artifact": "Repeat hits inflate the detection count"
+      },
+      "usage": {
+        "reused": false,
+        "readyMs": 331,
+        "inputTokens": 234,
+        "outputTokens": 31
+      },
+      "ms": 1681,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    },
+    {
+      "study": "Discovery · when packing fails",
+      "suggestions": {
+        "mechanism": "Relative item weights constrain later choices",
+        "ordinary": "The list length alone determines failure",
+        "artifact": "Repeated weight patterns receive extra votes"
+      },
+      "usage": {
+        "reused": true,
+        "readyMs": 0,
+        "inputTokens": 343,
+        "outputTokens": 36
+      },
+      "ms": 705,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    },
+    {
+      "study": "Discovery · the invisible signal",
+      "suggestions": {
+        "mechanism": "Reading times repeat the same blind spots",
+        "ordinary": "Event frequency alone explains misses",
+        "artifact": "Repeat hits inflate the detection count"
+      },
+      "usage": {
+        "reused": false,
+        "readyMs": 331,
+        "inputTokens": 234,
+        "outputTokens": 31
+      },
+      "ms": 1705,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    },
+    {
+      "study": "Discovery · when packing fails",
+      "suggestions": {
+        "mechanism": "Relative item weights constrain later choices",
+        "ordinary": "The list length alone determines failure",
+        "artifact": "Repeated weight patterns receive extra votes"
+      },
+      "usage": {
+        "reused": true,
+        "readyMs": 0,
+        "inputTokens": 343,
+        "outputTokens": 36
+      },
+      "ms": 704,
+      "model": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e"
+    }
+  ]
+}

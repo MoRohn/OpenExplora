@@ -55,6 +55,8 @@ export function qualify(candidate = 'coverage-links/1') {
 }
 export function memory(db, get, isPublic) {
   db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS snapshots USING fts5(body,run UNINDEXED,position UNINDEXED,digest UNINDEXED);
+ CREATE TABLE IF NOT EXISTS recipes(run TEXT PRIMARY KEY,role TEXT,details TEXT,expires INTEGER);
+ CREATE INDEX IF NOT EXISTS recipe_role ON recipes(role,expires);
  CREATE TABLE IF NOT EXISTS indexed_runs(id TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS policies(id INTEGER PRIMARY KEY,run TEXT,state TEXT,expires INTEGER,details TEXT);
  CREATE TABLE IF NOT EXISTS watches(id TEXT PRIMARY KEY,term TEXT,afterRow INTEGER,next INTEGER,delay INTEGER,hit TEXT);`)
@@ -65,8 +67,10 @@ export function memory(db, get, isPublic) {
   function index(r) {
     if (isPublic || !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes)
       return
-    r.sources.forEach((s, i) => insert.run(s.text, r.id, i, s.sha256))
-    if (r.steps.at(-1)?.done)
+    r.sources.forEach((s, i) => {
+      if (s.kind !== 'Prior computation') insert.run(s.text, r.id, i, s.sha256)
+    })
+    if (r.steps.at(-1)?.done && r.plan.method !== 'discovery')
       insert.run(r.question + '\n' + r.steps.at(-1).observation, r.id, -1, r.id)
     const route = r.steps[1]?.artifact.trace?.route
     if (r.plan.method === 'research' && route && r.plan.mode === 'keep') {
@@ -89,6 +93,7 @@ export function memory(db, get, isPublic) {
       'DELETE FROM snapshots WHERE run=?',
       'DELETE FROM indexed_runs WHERE id=?',
       'DELETE FROM policies WHERE run=?',
+      'DELETE FROM recipes WHERE run=?',
       'DELETE FROM watches WHERE id=?',
     ])
       db.prepare(q).run(id)
@@ -213,6 +218,29 @@ export function memory(db, get, isPublic) {
     seed,
     remove,
     related,
+    remember(id, trial) {
+      if (isPublic || !get(id)) throw Error('Private methods only')
+      db.prepare('DELETE FROM recipes WHERE run=?').run(id)
+      if (trial?.accepted)
+        db.prepare('INSERT INTO recipes VALUES(?,?,?,?)').run(
+          id,
+          'packing',
+          JSON.stringify(trial),
+          Date.now() + 30 * 86400000,
+        )
+      return trial
+    },
+    recall(role) {
+      if (isPublic) return null
+      const row = db
+        .prepare(
+          'SELECT run,details FROM recipes WHERE role=? AND expires>? ORDER BY expires DESC LIMIT 1',
+        )
+        .get(role, Date.now())
+      if (!row) return null
+      const { i, method, limit, cheapest } = JSON.parse(row.details)
+      return { run: row.run, method, limit, cheapest, source: get(row.run).sources[i] }
+    },
     policy,
     learn,
     due(now = Date.now()) {

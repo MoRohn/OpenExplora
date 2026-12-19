@@ -1,3 +1,4 @@
+import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
@@ -69,7 +70,7 @@ const select = (label, id, value, entries) =>
     )
     .join('') +
   '</select></label>'
-const examples = [...samples, initial, revised, transfer]
+const examples = [...samples, initial, revised, transfer, cadence, discrepancy]
 let searchResults = []
 let toastTimer,
   poll,
@@ -291,45 +292,58 @@ function review() {
   document.body.className = ''
   const m = plan.method
   const params =
-    m === 'research'
-      ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
-        (!demo && info.policy?.enabled
-          ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
-            (plan.lesson !== false ? 'checked' : '') +
-            '>Follow validated coverage references · version 1</label>'
-          : '')
-      : m === 'transit' || m === 'matched'
-        ? '<p class="sub">' +
-          (m === 'transit'
-            ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-            : 'Use four columns for ID, group, measurement with units and matching condition.') +
-          ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-        : m === 'packing'
-          ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-            field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-            select('Item limit per box', 'limit', plan.limit, [
-              [10, 'No extra limit'],
-              [2, 'At most two'],
-              [3, 'At most three'],
-              [1, 'One only'],
-            ]) +
-            field('Search through size · 1–7', 'max', plan.max, 'number') +
-            field(
-              'Specific weights (optional)',
-              'weights',
-              plan.weights.join(', '),
-              'text',
-              'placeholder="e.g. 4, 3, 2"',
-            ) +
-            '</div>'
-          : m === 'table'
-            ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-              field('Group column', 'group', plan.group, 'number') +
-              field('Measurement column', 'value', plan.value, 'number') +
+    m === 'discovery'
+      ? select('Compare evidence', 'matching', plan.match || 'full', [
+          ['full', 'Match relationships'],
+          ['off', 'Direct evidence only'],
+          ['wide', 'All tests without a link'],
+          ['shuffle', 'Shuffled partner control'],
+        ]) +
+        '<p class="sub">' +
+        (sources[0]?.text.startsWith('Packing 6')
+          ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
+          : 'Start the first extract with Cadence 6 × 10 for six minutes and ten reads each. Edit the width (3–6) or reads (1–12) to test a different clock.') +
+        ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
+        (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
+      : m === 'research'
+        ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
+          (!demo && info.policy?.enabled
+            ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
+              (plan.lesson !== false ? 'checked' : '') +
+              '>Follow validated coverage references · version 1</label>'
+            : '')
+        : m === 'transit' || m === 'matched'
+          ? '<p class="sub">' +
+            (m === 'transit'
+              ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+              : 'Use four columns for ID, group, measurement with units and matching condition.') +
+            ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+          : m === 'packing'
+            ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+              field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+              select('Item limit per box', 'limit', plan.limit, [
+                [10, 'No extra limit'],
+                [2, 'At most two'],
+                [3, 'At most three'],
+                [1, 'One only'],
+              ]) +
+              field('Search through size · 1–7', 'max', plan.max, 'number') +
+              field(
+                'Specific weights (optional)',
+                'weights',
+                plan.weights.join(', '),
+                'text',
+                'placeholder="e.g. 4, 3, 2"',
+              ) +
               '</div>'
-            : m === 'retrieval'
-              ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-              : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+            : m === 'table'
+              ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+                field('Group column', 'group', plan.group, 'number') +
+                field('Measurement column', 'value', plan.value, 'number') +
+                '</div>'
+              : m === 'retrieval'
+                ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+                : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
@@ -372,7 +386,15 @@ function review() {
       : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
     '<div class="spread actions">' +
     (info.model?.installed
-      ? btn('suggest', m === 'research' ? 'Check with local model' : 'Suggest a test', 'Sparkles')
+      ? btn(
+          'suggest',
+          m === 'discovery'
+            ? 'Propose local rivals'
+            : m === 'research'
+              ? 'Check with local model'
+              : 'Suggest a test',
+          'Sparkles',
+        )
       : '<span></span>') +
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start investigation') +
     '</div></div></div>'
@@ -394,6 +416,11 @@ function readPlan() {
       .split(/[,\s]+/)
       .filter(Boolean)
       .map(Number)
+  if ($('#matching')) {
+    plan.match = $('#matching').value
+    plan.follow = true
+    delete plan.suggestions
+  }
   if (plan.method === 'research') plan.lesson = !demo && !!$('#use-lesson')?.checked
   if ($('#mode')) plan.mode = $('#mode').value
 }
@@ -498,7 +525,7 @@ function visualize(r, steps) {
   const w = steps.findLast((s) => s.artifact.witness)?.artifact.witness
   if (w) return comparison(w, r.plan)
   const a = steps[0]?.artifact
-  if (a?.groups) {
+  if (Array.isArray(a?.groups)) {
     const scale = Math.max(...a.groups.map((g) => Math.abs(g.mean)), 1)
     return (
       '<div class="stack card"><b>' +
@@ -558,6 +585,10 @@ function finished(r, s) {
       : '') +
     story(s, current.pkg.challenge, !demo) +
     '<div class="record"><div class="actions">' +
+    (s.type === 'discovery' && !demo && s.protocol.contributes && s.passed && !r.imported
+      ? btn('qualify-method', 'Test method for reuse', 'FlaskConical') +
+        btn('forget-method', 'Forget method', 'RotateCcw')
+      : '') +
     (s.type === 'research' && !demo
       ? (r.sources.length === initial.sources.length &&
         r.sources.every((x, i) => x.text === initial.sources[i].text)
@@ -728,11 +759,17 @@ function renderRun() {
     (last?.artifact.count
       ? ' · ' +
         last.artifact.count.toLocaleString('en-US') +
-        (last.artifact.count === 1 ? ' list' : ' lists') +
+        (r.plan.method === 'discovery' && steps[0].artifact.design.type === 'timing'
+          ? ' schedules'
+          : last.artifact.count === 1
+            ? ' list'
+            : ' lists') +
         ' checked'
       : '') +
     '</small>' +
-    (!done ? '<progress value="' + total + '" max="' + r.plan.seconds + '"></progress>' : '') +
+    (!done
+      ? '<progress value="' + total + '" max="' + r.plan.seconds * 1000 + '"></progress>'
+      : '') +
     '<div class="actions">' +
     controls +
     (replay < 0
@@ -964,8 +1001,8 @@ async function act(id) {
     case 'all':
       modal(
         'Explore the examples',
-        '<p class="sub">Open a question and edit the evidence before running it. All datasets and accounts here are illustrative.</p><div>' +
-          [7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
+        '<p class="sub">Open a question and edit the evidence before running it. The packing study uses OpenExplora experiment records. Other cases are illustrative.</p><div>' +
+          [10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
             .map((j) => {
               const s = examples[j]
               return btn(
@@ -1223,12 +1260,14 @@ async function act(id) {
       const { question, sources } = payload()
       toast('Checking local model…')
       draft =
-        plan.method === 'research'
-          ? await api('model', { action: 'reader', input: payload() })
-          : await api('model', {
-              action: 'propose',
-              input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
-            })
+        plan.method === 'discovery'
+          ? await api('model', { action: 'rivals', input: payload() })
+          : plan.method === 'research'
+            ? await api('model', { action: 'reader', input: payload() })
+            : await api('model', {
+                action: 'propose',
+                input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
+              })
       plan.method = draft.output.method
       toast('Local proposal ready')
       review()
@@ -1258,6 +1297,54 @@ async function act(id) {
       break
     case 'parent':
       go(r.parent)
+      break
+    case 'recall': {
+      readPlan()
+      const { recipe } = await api('recipe', {
+        action: 'recall',
+        role: sources[0]?.text.startsWith('Packing 6') ? 'packing' : 'timing',
+      })
+      if (!recipe) return toast('No qualified method for this experiment.')
+      if (!sources.some((s) => s.text === recipe.source.text)) {
+        if (sources.length >= 10) throw Error('Remove one source to add a previous observation.')
+        sources.push(recipe.source)
+      }
+      plan.match = 'full'
+      draft = null
+      review()
+      modal(
+        'Review the prior observation',
+        '<p>' +
+          esc(recipe.method) +
+          ' ' +
+          esc(recipe.limit) +
+          ' ' +
+          esc(recipe.cheapest) +
+          '</p><p>The original observation is in the draft. Remove it or turn matching off to compare.</p>' +
+          json(recipe.source),
+      )
+      break
+    }
+    case 'qualify-method': {
+      const t = await api('recipe', { id: r.id, action: 'qualify' })
+      modal(
+        t.accepted ? 'Method saved for 30 days' : 'Method held back',
+        '<p>' +
+          esc(t.method) +
+          ' ' +
+          esc(t.limit) +
+          '</p><p>' +
+          t.cases.filter((x) => x.trial).length +
+          ' of three additional groups passed. ' +
+          t.negatives.reduce((a, b) => a + b, 0) +
+          ' false matches on two controls.</p>' +
+          detail('Inspect comparisons', json(t)),
+      )
+      break
+    }
+    case 'forget-method':
+      await api('recipe', { id: r.id, action: 'rollback' })
+      toast('Method removed from local suggestions.')
       break
     case 'learn':
     case 'rollback': {
@@ -1292,6 +1379,7 @@ async function act(id) {
       clearTimeout(poll)
       question = r.question
       plan = structuredClone(r.plan)
+      delete plan.suggestions
       sources = structuredClone(r.sources)
       parent = r.id
       draft = null
@@ -1402,6 +1490,26 @@ async function act(id) {
                 c.rows.length + ' comparisons with supporting calculations',
               )
             : '') +
+          (s.type === 'discovery'
+            ? choice(
+                'prediction',
+                'Frozen predictions · JSON',
+                'Dated plans, rival forecasts, exclusions and checksums',
+              ) +
+              (s.rows
+                ? choice(
+                    'paired',
+                    'Paired results · CSV',
+                    'Compare both rules inside and outside each weight group',
+                  )
+                : s.schedules
+                  ? choice(
+                      'detection',
+                      'Detection results · CSV',
+                      'Read offsets, drift and distinct starts',
+                    )
+                  : '')
+            : '') +
           choice('export', 'Replay record · JSON', 'Reopen this investigation in OpenExplora') +
           '</div><small>Downloads stay on this device. The ZIP and JSON include every submitted extract. Review before sharing.</small>',
       )
@@ -1416,11 +1524,19 @@ async function act(id) {
     }
     case 'draft':
     case 'trials':
+    case 'prediction':
+    case 'detection':
+    case 'paired':
     case 'figure': {
       const { documents } = await import('./outputs.js')
-      const file = { draft: 'finding.md', trials: 'sensitivity.csv', figure: 'comparison.svg' }[
-        action
-      ]
+      const file = {
+        prediction: 'prediction.json',
+        paired: 'paired.csv',
+        detection: 'detection.csv',
+        draft: 'finding.md',
+        trials: 'sensitivity.csv',
+        figure: 'comparison.svg',
+      }[action]
       download(r.id + '-' + file, documents(current.pkg)[file])
       break
     }
@@ -1502,7 +1618,7 @@ async function act(id) {
             JSON.stringify(
               {
                 question: r.question,
-                plan: { ...r.plan, lesson: undefined, mode: 'once' },
+                plan: { ...r.plan, lesson: undefined, suggestions: undefined, mode: 'once' },
                 sources: r.sources.map(({ text, kind, locator }, i) => ({
                   text,
                   kind,

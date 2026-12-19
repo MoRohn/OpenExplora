@@ -1,0 +1,2509 @@
+{
+  "format": "openexplora/1",
+  "record": {
+    "id": "22f97d58-adda-448f-aeeb-07cee573dc6c",
+    "created": "2026-12-19T00:39:20.682Z",
+    "revision": "prospective",
+    "environment": {
+      "node": "v26.13.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": {
+        "id": "6a3a6faed765640ab7ffb5bfc92185484a25e8c1df289b34a7fb9b4667adfd5b",
+        "name": "openexplora-kernel/1"
+      }
+    },
+    "visibility": "local",
+    "parent": null,
+    "question": "The same greedy rule fails at different rates across our trials. Which differences will persist on other inputs?",
+    "plan": {
+      "method": "discovery",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "once",
+      "seconds": 60,
+      "match": "full"
+    },
+    "sources": [
+      {
+        "text": "Packing 6\ncapacityKg,limit,listsThroughSix,firstFailureSize,successfulSearchesOf100\n7,10,1715,6,3\n8,10,3002,6,3\n9,10,5004,6,6\n8,3,3002,6,70",
+        "label": "OpenExplora · randomized searches",
+        "locator": "docs/measurements.json · holdout · 2026-12-18T23:27:43.087Z",
+        "kind": "Experiment log",
+        "sha256": "ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc"
+      },
+      {
+        "text": "Site,Canopy,Temperature (°C),Time\nA,Shaded,23,Morning\nB,Open,25,Morning\nC,Open,26,Morning\nD,Open,24,Morning\nE,Open,25,Morning\nF,Open,25,Morning\nG,Shaded,32,Afternoon\nH,Shaded,31,Afternoon\nI,Shaded,33,Afternoon\nJ,Shaded,32,Afternoon\nK,Shaded,32,Afternoon\nL,Open,34,Afternoon",
+        "label": "Street readings · synthetic",
+        "locator": "12 sensor visits",
+        "kind": "Table",
+        "sha256": "d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332"
+      },
+      {
+        "text": "A rotating wheel appears stationary when regular flashes illuminate it at the same phase of every revolution.",
+        "label": "Motion study",
+        "locator": "TU Delft · Sampling §3.4 · paraphrase",
+        "kind": "Analogy",
+        "sha256": "38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9"
+      },
+      {
+        "text": "Crews sampled different sites in the morning and afternoon. Equal numbers of shaded and open streets overall may conceal an uneven schedule.",
+        "label": "Sampling log · example",
+        "locator": "Walk 2",
+        "kind": "Field note",
+        "sha256": "d7f61b9c33162a225d71281ee5206dd6221ab73ec9786d3e2d48106fea1858cb"
+      }
+    ],
+    "rules": [
+      "Compare fixed timing or unrestricted placement",
+      "A counting artifact can hide a different pattern",
+      "Lock one prediction. Generate new outcomes once, verify by a second method and challenge the boundary."
+    ],
+    "evaluator": "discovery/1",
+    "model": null,
+    "imported": null,
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "The log counts successful searches. Measure failures on the same lists before comparing rates.",
+        "next": "Rank discriminating tests using development evidence only.",
+        "artifact": {
+          "design": {
+            "type": "packing",
+            "n": 6
+          },
+          "logs": [
+            {
+              "capacity": 7,
+              "limit": 10,
+              "space": 1715,
+              "size": 6,
+              "hits": 3
+            },
+            {
+              "capacity": 8,
+              "limit": 10,
+              "space": 3002,
+              "size": 6,
+              "hits": 3
+            },
+            {
+              "capacity": 9,
+              "limit": 10,
+              "space": 5004,
+              "size": 6,
+              "hits": 6
+            },
+            {
+              "capacity": 8,
+              "limit": 3,
+              "space": 3002,
+              "size": 6,
+              "hits": 70
+            }
+          ],
+          "reversals": [
+            {
+              "i": 1,
+              "unit": "Temperature (°C)",
+              "pooled": 4,
+              "within": [
+                -2,
+                -2
+              ]
+            }
+          ],
+          "groups": {
+            "2/all": [
+              {
+                "limit": 2,
+                "band": "all",
+                "capacity": 7,
+                "n": 6,
+                "total": 923,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  3,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "all",
+                "capacity": 8,
+                "n": 6,
+                "total": 1632,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  4,
+                  3,
+                  3,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "all",
+                "capacity": 9,
+                "n": 6,
+                "total": 2975,
+                "free": 2,
+                "tight": 0,
+                "added": 0,
+                "removed": 2,
+                "witness": [
+                  4,
+                  4,
+                  3,
+                  3,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "2/≤2 loads": [
+              {
+                "limit": 2,
+                "band": "≤2 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 61,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  3,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "≤2 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 114,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  4,
+                  3,
+                  3,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "≤2 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 212,
+                "free": 2,
+                "tight": 0,
+                "added": 0,
+                "removed": 2,
+                "witness": [
+                  4,
+                  4,
+                  3,
+                  3,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "2/2–3 loads": [
+              {
+                "limit": 2,
+                "band": "2–3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 262,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": "2–3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 490,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": "2–3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 915,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "2/>3 loads": [
+              {
+                "limit": 2,
+                "band": ">3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 600,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": ">3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 1028,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": ">3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 1848,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "2/largest ≤½": [
+              {
+                "limit": 2,
+                "band": "largest ≤½",
+                "capacity": 7,
+                "n": 6,
+                "total": 28,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  3,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "largest ≤½",
+                "capacity": 8,
+                "n": 6,
+                "total": 77,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  4,
+                  3,
+                  3,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 2,
+                "band": "largest ≤½",
+                "capacity": 9,
+                "n": 6,
+                "total": 83,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  4,
+                  4,
+                  3,
+                  3,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "2/largest >½": [
+              {
+                "limit": 2,
+                "band": "largest >½",
+                "capacity": 7,
+                "n": 6,
+                "total": 895,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": "largest >½",
+                "capacity": 8,
+                "n": 6,
+                "total": 1555,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 2,
+                "band": "largest >½",
+                "capacity": 9,
+                "n": 6,
+                "total": 2892,
+                "free": 1,
+                "tight": 0,
+                "added": 0,
+                "removed": 1,
+                "witness": [
+                  5,
+                  3,
+                  3,
+                  3,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "3/all": [
+              {
+                "limit": 3,
+                "band": "all",
+                "capacity": 7,
+                "n": 6,
+                "total": 923,
+                "free": 1,
+                "tight": 13,
+                "added": 12,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "all",
+                "capacity": 8,
+                "n": 6,
+                "total": 1632,
+                "free": 1,
+                "tight": 28,
+                "added": 27,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "all",
+                "capacity": 9,
+                "n": 6,
+                "total": 2975,
+                "free": 2,
+                "tight": 47,
+                "added": 45,
+                "removed": 0,
+                "witness": [
+                  4,
+                  4,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "3/≤2 loads": [
+              {
+                "limit": 3,
+                "band": "≤2 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 61,
+                "free": 1,
+                "tight": 13,
+                "added": 12,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "≤2 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 114,
+                "free": 1,
+                "tight": 28,
+                "added": 27,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "≤2 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 212,
+                "free": 2,
+                "tight": 47,
+                "added": 45,
+                "removed": 0,
+                "witness": [
+                  4,
+                  4,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "3/2–3 loads": [
+              {
+                "limit": 3,
+                "band": "2–3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 262,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 3,
+                "band": "2–3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 490,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 3,
+                "band": "2–3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 915,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "3/>3 loads": [
+              {
+                "limit": 3,
+                "band": ">3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 600,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 3,
+                "band": ">3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 1028,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 3,
+                "band": ">3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 1848,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "3/largest ≤½": [
+              {
+                "limit": 3,
+                "band": "largest ≤½",
+                "capacity": 7,
+                "n": 6,
+                "total": 28,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 3,
+                "band": "largest ≤½",
+                "capacity": 8,
+                "n": 6,
+                "total": 77,
+                "free": 1,
+                "tight": 10,
+                "added": 9,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "largest ≤½",
+                "capacity": 9,
+                "n": 6,
+                "total": 83,
+                "free": 1,
+                "tight": 3,
+                "added": 2,
+                "removed": 0,
+                "witness": [
+                  4,
+                  4,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "3/largest >½": [
+              {
+                "limit": 3,
+                "band": "largest >½",
+                "capacity": 7,
+                "n": 6,
+                "total": 895,
+                "free": 0,
+                "tight": 12,
+                "added": 12,
+                "removed": 0,
+                "witness": [
+                  4,
+                  3,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "largest >½",
+                "capacity": 8,
+                "n": 6,
+                "total": 1555,
+                "free": 0,
+                "tight": 18,
+                "added": 18,
+                "removed": 0,
+                "witness": [
+                  5,
+                  3,
+                  1,
+                  1,
+                  1,
+                  1
+                ]
+              },
+              {
+                "limit": 3,
+                "band": "largest >½",
+                "capacity": 9,
+                "n": 6,
+                "total": 2892,
+                "free": 1,
+                "tight": 44,
+                "added": 43,
+                "removed": 0,
+                "witness": [
+                  5,
+                  3,
+                  2,
+                  2,
+                  2,
+                  2
+                ]
+              }
+            ],
+            "4/all": [
+              {
+                "limit": 4,
+                "band": "all",
+                "capacity": 7,
+                "n": 6,
+                "total": 923,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "all",
+                "capacity": 8,
+                "n": 6,
+                "total": 1632,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "all",
+                "capacity": 9,
+                "n": 6,
+                "total": 2975,
+                "free": 2,
+                "tight": 2,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "4/≤2 loads": [
+              {
+                "limit": 4,
+                "band": "≤2 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 61,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "≤2 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 114,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "≤2 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 212,
+                "free": 2,
+                "tight": 2,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "4/2–3 loads": [
+              {
+                "limit": 4,
+                "band": "2–3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 262,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "2–3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 490,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "2–3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 915,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "4/>3 loads": [
+              {
+                "limit": 4,
+                "band": ">3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 600,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": ">3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 1028,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": ">3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 1848,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "4/largest ≤½": [
+              {
+                "limit": 4,
+                "band": "largest ≤½",
+                "capacity": 7,
+                "n": 6,
+                "total": 28,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "largest ≤½",
+                "capacity": 8,
+                "n": 6,
+                "total": 77,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "largest ≤½",
+                "capacity": 9,
+                "n": 6,
+                "total": 83,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "4/largest >½": [
+              {
+                "limit": 4,
+                "band": "largest >½",
+                "capacity": 7,
+                "n": 6,
+                "total": 895,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "largest >½",
+                "capacity": 8,
+                "n": 6,
+                "total": 1555,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 4,
+                "band": "largest >½",
+                "capacity": 9,
+                "n": 6,
+                "total": 2892,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/all": [
+              {
+                "limit": 5,
+                "band": "all",
+                "capacity": 7,
+                "n": 6,
+                "total": 923,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "all",
+                "capacity": 8,
+                "n": 6,
+                "total": 1632,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "all",
+                "capacity": 9,
+                "n": 6,
+                "total": 2975,
+                "free": 2,
+                "tight": 2,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/≤2 loads": [
+              {
+                "limit": 5,
+                "band": "≤2 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 61,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "≤2 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 114,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "≤2 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 212,
+                "free": 2,
+                "tight": 2,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/2–3 loads": [
+              {
+                "limit": 5,
+                "band": "2–3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 262,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "2–3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 490,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "2–3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 915,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/>3 loads": [
+              {
+                "limit": 5,
+                "band": ">3 loads",
+                "capacity": 7,
+                "n": 6,
+                "total": 600,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": ">3 loads",
+                "capacity": 8,
+                "n": 6,
+                "total": 1028,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": ">3 loads",
+                "capacity": 9,
+                "n": 6,
+                "total": 1848,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/largest ≤½": [
+              {
+                "limit": 5,
+                "band": "largest ≤½",
+                "capacity": 7,
+                "n": 6,
+                "total": 28,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "largest ≤½",
+                "capacity": 8,
+                "n": 6,
+                "total": 77,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "largest ≤½",
+                "capacity": 9,
+                "n": 6,
+                "total": 83,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              }
+            ],
+            "5/largest >½": [
+              {
+                "limit": 5,
+                "band": "largest >½",
+                "capacity": 7,
+                "n": 6,
+                "total": 895,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "largest >½",
+                "capacity": 8,
+                "n": 6,
+                "total": 1555,
+                "free": 0,
+                "tight": 0,
+                "added": 0,
+                "removed": 0
+              },
+              {
+                "limit": 5,
+                "band": "largest >½",
+                "capacity": 9,
+                "n": 6,
+                "total": 2892,
+                "free": 1,
+                "tight": 1,
+                "added": 0,
+                "removed": 0
+              }
+            ]
+          },
+          "excluded": [
+            {
+              "capacity": 7,
+              "scaled": 1
+            },
+            {
+              "capacity": 8,
+              "scaled": 84
+            },
+            {
+              "capacity": 9,
+              "scaled": 28
+            }
+          ]
+        },
+        "done": false,
+        "usage": {
+          "ms": 28.77,
+          "peakKiB": 60672,
+          "kernel": null,
+          "wallMs": 79
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+        "next": "Freeze the local prediction before generating comparison outcomes.",
+        "artifact": {
+          "protocol": {
+            "version": "prediction/1",
+            "at": "2026-12-19T00:39:20.764Z",
+            "inputs": "a1738515f858070352e7c2c6a302e558d678d9de84d26d5483339606d61bae01",
+            "link": {
+              "pair": [
+                0,
+                1
+              ],
+              "rejected": [
+                {
+                  "i": 2,
+                  "reason": "roles differ"
+                },
+                {
+                  "i": 3,
+                  "reason": "roles differ"
+                }
+              ],
+              "mapping": "The street survey changes direction within time bands. Test whether a pooled failure comparison hides differences inside weight bands.",
+              "assumption": "The training contrast persists across capacity scales. Integer rounding or a different list length can break it.",
+              "closest": "The archive counts searches with any failure. Those percentages do not measure failures per list.",
+              "search": {
+                "corpus": "Reviewed snapshots only",
+                "terms": [
+                  "first fit",
+                  "heaviest",
+                  "cardinality",
+                  "limit",
+                  "packing",
+                  "stratif",
+                  "matched",
+                  "pooled"
+                ],
+                "prior": [
+                  {
+                    "i": 0,
+                    "terms": [
+                      "limit",
+                      "packing"
+                    ]
+                  }
+                ],
+                "unavailable": "No external literature, patent or citation coverage in the offline search."
+              }
+            },
+            "contribution": "The distant method changed the selected prediction within this search.",
+            "direct": "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.",
+            "contributes": true,
+            "modelSuggestions": null,
+            "uncertainty": "Integer counts over complete finite domains. No sampling inference.",
+            "family": "One frozen prediction. All other searches are exploratory. No statistical significance test.",
+            "tests": [
+              {
+                "key": "3/≤2 loads",
+                "limit": 3,
+                "band": "≤2 loads",
+                "label": "Cap 3 · ≤2 loads",
+                "stable": true,
+                "reach": 387,
+                "lower": 0.19672131147540983,
+                "separation": 1,
+                "score": 3.869963719260197,
+                "cost": "three capacity blocks",
+                "predicted": "more",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "3/all",
+                "limit": 3,
+                "band": "all",
+                "label": "Cap 3 · all",
+                "stable": true,
+                "reach": 5530,
+                "lower": 0.013001083423618635,
+                "separation": 1,
+                "score": 0.9668121746952912,
+                "cost": "three capacity blocks",
+                "predicted": "more",
+                "ordinary": "same training direction",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/≤2 loads",
+                "limit": 2,
+                "band": "≤2 loads",
+                "label": "Cap 2 · ≤2 loads",
+                "stable": true,
+                "reach": 387,
+                "lower": 0.008771929824561403,
+                "separation": 1,
+                "score": 0.1725641716921579,
+                "cost": "three capacity blocks",
+                "predicted": "fewer",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/largest ≤½",
+                "limit": 2,
+                "band": "largest ≤½",
+                "label": "Cap 2 · largest ≤½",
+                "stable": true,
+                "reach": 188,
+                "lower": 0.011702411304970921,
+                "separation": 1,
+                "score": 0.16045537979741817,
+                "cost": "three capacity blocks",
+                "predicted": "fewer",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/all",
+                "limit": 2,
+                "band": "all",
+                "label": "Cap 2 · all",
+                "stable": true,
+                "reach": 5530,
+                "lower": 0.0006127450980392157,
+                "separation": 1,
+                "score": 0.0455661579474956,
+                "cost": "three capacity blocks",
+                "predicted": "fewer",
+                "ordinary": "same training direction",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/2–3 loads",
+                "limit": 2,
+                "band": "2–3 loads",
+                "label": "Cap 2 · 2–3 loads",
+                "stable": false,
+                "reach": 1667,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/>3 loads",
+                "limit": 2,
+                "band": ">3 loads",
+                "label": "Cap 2 · >3 loads",
+                "stable": false,
+                "reach": 3476,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "2/largest >½",
+                "limit": 2,
+                "band": "largest >½",
+                "label": "Cap 2 · largest >½",
+                "stable": false,
+                "reach": 5342,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "3/2–3 loads",
+                "limit": 3,
+                "band": "2–3 loads",
+                "label": "Cap 3 · 2–3 loads",
+                "stable": false,
+                "reach": 1667,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "3/>3 loads",
+                "limit": 3,
+                "band": ">3 loads",
+                "label": "Cap 3 · >3 loads",
+                "stable": false,
+                "reach": 3476,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "3/largest ≤½",
+                "limit": 3,
+                "band": "largest ≤½",
+                "label": "Cap 3 · largest ≤½",
+                "stable": false,
+                "reach": 188,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "3/largest >½",
+                "limit": 3,
+                "band": "largest >½",
+                "label": "Cap 3 · largest >½",
+                "stable": false,
+                "reach": 5342,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/all",
+                "limit": 4,
+                "band": "all",
+                "label": "Cap 4 · all",
+                "stable": false,
+                "reach": 5530,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same training direction",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/≤2 loads",
+                "limit": 4,
+                "band": "≤2 loads",
+                "label": "Cap 4 · ≤2 loads",
+                "stable": false,
+                "reach": 387,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/2–3 loads",
+                "limit": 4,
+                "band": "2–3 loads",
+                "label": "Cap 4 · 2–3 loads",
+                "stable": false,
+                "reach": 1667,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/>3 loads",
+                "limit": 4,
+                "band": ">3 loads",
+                "label": "Cap 4 · >3 loads",
+                "stable": false,
+                "reach": 3476,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/largest ≤½",
+                "limit": 4,
+                "band": "largest ≤½",
+                "label": "Cap 4 · largest ≤½",
+                "stable": false,
+                "reach": 188,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "4/largest >½",
+                "limit": 4,
+                "band": "largest >½",
+                "label": "Cap 4 · largest >½",
+                "stable": false,
+                "reach": 5342,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/all",
+                "limit": 5,
+                "band": "all",
+                "label": "Cap 5 · all",
+                "stable": false,
+                "reach": 5530,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same training direction",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/≤2 loads",
+                "limit": 5,
+                "band": "≤2 loads",
+                "label": "Cap 5 · ≤2 loads",
+                "stable": false,
+                "reach": 387,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/2–3 loads",
+                "limit": 5,
+                "band": "2–3 loads",
+                "label": "Cap 5 · 2–3 loads",
+                "stable": false,
+                "reach": 1667,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/>3 loads",
+                "limit": 5,
+                "band": ">3 loads",
+                "label": "Cap 5 · >3 loads",
+                "stable": false,
+                "reach": 3476,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/largest ≤½",
+                "limit": 5,
+                "band": "largest ≤½",
+                "label": "Cap 5 · largest ≤½",
+                "stable": false,
+                "reach": 188,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              },
+              {
+                "key": "5/largest >½",
+                "limit": 5,
+                "band": "largest >½",
+                "label": "Cap 5 · largest >½",
+                "stable": false,
+                "reach": 5342,
+                "lower": 0,
+                "separation": 0,
+                "score": 0,
+                "cost": "three capacity blocks",
+                "predicted": "unsettled",
+                "ordinary": "same rate change inside and outside",
+                "artifact": "no change"
+              }
+            ],
+            "selected": {
+              "key": "3/≤2 loads",
+              "limit": 3,
+              "band": "≤2 loads",
+              "label": "Cap 3 · ≤2 loads",
+              "stable": true,
+              "reach": 387,
+              "lower": 0.19672131147540983,
+              "separation": 1,
+              "score": 3.869963719260197,
+              "cost": "three capacity blocks",
+              "predicted": "more",
+              "ordinary": "same rate change inside and outside",
+              "artifact": "no change"
+            },
+            "claim": "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+            "mechanism": "A slot limit changes which placements are feasible for both methods. Compare their gap on identical lists.",
+            "rivals": [
+              "Training sign",
+              "Pooled training signs",
+              "Search-budget artifact"
+            ],
+            "unit": "failure count direction vs unrestricted on identical lists",
+            "control": "Enumerate each descending positive integer multiset once. Exclude common scale factors. Recompute both optima.",
+            "defeat": "A tie, wrong sign or failure of any predicted rate contrast in one capacity block defeats the joint claim.",
+            "action": "If all signs persist, challenge the nearest list lengths. On failure retain the counterexample and inspect the first divergent block.",
+            "check": "Restricted-growth partitions against exact-cover DP with independent enumeration and placement.",
+            "ceiling": "Three disjoint capacity blocks, one selected contrast, one joint look. Lengths five and seven at 13 kg are exploratory."
+          },
+          "seal": "3e2793f2b2774606c8fd6d20ce1ddf1513e7160ac835a9952216501b1d48f6c6"
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.591,
+          "peakKiB": 47088,
+          "kernel": null,
+          "wallMs": 46
+        }
+      },
+      {
+        "id": 3,
+        "because": 2,
+        "observation": "3 of 3 capacity blocks follow the frozen sign.",
+        "next": "Challenge the nearest list lengths.",
+        "artifact": {
+          "rows": [
+            {
+              "limit": 3,
+              "band": "≤2 loads",
+              "capacity": 13,
+              "n": 6,
+              "total": 1397,
+              "free": 18,
+              "tight": 309,
+              "added": 291,
+              "removed": 0,
+              "witness": [
+                10,
+                3,
+                1,
+                1,
+                1,
+                1
+              ],
+              "outside": {
+                "total": 17166,
+                "tight": 0,
+                "free": 0
+              },
+              "scaled": 1,
+              "skipped": 0,
+              "actual": "more",
+              "stronger": true,
+              "pass": true
+            },
+            {
+              "limit": 3,
+              "band": "≤2 loads",
+              "capacity": 14,
+              "n": 6,
+              "total": 1998,
+              "free": 26,
+              "tight": 461,
+              "added": 435,
+              "removed": 0,
+              "witness": [
+                10,
+                3,
+                2,
+                2,
+                2,
+                2
+              ],
+              "outside": {
+                "total": 24204,
+                "tight": 0,
+                "free": 0
+              },
+              "scaled": 930,
+              "skipped": 0,
+              "actual": "more",
+              "stronger": true,
+              "pass": true
+            },
+            {
+              "limit": 3,
+              "band": "≤2 loads",
+              "capacity": 15,
+              "n": 6,
+              "total": 2949,
+              "free": 43,
+              "tight": 651,
+              "added": 608,
+              "removed": 0,
+              "witness": [
+                10,
+                4,
+                2,
+                2,
+                2,
+                2
+              ],
+              "outside": {
+                "total": 35574,
+                "tight": 0,
+                "free": 0
+              },
+              "scaled": 237,
+              "skipped": 0,
+              "actual": "more",
+              "stronger": true,
+              "pass": true
+            }
+          ],
+          "pass": true,
+          "firstFailure": null
+        },
+        "done": false,
+        "usage": {
+          "ms": 229.609,
+          "peakKiB": 61808,
+          "kernel": null,
+          "wallMs": 278
+        }
+      },
+      {
+        "id": 4,
+        "because": 3,
+        "observation": "The 3-item cap produced 1334 more greedy failures.",
+        "next": "Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.",
+        "artifact": {
+          "count": 6344,
+          "status": "computationally verified",
+          "originality": "awaiting external review",
+          "nearby": [
+            {
+              "limit": 3,
+              "band": "≤2 loads",
+              "capacity": 13,
+              "n": 5,
+              "total": 1184,
+              "free": 0,
+              "tight": 0,
+              "added": 0,
+              "removed": 0,
+              "outside": {
+                "total": 5003,
+                "tight": 0,
+                "free": 0
+              },
+              "scaled": 1,
+              "skipped": 0,
+              "actual": "equal",
+              "stronger": false,
+              "pass": false
+            },
+            {
+              "limit": 3,
+              "band": "≤2 loads",
+              "capacity": 13,
+              "n": 7,
+              "total": 1402,
+              "free": 15,
+              "tight": 0,
+              "added": 0,
+              "removed": 15,
+              "witness": [
+                5,
+                5,
+                4,
+                4,
+                4,
+                2,
+                2
+              ],
+              "outside": {
+                "total": 48985,
+                "tight": 442,
+                "free": 46
+              },
+              "scaled": 1,
+              "skipped": 0,
+              "actual": "fewer",
+              "stronger": true,
+              "pass": false
+            }
+          ],
+          "next": "Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally."
+        },
+        "done": true,
+        "usage": {
+          "ms": 286.009,
+          "peakKiB": 65296,
+          "kernel": null,
+          "wallMs": 335
+        }
+      }
+    ],
+    "status": "complete"
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "22f97d58-adda-448f-aeeb-07cee573dc6c",
+    "question": "The same greedy rule fails at different rates across our trials. Which differences will persist on other inputs?",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "discovery",
+    "title": "The 3-item cap produced 1334 more greedy failures.",
+    "lead": "Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg.",
+    "caption": "Greedy failures against the exact minimum under each rule. Every pair uses the same lists. Common scale factors excluded.",
+    "turn": "The distant method changed the selected prediction within this search. A direct search with the same weight bands can recover the prediction. The analogy suggests a test but does not establish the result.",
+    "action": "Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally.",
+    "exhibits": [
+      {
+        "id": "source-0",
+        "claim": "finding-source-0",
+        "name": "OpenExplora · randomized searches",
+        "kind": "Experiment log",
+        "location": "docs/measurements.json · holdout · 2026-12-18T23:27:43.087Z",
+        "body": "Packing 6\ncapacityKg,limit,listsThroughSix,firstFailureSize,successfulSearchesOf100\n7,10,1715,6,3\n8,10,3002,6,3\n9,10,5004,6,6\n8,3,3002,6,70",
+        "scope": "Reviewed source · SHA-256 ba15f19cbb597f4ca86328dedc58760b54c2d9bfc3f433d87b64c7ebc2d226bc"
+      },
+      {
+        "id": "source-1",
+        "claim": "finding-source-1",
+        "name": "Street readings · synthetic",
+        "kind": "Table",
+        "location": "12 sensor visits",
+        "body": "Site,Canopy,Temperature (°C),Time\nA,Shaded,23,Morning\nB,Open,25,Morning\nC,Open,26,Morning\nD,Open,24,Morning\nE,Open,25,Morning\nF,Open,25,Morning\nG,Shaded,32,Afternoon\nH,Shaded,31,Afternoon\nI,Shaded,33,Afternoon\nJ,Shaded,32,Afternoon\nK,Shaded,32,Afternoon\nL,Open,34,Afternoon",
+        "scope": "Reviewed source · SHA-256 d602642f9ffc804d721050b8adddee1fe6ad0873168489e18554c0c7e4e7f332"
+      },
+      {
+        "id": "step-1",
+        "claim": "finding-step-1",
+        "name": "Step 1 · The log counts successful searches. Measure failures on the same lists before comparing rates.",
+        "kind": "Calculation",
+        "location": "discovery/1",
+        "body": "{\n  \"design\": {\n    \"type\": \"packing\",\n    \"n\": 6\n  },\n  \"logs\": [\n    {\n      \"capacity\": 7,\n      \"limit\": 10,\n      \"space\": 1715,\n      \"size\": 6,\n      \"hits\": 3\n    },\n    {\n      \"capacity\": 8,\n      \"limit\": 10,\n      \"space\": 3002,\n      \"size\": 6,\n      \"hits\": 3\n    },\n    {\n      \"capacity\": 9,\n      \"limit\": 10,\n      \"space\": 5004,\n      \"size\": 6,\n      \"hits\": 6\n    },\n    {\n      \"capacity\": 8,\n      \"limit\": 3,\n      \"space\": 3002,\n      \"size\": 6,\n      \"hits\": 70\n    }\n  ],\n  \"reversals\": [\n    {\n      \"i\": 1,\n      \"unit\": \"Temperature (°C)\",\n      \"pooled\": 4,\n      \"within\": [\n        -2,\n        -2\n      ]\n    }\n  ],\n  \"groups\": {\n    \"2/all\": [\n      {\n        \"limit\": 2,\n        \"band\": \"all\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 923,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          3,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"all\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1632,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          4,\n          3,\n          3,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"all\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2975,\n        \"free\": 2,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 2,\n        \"witness\": [\n          4,\n          4,\n          3,\n          3,\n          2,\n          2\n        ]\n      }\n    ],\n    \"2/≤2 loads\": [\n      {\n        \"limit\": 2,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 61,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          3,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 114,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          4,\n          3,\n          3,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 212,\n        \"free\": 2,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 2,\n        \"witness\": [\n          4,\n          4,\n          3,\n          3,\n          2,\n          2\n        ]\n      }\n    ],\n    \"2/2–3 loads\": [\n      {\n        \"limit\": 2,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 262,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 490,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 915,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"2/>3 loads\": [\n      {\n        \"limit\": 2,\n        \"band\": \">3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 600,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \">3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1028,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \">3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 1848,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"2/largest ≤½\": [\n      {\n        \"limit\": 2,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 28,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          3,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 77,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          4,\n          3,\n          3,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 83,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          4,\n          4,\n          3,\n          3,\n          2,\n          2\n        ]\n      }\n    ],\n    \"2/largest >½\": [\n      {\n        \"limit\": 2,\n        \"band\": \"largest >½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 895,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"largest >½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1555,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 2,\n        \"band\": \"largest >½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2892,\n        \"free\": 1,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 1,\n        \"witness\": [\n          5,\n          3,\n          3,\n          3,\n          2,\n          2\n        ]\n      }\n    ],\n    \"3/all\": [\n      {\n        \"limit\": 3,\n        \"band\": \"all\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 923,\n        \"free\": 1,\n        \"tight\": 13,\n        \"added\": 12,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"all\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1632,\n        \"free\": 1,\n        \"tight\": 28,\n        \"added\": 27,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"all\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2975,\n        \"free\": 2,\n        \"tight\": 47,\n        \"added\": 45,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          4,\n          2,\n          2,\n          2,\n          2\n        ]\n      }\n    ],\n    \"3/≤2 loads\": [\n      {\n        \"limit\": 3,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 61,\n        \"free\": 1,\n        \"tight\": 13,\n        \"added\": 12,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 114,\n        \"free\": 1,\n        \"tight\": 28,\n        \"added\": 27,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 212,\n        \"free\": 2,\n        \"tight\": 47,\n        \"added\": 45,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          4,\n          2,\n          2,\n          2,\n          2\n        ]\n      }\n    ],\n    \"3/2–3 loads\": [\n      {\n        \"limit\": 3,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 262,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 490,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 915,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"3/>3 loads\": [\n      {\n        \"limit\": 3,\n        \"band\": \">3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 600,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 3,\n        \"band\": \">3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1028,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 3,\n        \"band\": \">3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 1848,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"3/largest ≤½\": [\n      {\n        \"limit\": 3,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 28,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 77,\n        \"free\": 1,\n        \"tight\": 10,\n        \"added\": 9,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 83,\n        \"free\": 1,\n        \"tight\": 3,\n        \"added\": 2,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          4,\n          2,\n          2,\n          2,\n          2\n        ]\n      }\n    ],\n    \"3/largest >½\": [\n      {\n        \"limit\": 3,\n        \"band\": \"largest >½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 895,\n        \"free\": 0,\n        \"tight\": 12,\n        \"added\": 12,\n        \"removed\": 0,\n        \"witness\": [\n          4,\n          3,\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"largest >½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1555,\n        \"free\": 0,\n        \"tight\": 18,\n        \"added\": 18,\n        \"removed\": 0,\n        \"witness\": [\n          5,\n          3,\n          1,\n          1,\n          1,\n          1\n        ]\n      },\n      {\n        \"limit\": 3,\n        \"band\": \"largest >½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2892,\n        \"free\": 1,\n        \"tight\": 44,\n        \"added\": 43,\n        \"removed\": 0,\n        \"witness\": [\n          5,\n          3,\n          2,\n          2,\n          2,\n          2\n        ]\n      }\n    ],\n    \"4/all\": [\n      {\n        \"limit\": 4,\n        \"band\": \"all\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 923,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"all\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1632,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"all\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2975,\n        \"free\": 2,\n        \"tight\": 2,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"4/≤2 loads\": [\n      {\n        \"limit\": 4,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 61,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 114,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 212,\n        \"free\": 2,\n        \"tight\": 2,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"4/2–3 loads\": [\n      {\n        \"limit\": 4,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 262,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 490,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 915,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"4/>3 loads\": [\n      {\n        \"limit\": 4,\n        \"band\": \">3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 600,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \">3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1028,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \">3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 1848,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"4/largest ≤½\": [\n      {\n        \"limit\": 4,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 28,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 77,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 83,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"4/largest >½\": [\n      {\n        \"limit\": 4,\n        \"band\": \"largest >½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 895,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"largest >½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1555,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 4,\n        \"band\": \"largest >½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2892,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/all\": [\n      {\n        \"limit\": 5,\n        \"band\": \"all\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 923,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"all\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1632,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"all\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2975,\n        \"free\": 2,\n        \"tight\": 2,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/≤2 loads\": [\n      {\n        \"limit\": 5,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 61,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 114,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"≤2 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 212,\n        \"free\": 2,\n        \"tight\": 2,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/2–3 loads\": [\n      {\n        \"limit\": 5,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 262,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 490,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"2–3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 915,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/>3 loads\": [\n      {\n        \"limit\": 5,\n        \"band\": \">3 loads\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 600,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \">3 loads\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1028,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \">3 loads\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 1848,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/largest ≤½\": [\n      {\n        \"limit\": 5,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 28,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 77,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"largest ≤½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 83,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ],\n    \"5/largest >½\": [\n      {\n        \"limit\": 5,\n        \"band\": \"largest >½\",\n        \"capacity\": 7,\n        \"n\": 6,\n        \"total\": 895,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"largest >½\",\n        \"capacity\": 8,\n        \"n\": 6,\n        \"total\": 1555,\n        \"free\": 0,\n        \"tight\": 0,\n        \"added\": 0,\n        \"removed\": 0\n      },\n      {\n        \"limit\": 5,\n        \"band\": \"largest >½\",\n        \"capacity\": 9,\n        \"n\": 6,\n        \"total\": 2892,\n        \"free\": 1,\n        \"tight\": 1,\n        \"added\": 0,\n        \"removed\": 0\n      }\n    ]\n  },\n  \"excluded\": [\n    {\n      \"capacity\": 7,\n      \"scaled\": 1\n    },\n    {\n      \"capacity\": 8,\n      \"scaled\": 84\n    },\n    {\n      \"capacity\": 9,\n      \"scaled\": 28\n    }\n  ]\n}",
+        "scope": "Rank discriminating tests using development evidence only."
+      },
+      {
+        "id": "step-2",
+        "claim": "finding-step-2",
+        "name": "Step 2 · At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+        "kind": "Local commitment",
+        "location": "2026-12-19T00:39:20.764Z",
+        "body": "{\n  \"protocol\": {\n    \"version\": \"prediction/1\",\n    \"at\": \"2026-12-19T00:39:20.764Z\",\n    \"inputs\": \"a1738515f858070352e7c2c6a302e558d678d9de84d26d5483339606d61bae01\",\n    \"link\": {\n      \"pair\": [\n        0,\n        1\n      ],\n      \"rejected\": [\n        {\n          \"i\": 2,\n          \"reason\": \"roles differ\"\n        },\n        {\n          \"i\": 3,\n          \"reason\": \"roles differ\"\n        }\n      ],\n      \"mapping\": \"The street survey changes direction within time bands. Test whether a pooled failure comparison hides differences inside weight bands.\",\n      \"assumption\": \"The training contrast persists across capacity scales. Integer rounding or a different list length can break it.\",\n      \"closest\": \"The archive counts searches with any failure. Those percentages do not measure failures per list.\",\n      \"search\": {\n        \"corpus\": \"Reviewed snapshots only\",\n        \"terms\": [\n          \"first fit\",\n          \"heaviest\",\n          \"cardinality\",\n          \"limit\",\n          \"packing\",\n          \"stratif\",\n          \"matched\",\n          \"pooled\"\n        ],\n        \"prior\": [\n          {\n            \"i\": 0,\n            \"terms\": [\n              \"limit\",\n              \"packing\"\n            ]\n          }\n        ],\n        \"unavailable\": \"No external literature, patent or citation coverage in the offline search.\"\n      }\n    },\n    \"contribution\": \"The distant method changed the selected prediction within this search.\",\n    \"direct\": \"At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.\",\n    \"contributes\": true,\n    \"modelSuggestions\": null,\n    \"uncertainty\": \"Integer counts over complete finite domains. No sampling inference.\",\n    \"family\": \"One frozen prediction. All other searches are exploratory. No statistical significance test.\",\n    \"tests\": [\n      {\n        \"key\": \"3/≤2 loads\",\n        \"limit\": 3,\n        \"band\": \"≤2 loads\",\n        \"label\": \"Cap 3 · ≤2 loads\",\n        \"stable\": true,\n        \"reach\": 387,\n        \"lower\": 0.19672131147540983,\n        \"separation\": 1,\n        \"score\": 3.869963719260197,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"more\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"3/all\",\n        \"limit\": 3,\n        \"band\": \"all\",\n        \"label\": \"Cap 3 · all\",\n        \"stable\": true,\n        \"reach\": 5530,\n        \"lower\": 0.013001083423618635,\n        \"separation\": 1,\n        \"score\": 0.9668121746952912,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"more\",\n        \"ordinary\": \"same training direction\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/≤2 loads\",\n        \"limit\": 2,\n        \"band\": \"≤2 loads\",\n        \"label\": \"Cap 2 · ≤2 loads\",\n        \"stable\": true,\n        \"reach\": 387,\n        \"lower\": 0.008771929824561403,\n        \"separation\": 1,\n        \"score\": 0.1725641716921579,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"fewer\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/largest ≤½\",\n        \"limit\": 2,\n        \"band\": \"largest ≤½\",\n        \"label\": \"Cap 2 · largest ≤½\",\n        \"stable\": true,\n        \"reach\": 188,\n        \"lower\": 0.011702411304970921,\n        \"separation\": 1,\n        \"score\": 0.16045537979741817,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"fewer\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/all\",\n        \"limit\": 2,\n        \"band\": \"all\",\n        \"label\": \"Cap 2 · all\",\n        \"stable\": true,\n        \"reach\": 5530,\n        \"lower\": 0.0006127450980392157,\n        \"separation\": 1,\n        \"score\": 0.0455661579474956,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"fewer\",\n        \"ordinary\": \"same training direction\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/2–3 loads\",\n        \"limit\": 2,\n        \"band\": \"2–3 loads\",\n        \"label\": \"Cap 2 · 2–3 loads\",\n        \"stable\": false,\n        \"reach\": 1667,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/>3 loads\",\n        \"limit\": 2,\n        \"band\": \">3 loads\",\n        \"label\": \"Cap 2 · >3 loads\",\n        \"stable\": false,\n        \"reach\": 3476,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"2/largest >½\",\n        \"limit\": 2,\n        \"band\": \"largest >½\",\n        \"label\": \"Cap 2 · largest >½\",\n        \"stable\": false,\n        \"reach\": 5342,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"3/2–3 loads\",\n        \"limit\": 3,\n        \"band\": \"2–3 loads\",\n        \"label\": \"Cap 3 · 2–3 loads\",\n        \"stable\": false,\n        \"reach\": 1667,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"3/>3 loads\",\n        \"limit\": 3,\n        \"band\": \">3 loads\",\n        \"label\": \"Cap 3 · >3 loads\",\n        \"stable\": false,\n        \"reach\": 3476,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"3/largest ≤½\",\n        \"limit\": 3,\n        \"band\": \"largest ≤½\",\n        \"label\": \"Cap 3 · largest ≤½\",\n        \"stable\": false,\n        \"reach\": 188,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"3/largest >½\",\n        \"limit\": 3,\n        \"band\": \"largest >½\",\n        \"label\": \"Cap 3 · largest >½\",\n        \"stable\": false,\n        \"reach\": 5342,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/all\",\n        \"limit\": 4,\n        \"band\": \"all\",\n        \"label\": \"Cap 4 · all\",\n        \"stable\": false,\n        \"reach\": 5530,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same training direction\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/≤2 loads\",\n        \"limit\": 4,\n        \"band\": \"≤2 loads\",\n        \"label\": \"Cap 4 · ≤2 loads\",\n        \"stable\": false,\n        \"reach\": 387,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/2–3 loads\",\n        \"limit\": 4,\n        \"band\": \"2–3 loads\",\n        \"label\": \"Cap 4 · 2–3 loads\",\n        \"stable\": false,\n        \"reach\": 1667,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/>3 loads\",\n        \"limit\": 4,\n        \"band\": \">3 loads\",\n        \"label\": \"Cap 4 · >3 loads\",\n        \"stable\": false,\n        \"reach\": 3476,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/largest ≤½\",\n        \"limit\": 4,\n        \"band\": \"largest ≤½\",\n        \"label\": \"Cap 4 · largest ≤½\",\n        \"stable\": false,\n        \"reach\": 188,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"4/largest >½\",\n        \"limit\": 4,\n        \"band\": \"largest >½\",\n        \"label\": \"Cap 4 · largest >½\",\n        \"stable\": false,\n        \"reach\": 5342,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/all\",\n        \"limit\": 5,\n        \"band\": \"all\",\n        \"label\": \"Cap 5 · all\",\n        \"stable\": false,\n        \"reach\": 5530,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same training direction\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/≤2 loads\",\n        \"limit\": 5,\n        \"band\": \"≤2 loads\",\n        \"label\": \"Cap 5 · ≤2 loads\",\n        \"stable\": false,\n        \"reach\": 387,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/2–3 loads\",\n        \"limit\": 5,\n        \"band\": \"2–3 loads\",\n        \"label\": \"Cap 5 · 2–3 loads\",\n        \"stable\": false,\n        \"reach\": 1667,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/>3 loads\",\n        \"limit\": 5,\n        \"band\": \">3 loads\",\n        \"label\": \"Cap 5 · >3 loads\",\n        \"stable\": false,\n        \"reach\": 3476,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/largest ≤½\",\n        \"limit\": 5,\n        \"band\": \"largest ≤½\",\n        \"label\": \"Cap 5 · largest ≤½\",\n        \"stable\": false,\n        \"reach\": 188,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      },\n      {\n        \"key\": \"5/largest >½\",\n        \"limit\": 5,\n        \"band\": \"largest >½\",\n        \"label\": \"Cap 5 · largest >½\",\n        \"stable\": false,\n        \"reach\": 5342,\n        \"lower\": 0,\n        \"separation\": 0,\n        \"score\": 0,\n        \"cost\": \"three capacity blocks\",\n        \"predicted\": \"unsettled\",\n        \"ordinary\": \"same rate change inside and outside\",\n        \"artifact\": \"no change\"\n      }\n    ],\n    \"selected\": {\n      \"key\": \"3/≤2 loads\",\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"label\": \"Cap 3 · ≤2 loads\",\n      \"stable\": true,\n      \"reach\": 387,\n      \"lower\": 0.19672131147540983,\n      \"separation\": 1,\n      \"score\": 3.869963719260197,\n      \"cost\": \"three capacity blocks\",\n      \"predicted\": \"more\",\n      \"ordinary\": \"same rate change inside and outside\",\n      \"artifact\": \"no change\"\n    },\n    \"claim\": \"At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.\",\n    \"mechanism\": \"A slot limit changes which placements are feasible for both methods. Compare their gap on identical lists.\",\n    \"rivals\": [\n      \"Training sign\",\n      \"Pooled training signs\",\n      \"Search-budget artifact\"\n    ],\n    \"unit\": \"failure count direction vs unrestricted on identical lists\",\n    \"control\": \"Enumerate each descending positive integer multiset once. Exclude common scale factors. Recompute both optima.\",\n    \"defeat\": \"A tie, wrong sign or failure of any predicted rate contrast in one capacity block defeats the joint claim.\",\n    \"action\": \"If all signs persist, challenge the nearest list lengths. On failure retain the counterexample and inspect the first divergent block.\",\n    \"check\": \"Restricted-growth partitions against exact-cover DP with independent enumeration and placement.\",\n    \"ceiling\": \"Three disjoint capacity blocks, one selected contrast, one joint look. Lengths five and seven at 13 kg are exploratory.\"\n  },\n  \"seal\": \"3e2793f2b2774606c8fd6d20ce1ddf1513e7160ac835a9952216501b1d48f6c6\"\n}",
+        "scope": "Freeze the local prediction before generating comparison outcomes."
+      },
+      {
+        "id": "step-3",
+        "claim": "finding-step-3",
+        "name": "Step 3 · 3 of 3 capacity blocks follow the frozen sign.",
+        "kind": "Calculation",
+        "location": "discovery/1",
+        "body": "{\n  \"rows\": [\n    {\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"capacity\": 13,\n      \"n\": 6,\n      \"total\": 1397,\n      \"free\": 18,\n      \"tight\": 309,\n      \"added\": 291,\n      \"removed\": 0,\n      \"witness\": [\n        10,\n        3,\n        1,\n        1,\n        1,\n        1\n      ],\n      \"outside\": {\n        \"total\": 17166,\n        \"tight\": 0,\n        \"free\": 0\n      },\n      \"scaled\": 1,\n      \"skipped\": 0,\n      \"actual\": \"more\",\n      \"stronger\": true,\n      \"pass\": true\n    },\n    {\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"capacity\": 14,\n      \"n\": 6,\n      \"total\": 1998,\n      \"free\": 26,\n      \"tight\": 461,\n      \"added\": 435,\n      \"removed\": 0,\n      \"witness\": [\n        10,\n        3,\n        2,\n        2,\n        2,\n        2\n      ],\n      \"outside\": {\n        \"total\": 24204,\n        \"tight\": 0,\n        \"free\": 0\n      },\n      \"scaled\": 930,\n      \"skipped\": 0,\n      \"actual\": \"more\",\n      \"stronger\": true,\n      \"pass\": true\n    },\n    {\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"capacity\": 15,\n      \"n\": 6,\n      \"total\": 2949,\n      \"free\": 43,\n      \"tight\": 651,\n      \"added\": 608,\n      \"removed\": 0,\n      \"witness\": [\n        10,\n        4,\n        2,\n        2,\n        2,\n        2\n      ],\n      \"outside\": {\n        \"total\": 35574,\n        \"tight\": 0,\n        \"free\": 0\n      },\n      \"scaled\": 237,\n      \"skipped\": 0,\n      \"actual\": \"more\",\n      \"stronger\": true,\n      \"pass\": true\n    }\n  ],\n  \"pass\": true,\n  \"firstFailure\": null\n}",
+        "scope": "Challenge the nearest list lengths."
+      },
+      {
+        "id": "step-4",
+        "claim": "finding-step-4",
+        "name": "Step 4 · The 3-item cap produced 1334 more greedy failures.",
+        "kind": "Calculation",
+        "location": "discovery/1",
+        "body": "{\n  \"count\": 6344,\n  \"status\": \"computationally verified\",\n  \"originality\": \"awaiting external review\",\n  \"nearby\": [\n    {\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"capacity\": 13,\n      \"n\": 5,\n      \"total\": 1184,\n      \"free\": 0,\n      \"tight\": 0,\n      \"added\": 0,\n      \"removed\": 0,\n      \"outside\": {\n        \"total\": 5003,\n        \"tight\": 0,\n        \"free\": 0\n      },\n      \"scaled\": 1,\n      \"skipped\": 0,\n      \"actual\": \"equal\",\n      \"stronger\": false,\n      \"pass\": false\n    },\n    {\n      \"limit\": 3,\n      \"band\": \"≤2 loads\",\n      \"capacity\": 13,\n      \"n\": 7,\n      \"total\": 1402,\n      \"free\": 15,\n      \"tight\": 0,\n      \"added\": 0,\n      \"removed\": 15,\n      \"witness\": [\n        5,\n        5,\n        4,\n        4,\n        4,\n        2,\n        2\n      ],\n      \"outside\": {\n        \"total\": 48985,\n        \"tight\": 442,\n        \"free\": 46\n      },\n      \"scaled\": 1,\n      \"skipped\": 0,\n      \"actual\": \"fewer\",\n      \"stronger\": true,\n      \"pass\": false\n    }\n  ],\n  \"next\": \"Check an untouched capacity and a different distribution of orders. These counts weight each unique multiset equally.\"\n}",
+        "scope": "Across 6,344 six-item lists (≤2 loads), at 13–15 kg. The same prediction held at 0 of two neighboring lengths at 13 kg."
+      }
+    ],
+    "cues": [],
+    "label": "Packing experiment · computationally verified",
+    "protocol": {
+      "version": "prediction/1",
+      "at": "2026-12-19T00:39:20.764Z",
+      "inputs": "a1738515f858070352e7c2c6a302e558d678d9de84d26d5483339606d61bae01",
+      "link": {
+        "pair": [
+          0,
+          1
+        ],
+        "rejected": [
+          {
+            "i": 2,
+            "reason": "roles differ"
+          },
+          {
+            "i": 3,
+            "reason": "roles differ"
+          }
+        ],
+        "mapping": "The street survey changes direction within time bands. Test whether a pooled failure comparison hides differences inside weight bands.",
+        "assumption": "The training contrast persists across capacity scales. Integer rounding or a different list length can break it.",
+        "closest": "The archive counts searches with any failure. Those percentages do not measure failures per list.",
+        "search": {
+          "corpus": "Reviewed snapshots only",
+          "terms": [
+            "first fit",
+            "heaviest",
+            "cardinality",
+            "limit",
+            "packing",
+            "stratif",
+            "matched",
+            "pooled"
+          ],
+          "prior": [
+            {
+              "i": 0,
+              "terms": [
+                "limit",
+                "packing"
+              ]
+            }
+          ],
+          "unavailable": "No external literature, patent or citation coverage in the offline search."
+        }
+      },
+      "contribution": "The distant method changed the selected prediction within this search.",
+      "direct": "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists.",
+      "contributes": true,
+      "modelSuggestions": null,
+      "uncertainty": "Integer counts over complete finite domains. No sampling inference.",
+      "family": "One frozen prediction. All other searches are exploratory. No statistical significance test.",
+      "tests": [
+        {
+          "key": "3/≤2 loads",
+          "limit": 3,
+          "band": "≤2 loads",
+          "label": "Cap 3 · ≤2 loads",
+          "stable": true,
+          "reach": 387,
+          "lower": 0.19672131147540983,
+          "separation": 1,
+          "score": 3.869963719260197,
+          "cost": "three capacity blocks",
+          "predicted": "more",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "3/all",
+          "limit": 3,
+          "band": "all",
+          "label": "Cap 3 · all",
+          "stable": true,
+          "reach": 5530,
+          "lower": 0.013001083423618635,
+          "separation": 1,
+          "score": 0.9668121746952912,
+          "cost": "three capacity blocks",
+          "predicted": "more",
+          "ordinary": "same training direction",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/≤2 loads",
+          "limit": 2,
+          "band": "≤2 loads",
+          "label": "Cap 2 · ≤2 loads",
+          "stable": true,
+          "reach": 387,
+          "lower": 0.008771929824561403,
+          "separation": 1,
+          "score": 0.1725641716921579,
+          "cost": "three capacity blocks",
+          "predicted": "fewer",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/largest ≤½",
+          "limit": 2,
+          "band": "largest ≤½",
+          "label": "Cap 2 · largest ≤½",
+          "stable": true,
+          "reach": 188,
+          "lower": 0.011702411304970921,
+          "separation": 1,
+          "score": 0.16045537979741817,
+          "cost": "three capacity blocks",
+          "predicted": "fewer",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/all",
+          "limit": 2,
+          "band": "all",
+          "label": "Cap 2 · all",
+          "stable": true,
+          "reach": 5530,
+          "lower": 0.0006127450980392157,
+          "separation": 1,
+          "score": 0.0455661579474956,
+          "cost": "three capacity blocks",
+          "predicted": "fewer",
+          "ordinary": "same training direction",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/2–3 loads",
+          "limit": 2,
+          "band": "2–3 loads",
+          "label": "Cap 2 · 2–3 loads",
+          "stable": false,
+          "reach": 1667,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/>3 loads",
+          "limit": 2,
+          "band": ">3 loads",
+          "label": "Cap 2 · >3 loads",
+          "stable": false,
+          "reach": 3476,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "2/largest >½",
+          "limit": 2,
+          "band": "largest >½",
+          "label": "Cap 2 · largest >½",
+          "stable": false,
+          "reach": 5342,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "3/2–3 loads",
+          "limit": 3,
+          "band": "2–3 loads",
+          "label": "Cap 3 · 2–3 loads",
+          "stable": false,
+          "reach": 1667,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "3/>3 loads",
+          "limit": 3,
+          "band": ">3 loads",
+          "label": "Cap 3 · >3 loads",
+          "stable": false,
+          "reach": 3476,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "3/largest ≤½",
+          "limit": 3,
+          "band": "largest ≤½",
+          "label": "Cap 3 · largest ≤½",
+          "stable": false,
+          "reach": 188,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "3/largest >½",
+          "limit": 3,
+          "band": "largest >½",
+          "label": "Cap 3 · largest >½",
+          "stable": false,
+          "reach": 5342,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/all",
+          "limit": 4,
+          "band": "all",
+          "label": "Cap 4 · all",
+          "stable": false,
+          "reach": 5530,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same training direction",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/≤2 loads",
+          "limit": 4,
+          "band": "≤2 loads",
+          "label": "Cap 4 · ≤2 loads",
+          "stable": false,
+          "reach": 387,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/2–3 loads",
+          "limit": 4,
+          "band": "2–3 loads",
+          "label": "Cap 4 · 2–3 loads",
+          "stable": false,
+          "reach": 1667,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/>3 loads",
+          "limit": 4,
+          "band": ">3 loads",
+          "label": "Cap 4 · >3 loads",
+          "stable": false,
+          "reach": 3476,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/largest ≤½",
+          "limit": 4,
+          "band": "largest ≤½",
+          "label": "Cap 4 · largest ≤½",
+          "stable": false,
+          "reach": 188,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "4/largest >½",
+          "limit": 4,
+          "band": "largest >½",
+          "label": "Cap 4 · largest >½",
+          "stable": false,
+          "reach": 5342,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/all",
+          "limit": 5,
+          "band": "all",
+          "label": "Cap 5 · all",
+          "stable": false,
+          "reach": 5530,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same training direction",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/≤2 loads",
+          "limit": 5,
+          "band": "≤2 loads",
+          "label": "Cap 5 · ≤2 loads",
+          "stable": false,
+          "reach": 387,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/2–3 loads",
+          "limit": 5,
+          "band": "2–3 loads",
+          "label": "Cap 5 · 2–3 loads",
+          "stable": false,
+          "reach": 1667,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/>3 loads",
+          "limit": 5,
+          "band": ">3 loads",
+          "label": "Cap 5 · >3 loads",
+          "stable": false,
+          "reach": 3476,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/largest ≤½",
+          "limit": 5,
+          "band": "largest ≤½",
+          "label": "Cap 5 · largest ≤½",
+          "stable": false,
+          "reach": 188,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        },
+        {
+          "key": "5/largest >½",
+          "limit": 5,
+          "band": "largest >½",
+          "label": "Cap 5 · largest >½",
+          "stable": false,
+          "reach": 5342,
+          "lower": 0,
+          "separation": 0,
+          "score": 0,
+          "cost": "three capacity blocks",
+          "predicted": "unsettled",
+          "ordinary": "same rate change inside and outside",
+          "artifact": "no change"
+        }
+      ],
+      "selected": {
+        "key": "3/≤2 loads",
+        "limit": 3,
+        "band": "≤2 loads",
+        "label": "Cap 3 · ≤2 loads",
+        "stable": true,
+        "reach": 387,
+        "lower": 0.19672131147540983,
+        "separation": 1,
+        "score": 3.869963719260197,
+        "cost": "three capacity blocks",
+        "predicted": "more",
+        "ordinary": "same rate change inside and outside",
+        "artifact": "no change"
+      },
+      "claim": "At each of 13, 14 and 15 kg, a 3-item cap will give more greedy failures than unrestricted packing on six-item lists in the ≤2 loads group. The rate shift in that direction will exceed the shift outside the group.",
+      "mechanism": "A slot limit changes which placements are feasible for both methods. Compare their gap on identical lists.",
+      "rivals": [
+        "Training sign",
+        "Pooled training signs",
+        "Search-budget artifact"
+      ],
+      "unit": "failure count direction vs unrestricted on identical lists",
+      "control": "Enumerate each descending positive integer multiset once. Exclude common scale factors. Recompute both optima.",
+      "defeat": "A tie, wrong sign or failure of any predicted rate contrast in one capacity block defeats the joint claim.",
+      "action": "If all signs persist, challenge the nearest list lengths. On failure retain the counterexample and inspect the first divergent block.",
+      "check": "Restricted-growth partitions against exact-cover DP with independent enumeration and placement.",
+      "ceiling": "Three disjoint capacity blocks, one selected contrast, one joint look. Lengths five and seven at 13 kg are exploratory."
+    },
+    "seal": "3e2793f2b2774606c8fd6d20ce1ddf1513e7160ac835a9952216501b1d48f6c6",
+    "originality": "awaiting external review",
+    "passed": true,
+    "timing": false,
+    "matchedObservation": "The first group differed from the second by 4 overall, but by -2 and -2 within the recorded conditions (Temperature (°C)).",
+    "sources": [
+      0,
+      1
+    ],
+    "rows": [
+      {
+        "limit": 3,
+        "band": "≤2 loads",
+        "capacity": 13,
+        "n": 6,
+        "total": 1397,
+        "free": 18,
+        "tight": 309,
+        "added": 291,
+        "removed": 0,
+        "witness": [
+          10,
+          3,
+          1,
+          1,
+          1,
+          1
+        ],
+        "outside": {
+          "total": 17166,
+          "tight": 0,
+          "free": 0
+        },
+        "scaled": 1,
+        "skipped": 0,
+        "actual": "more",
+        "stronger": true,
+        "pass": true
+      },
+      {
+        "limit": 3,
+        "band": "≤2 loads",
+        "capacity": 14,
+        "n": 6,
+        "total": 1998,
+        "free": 26,
+        "tight": 461,
+        "added": 435,
+        "removed": 0,
+        "witness": [
+          10,
+          3,
+          2,
+          2,
+          2,
+          2
+        ],
+        "outside": {
+          "total": 24204,
+          "tight": 0,
+          "free": 0
+        },
+        "scaled": 930,
+        "skipped": 0,
+        "actual": "more",
+        "stronger": true,
+        "pass": true
+      },
+      {
+        "limit": 3,
+        "band": "≤2 loads",
+        "capacity": 15,
+        "n": 6,
+        "total": 2949,
+        "free": 43,
+        "tight": 651,
+        "added": 608,
+        "removed": 0,
+        "witness": [
+          10,
+          4,
+          2,
+          2,
+          2,
+          2
+        ],
+        "outside": {
+          "total": 35574,
+          "tight": 0,
+          "free": 0
+        },
+        "scaled": 237,
+        "skipped": 0,
+        "actual": "more",
+        "stronger": true,
+        "pass": true
+      }
+    ],
+    "nearby": [
+      {
+        "limit": 3,
+        "band": "≤2 loads",
+        "capacity": 13,
+        "n": 5,
+        "total": 1184,
+        "free": 0,
+        "tight": 0,
+        "added": 0,
+        "removed": 0,
+        "outside": {
+          "total": 5003,
+          "tight": 0,
+          "free": 0
+        },
+        "scaled": 1,
+        "skipped": 0,
+        "actual": "equal",
+        "stronger": false,
+        "pass": false
+      },
+      {
+        "limit": 3,
+        "band": "≤2 loads",
+        "capacity": 13,
+        "n": 7,
+        "total": 1402,
+        "free": 15,
+        "tight": 0,
+        "added": 0,
+        "removed": 15,
+        "witness": [
+          5,
+          5,
+          4,
+          4,
+          4,
+          2,
+          2
+        ],
+        "outside": {
+          "total": 48985,
+          "tight": 442,
+          "free": 46
+        },
+        "scaled": 1,
+        "skipped": 0,
+        "actual": "fewer",
+        "stronger": true,
+        "pass": false
+      }
+    ],
+    "confirmation": [],
+    "revision": null,
+    "summary": "At 13–15 kg, 87 of 6,344 six-item lists missed the optimum without the item cap, compared with 1,421 under the cap.",
+    "boundary": "At 13 kg with 5 items, failures went from 0 to 0 across 1,184 lists. At 13 kg with 7 items, failures went from 15 to 0 across 1,402 lists."
+  },
+  "challenge": {
+    "version": "sensitivity/1",
+    "question": "Where does the error rate change?",
+    "summary": "The five- and seven-item checks at 13 kg are exploratory. A failure counts only when a better valid packing exists.",
+    "method": "Percentage point change in greedy failure rate under the cap. A positive value means more failures. Each list is compared with its own optimum under each rule.",
+    "reference": "step-3",
+    "focus": 3,
+    "rows": [
+      {
+        "label": "6 items · 13 kg",
+        "value": 20.830350751610595,
+        "detail": "18 → 309 of 1397 within the group. Outside, 0 → 0 of 17166. Example where the rules differ · 10, 3, 1, 1, 1, 1 kg. Free · greedy [10 + 3] [1 + 1 + 1 + 1] vs optimal [10 + 3] [1 + 1 + 1 + 1]. Cap 3 · greedy [10 + 3] [1 + 1 + 1] [1] vs optimal [10 + 1 + 1] [3 + 1 + 1].",
+        "changed": false,
+        "ref": "step-3"
+      },
+      {
+        "label": "6 items · 14 kg",
+        "value": 21.77177177177177,
+        "detail": "26 → 461 of 1998 within the group. Outside, 0 → 0 of 24204. Example where the rules differ · 10, 3, 2, 2, 2, 2 kg. Free · greedy [10 + 3] [2 + 2 + 2 + 2] vs optimal [10 + 3] [2 + 2 + 2 + 2]. Cap 3 · greedy [10 + 3] [2 + 2 + 2] [2] vs optimal [10 + 2 + 2] [3 + 2 + 2].",
+        "changed": false,
+        "ref": "step-3"
+      },
+      {
+        "label": "6 items · 15 kg",
+        "value": 20.617158358765682,
+        "detail": "43 → 651 of 2949 within the group. Outside, 0 → 0 of 35574. Example where the rules differ · 10, 4, 2, 2, 2, 2 kg. Free · greedy [10 + 4] [2 + 2 + 2 + 2] vs optimal [10 + 4] [2 + 2 + 2 + 2]. Cap 3 · greedy [10 + 4] [2 + 2 + 2] [2] vs optimal [10 + 2 + 2] [4 + 2 + 2].",
+        "changed": false,
+        "ref": "step-3"
+      },
+      {
+        "label": "5 items · 13 kg",
+        "value": 0,
+        "detail": "0 → 0 of 1184 within the group. Outside, 0 → 0 of 5003.",
+        "changed": true,
+        "ref": "step-4"
+      },
+      {
+        "label": "7 items · 13 kg",
+        "value": -1.0699001426533523,
+        "detail": "15 → 0 of 1402 within the group. Outside, 46 → 442 of 48985. Example where the rules differ · 5, 5, 4, 4, 4, 2, 2 kg. Free · greedy [5 + 5 + 2] [4 + 4 + 4] [2] vs optimal [5 + 4 + 4] [5 + 4 + 2 + 2]. Cap 3 · greedy [5 + 5 + 2] [4 + 4 + 4] [2] vs optimal [5 + 5 + 2] [4 + 4 + 4] [2].",
+        "changed": true,
+        "ref": "step-4"
+      }
+    ]
+  },
+  "sha256": "984bce1ae2c4dcb6e8de45f4ebd11094affdbea9f5b04ef7dffb7302a3556a97"
+}

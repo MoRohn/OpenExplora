@@ -1,6 +1,6 @@
 # How to inspect an Exploration
 
-Download a [public record](../examples/public.json) and its [local continuation](../examples/replay.json). The second preserves observations, links back to the public ID and records the imported revision. Its own ID, runtime metadata and checksum differ. The example HTML, Markdown, SVG and ZIP files were rendered from separate local runs of the same fixtures, so those identifiers differ too. Only the project's synthetic examples were selected for distribution. The word “local” describes where a run happened.
+Download a [public record](../examples/public.json) and its [local continuation](../examples/replay.json). The second preserves observations, links back to the public ID and records the imported revision. Its own ID, runtime metadata and checksum differ. The example HTML, Markdown, SVG and ZIP files were rendered from separate local runs of the same fixtures, so those identifiers differ too. The published cases use synthetic material and the project's own experiment logs. The word “local” describes where a run happened.
 
 ## Reading order
 
@@ -19,6 +19,8 @@ The sensitivity comparison reuses observations after the experiment. For example
 | `challenge` | A `sensitivity/1` projection with settings, values, calculations and evidence references, or null when the evidence cannot support a comparison. |
 | `index.html`, `finding.md`, `comparison.svg` | Readable editions. Keep the original files and edit copies. A modified draft will fail the original manifest check. |
 | `timeline.csv`, `sensitivity.csv`, `evidence/` | Decision rows, applicable post-run checks and individual evidence notes. CSV strings that resemble formulas receive a leading apostrophe. The original values remain in JSON. |
+| `prediction.json` | Discovery only. Local commitments and their digests, including any later revision. Anyone with write access can replace a timestamp. |
+| `detection.csv`, `paired.csv`, `box-cost.csv` | Where applicable, distinct detections versus total hits, paired error counts and the absolute box counts behind a change in the optimum. |
 | `manifest.json`, `verify.mjs` | File hashes and a runnable checker with the required local source. Hashes detect changes relative to the manifest. A party able to replace the entire bundle can replace the hashes too. |
 
 ## Reproduce a trusted export

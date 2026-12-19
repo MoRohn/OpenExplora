@@ -21,7 +21,8 @@
     "eval:readers": "node evals/readers.mjs",
     "render:research": "node tools/research-demo.mjs",
     "eval:models": "node evals/models.mjs",
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "eval:discovery": "node evals/discovery.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -1,0 +1,2321 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>At least 50 of 60 starts detected.</title><style>
+
+
+:root {
+  --ink: #162f30;
+  --teal: #0e5c52;
+  --muted: #586b69;
+  --line: #dcded5;
+  --paper: #faf9f3;
+  --rust: #a84a20;
+  --white: #fffefa;
+  color: var(--ink);
+  font:
+    16px/1.48 DM,
+    sans-serif;
+  background: var(--paper);
+  font-synthesis: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  position: relative;
+  isolation: isolate;
+}
+body.home {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(#fbfaf5 10%, #fbf9f1 60%, #fbf4e6);
+}
+body.home:after {
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+  position: absolute;
+  inset: auto 0 0;
+  height: min(51svh, 38vw);
+  background: none center bottom/100% 100% no-repeat;
+  filter: saturate(0.8) hue-rotate(7deg);
+  mask-image: linear-gradient(transparent, #000 30%);
+  opacity: 0.91;
+}
+header,
+.row,
+button,
+.logo,
+.actions,
+.spread,
+.pill,
+.opts,
+.examples,
+.brand,
+.tag,
+summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header,
+.spread {
+  justify-content: space-between;
+}
+header {
+  padding: 27px clamp(22px, 4vw, 88px);
+  position: relative;
+  z-index: 1;
+}
+.logo {
+  font:
+    670 26px/1 Orbit,
+    sans-serif;
+  letter-spacing: -1.25px;
+  color: var(--ink);
+}
+.logo img {
+  width: 42px;
+  height: 42px;
+}
+.logo span {
+  padding-top: 1px;
+}
+a {
+  color: var(--teal);
+  text-underline-offset: 3px;
+}
+.logo,
+a.clean {
+  text-decoration: none;
+}
+button,
+textarea,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+.pill {
+  background: none;
+  border: 1px solid transparent;
+  justify-content: center;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  padding: 9px 13px;
+  cursor: pointer;
+  transition:
+    background 0.17s,
+    border 0.17s,
+    transform 0.17s;
+}
+button:hover,
+summary:hover {
+  background: #154c4510;
+}
+button:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+button svg,
+svg.icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+:focus-visible {
+  outline: 3px solid #b25420;
+  outline-offset: 3px;
+}
+.round {
+  padding: 10px;
+  border-radius: 50%;
+}
+.sep {
+  width: 1px;
+  height: 23px;
+  background: #d8dcd3;
+  margin: 0 6px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  background: #30835f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px #30835f12;
+}
+.pill,
+.outline,
+.examples button {
+  border: 1px solid #d5d9d0;
+  background: #fffefaad;
+}
+.pill {
+  border-radius: 32px;
+  padding: 8px 13px;
+  font-size: 13px;
+  gap: 10px;
+}
+.pill svg {
+  width: 15px;
+}
+.primary {
+  background: linear-gradient(125deg, #087a68, #07554f);
+  box-shadow: 0 2px 5px #0b57451c;
+  color: white;
+  border-color: var(--teal);
+  padding: 12px 21px;
+  gap: 13px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.primary:hover {
+  background: #08453f;
+}
+.outline:hover,
+.examples button:hover,
+.pill:hover {
+  border-color: #9cb0a1;
+  background: white;
+}
+main {
+  width: min(850px, 92vw);
+  margin: 50px auto;
+  padding-bottom: 90px;
+}
+.home main {
+  width: min(804px, 92vw);
+  margin: clamp(12px, calc(15svh - 85px), 112px) auto 0;
+  text-align: center;
+  padding-bottom: min(19vw, 22svh);
+}
+.voyage {
+  width: 249px;
+  display: block;
+  margin: auto auto 21px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: Studio, sans-serif;
+  font-weight: 680;
+  line-height: 1.21;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(36px, 4vw, 50px);
+}
+.home h1 {
+  font-size: clamp(39px, 4.6vw, 54px);
+  letter-spacing: -0.047em;
+  font-weight: 630;
+  margin: 0 -16px 32px;
+}
+em {
+  color: #087365;
+  font-style: normal;
+  font-weight: 710;
+}
+.composer {
+  border: 1px solid #cfd6ce;
+  border-radius: 24px;
+  padding: 22px 20px 17px;
+  background: #fff;
+  box-shadow:
+    0 14px 38px #273e3411,
+    0 3px 7px #313c2b08;
+  position: relative;
+  text-align: left;
+}
+.composer:focus-within,
+.drag .composer {
+  border-color: #69968a;
+  box-shadow:
+    0 0 0 3px #12665614,
+    0 14px 38px #273e3411;
+}
+textarea,
+input,
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cdd5cc;
+  border-radius: 10px;
+  background: #fff;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+  display: block;
+  min-height: 95px;
+}
+#question {
+  border: 0;
+  padding: 0 4px;
+  background: none;
+  font-size: 18px;
+  min-height: 84px;
+  resize: none;
+  outline: none;
+}
+#question::placeholder {
+  color: #737b79;
+}
+.composer .primary {
+  min-width: 132px;
+  border-radius: 14px;
+}
+.attach {
+  color: #3b514f;
+  padding: 9px 8px;
+}
+.record {
+  padding: 10px;
+}
+.record.on {
+  background: #fee7dd;
+  color: #973910;
+}
+.try {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 14px;
+  color: #536561;
+  margin: 30px 0 15px;
+  font-weight: 500;
+}
+.try:before,
+.try:after {
+  content: '';
+  width: 43px;
+  border-top: 1px solid #cdd4c9;
+}
+.examples {
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.examples button {
+  border-radius: 15px;
+  background: #fffefaed;
+  padding: 10px 17px;
+  box-shadow: 0 1px 3px #283d2e08;
+}
+.examples button:nth-child(1) svg {
+  color: #ac5a30;
+}
+.examples button:nth-child(2) svg {
+  color: #ae720e;
+}
+.examples button:nth-child(3) svg {
+  color: #246d64;
+}
+.examples button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px #283d2e0a;
+}
+small,
+.sub,
+.hint,
+.notice {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+small {
+  font-size: 13px;
+}
+.notice {
+  background: #fcf0d9;
+  color: #754114;
+  padding: 14px 16px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+.stack {
+  display: grid;
+  gap: 17px;
+  min-width: 0;
+}
+.card,
+dialog {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 25px;
+  min-width: 0;
+}
+dialog {
+  color: inherit;
+  width: min(590px, 94vw);
+  max-height: 88svh;
+  box-shadow: 0 25px 100px #10292925;
+}
+dialog::backdrop {
+  background: #132c2c50;
+  backdrop-filter: blur(4px);
+}
+dialog .spread h2 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 29px;
+}
+h3 {
+  font-size: 20px;
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+label input,
+label select,
+label textarea {
+  font-weight: 420;
+  font-size: 16px;
+}
+input[type='checkbox'] {
+  width: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.tag {
+  font-weight: 650;
+  font-size: 12px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+#toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: white;
+  padding: 13px 22px;
+  border-radius: 13px;
+  z-index: 10;
+  width: max-content;
+  max-width: 92vw;
+}
+#toast:empty,
+[hidden] {
+  display: none !important;
+}
+.chips {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.chips button {
+  background: #eef3ec;
+  max-width: 100%;
+  border-radius: 10px;
+  text-align: left;
+  padding: 6px 10px;
+}
+.chips span,
+.clip {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.preview {
+  max-width: 100%;
+  max-height: 240px;
+  border-radius: 10px;
+  display: block;
+  margin: auto;
+}
+.entry {
+  border-radius: 0;
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding: 17px 4px;
+}
+.entry span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.entry small {
+  display: block;
+  margin-top: 5px;
+}
+.entry b {
+  font-size: 16px;
+  font-weight: 520;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--teal);
+}
+.timeline {
+  border-left: 1px solid #b6c8be;
+  margin-left: 6px;
+  padding-left: 22px;
+}
+.timeline section {
+  position: relative;
+  padding: 0 0 21px;
+}
+.timeline section:before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #56867a;
+  box-shadow: 0 0 0 4px var(--white);
+}
+.timeline section:last-child {
+  padding-bottom: 0;
+}
+summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 550;
+}
+summary:before {
+  content: '+';
+}
+details[open] > summary:before {
+  content: '−';
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f4ed;
+  padding: 13px;
+  border-radius: 10px;
+  max-height: 300px;
+  overflow: auto;
+  font: 13px/1.6 monospace;
+}
+p,
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+}
+.result {
+  background: #eaf3ec;
+  border-color: #c7dece;
+}
+.box {
+  display: flex;
+  border: 1px solid #dbded4;
+  background: repeating-linear-gradient(125deg, #ecefe7 0 2px, #f9faf6 2px 6px);
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 9px 0 3px;
+  height: 54px;
+}
+.box span {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  font-weight: 600;
+  border-right: 2px solid white;
+  color: #193632;
+  line-height: 1.15;
+}
+.box small {
+  font-size: 11px;
+  color: inherit;
+}
+.box span.active {
+  box-shadow: inset 0 0 0 3px #163e37;
+}
+.packing {
+  align-items: start;
+  gap: 28px;
+}
+.packing > div {
+  min-width: 0;
+}
+.bar {
+  height: 18px;
+  border-radius: 4px;
+  background: #50887d;
+}
+.warn {
+  color: var(--rust);
+}
+.error {
+  color: #962e0d;
+}
+@media (max-height: 790px) and (min-width: 721px) {
+  header {
+    padding-block: 20px;
+  }
+  .home main {
+    margin-top: 10px;
+  }
+  .voyage {
+    width: 175px;
+    margin-bottom: 10px;
+  }
+  .home h1 {
+    margin-bottom: 20px;
+  }
+  .try {
+    margin: 20px 0 12px;
+  }
+  #question {
+    min-height: 70px;
+  }
+  .home main {
+    padding-bottom: 170px;
+  }
+}
+@media (max-width: 720px) {
+  header {
+    padding: 17px 4vw;
+  }
+  .logo {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .logo img {
+    width: 34px;
+    height: 34px;
+  }
+  header .row {
+    gap: 1px;
+  }
+  .hide-sm,
+  .sep {
+    display: none;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 7px 9px;
+    gap: 6px;
+  }
+  .pill svg {
+    display: none;
+  }
+  header button {
+    padding: 9px;
+  }
+  .home main {
+    margin-top: 7svh;
+    padding-bottom: 215px;
+  }
+  .home h1 {
+    margin: 0 auto 22px;
+    max-width: 470px;
+    font-size: clamp(34px, 8.2vw, 48px);
+  }
+  .voyage {
+    width: 171px;
+    margin-bottom: 17px;
+  }
+  body.home:after {
+    height: 245px;
+    background-size: auto 100%;
+  }
+  .composer {
+    padding: 17px 13px 13px;
+    border-radius: 20px;
+  }
+  #question {
+    font-size: 16px;
+    min-height: 95px;
+  }
+  .composer .primary {
+    min-width: 0;
+    padding: 10px 15px;
+  }
+  .attach {
+    font-size: 13px;
+    padding: 8px 5px;
+  }
+  .row {
+    gap: 5px;
+  }
+  .examples {
+    gap: 7px;
+  }
+  .examples button {
+    padding: 8px 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .examples svg {
+    width: 17px;
+  }
+  .try {
+    margin: 23px 0 12px;
+  }
+  main {
+    margin-top: 22px;
+  }
+  .card,
+  dialog {
+    padding: 18px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stack {
+    gap: 14px;
+  }
+  h2 {
+    font-size: 29px;
+  }
+}
+@media (max-width: 390px) {
+  .logo {
+    font-size: 21px;
+  }
+  .logo img {
+    width: 29px;
+  }
+  .attach {
+    gap: 4px;
+  }
+  .primary {
+    font-size: 14px;
+  }
+  .home main {
+    margin-top: 3svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.home h1 {
+  letter-spacing: -0.043em;
+}
+.logo {
+  letter-spacing: -1.25px;
+}
+@media (max-height: 670px) and (min-width: 721px) {
+  header {
+    padding-block: 14px;
+  }
+  .voyage {
+    width: 137px;
+  }
+  .home main {
+    margin-top: 0;
+    padding-bottom: 114px;
+  }
+  .home h1 {
+    font-size: 47px;
+    margin-bottom: 16px;
+  }
+  .composer {
+    padding: 16px;
+  }
+  #question {
+    min-height: 60px;
+  }
+  .try {
+    margin: 15px 0 9px;
+  }
+  .examples button {
+    padding: 9px 15px;
+  }
+}
+@media (max-width: 720px) {
+  body.home:after {
+    background-size: 133% 100%;
+    height: min(32svh, 255px);
+  }
+}
+.examples svg {
+  width: 24px;
+  height: 24px;
+  stroke-width: 1.55;
+}
+.examples button:first-child svg {
+  fill: #ffdeba;
+}
+.examples button:nth-child(2) svg {
+  fill: #ffe098;
+}
+.examples button:nth-child(3) svg {
+  fill: #cdeade;
+}
+.home .composer .primary {
+  min-width: 138px;
+}
+header .dot {
+  background: #0a886c;
+}
+@media (max-width: 720px) {
+  .examples svg {
+    width: 18px;
+    height: 18px;
+  }
+  .home .composer .primary {
+    min-width: 0;
+  }
+  .logo {
+    font-size: 21px;
+    letter-spacing: -1.1px;
+  }
+}
+@media (max-width: 380px) {
+  header .pill {
+    font-size: 11px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  header .round {
+    padding: 4px;
+  }
+}
+
+.examples button:nth-child(3) svg path:nth-child(3) {
+  fill: none;
+}
+.home .examples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.home .examples button {
+  display: flex;
+  height: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 14px;
+  background: #fffef9f7;
+  font-size: 15px;
+  line-height: 1.26;
+  font-weight: 620;
+  letter-spacing: -0.25px;
+}
+.home .examples small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 3px;
+  letter-spacing: 0.05px;
+}
+.examples img {
+  width: 50px;
+}
+.more {
+  display: flex;
+  justify-content: center;
+  margin: 9px auto 0;
+}
+.more button {
+  flex-direction: row-reverse;
+  font-size: 13px;
+  color: #104b46;
+  background: #fbf9f0dd;
+  padding: 6px 13px;
+  border-radius: 30px;
+}
+.more button svg {
+  width: 15px;
+}
+.home main {
+  margin-top: clamp(4px, calc(12svh - 79px), 88px);
+  padding-bottom: min(16vw, 17svh);
+}
+@media (max-width: 720px) {
+  .home .examples {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .home .examples button {
+    gap: 9px;
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .home .examples small {
+    display: inline;
+    margin-right: 8px;
+  }
+  .examples img {
+    width: 35px;
+  }
+  .home main {
+    padding-bottom: 170px;
+  }
+  .voyage {
+    width: 146px;
+    margin-bottom: 13px;
+  }
+}
+@media (max-height: 680px) and (min-width: 721px) {
+  .home .examples button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+  .examples img {
+    width: 38px;
+  }
+  .voyage {
+    width: 113px;
+  }
+  .home main {
+    margin-top: 0;
+    padding-bottom: 90px;
+  }
+  .try {
+    margin: 12px 0 8px;
+  }
+}
+header .logo img {
+  width: auto;
+  height: 42px;
+}
+@media (max-width: 720px) {
+  header .logo img {
+    height: 34px;
+  }
+}
+@media (max-width: 380px) {
+  header .logo img {
+    height: 29px;
+  }
+}
+
+main.reading {
+  width: min(1180px, 91vw);
+  margin: 20px auto;
+  font-variant-numeric: tabular-nums;
+}
+.reading > .spread {
+  margin-bottom: 26px;
+}
+.story {
+  font-size: 18px;
+  line-height: 1.62;
+  color: #193437;
+}
+.story h1 {
+  font-size: clamp(39px, 3.65vw, 56px);
+  letter-spacing: -0.049em;
+  line-height: 1.1;
+  margin: 18px 0;
+  max-width: 22ch;
+}
+.story h2 {
+  margin: 38px 0 12px;
+  font-size: 30px;
+}
+.story p,
+.story figcaption {
+  max-width: 66ch;
+  text-wrap: pretty;
+}
+.story p + p {
+  margin-top: 14px;
+}
+.story .context {
+  font-size: 15px;
+  color: #4e6262;
+  margin-top: 11px;
+  line-height: 1.45;
+}
+.lead {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 5%;
+  border-block: 1px solid #cdd6cd;
+  padding: 42px 0 48px;
+}
+.lead.solo,
+.retrieval .lead {
+  display: block;
+}
+.retrieval .lead {
+  max-width: 900px;
+  margin: auto;
+}
+.retrieval .story h1,
+.retrieval h1 {
+  max-width: 26ch;
+}
+.opening {
+  min-width: 0;
+}
+.story figure {
+  margin: 0;
+  min-width: 0;
+}
+.story figcaption {
+  margin-top: 16px;
+  font-size: 15px;
+  color: #485e5d;
+}
+.bins {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  margin-top: 15px;
+}
+.bins h3 {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #58726c;
+  padding-bottom: 11px;
+}
+.bins h3 span {
+  font:
+    550 13px DM,
+    sans-serif;
+}
+.bins > div + div h3 {
+  border-color: #0b7f69;
+  color: #075d50;
+}
+.weights {
+  background: repeating-linear-gradient(-48deg, #ecefe7 0 3px, #d5dcd3 3px 4px);
+  height: 62px;
+  border-radius: 8px;
+  display: flex;
+  overflow: hidden;
+  outline: 1px solid #ced5cb;
+}
+.weights button {
+  flex-direction: column;
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: #b3ded0;
+  font-size: 18px;
+  line-height: 1.1;
+  border-right: 2px solid var(--paper);
+}
+.weights button:last-child {
+  border: 0;
+}
+.weights [data-item='B'] {
+  background: #f8c395;
+}
+.weights [data-item='C'] {
+  background: #accfe5;
+}
+.weights [data-item='D'] {
+  background: #d0c5ed;
+}
+.weights [data-item='E'] {
+  background: #ebd999;
+}
+.weights [data-item='F'] {
+  background: #f6bfb8;
+}
+.weights button small {
+  color: inherit;
+  font-weight: 550;
+}
+.weights button.active,
+.weights button:focus-visible {
+  outline: 3px solid #123d3c;
+  outline-offset: -4px;
+}
+.carton {
+  margin-top: 14px;
+}
+.box-link {
+  display: block;
+  text-decoration: none;
+  color: #445958;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.cite,
+.box-link:hover,
+.quote:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #8eb4a9;
+  text-decoration-thickness: 1px;
+}
+.cite {
+  color: inherit;
+}
+.prose,
+.reading .record {
+  max-width: 740px;
+  margin-inline: auto;
+}
+.reading .record {
+  margin-top: 28px;
+}
+.reading .record > details {
+  margin-top: 24px;
+  border-top: 1px solid #cdd6cd;
+  padding-block: 12px;
+}
+.reading .record > details > summary {
+  font-size: 18px;
+  padding-bottom: 16px;
+}
+.quote {
+  display: block;
+  padding: 12px 0 12px 19px;
+  border-left: 3px solid #df7844;
+  margin: 20px 0;
+  line-height: 1.45;
+  font-size: 20px;
+  font-weight: 550;
+  color: #13584f;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.quote small {
+  font-weight: 450;
+  font-size: 14px;
+}
+.day-chart {
+  display: grid;
+  gap: 8px;
+  font-size: 15px;
+  overflow: auto;
+  max-height: 560px;
+}
+.day {
+  display: grid;
+  grid-template-columns: minmax(85px, 1.1fr) minmax(70px, 0.85fr) 3fr minmax(36px, auto);
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 40px;
+  overflow-wrap: anywhere;
+}
+.day:hover,
+.scores:hover {
+  background: #e6eee8;
+}
+.day:focus-visible {
+  outline-offset: -2px;
+}
+.day b {
+  text-align: right;
+}
+.track {
+  position: relative;
+  height: 26px;
+  background: #e8ece5;
+  border-radius: 4px;
+}
+.track i,
+.track strong {
+  position: absolute;
+  height: 100%;
+  background: #187869;
+  border-radius: 4px;
+}
+.track strong {
+  background: #7a928c;
+  width: 1px;
+}
+.b .track i {
+  background: repeating-linear-gradient(120deg, #a96339 0 4px, #c07e4c 4px 6px);
+}
+.scores {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1.15fr;
+  align-items: center;
+  padding: 16px 10px;
+  line-height: 1.3;
+  font-size: 18px;
+  text-align: right;
+  border-bottom: 1px solid #cbd5ca;
+  color: inherit;
+  text-decoration: none;
+}
+.scores:first-child {
+  font-size: 14px;
+  color: #465d5a;
+}
+.scores > :first-child {
+  text-align: left;
+}
+.scores:nth-child(3) {
+  background: #f9e5cd;
+}
+.score {
+  margin-top: 24px;
+}
+.film {
+  margin: 20px 0;
+}
+.frame {
+  background: #eff4ee;
+  border-radius: 16px;
+  padding: 24px;
+  display: grid;
+  gap: 15px;
+  min-height: 425px;
+  margin-bottom: 16px;
+  align-content: space-between;
+}
+.frame h3 {
+  font-size: 27px;
+}
+.frame img,
+.frame svg {
+  width: 100%;
+}
+.frame p {
+  font-size: 17px;
+}
+.frame .day {
+  min-height: 26px;
+}
+.frame .track {
+  height: 18px;
+}
+.missing {
+  display: grid;
+  gap: 9px;
+  color: #18574f;
+  margin: 15px 0;
+}
+.missing b {
+  border-bottom: 1px solid #b4cec6;
+  padding-bottom: 8px;
+}
+.source {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+.source pre {
+  font:
+    16px/1.5 DM,
+    sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source mark {
+  background: #ffe0af;
+  color: #213639;
+}
+dialog.inspection {
+  margin: 0 0 0 auto;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  max-width: min(465px, 100vw);
+  width: 100vw;
+  padding: 32px;
+}
+.inspection::backdrop {
+  background: #0f302927;
+  backdrop-filter: none;
+}
+@media (max-width: 1050px) {
+  .lead {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .story h1 {
+    max-width: 28ch;
+  }
+  .lead {
+    padding: 30px 0;
+  }
+  .bins {
+    gap: 22px;
+  }
+}
+@media (max-width: 630px) {
+  .story h1 {
+    font-size: 34px;
+  }
+  .story h2 {
+    font-size: 25px;
+  }
+  .story {
+    font-size: 17px;
+  }
+  .story .context {
+    font-size: 14px;
+  }
+  .bins {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .weights {
+    height: 44px;
+  }
+  .carton {
+    margin-top: 9px;
+  }
+  .box-link {
+    font-size: 12px;
+  }
+  .day {
+    font-size: 12px;
+    grid-template-columns: 75px 50px 1fr minmax(22px, auto);
+    gap: 5px;
+  }
+  .frame {
+    padding: 14px;
+  }
+  .frame h3 {
+    font-size: 22px;
+  }
+  .frame .day {
+    font-size: 11px;
+  }
+  .scores {
+    padding: 13px 4px;
+    font-size: 15px;
+  }
+  .scores:first-child {
+    font-size: 12px;
+  }
+  .reading > .spread {
+    margin-bottom: 10px;
+  }
+  dialog.inspection {
+    padding: 20px;
+  }
+  .quote {
+    font-size: 17px;
+  }
+}
+@media print {
+  header,
+  .no-print,
+  .reading > .spread,
+  .reading .record > .actions,
+  #toast,
+  dialog {
+    display: none !important;
+  }
+  main.reading {
+    margin: 0;
+    width: 100%;
+    padding: 0;
+  }
+  .lead {
+    display: block;
+    padding: 12px 0;
+  }
+  .story h1 {
+    font-size: 32px;
+  }
+  .story,
+  .story p {
+    font-size: 15px;
+  }
+  .story h2 {
+    font-size: 22px;
+    break-after: avoid;
+  }
+  .story figure {
+    margin-top: 20px;
+  }
+  .story figure,
+  .carton,
+  .frame,
+  .source,
+  .quote,
+  .timeline section {
+    break-inside: avoid;
+  }
+  .frame[hidden] {
+    display: grid !important;
+  }
+  .frame {
+    min-height: 0;
+  }
+  .bins {
+    grid-template-columns: 1fr 1fr;
+  }
+  .weights {
+    height: 43px;
+  }
+  * {
+    print-color-adjust: exact;
+  }
+  .cite {
+    text-decoration: none;
+  }
+  pre {
+    max-height: none;
+  }
+}
+@media print {
+  .record details:not([open]),
+  #sequence details {
+    display: none;
+  }
+  .reading .record {
+    margin-top: 6px;
+  }
+  .story h2 {
+    margin-top: 20px;
+  }
+  .lead {
+    padding-block: 12px;
+  }
+  #sequence {
+    break-before: page;
+  }
+  .frame {
+    margin: 10px 0;
+    padding: 14px;
+    gap: 6px;
+  }
+  .frame p {
+    font-size: 13px;
+  }
+  .story h1 {
+    font-size: 30px;
+  }
+  .frame h3 {
+    font-size: 19px;
+  }
+  .frame img {
+    height: 140px;
+  }
+  .day,
+  .frame .day {
+    min-height: 20px;
+  }
+  .story .scores {
+    padding-block: 10px;
+  }
+  .frame .track {
+    height: 12px;
+  }
+  .frame .day-chart {
+    gap: 2px;
+  }
+}
+@media (max-width: 500px) {
+  #sequence .actions .row {
+    flex-basis: 100%;
+  }
+  .frame {
+    min-height: 0;
+  }
+  .lead {
+    padding-block: 20px;
+  }
+}
+.lightcurve {
+  overflow: auto;
+  padding: 8px;
+}
+.nights {
+  display: flex;
+  height: 104px;
+  margin: 10px 0 30px;
+  background: repeating-linear-gradient(#d4ded8 0 1px, transparent 1px 25%);
+}
+.night {
+  position: relative;
+  min-width: 18px;
+  flex: 1;
+}
+.night span {
+  position: absolute;
+  background: #0e6f64;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  left: 50%;
+  transform: translate(-50%, 50%);
+}
+.night small {
+  position: absolute;
+  bottom: -22px;
+  left: 50%;
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+.night.dip span {
+  background: #bd561d;
+}
+.night.reserved {
+  background: #1b908619;
+}
+.night:hover {
+  background: #badacf;
+}
+.matched .scores {
+  grid-template-columns: 1.4fr 1fr 1fr 0.8fr;
+  overflow-wrap: anywhere;
+}
+.matched .scores:nth-child(3) {
+  background: transparent;
+}
+.matched .scores:nth-child(2) {
+  background: #f7e6d1;
+}
+@media (max-width: 600px) {
+  .night {
+    min-width: 11px;
+  }
+  .night:nth-child(odd) small {
+    display: none;
+  }
+  .night span {
+    width: 7px;
+    height: 7px;
+  }
+}
+#challenge {
+  margin: 46px 0 0;
+  border-top: 1px solid #bed0c6;
+  padding-top: 28px;
+  overflow-wrap: anywhere;
+}
+#challenge h2 {
+  margin: 10px 0 14px;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+#challenge .how,
+#challenge small,
+.trials p {
+  font-size: 15px;
+  color: #405a59;
+  line-height: 1.5;
+}
+.trials {
+  margin: 18px 0 10px;
+  border-top: 1px solid #ccd9cf;
+}
+.trials details {
+  border-bottom: 1px solid #ccd9cf;
+  break-inside: avoid;
+}
+.trials summary {
+  display: grid;
+  grid-template-columns: 1em 34% minmax(0, 1fr) minmax(4em, auto);
+  font-size: 16px;
+  padding-block: 10px;
+  gap: 7px;
+}
+.trials summary strong {
+  text-align: right;
+}
+.trials details[open] summary {
+  color: #00594f;
+  font-weight: 700;
+}
+.trials p {
+  padding: 0 4px 14px 23px;
+}
+.measure {
+  height: 13px;
+  background: #dee8de;
+  position: relative;
+}
+.measure i,
+.measure b {
+  position: absolute;
+  background: #0b796d;
+  height: 100%;
+}
+.measure b {
+  width: 1px;
+  top: -3px;
+  height: 19px;
+  background: #285351;
+}
+.trials details[open] i {
+  background: #b04a1d;
+}
+.editions .publication {
+  padding: 14px 0;
+  border-top: 1px solid #c8d6cc;
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  border-radius: 0;
+  white-space: normal;
+}
+.editions .publication:hover {
+  background: #ebf4ed;
+}
+.editions .publication small,
+.editions > small {
+  display: block;
+  font-weight: 400;
+  margin-top: 5px;
+  line-height: 1.4;
+}
+.editions .publication .icon {
+  flex-shrink: 0;
+}
+.editions > small {
+  margin-bottom: 22px;
+}
+.edition-title {
+  font-weight: 650;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.editions small {
+  color: #485f5b;
+}
+.reading > .spread {
+  flex-wrap: wrap;
+}
+.story,
+.prose,
+.source {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 550px) {
+  .trials summary {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .reading > .spread button {
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+}
+@media print {
+  #challenge {
+    margin: 18px auto 0;
+    padding-top: 16px;
+  }
+  #challenge .how,
+  #challenge small,
+  .trials p,
+  .trials summary {
+    font-size: 12px;
+  }
+  .trials summary {
+    padding-block: 5px;
+  }
+  .trials details {
+    break-inside: avoid;
+  }
+  #challenge *:is(.tag, h2, p) {
+    break-after: avoid;
+  }
+  #challenge {
+    break-inside: avoid;
+  }
+}
+.trials button {
+  margin: 0 0 14px 22px;
+  font-size: 14px;
+}
+.meter {
+  font-variant-numeric: tabular-nums;
+}
+.versions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.versions a {
+  display: grid;
+  text-decoration: none;
+  border-top: 2px solid;
+  padding-top: 10px;
+}
+.versions a:hover strong {
+  text-decoration: underline;
+}
+.versions strong {
+  font:
+    650 clamp(34px, 4vw, 56px)/1.1 Orbit,
+    sans-serif;
+  letter-spacing: -0.04em;
+}
+.versions .old-rate {
+  color: #825332;
+}
+.versions .new-rate {
+  color: #036454;
+}
+.period {
+  margin: 22px 0 10px;
+}
+.period .spread {
+  font-size: 16px;
+  flex-wrap: wrap;
+}
+.register {
+  display: flex;
+  overflow-x: auto;
+  gap: 3px;
+  padding: 3px 1px 8px;
+}
+.reading-day {
+  flex: 1;
+  text-decoration: none;
+  min-width: 24px;
+  text-align: center;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.column {
+  height: 86px;
+  border-bottom: 1px solid #6d8277;
+  display: flex;
+  align-items: flex-end;
+  position: relative;
+  background: #e4ece5;
+}
+.column i {
+  display: block;
+  width: 100%;
+  background: #087767;
+}
+.reading-day:hover .column {
+  outline: 2px solid #163333;
+}
+.column b {
+  position: absolute;
+  top: 3px;
+  background: #fffdf3;
+  line-height: 1.4;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 2px;
+}
+.omitted .column {
+  background: repeating-linear-gradient(-45deg, #f1dfc8 0 4px, #fff2df 4px 8px);
+}
+.omitted b {
+  font-size: 20px;
+  color: #863615;
+  top: 26%;
+}
+.editions-log {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 18px;
+  margin: 26px 0;
+}
+.editions-log > div,
+.chain {
+  border-top: 1px solid #b5c7bb;
+  padding: 12px 0;
+  font-size: 16px;
+}
+.editions-log > div:last-child {
+  border-color: #086957;
+}
+.path-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+}
+@media (max-width: 520px) {
+  .register {
+    gap: 2px;
+  }
+  .column {
+    height: 66px;
+  }
+  .period .spread {
+    font-size: 14px;
+  }
+  .versions {
+    gap: 12px;
+  }
+}
+
+.discovery .readout {
+  padding: clamp(15px, 3.3vw, 40px);
+  background: #f0f5ed;
+  color: #153c40;
+  border: 1px solid #c4d8cf;
+  border-radius: 22px;
+}
+.clock-grid,
+.failure-grid {
+  display: grid;
+  grid-template-columns: minmax(84px, 1.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+  font-size: clamp(13px, 1.25vw, 17px);
+  margin: 18px 0;
+  gap: 8px;
+}
+.discovery .readout small {
+  display: block;
+  font-size: 13px;
+  color: #38585b;
+}
+.clock-grid > :nth-child(4n + 1),
+.failure-grid > :nth-child(4n + 1) {
+  text-align: left;
+}
+.discovery .signal {
+  display: block;
+  padding: 10px 2px;
+  border-radius: 9px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 1.25em;
+}
+.discovery .signal.high {
+  background: #00665f;
+  color: white;
+}
+.discovery .signal.low {
+  background: #ffdec7;
+  color: #763009;
+}
+.discovery .signal.mid {
+  background: #b6e2d6;
+  color: #094842;
+}
+.discovery .signal:hover {
+  text-decoration: underline;
+}
+.discovery .origins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(234px, 100%), 1fr));
+  gap: 14px;
+  margin: 1em 0;
+}
+.discovery .quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.forecast-table table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: clamp(12px, 2.5vw, 15px);
+  line-height: 1.4;
+}
+.forecast-table caption {
+  text-align: left;
+  font-size: 14px;
+  padding: 16px 0;
+  color: #425e60;
+}
+.forecast-table th,
+.forecast-table td {
+  text-align: left;
+  padding: 10px 5px;
+  border-bottom: 1px solid #b9ccc2;
+  overflow-wrap: anywhere;
+}
+.forecast-table tbody tr:first-child {
+  background: #e9f4ee;
+}
+.discovery details {
+  margin: 20px 0;
+}
+@media print {
+  .discovery .readout,
+  .forecast-table {
+    break-inside: avoid;
+  }
+  .discovery .signal {
+    print-color-adjust: exact;
+  }
+}
+body{font-family:system-ui,sans-serif}.no-print{display:none}.frame{display:grid}.frame svg{width:100%}.source{margin:32px 0}main{max-width:1100px}.fixed-item{background:#12685d;color:white;display:grid;place-content:center;text-align:center;border-right:2px solid white}.fixed-item small{color:white}.source:target{outline:2px solid #14645b;outline-offset:6px}.frame svg{max-height:280px}</style><main id="top" class="reading"><p>OpenExplora · local · 2026-12-19T00:39:20.811Z</p><article class="story discovery"><section class="lead "><div class="opening"><span class="tag">Simulation · computationally verified</span><p class="context">Ten readings a minute for six minutes often miss a brief event. Can the same number of readings catch it more reliably?</p><h1>At least 50 of 60 starts detected.</h1><p>Only for the three tested constant drifts. Faster drift gives a minimum of 30 and the irregular example gives 40.</p></div><figure id="exhibit"><div class="readout"><div class="tag">Distinct starts detected</div><div class="clock-grid"><b>Offset</b><b>−1</b><b>0</b><b>+1</b><div><b>Fixed</b><small>0 0 0 0 0 0</small></div><a class="signal high" href="#e-step-3" data-evidence="step-3">60</a><a class="signal low" href="#e-step-3" data-evidence="step-3">10</a><a class="signal high" href="#e-step-3" data-evidence="step-3">60</a><div><b>Moving</b><small>0 1 2 3 4 5</small></div><a class="signal mid" href="#e-step-3" data-evidence="step-3">30</a><a class="signal high" href="#e-step-3" data-evidence="step-3">60</a><a class="signal low" href="#e-step-3" data-evidence="step-3">10</a><div><b>Best minimum</b><small>0 0 2 4 1 3</small></div><a class="signal mid" href="#e-step-4" data-evidence="step-4">50</a><a class="signal mid" href="#e-step-4" data-evidence="step-4">50</a><a class="signal mid" href="#e-step-4" data-evidence="step-4">50</a></div><small>Columns show drift in slots per minute.</small></div><figcaption>96 of 7,776 schedules tie for the best minimum. Each row uses 10 readings per minute.</figcaption></figure></section><div class="prose"><h2>What set the test in motion</h2><div class="origins"><a class="quote" href="#e-source-0" data-evidence="source-0"><small>Synthetic protocol</small><br><b>Sampling contract</b></a><a class="quote" href="#e-source-2" data-evidence="source-2"><small>Analogy</small><br><b>Motion study</b></a></div><p> Repeated flashes sample the same wheel angle. A regular read can revisit the same event phase.</p><p>Removing the distant source leaves the same prediction. No unique contribution.</p><p>The detector is perfect on contact in this simulation. Weak sensitivity and changes in event frequency are outside its scope.</p><h2>Before the test</h2><p class="tag"><a class="cite" href="#e-step-2" data-evidence="step-2">2026-12-19 00:39:26 UTC · Local prediction</a></p><p><b>Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.</b></p><p>A moving read can lock to an event at the same speed. Distinct relative phases determine coverage. The event moves by a constant integer number of slots each minute. Irregular arrivals can break phase locking.</p><div class="forecast-table"><table><caption>detected starts at −1, +1 slots/min</caption><thead><tr><th>Test</th><th>Relative phase</th><th>Timing irrelevant</th><th>Count all hits</th></tr></thead><tbody><tr><th>Move one slot each minute</th><td>30 / 10</td><td>60 / 60</td><td>60 / 60</td></tr><tr><th>Hold timing fixed</th><td>60 / 60</td><td>60 / 60</td><td>60 / 60</td></tr></tbody></table></div><p><a class="cite" href="#e-step-2" data-evidence="step-2">Inspect all 2 tests and the stopping rule</a></p><p>Either distinct-start count differs. Total hits alone cannot distinguish these schedules.</p><p><a class="cite" href="#e-step-1" data-evidence="step-1">Open the development measurements</a></p><h2>The deciding experiment</h2><p>Use zero drift as development data. Compare fixed timing at both new speeds. Direct simulation against distinct relative phases. Verify total hits separately.</p><p><a class="cite" href="#e-step-3" data-evidence="step-3">The winning offsets are 0, 0, 2, 4, 1, 3. All schedules produce 60 total hits. Only the number of distinct starts changes.</a></p><p><a class="cite" href="#e-step-4" data-evidence="step-4">Perfect zero-drift coverage requires a permutation summing to 15. Subtract the minute indices. The sum becomes zero. Wrapping adds multiples of 6, so the result cannot sum to 15 as a perfect +1 permutation must. Each missing phase costs 10 starts.</a></p><p>The fixed-timing and total-hit rivals both missed the moving schedule’s detection counts. They agree with each other on these two comparisons.</p><details><summary>Originality · known calibration</summary><p>Timing aliasing is known. This finite schedule is a calibration. No external literature, patent or citation coverage in the offline search.</p><p><a class="cite" href="#e-step-2" data-evidence="step-2">Inspect search terms and candidate sources</a></p></details><section id="challenge"><div class="tag">Challenge the finding</div><h2>What changes when the event moves differently?</h2>
+ <p>The last two comparisons reuse the winning schedule outside its design conditions.</p><p class="how">Minimum detected starts across each set of drifts. The irregular test shifts consecutive events by 0, +1, −1 slots in a repeating cycle.</p>
+ <div class="trials"><details name="trial" >
+ <summary><span>Fixed</span><span class="measure" aria-hidden="true"><i style="left:0%;width:20%"></i><b style="left:0%"></b></span><strong>10</strong></summary>
+ <p>Drifts -1, 0, 1 give 60, 10, 60 distinct starts respectively. <a class="cite" data-evidence="step-3" href="#e-step-3">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>Moving</span><span class="measure" aria-hidden="true"><i style="left:0%;width:20%"></i><b style="left:0%"></b></span><strong>10</strong></summary>
+ <p>Drifts -1, 0, 1 give 30, 60, 10 distinct starts respectively. <a class="cite" data-evidence="step-3" href="#e-step-3">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>Optimized</span><span class="measure" aria-hidden="true"><i style="left:0%;width:100%"></i><b style="left:0%"></b></span><strong>50</strong></summary>
+ <p>Drifts -1, 0, 1 give 50, 50, 50 distinct starts respectively. <a class="cite" data-evidence="step-4" href="#e-step-4">Inspect evidence</a></p>
+ 
+ </details><details name="trial" open>
+ <summary><span>Faster drift</span><span class="measure" aria-hidden="true"><i style="left:0%;width:60%"></i><b style="left:0%"></b></span><strong>30</strong></summary>
+ <p>Drifts -2, 2 give 50, 30 distinct starts respectively. <a class="cite" data-evidence="step-5" href="#e-step-5">Inspect evidence</a></p>
+ 
+ </details><details name="trial" >
+ <summary><span>Irregular</span><span class="measure" aria-hidden="true"><i style="left:0%;width:80%"></i><b style="left:0%"></b></span><strong>40</strong></summary>
+ <p>Drifts -1, 0, 1 give 50, 40, 50 distinct starts respectively. <a class="cite" data-evidence="step-5" href="#e-step-5">Inspect evidence</a></p>
+ 
+ </details></div><small>These checks reuse the recorded evidence. Open any row to follow the calculation.</small></section><h2>Next test</h2><p>Measure a real event trace before claiming better detection outside the simulation.</p></div></article><section class="prose"><h2>Decision trail</h2><ol><li><b>At zero drift, fixed timing covers 10 of 60 starts.</b> Rank discriminating tests using development evidence only.</li><li><b>Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.</b> Freeze the local prediction before generating comparison outcomes.</li><li><b>Moving the offset catches 30 and 10 starts at drift −1 and +1.</b> Retire the three drifts to development. Search all schedules.</li><li><b>96 schedules reach the best minimum of 50.</b> Try faster drift and one irregular event sequence.</li><li><b>At least 50 of 60 starts detected.</b> Only for the three tested constant drifts. Faster drift gives a minimum of 30 and the irregular example gives 40.</li></ol></section><section class="source" id="e-source-0"><span class="tag">Synthetic protocol</span><h3>Sampling contract</h3><p>Monitor A · v1</p><pre><mark>Cadence 6 × 10
+One event in one integer slot per minute. Start anywhere. At zero drift it repeats in the same slot. Read once per block with the same offset throughout each minute. Minutes equal block width in slots.</mark></pre><p>Reviewed source · SHA-256 3d20314145d5317dff7bb3867229aa0bb779d76d2d2fb3289b0782bc544757c5</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-source-2"><span class="tag">Analogy</span><h3>Motion study</h3><p>TU Delft · Sampling §3.4 · paraphrase</p><pre><mark>A rotating wheel appears stationary when regular flashes illuminate it at the same phase of every revolution.</mark></pre><p>Reviewed source · SHA-256 38996cbdfae9980143e87e28bfbcac5f6cf3c9353ee8172487dec57d113a7ef9</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-1"><span class="tag">Calculation</span><h3>Step 1 · At zero drift, fixed timing covers 10 of 60 starts.</h3><p>discovery/1</p><pre><mark>{
+  &quot;design&quot;: {
+    &quot;type&quot;: &quot;timing&quot;,
+    &quot;n&quot;: 6,
+    &quot;reads&quot;: 10,
+    &quot;slots&quot;: 60
+  },
+  &quot;reversals&quot;: [],
+  &quot;zero&quot;: [
+    {
+      &quot;offsets&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      &quot;drifts&quot;: [
+        0
+      ],
+      &quot;jitter&quot;: [],
+      &quot;results&quot;: [
+        {
+          &quot;covered&quot;: 10,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: 1
+        }
+      ],
+      &quot;scores&quot;: [
+        10
+      ],
+      &quot;worst&quot;: 10
+    },
+    {
+      &quot;offsets&quot;: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      &quot;drifts&quot;: [
+        0
+      ],
+      &quot;jitter&quot;: [],
+      &quot;results&quot;: [
+        {
+          &quot;covered&quot;: 60,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: null
+        }
+      ],
+      &quot;scores&quot;: [
+        60
+      ],
+      &quot;worst&quot;: 60
+    }
+  ]
+}</mark></pre><p>Rank discriminating tests using development evidence only.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-2"><span class="tag">Local commitment</span><h3>Step 2 · Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.</h3><p>2026-12-19T00:39:26.922Z</p><pre><mark>{
+  &quot;protocol&quot;: {
+    &quot;version&quot;: &quot;prediction/1&quot;,
+    &quot;at&quot;: &quot;2026-12-19T00:39:26.922Z&quot;,
+    &quot;inputs&quot;: &quot;767e16f0d94d117ffd05bae881ae5dcacb93ad65a89087c5a62432c355b0e764&quot;,
+    &quot;link&quot;: {
+      &quot;pair&quot;: [
+        0,
+        2
+      ],
+      &quot;rejected&quot;: [
+        {
+          &quot;i&quot;: 1,
+          &quot;reason&quot;: &quot;roles differ&quot;
+        },
+        {
+          &quot;i&quot;: 3,
+          &quot;reason&quot;: &quot;roles differ&quot;
+        }
+      ],
+      &quot;mapping&quot;: &quot;Repeated flashes sample the same wheel angle. A regular read can revisit the same event phase.&quot;,
+      &quot;assumption&quot;: &quot;The event moves by a constant integer number of slots each minute. Irregular arrivals can break phase locking.&quot;,
+      &quot;closest&quot;: &quot;Timing aliasing is known. This finite schedule is a calibration.&quot;,
+      &quot;search&quot;: {
+        &quot;corpus&quot;: &quot;Reviewed snapshots only&quot;,
+        &quot;terms&quot;: [
+          &quot;aliasing&quot;,
+          &quot;strobe&quot;,
+          &quot;phase&quot;,
+          &quot;wheel&quot;,
+          &quot;periodic&quot;,
+          &quot;sampling&quot;,
+          &quot;drift&quot;
+        ],
+        &quot;prior&quot;: [
+          {
+            &quot;i&quot;: 0,
+            &quot;terms&quot;: [
+              &quot;sampling&quot;,
+              &quot;drift&quot;
+            ]
+          },
+          {
+            &quot;i&quot;: 2,
+            &quot;terms&quot;: [
+              &quot;phase&quot;,
+              &quot;wheel&quot;
+            ]
+          }
+        ],
+        &quot;unavailable&quot;: &quot;No external literature, patent or citation coverage in the offline search.&quot;
+      }
+    },
+    &quot;contribution&quot;: &quot;Removing the distant source leaves the same prediction. No unique contribution.&quot;,
+    &quot;direct&quot;: &quot;Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.&quot;,
+    &quot;contributes&quot;: false,
+    &quot;modelSuggestions&quot;: null,
+    &quot;uncertainty&quot;: &quot;Integer counts over complete finite domains. No sampling inference.&quot;,
+    &quot;family&quot;: &quot;One frozen prediction. All other searches are exploratory. No statistical significance test.&quot;,
+    &quot;claim&quot;: &quot;Moving the read offset one slot per minute will cover 30 and 10 of 60 starts at drift −1 and +1 respectively.&quot;,
+    &quot;mechanism&quot;: &quot;A moving read can lock to an event at the same speed. Distinct relative phases determine coverage.&quot;,
+    &quot;unit&quot;: &quot;detected starts at −1, +1 slots/min&quot;,
+    &quot;tests&quot;: [
+      {
+        &quot;label&quot;: &quot;Hold timing fixed&quot;,
+        &quot;offsets&quot;: [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        &quot;predicted&quot;: [
+          60,
+          60
+        ],
+        &quot;ordinary&quot;: [
+          60,
+          60
+        ],
+        &quot;artifact&quot;: [
+          60,
+          60
+        ],
+        &quot;cost&quot;: 120,
+        &quot;separation&quot;: 0
+      },
+      {
+        &quot;label&quot;: &quot;Move one slot each minute&quot;,
+        &quot;offsets&quot;: [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        &quot;predicted&quot;: [
+          30,
+          10
+        ],
+        &quot;ordinary&quot;: [
+          60,
+          60
+        ],
+        &quot;artifact&quot;: [
+          60,
+          60
+        ],
+        &quot;cost&quot;: 120,
+        &quot;separation&quot;: 2
+      }
+    ],
+    &quot;selected&quot;: {
+      &quot;label&quot;: &quot;Move one slot each minute&quot;,
+      &quot;offsets&quot;: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      &quot;predicted&quot;: [
+        30,
+        10
+      ],
+      &quot;ordinary&quot;: [
+        60,
+        60
+      ],
+      &quot;artifact&quot;: [
+        60,
+        60
+      ],
+      &quot;cost&quot;: 120,
+      &quot;separation&quot;: 2
+    },
+    &quot;rivals&quot;: [
+      &quot;Relative phase&quot;,
+      &quot;Timing irrelevant&quot;,
+      &quot;Count all hits&quot;
+    ],
+    &quot;control&quot;: &quot;Use zero drift as development data. Compare fixed timing at both new speeds.&quot;,
+    &quot;defeat&quot;: &quot;Either distinct-start count differs. Total hits alone cannot distinguish these schedules.&quot;,
+    &quot;action&quot;: &quot;If exact, optimize the minimum over all three drifts as development data. Otherwise stop and inspect the scoring rule.&quot;,
+    &quot;check&quot;: &quot;Direct simulation against distinct relative phases. Verify total hits separately.&quot;,
+    &quot;ceiling&quot;: &quot;7776 schedules, first offset zero. One look at each drift pair and a separate irregular challenge.&quot;
+  },
+  &quot;seal&quot;: &quot;b22351ef38203041e874b043fa7ae7f8eaf6f1ab3114cf760892b547053d5f5f&quot;
+}</mark></pre><p>Freeze the local prediction before generating comparison outcomes.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-3"><span class="tag">Calculation</span><h3>Step 3 · Moving the offset catches 30 and 10 starts at drift −1 and +1.</h3><p>discovery/1</p><pre><mark>{
+  &quot;results&quot;: [
+    {
+      &quot;offsets&quot;: [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      &quot;drifts&quot;: [
+        -1,
+        0,
+        1
+      ],
+      &quot;jitter&quot;: [],
+      &quot;results&quot;: [
+        {
+          &quot;covered&quot;: 60,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: null
+        },
+        {
+          &quot;covered&quot;: 10,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: 1
+        },
+        {
+          &quot;covered&quot;: 60,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: null
+        }
+      ],
+      &quot;scores&quot;: [
+        60,
+        10,
+        60
+      ],
+      &quot;worst&quot;: 10
+    },
+    {
+      &quot;offsets&quot;: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      &quot;drifts&quot;: [
+        -1,
+        0,
+        1
+      ],
+      &quot;jitter&quot;: [],
+      &quot;results&quot;: [
+        {
+          &quot;covered&quot;: 30,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: 1
+        },
+        {
+          &quot;covered&quot;: 60,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: null
+        },
+        {
+          &quot;covered&quot;: 10,
+          &quot;hits&quot;: 60,
+          &quot;miss&quot;: 1
+        }
+      ],
+      &quot;scores&quot;: [
+        30,
+        60,
+        10
+      ],
+      &quot;worst&quot;: 10
+    }
+  ],
+  &quot;verdicts&quot;: [
+    true,
+    false,
+    false
+  ],
+  &quot;status&quot;: &quot;computationally verified&quot;
+}</mark></pre><p>Retire the three drifts to development. Search all schedules.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-4"><span class="tag">Calculation</span><h3>Step 4 · 96 schedules reach the best minimum of 50.</h3><p>discovery/1</p><pre><mark>{
+  &quot;best&quot;: {
+    &quot;offsets&quot;: [
+      0,
+      0,
+      2,
+      4,
+      1,
+      3
+    ],
+    &quot;drifts&quot;: [
+      -1,
+      0,
+      1
+    ],
+    &quot;jitter&quot;: [],
+    &quot;results&quot;: [
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 3
+      },
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 5
+      },
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 2
+      }
+    ],
+    &quot;scores&quot;: [
+      50,
+      50,
+      50
+    ],
+    &quot;worst&quot;: 50
+  },
+  &quot;ties&quot;: 96,
+  &quot;count&quot;: 7776,
+  &quot;histogram&quot;: {
+    &quot;10&quot;: 3,
+    &quot;20&quot;: 453,
+    &quot;30&quot;: 4320,
+    &quot;40&quot;: 2904,
+    &quot;50&quot;: 96
+  },
+  &quot;proof&quot;: &quot;Perfect zero-drift coverage requires a permutation summing to 15. Subtract the minute indices. The sum becomes zero. Wrapping adds multiples of 6, so the result cannot sum to 15 as a perfect +1 permutation must. Each missing phase costs 10 starts.&quot;
+}</mark></pre><p>Try faster drift and one irregular event sequence.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><section class="source" id="e-step-5"><span class="tag">Calculation</span><h3>Step 5 · At least 50 of 60 starts detected.</h3><p>discovery/1</p><pre><mark>{
+  &quot;count&quot;: 7776,
+  &quot;status&quot;: &quot;computationally verified&quot;,
+  &quot;originality&quot;: &quot;known calibration&quot;,
+  &quot;extra&quot;: {
+    &quot;offsets&quot;: [
+      0,
+      0,
+      2,
+      4,
+      1,
+      3
+    ],
+    &quot;drifts&quot;: [
+      -2,
+      2
+    ],
+    &quot;jitter&quot;: [],
+    &quot;results&quot;: [
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 5
+      },
+      {
+        &quot;covered&quot;: 30,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 1
+      }
+    ],
+    &quot;scores&quot;: [
+      50,
+      30
+    ],
+    &quot;worst&quot;: 30
+  },
+  &quot;irregular&quot;: {
+    &quot;offsets&quot;: [
+      0,
+      0,
+      2,
+      4,
+      1,
+      3
+    ],
+    &quot;drifts&quot;: [
+      -1,
+      0,
+      1
+    ],
+    &quot;jitter&quot;: [
+      0,
+      1,
+      -1,
+      0,
+      1,
+      -1
+    ],
+    &quot;results&quot;: [
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 2
+      },
+      {
+        &quot;covered&quot;: 40,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 1
+      },
+      {
+        &quot;covered&quot;: 50,
+        &quot;hits&quot;: 60,
+        &quot;miss&quot;: 3
+      }
+    ],
+    &quot;scores&quot;: [
+      50,
+      40,
+      50
+    ],
+    &quot;worst&quot;: 40
+  },
+  &quot;next&quot;: &quot;Measure a real event trace before claiming better detection outside the simulation.&quot;
+}</mark></pre><p>Only for the three tested constant drifts. Faster drift gives a minimum of 30 and the irregular example gives 40.</p><small>Private snapshot · check rights before sharing · local</small></section><a href="#top">Back to the finding ↑</a><p>Private snapshot · check rights before sharing</p><p>Exploration f533a09c-5412-4603-9e9a-336df6dfbeb8 · discovery/1</p><p>Revision prospective</p></main></html>

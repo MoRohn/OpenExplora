@@ -1,0 +1,46 @@
+[
+  {
+    "n": 6,
+    "capacity": 14,
+    "total": 1998,
+    "moreBoxes": 900,
+    "fewerBoxes": 0,
+    "sameBoxes": 1098,
+    "raisedOptimum": 465,
+    "removedFailures": 0,
+    "removedAtSameCost": 0
+  },
+  {
+    "n": 6,
+    "capacity": 15,
+    "total": 2949,
+    "moreBoxes": 1255,
+    "fewerBoxes": 0,
+    "sameBoxes": 1694,
+    "raisedOptimum": 647,
+    "removedFailures": 0,
+    "removedAtSameCost": 0
+  },
+  {
+    "n": 7,
+    "capacity": 14,
+    "total": 2114,
+    "moreBoxes": 2057,
+    "fewerBoxes": 0,
+    "sameBoxes": 57,
+    "raisedOptimum": 2084,
+    "removedFailures": 27,
+    "removedAtSameCost": 27
+  },
+  {
+    "n": 7,
+    "capacity": 15,
+    "total": 3227,
+    "moreBoxes": 3123,
+    "fewerBoxes": 0,
+    "sameBoxes": 104,
+    "raisedOptimum": 3172,
+    "removedFailures": 49,
+    "removedAtSameCost": 49
+  }
+]

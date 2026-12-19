@@ -1,3 +1,4 @@
+import { procedure } from './procedure.mjs'
 import { exploration } from './trials.mjs'
 import { research } from './research.mjs'
 import { transit, stratify } from './field.mjs'
@@ -74,6 +75,7 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
+  if (p.method === 'procedure') return procedure(run, event)
   if (p.method === 'handling') {
     if (!i)
       return event(

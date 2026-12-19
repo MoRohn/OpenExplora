@@ -24,6 +24,7 @@ export function worker(action, data, timeout = 10000) {
           : [
               '--allow-fs-read=' + join(process.cwd(), 'engine'),
               '--allow-fs-read=' + join(process.cwd(), 'web/plans.js'),
+              '--allow-fs-read=' + join(process.cwd(), 'web/design.js'),
               '--allow-fs-read=' + join(process.cwd(), 'web/story.js'),
             ]),
         '--max-old-space-size=96',

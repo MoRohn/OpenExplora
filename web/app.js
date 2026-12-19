@@ -374,18 +374,24 @@ function review() {
   const purpose = problemFor(question, plan, sources)
   const handling =
     m === 'handling' || (m === 'discovery' && sources[0]?.text.startsWith('Packing 6'))
-  const meaningful = handling
-    ? select('Is the three-item cap required?', 'required', purpose.required ? 'yes' : 'no', [
-        ['no', 'No, minimize boxes'],
-        ['yes', 'Yes, only compare compliant options'],
-      ])
-    : purpose.schedule
-      ? '<div class="grid">' +
-        field('Minutes · 3–6', 'minutes', purpose.schedule.minutes, 'number') +
-        field('Readings per minute · 1–12', 'reads', purpose.schedule.reads, 'number') +
-        field('Minimum extra starts detected', 'gain', purpose.minimumGain, 'number') +
-        '</div>'
-      : ''
+  const meaningful =
+    purpose.proposal?.goal === 'optimize'
+      ? select('Which outcome matters most?', 'priority', purpose.proposal.primary || 'late', [
+          ['late', 'Meet as many cutoffs as possible'],
+          ['elapsed', 'Finish the whole set earliest'],
+        ])
+      : handling
+        ? select('Is the three-item cap required?', 'required', purpose.required ? 'yes' : 'no', [
+            ['no', 'No, minimize boxes'],
+            ['yes', 'Yes, only compare compliant options'],
+          ])
+        : purpose.schedule
+          ? '<div class="grid">' +
+            field('Minutes · 3–6', 'minutes', purpose.schedule.minutes, 'number') +
+            field('Readings per minute · 1–12', 'reads', purpose.schedule.reads, 'number') +
+            field('Minimum extra starts detected', 'gain', purpose.minimumGain, 'number') +
+            '</div>'
+          : ''
   const decision =
     '<div class="interpretation">' +
     [
@@ -399,60 +405,67 @@ function review() {
     (purpose.assumptions ? '<p>' + esc(purpose.assumptions) + '</p>' : '') +
     '</div>'
   const params =
-    m === 'handling'
-      ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
-      : m === 'discovery'
-        ? select('Compare evidence', 'matching', plan.match || 'full', [
-            ['full', 'Match relationships'],
-            ['off', 'Direct evidence only'],
-            ['wide', 'All tests without a link'],
-            ['shuffle', 'Shuffled partner control'],
-          ]) +
-          '<p class="sub">' +
-          (sources[0]?.text.startsWith('Packing 6')
-            ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
-            : 'Describe how long the monitor runs and how many readings it takes per minute.') +
-          ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
-          (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
-        : m === 'research'
-          ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
-            (!demo && info.policy?.enabled
-              ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
-                (plan.lesson !== false ? 'checked' : '') +
-                '>Follow validated coverage references · version 1</label>'
-              : '')
-          : m === 'transit' || m === 'matched'
-            ? '<p class="sub">' +
-              (m === 'transit'
-                ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-                : 'Use four columns for ID, group, measurement with units and matching condition.') +
-              ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-            : m === 'packing'
-              ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-                field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-                select('Item limit per box', 'limit', plan.limit, [
-                  [10, 'No extra limit'],
-                  [2, 'At most two'],
-                  [3, 'At most three'],
-                  [1, 'One only'],
-                ]) +
-                field('Search through size · 1–7', 'max', plan.max, 'number') +
-                field(
-                  'Specific weights (optional)',
-                  'weights',
-                  plan.weights.join(', '),
-                  'text',
-                  'placeholder="e.g. 4, 3, 2"',
-                ) +
-                '</div>'
-              : m === 'table'
-                ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-                  field('Group column', 'group', plan.group, 'number') +
-                  field('Measurement column', 'value', plan.value, 'number') +
+    m === 'procedure'
+      ? '<p>' +
+        esc(
+          purpose.proposal.headers?.join(' · ') ||
+            'Add a table and a short description of constraints.',
+        ) +
+        '</p>'
+      : m === 'handling'
+        ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
+        : m === 'discovery'
+          ? select('Compare evidence', 'matching', plan.match || 'full', [
+              ['full', 'Match relationships'],
+              ['off', 'Direct evidence only'],
+              ['wide', 'All tests without a link'],
+              ['shuffle', 'Shuffled partner control'],
+            ]) +
+            '<p class="sub">' +
+            (sources[0]?.text.startsWith('Packing 6')
+              ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
+              : 'Describe how long the monitor runs and how many readings it takes per minute.') +
+            ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
+            (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
+          : m === 'research'
+            ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
+              (!demo && info.policy?.enabled
+                ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
+                  (plan.lesson !== false ? 'checked' : '') +
+                  '>Follow validated coverage references · version 1</label>'
+                : '')
+            : m === 'transit' || m === 'matched'
+              ? '<p class="sub">' +
+                (m === 'transit'
+                  ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+                  : 'Use four columns for ID, group, measurement with units and matching condition.') +
+                ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+              : m === 'packing'
+                ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+                  field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+                  select('Item limit per box', 'limit', plan.limit, [
+                    [10, 'No extra limit'],
+                    [2, 'At most two'],
+                    [3, 'At most three'],
+                    [1, 'One only'],
+                  ]) +
+                  field('Search through size · 1–7', 'max', plan.max, 'number') +
+                  field(
+                    'Specific weights (optional)',
+                    'weights',
+                    plan.weights.join(', '),
+                    'text',
+                    'placeholder="e.g. 4, 3, 2"',
+                  ) +
                   '</div>'
-                : m === 'retrieval'
-                  ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-                  : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+                : m === 'table'
+                  ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+                    field('Group column', 'group', plan.group, 'number') +
+                    field('Measurement column', 'value', plan.value, 'number') +
+                    '</div>'
+                  : m === 'retrieval'
+                    ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+                    : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
@@ -507,13 +520,22 @@ function review() {
             ? 'Propose local rivals'
             : m === 'research'
               ? 'Check with local model'
-              : 'Suggest a test',
+              : m === 'procedure'
+                ? 'Challenge the plan'
+                : 'Suggest a test',
           'Sparkles',
         )
       : '<span></span>') +
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start Exploration') +
     '</div></div></div>'
   chips()
+  if ($('#priority'))
+    $('#priority').onchange = () => {
+      readPlan()
+      draft = null
+      review()
+      $('#priority').focus()
+    }
   if ($('#required'))
     $('#required').onchange = () => {
       readPlan()
@@ -525,7 +547,12 @@ function review() {
     readPlan()
     if (previous !== question) {
       const next = infer(question, sources)
-      if (next.method !== plan.method || next.schedule || next.method === 'handling') {
+      if (
+        next.method !== plan.method ||
+        next.schedule ||
+        next.method === 'handling' ||
+        next.method === 'procedure'
+      ) {
         plan = { ...next, mode: plan.mode, seconds: plan.seconds }
         review()
       }
@@ -541,6 +568,7 @@ function readPlan() {
   if (!$('#directive')) return
   question = $('#directive').value.trim()
   plan.brief = true
+  if ($('#priority')) plan.priority = $('#priority').value
   if ($('#required')) plan.required = $('#required').value === 'yes'
   if ($('#minutes')) {
     plan.schedule = { minutes: +$('#minutes').value, reads: +$('#reads').value }
@@ -1647,12 +1675,14 @@ async function act(id) {
       draft =
         plan.method === 'discovery'
           ? await api('model', { action: 'rivals', input: payload() })
-          : plan.method === 'research'
-            ? await api('model', { action: 'reader', input: payload() })
-            : await api('model', {
-                action: 'propose',
-                input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
-              })
+          : plan.method === 'procedure'
+            ? await api('model', { action: 'critique', input: payload() })
+            : plan.method === 'research'
+              ? await api('model', { action: 'reader', input: payload() })
+              : await api('model', {
+                  action: 'propose',
+                  input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
+                })
       if (!Object.hasOwn(methods, draft.output.method) || draft.output.method !== plan.method)
         throw Error(
           'The proposed test changes the reviewed method. Choose a method in test settings.',

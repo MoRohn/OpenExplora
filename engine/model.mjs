@@ -136,6 +136,40 @@ export function assistant(dir) {
           throw Error('Capability check failed.')
         return { ok: true }
       }
+      if (action === 'critique') {
+        const start = performance.now(),
+          usage = {}
+        const p = input.problem.proposal
+        const choices = [
+          'Check the outcome against the original decision',
+          'Check units and time origin',
+          'Look for omitted conditions',
+          'Check whether observations are independent',
+        ]
+        const grammar =
+          'root ::= ' +
+          choices.map((x) => JSON.stringify(JSON.stringify({ challenge: x }))).join(' | ')
+        const instruction =
+          'Choose the strongest challenge to this proposed test. Use only the requested JSON format. ' +
+          JSON.stringify({
+            question: input.question.slice(0, 500),
+            columns: p.headers,
+            outcome: p.outcome,
+            fixed: p.fixed,
+            choices,
+          })
+        const budget = Math.min(20000, input.plan.seconds * 1000 - 3000)
+        if (budget < 1200) throw Error('Allow at least five seconds for review.')
+        const out = await generate(instruction, grammar, budget, usage)
+        if (!choices.includes(out.challenge)) throw Error('Review unavailable')
+        return {
+          spec,
+          instruction,
+          usage,
+          ms: Math.round(performance.now() - start),
+          output: { method: 'procedure', hypothesis: p.outcome, challenge: out.challenge },
+        }
+      }
       if (action === 'rivals') {
         const start = performance.now()
         const options = input.sources[0].text.startsWith('Cadence ')

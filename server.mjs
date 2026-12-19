@@ -148,6 +148,9 @@ async function api(req, res, url) {
         'engine/field.mjs',
         'engine/challenges.mjs',
         'engine/retrieval.mjs',
+        'engine/procedure.mjs',
+        'engine/judge.mjs',
+        'web/design.js',
         'web/plans.js',
         'web/story.js',
         'web/outputs.js',
@@ -294,19 +297,23 @@ async function api(req, res, url) {
         return { ok: true }
       }
       const rivals = body.action === 'rivals'
-      const reader = body.action === 'reader' || rivals
+      const critique = body.action === 'critique'
+      const reader = body.action === 'reader' || rivals || critique
       const input = reader ? directive(body.input) : body.input
       requireThat(db.remaining() > 0, 'Daily limit reached')
       if (reader)
         requireThat(
-          input.plan.method === (rivals ? 'discovery' : 'research') &&
+          input.plan.method === (critique ? 'procedure' : rivals ? 'discovery' : 'research') &&
             db.remaining() >= Math.min(60, input.plan.seconds) * 1000,
           'Insufficient daily time for a new local reading.',
         )
       const start = performance.now()
       let response
       try {
-        response = await model.run(rivals ? 'rivals' : reader ? 'reader' : 'propose', input)
+        response = await model.run(
+          critique ? 'critique' : rivals ? 'rivals' : reader ? 'reader' : 'propose',
+          input,
+        )
       } finally {
         db.charge(Math.ceil(performance.now() - start))
       }

@@ -109,6 +109,8 @@ export function continuity(
       stamp,
     )
     if (r.visibility !== 'local') return
+    // Held-out examples belong only to the originating test.
+    if (r.problem?.proposal?.goal === 'induce') return
     graph.index(r)
     const body = [
       r.question,
@@ -145,6 +147,13 @@ export function continuity(
       }
     }
     if ((r.assembly || r.lineage) && (!r.intake || r.imported)) return
+    if (r.status === 'complete' && !r.imported && !r.parent && r.sources.length === 2) {
+      for (const [i, s] of r.sources.entries())
+        if (s.text.includes('\n') && s.text.split('\n')[0].includes(',')) {
+          const j = 1 - i
+          add(j, r.sources[j], 'procedure:' + s.sha256, 'context', 1, s.sha256)
+        }
+    }
     const inputs = r.intake ? [r.intake] : r.sources
     for (const [i, s] of inputs.entries()) {
       if (['Prior computation', 'Derived table'].includes(s.kind)) continue
@@ -298,16 +307,29 @@ export function continuity(
     if (off || r.imported || r.visibility !== 'local' || r.plan.mode === 'once' || work(r.id))
       return
     const a = r.assembly
+    const procedure = r.problem?.proposal
+    const channel =
+      procedure?.goal === 'optimize' && procedure.source !== undefined
+        ? 'procedure:' + r.sources[procedure.source].sha256
+        : null
     const protocol = {
-      operator: a ? 'compare/1' : r.plan.method === 'research' ? 'register/1' : 'connection/1',
+      operator: channel
+        ? 'procedure/1'
+        : a
+          ? 'compare/1'
+          : r.plan.method === 'research'
+            ? 'register/1'
+            : 'connection/1',
       claim: a?.prediction.claim || r.rules[0],
       rival: a?.prediction.rival || r.rules[1],
       test: a?.prediction.rule || r.rules[2],
-      trigger: a
-        ? 'A condition or revised measurement in this collection'
-        : r.plan.method === 'research'
-          ? 'A versioned notice for the register'
-          : 'New linked evidence, conflicts or a transferable test',
+      trigger: channel
+        ? 'The same reviewed table with a revised transition measurement'
+        : a
+          ? 'A condition or revised measurement in this collection'
+          : r.plan.method === 'research'
+            ? 'A versioned notice for the register'
+            : 'New linked evidence, conflicts or a transferable test',
       collection: a?.scope || null,
     }
     const settings = {
@@ -326,7 +348,7 @@ export function continuity(
     }
     sql('INSERT OR IGNORE INTO standing VALUES(?,?,?,?,?,?,?,?,?)').run(
       r.id,
-      a?.channel || 'unmapped:' + r.id,
+      channel || a?.channel || 'unmapped:' + r.id,
       'running',
       null,
       0,
@@ -370,7 +392,12 @@ export function continuity(
       "UPDATE standing SET state='sleeping',current=?,revision=?,reason=?,channel=coalesce(?,channel),next=? WHERE root=?",
     ).run(r.id, w.revision, wake, dataset ? 'register:' + dataset : null, clock() + 3600000, w.root)
     record(w.root, w.decision + ' · ' + wake)
-    if ((dataset || graph.links(w.root).some((x) => x.action)) && w.revision === 1)
+    if (
+      (dataset ||
+        (backward && standing(w.root).channel.startsWith('procedure:')) ||
+        graph.links(w.root).some((x) => x.action)) &&
+      w.revision === 1
+    )
       sql('UPDATE standing SET dirty=1 WHERE root=?').run(w.root)
   }
   function proposal(d) {
@@ -383,6 +410,56 @@ export function continuity(
         digest(run)
       )
         throw Error('Archive verification pending or failed.')
+    }
+    if (d.channel.startsWith('procedure:')) {
+      const p = root.problem.proposal
+      if (root.sources.length > 2 || p.costs?.length > 1) return
+      const anchor = reference(root, p.source)
+      const changes = []
+      for (const ref of sources(d.channel)) {
+        const peer = get(ref.run)
+        if (
+          !peer ||
+          peer.imported ||
+          peer.parent ||
+          peer.lineage ||
+          peer.status !== 'complete' ||
+          peer.id === root.id ||
+          !peer.sources.some((s) => s.sha256 === anchor.source.sha256)
+        )
+          continue
+        if (ref.learned <= current.created && (!backward || !p.issue || current.id !== root.id))
+          continue
+        const inputs = [anchor, ref]
+        const revised = inputs.map((x) => x.source)
+        const next = directive({ ...root, sources: revised }).problem.proposal
+        if (
+          next.issue ||
+          next.costs?.length !== 1 ||
+          next.costs[0] === current.problem.proposal.costs?.[0] ||
+          next.strict !== p.strict ||
+          next.primary !== p.primary ||
+          digest(next.scale) !== digest(p.scale)
+        )
+          continue
+        changes.push({
+          method: 'procedure',
+          sources: revised,
+          lineage: { version: 'procedure-source/1', inputs },
+          token: digest([d.channel, current.id, ref.source.sha256]),
+          decision:
+            'Same table. Transition time changed from ' +
+            (current.problem.proposal.costs?.[0] ?? 'unknown') +
+            ' to ' +
+            next.costs[0] +
+            ' minutes. Recheck the objective.',
+        })
+      }
+      if (changes.length > 1)
+        throw Error(
+          'Competing transition measurements. Review the latest value before applying it.',
+        )
+      return changes[0]
     }
     if (root.assembly) {
       const { source, recipe } = select({
@@ -590,6 +667,8 @@ export function continuity(
       const src = get(x.run)
       const s = src?.intake || src?.sources[x.position]
       if (
+        (r.lineage?.version === 'procedure-source/1' &&
+          !src?.sources.some((row) => row.sha256 === r.sources[0].sha256)) ||
         !s ||
         src.visibility !== 'local' ||
         sql("SELECT 1 FROM coverage WHERE run=? AND status='failed'").get(x.run) ||

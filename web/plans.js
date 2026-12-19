@@ -1,3 +1,4 @@
+import { intent, propose } from './design.js'
 export const samples = [
   {
     title: 'Packing boxes',
@@ -124,6 +125,11 @@ export const samples = [
   },
 ]
 export const methods = {
+  procedure: [
+    'Design a test · experimental',
+    'Compile a bounded comparison from the reviewed question and measured columns.',
+    'Check the proposed objective, assumptions and column meanings. Unsupported inputs stop with a collection protocol.',
+  ],
   handling: [
     'Packing decision',
     'Compare total box use with and without a handling limit.',
@@ -174,6 +180,14 @@ export const methods = {
 // The review and the trusted directive use the same input contract. A proposed
 // model method cannot change limits, the objective, or a protected constraint.
 export const definitions = {
+  procedure: [
+    'Reviewed data',
+    'Current practice',
+    'Requested measure',
+    'Keep all observations',
+    'Independent check',
+    'experimental',
+  ],
   handling: [
     'Seven-item simulation at 14 and 15 kg',
     'Heaviest first without an item cap',
@@ -270,6 +284,24 @@ export function monitor(text) {
   return null
 }
 export function problemFor(q, p, sources) {
+  if (p.method === 'procedure') {
+    const proposal = propose(q, sources, p)
+    const { baseline, fixed, outcome, check, issue } = proposal
+    return {
+      version: 'problem/2',
+      request: q,
+      proposal,
+      kind: proposal.goal,
+      baseline,
+      fixed,
+      outcome,
+      check,
+      assumptions:
+        issue || 'Check column meanings, units, row identity and independence before starting.',
+      uncertainty: 'Conclusions apply only under the reviewed assumptions.',
+      stop: 'One bounded comparison within ' + p.seconds + ' seconds. Stop on a failed check.',
+    }
+  }
   const [needed, baseline, outcome, fixed, check, kind] = definitions[p.method]
   const study = p.method === 'discovery' && sources[0]?.text.startsWith('Packing 6')
   const cap = p.method === 'handling' || study
@@ -374,36 +406,39 @@ export function infer(q, sources) {
     /\b(pack|packing|boxes|box|bins)\b/i.test(q) &&
     /\b(3|three)[ -](items?|per|pieces?)\b/i.test(q) &&
     /cap|limit|fewer|save|mandatory|required|must|per box|handling/i.test(q)
-  const method = scoped
-    ? sources[0].locator.startsWith('OE1|measure|')
-      ? 'table'
-      : 'evidence'
-    : /^(Cadence |Packing 6)/.test(sources[0]?.text)
-      ? 'discovery'
-      : timing
-        ? 'discovery'
-        : handling
-          ? 'handling'
-          : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-            ? 'research'
-            : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-              ? 'transit'
-              : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-                ? 'matched'
-                : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-                  ? 'packing'
-                  : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
-                        q,
-                      )
-                    ? 'retrieval'
-                    : sources.some(
-                          (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
-                        )
-                      ? 'table'
-                      : 'evidence'
+  const method =
+    !scoped && intent(q)
+      ? 'procedure'
+      : scoped
+        ? sources[0].locator.startsWith('OE1|measure|')
+          ? 'table'
+          : 'evidence'
+        : /^(Cadence |Packing 6)/.test(sources[0]?.text)
+          ? 'discovery'
+          : timing
+            ? 'discovery'
+            : handling
+              ? 'handling'
+              : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+                ? 'research'
+                : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+                  ? 'transit'
+                  : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                    ? 'matched'
+                    : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                      ? 'packing'
+                      : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                            q,
+                          )
+                        ? 'retrieval'
+                        : sources.some(
+                              (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+                            )
+                          ? 'table'
+                          : 'evidence'
   return {
     method,
-    ...(timing || method === 'handling' ? { brief: true } : {}),
+    ...(timing || method === 'handling' || method === 'procedure' ? { brief: true } : {}),
     ...(method === 'discovery' ? { follow: true, ...(timing ? { schedule: timing } : {}) } : {}),
     capacity,
     limit,

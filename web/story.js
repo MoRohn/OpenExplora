@@ -35,6 +35,46 @@ function project(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+  if (p.method === 'procedure') {
+    const a = last.artifact.result
+    const program = first.compiled
+    result.type = 'procedure'
+    result.label = program ? 'Experimental · ' + program.level : 'Evidence needed'
+    result.title = a.title
+    result.lead = a.lead
+    result.turn = a.details
+    if (r.series) result.label = 'Revision ' + r.series.number + ' · ' + result.label
+    result.caption = a.check
+    result.action = a.action
+    result.decision = {
+      problem: r.problem,
+      limitation: a.limitation,
+      comparison: a.comparison,
+      artifact: a,
+      revision: r.series?.number || 1,
+    }
+    if (program)
+      exhibit(
+        'program',
+        'Compiled procedure',
+        'Bounded operations',
+        first.frozen,
+        JSON.stringify(program, null, 2),
+        a.check,
+      )
+    exhibit(
+      'reason',
+      'What decided it',
+      'Observation',
+      last.id + ' · ' + a.type,
+      a.details,
+      a.check,
+    )
+    r.sources.forEach((s, i) =>
+      exhibit('input-' + i, s.label, s.kind, s.locator, s.text, 'Reviewed extract · ' + s.sha256),
+    )
+    return result
+  }
   if (p.method === 'handling') {
     result.type = 'handling'
     result.label = 'Engineering · packing simulation'
@@ -958,7 +998,7 @@ function project(r) {
 // A single decision drives the screen, report and portable artifact.
 export function compose(r) {
   const s = project(r)
-  if (!s || !r.problem) return s
+  if (!s || !r.problem || s.type === 'procedure') return s
   if (r.assembly?.unit === 'Minutes') {
     for (const k of ['title', 'lead'])
       s[k] = s[k].replace(

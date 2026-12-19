@@ -483,6 +483,37 @@ export function documents(pkg) {
         ['minute', 'zero-based slots'],
         ...a.minuteSlots.map((v, i) => [i + 1, v.join(' ')]),
       ])
+    if (s.type === 'procedure') {
+      files['procedure.json'] =
+        JSON.stringify({ proposal: r.problem.proposal, ...r.steps[0].artifact }, null, 2) + '\n'
+      if (a.results)
+        files['alternatives.csv'] = table([
+          ['transition min', 'option', 'key', 'finish', 'due', 'late'],
+          ...a.results.flatMap((x) =>
+            x.options.flatMap((o, i) =>
+              o.timeline.map((t) => [
+                x.cost,
+                ['listed', 'grouped', 'unrestricted'][i],
+                t.key,
+                t.finish,
+                t.due,
+                String(t.late),
+              ]),
+            ),
+          ),
+        ])
+      if (a.predictions)
+        files['predictions.csv'] = table([
+          ['line', 'key', 'stage', 'actual', 'prediction'],
+          ...a.predictions.map((x) => [
+            x.line,
+            x.key,
+            x.stage,
+            x.actual,
+            x.prediction ?? 'undefined',
+          ]),
+        ])
+    }
     if (a.totals)
       files['placements.csv'] = table([
         ['capacity', 'cases', 'more boxes', 'saved boxes', 'feasible baseline', 'feasible optimum'],

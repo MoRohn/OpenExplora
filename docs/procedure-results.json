@@ -1,0 +1,548 @@
+{
+  "before": "a5b50719f01134cfc5cf5c23a3188697e5219299",
+  "at": "2026-12-19T01:53:52.084Z",
+  "runtime": "a2c0bfeca65db9fa899538c59ba4ab1d8c7b063015b38295f1e82eb48597601c",
+  "components": {
+    "engine/assembly.mjs": "556e7d4ea449d7e7cce1ed237355c257341e086f37b508d24578d3f40524f307",
+    "engine/challenges.mjs": "36b2d50e192c1b7dbe493c5b06909c10ccb3c08d116fb529663c7080d1c16e5e",
+    "engine/check.mjs": "6761b8034b73076a14f3804b19754adc851fb4e511bc156e015a6c8463813e6b",
+    "engine/connections.mjs": "eddbcf7c44a8b88eca2908e415369e2bb46933033cc1544446e62ef2000f1c48",
+    "engine/context.mjs": "ae4af0d6cc3e5973cce74648f02d88a90396f25bc670ba29c421aecf5651cb43",
+    "engine/continuity.mjs": "72025231cbce574ddfdc40fab79f01a830f0c9fd6df968aeee08d7b232907879",
+    "engine/cost.mjs": "c6ea9c4a3b08ffa52818de57f97d1e769e59dcc23b46636345478f44f001d4cf",
+    "engine/discovery.mjs": "7ff6fed20f29e27c90b8f2e579d82cc68e92ac5ef7a76e003403e1121ade0093",
+    "engine/field.mjs": "61ff5ca64bde18bf99e121db6ca933e5992ecd85394ec465c6cb7e81c5927938",
+    "engine/forecast.mjs": "10dce030e19747f62bd3777936b8e7cded9055bdf4d4bfba2a6bf7face775917",
+    "engine/judge.mjs": "38421ae901e7be3e6384a8016696f068c7aa5b12b652d02cc116869adbc717e0",
+    "engine/kernel.mjs": "72888e90077ac121e786b2538142605d97989a32f191af6465497f230a6940fa",
+    "engine/learning.mjs": "0d5b62a21b559aea74cb1a8f1bdcb8bde9a37d65871438ed40cd6f3f844d9796",
+    "engine/links.mjs": "1fb300ba94f2ca706ed05d11373da9aa739213858058cb67fa7ab9342eea7483",
+    "engine/model.mjs": "001039bfcd0011eed6ba244686b19fae7b0faa886c9fe1f1a355ae2b77bf1cfe",
+    "engine/network.mjs": "9c6e563806fa8a25332288f97bd6c11f3a95e34b3fc0fad5484f43db2c467f06",
+    "engine/observe.mjs": "cb84124ee2872a29a20dbf7b1af042de8df07ee4eaaa2cfb4edd09a496aac152",
+    "engine/packing.mjs": "3a261ba37834b8236647dbfc3f0b70d877bbcf44c94022091f74725abc4654c7",
+    "engine/portable.mjs": "f699cc33415d3bef9c629e984863db23ee93e90542edc3a8c436c9dbfaef1bff",
+    "engine/predictions.mjs": "6cb6b2db05a51b5f807a4b814e7e2fe3a270118fb7eb3c14dc75164610ea03e6",
+    "engine/procedure.mjs": "41909937e694c0bc1df3ee96e8077cd9b630a46897187bee38844d530b4cb1fc",
+    "engine/queue.mjs": "2818845bd0530fc04b10a6af4724c2419ccf6d79d5a6f3eab2dc8a178d092837",
+    "engine/record.mjs": "979450ad6dae5e41ac159eca2f0f975a5dae7d9df77b62c4748e2e884931a105",
+    "engine/research.mjs": "5de82fdd06ffc586658177a52bbe834d988a63730dad9d7c116781c271222fd1",
+    "engine/resident.mjs": "9f8993d6541384d62f7caf4446a7488a5186f776b61b8ef80838b49651de80ad",
+    "engine/retrieval.mjs": "f527c7f9f6aea111826605b3e5b77da91bbe82e91660f9119d9936071350fdfc",
+    "engine/transfer.mjs": "391f0d796163ce0c0f9be9cce1fad0cb413fdf8e6a1328693966e6becd64dbe9",
+    "engine/trials.mjs": "e33efc1145c560767009f2a436ef29b68f4db3eb1a035e551848f5f8d4e52726",
+    "engine/worker.mjs": "320e19d9f76955dcc2d2f90ae0fccab92117935a68342d0dd07257109a25ff5c",
+    "package.json": "d88d4a789cf17487a419269159250e93a50fc37f289fa41a0cd2d62314d4d947",
+    "server.mjs": "6a6081e522694daf210f7c005220ea4ecc78f3440f3b917cc576a319b48e6599",
+    "web/app.js": "ad41192a3851dbd7f9e9b419ed833b370595644730e754e0fe78c817591a43bd",
+    "web/brand/city.svg": "ac5e5403de46e51cbf3b131a67a2bafa13f64b0351cf6562cd80f3cefab19ea7",
+    "web/brand/library.svg": "8d114e61cd147aa46edd2192679cbd6172f063ef213a7ed516e2d0b02e892814",
+    "web/brand/orbit-inverse.svg": "fb1e2132cf6795180564266daa4176ee835e56142d05f0d9cb8e811c859bb4b4",
+    "web/brand/orbit.png": "914a3a6ea6674c70f7653fe1006eeb77551976518548913bf56570b94aeb9e9f",
+    "web/brand/orbit.svg": "97b91b39803b147309c86e8a030a686755ef4e98124706a4fde447600e23d665",
+    "web/brand/roof.svg": "8716f67f521724b08864c74cd16fc8612305f54f5537009ff7eaf0b0b489530a",
+    "web/brand/transit.svg": "1dfd8801f612f50c15349beb24d3c637d42d326f7599db4bd918f0d9c7907b17",
+    "web/brand/valley.png": "b0a994f4263ad3053a9f5c3588d7138a83cc5dc4fc8a14ce10b206afee760e79",
+    "web/brand/voyage.svg": "9646730de843ec51d55637407fc9dca37129db26287c95907a22a9959fc8bcbc",
+    "web/brand/wordmark-inverse.png": "7dfed8e0531ff5bf889e675e77dcf9908aed5a2f716cc1f71a7e7b5303c62e57",
+    "web/brand/wordmark-inverse.svg": "d0c4588d4742f54eb477c3c058c42595c376280f6b7fed4728214c66bd272e27",
+    "web/brand/wordmark.png": "63c68b901cf547b916fdcce4af74405482c541522b6e1d9766341b6e0a536acf",
+    "web/brand/wordmark.svg": "e053358b758fb0ac5a23399351af38ed4e65cf49879919a17b8134d717ef84a9",
+    "web/continuous-fixtures.js": "682b7125b91b3bed0dfd9d1215f3e89e3b4afd0beddf3c46360d6d48e663f583",
+    "web/design.js": "7a7329e5b9fa441890dc3cc286f9f01b64db84bf24608a321f08ab8fc6529a56",
+    "web/discovery-fixtures.js": "eb989b397c461df7419f4469ea9f7624ba0784535fbd43f9bbd935b6efc467d3",
+    "web/dossier.js": "dc386d64b2791e0b6a4b7e87997ba545255ca4ccff73f94f13025672fc68c418",
+    "web/exhibit.js": "32b49b725ddfea34974c44c0d2f2b0f869f81b8e95e70546d758859251fe14e7",
+    "web/index.html": "62f6e73ef2f305eba7bf62462c42ec10e4056dd84b38d2fb98e55ee22aea71a1",
+    "web/intake.js": "f266206c6446169d42b24a7454b5d19ceb135ffca4ce3d66011cfa31add633d8",
+    "web/outputs.js": "402e14f3c0c6df507e2799424bf6a1c08d2ad1f83fa63905bf9c590f7773556e",
+    "web/plans.js": "d865e8e73525cd0c3b0700493d59c0cea214ba6a8bb680ec332b2a6980adcd08",
+    "web/research-fixtures.js": "2be4e58409cafb40618b920ef9f4b52cae8e9c3b58c55326873bf1502a038e6f",
+    "web/story.css": "020a8284cbe1c06f6990021d685c2ae9992f18170e6677c3233092d34d08eed5",
+    "web/story.js": "28fe359625395a69d2793ff5f176cf0e61d227028b92e1d4d940c327f0250d76",
+    "web/style.css": "a9827bf29e75ae5da9aa79c8a793159619ccba3a926f377f118deb97d508ce28",
+    "web/vendor/dm-sans-LICENSE.txt": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7",
+    "web/vendor/dm-sans.woff2": "9fea608a947e67020c33cad9a6fe3d60c54119dfb8cff87768a8117a15ed7543",
+    "web/vendor/fflate-LICENSE.txt": "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551",
+    "web/vendor/icons.js": "e31d0cb5511cb613d3ddaab4286fc79a9f4f92dc624ef3f000089bbd3ce05377",
+    "web/vendor/lucide-LICENSE.txt": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+    "web/vendor/manrope-LICENSE.txt": "638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21",
+    "web/vendor/manrope.woff2": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e",
+    "web/vendor/pdf.mjs": "3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440",
+    "web/vendor/pdf.worker.mjs": "1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa",
+    "web/vendor/pdfjs-dist-LICENSE.txt": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+    "web/vendor/space-grotesk-LICENSE.txt": "18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943",
+    "web/vendor/space-grotesk.woff2": "0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d",
+    "web/vendor/zip.js": "5b481cfde32ce03ade6f88e8be3561ffacb56962ae4451da4506b0ed3a6c378c"
+  },
+  "hardware": "Apple M4 Pro",
+  "memory": 51539607552,
+  "node": "v24.24.0",
+  "budget": 60,
+  "independent": false,
+  "runs": [
+    {
+      "arm": "original",
+      "name": "existing",
+      "method": "packing",
+      "status": "complete",
+      "level": "existing",
+      "correct": true,
+      "answer": "The same six items fit in two boxes. Heaviest first uses three.",
+      "ms": 370,
+      "peakKiB": 71328,
+      "steps": [
+        "The rule survived. Add one item and exhaust size 2.",
+        "The rule survived. Add one item and exhaust size 3.",
+        "The rule survived. Add one item and exhaust size 4.",
+        "The rule survived. Add one item and exhaust size 5.",
+        "The rule survived. Add one item and exhaust size 6.",
+        "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "Change the item limit to test whether spare room still matters."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "storage",
+      "method": "packing",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The same six items fit in two boxes. Heaviest first uses three.",
+      "ms": 346,
+      "peakKiB": 71056,
+      "steps": [
+        "The rule survived. Add one item and exhaust size 2.",
+        "The rule survived. Add one item and exhaust size 3.",
+        "The rule survived. Add one item and exhaust size 4.",
+        "The rule survived. Add one item and exhaust size 5.",
+        "The rule survived. Add one item and exhaust size 6.",
+        "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "Change the item limit to test whether spare room still matters."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "direction",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 74,
+      "peakKiB": 53984,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "influential",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 65,
+      "peakKiB": 53920,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "rule",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 69,
+      "peakKiB": 53952,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "incomplete",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "R averaged 1 more than S in Duration.",
+      "ms": 98,
+      "peakKiB": 53856,
+      "steps": [
+        "Check for overlap before generalizing.",
+        "Check the units and repeat with fresh, matched observations. Other conditions could explain the difference."
+      ]
+    },
+    {
+      "arm": "original",
+      "name": "transfer",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "R averaged 0.5 less than S in Duration.",
+      "ms": 94,
+      "peakKiB": 54112,
+      "steps": [
+        "Check for overlap before generalizing.",
+        "Check the units and repeat with fresh, matched observations. Other conditions could explain the difference."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "existing",
+      "method": "packing",
+      "status": "complete",
+      "level": "existing",
+      "correct": true,
+      "answer": "The same six items fit in two boxes. Heaviest first uses three.",
+      "ms": 132,
+      "peakKiB": 62208,
+      "steps": [
+        "The rule survived. Add one item and exhaust size 2.",
+        "The rule survived. Add one item and exhaust size 3.",
+        "The rule survived. Add one item and exhaust size 4.",
+        "The rule survived. Add one item and exhaust size 5.",
+        "The rule survived. Add one item and exhaust size 6.",
+        "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "Change the item limit to test whether spare room still matters."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "storage",
+      "method": "packing",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The same six items fit in two boxes. Heaviest first uses three.",
+      "ms": 129,
+      "peakKiB": 62208,
+      "steps": [
+        "The rule survived. Add one item and exhaust size 2.",
+        "The rule survived. Add one item and exhaust size 3.",
+        "The rule survived. Add one item and exhaust size 4.",
+        "The rule survived. Add one item and exhaust size 5.",
+        "The rule survived. Add one item and exhaust size 6.",
+        "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "Change the item limit to test whether spare room still matters."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "direction",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 65,
+      "peakKiB": 54000,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "influential",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 61,
+      "peakKiB": 53840,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "rule",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "The rows cannot support this comparison.",
+      "ms": 62,
+      "peakKiB": 53952,
+      "steps": [
+        "Supply a simple CSV with two groups, one numeric column and consistent units. Check decimals and missing cells."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "incomplete",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "R averaged 1 more than S in Duration.",
+      "ms": 95,
+      "peakKiB": 54016,
+      "steps": [
+        "Check for overlap before generalizing.",
+        "Check the units and repeat with fresh, matched observations. Other conditions could explain the difference."
+      ]
+    },
+    {
+      "arm": "disabled",
+      "name": "transfer",
+      "method": "table",
+      "status": "complete",
+      "level": "existing",
+      "correct": false,
+      "answer": "R averaged 0.5 less than S in Duration.",
+      "ms": 93,
+      "peakKiB": 54032,
+      "steps": [
+        "Check for overlap before generalizing.",
+        "Check the units and repeat with fresh, matched observations. Other conditions could explain the difference."
+      ]
+    },
+    {
+      "arm": "full",
+      "name": "existing",
+      "method": "packing",
+      "status": "complete",
+      "level": "existing",
+      "correct": true,
+      "answer": "The same six items fit in two boxes. Heaviest first uses three.",
+      "ms": 127,
+      "peakKiB": 62192,
+      "steps": [
+        "The rule survived. Add one item and exhaust size 2.",
+        "The rule survived. Add one item and exhaust size 3.",
+        "The rule survived. Add one item and exhaust size 4.",
+        "The rule survived. Add one item and exhaust size 5.",
+        "The rule survived. Add one item and exhaust size 6.",
+        "A smaller packing challenges the rule. Check every list again using subset dynamic programming.",
+        "Change the item limit to test whether spare room still matters."
+      ]
+    },
+    {
+      "arm": "full",
+      "name": "storage",
+      "method": "procedure",
+      "status": "complete",
+      "level": "composition",
+      "correct": true,
+      "answer": "The direction survives every single omission.",
+      "ms": 130,
+      "peakKiB": 54416,
+      "steps": [
+        "Compare like units",
+        "Count individual pairs that agree.",
+        "Repeat on a new group before extending the result."
+      ],
+      "operations": [
+        "map",
+        "omit",
+        "median",
+        "sign check"
+      ],
+      "shape": "3da1b6f33eda52141af9d4b6be72f477a43259106811487fd0aa6e13bcc32d98"
+    },
+    {
+      "arm": "full",
+      "name": "direction",
+      "method": "procedure",
+      "status": "complete",
+      "level": "composition",
+      "correct": true,
+      "answer": "The direction survives every single omission.",
+      "ms": 132,
+      "peakKiB": 54288,
+      "steps": [
+        "Compare like units",
+        "Count individual pairs that agree.",
+        "Repeat on a new group before extending the result."
+      ],
+      "operations": [
+        "map",
+        "omit",
+        "median",
+        "sign check"
+      ],
+      "shape": "3da1b6f33eda52141af9d4b6be72f477a43259106811487fd0aa6e13bcc32d98"
+    },
+    {
+      "arm": "full",
+      "name": "influential",
+      "method": "procedure",
+      "status": "complete",
+      "level": "composition",
+      "correct": true,
+      "answer": "One pair can change the interpretation.",
+      "ms": 128,
+      "peakKiB": 54352,
+      "steps": [
+        "Compare like units",
+        "Find influential keys and compute a median.",
+        "Remeasure influential pairs and repeat the comparison on new units."
+      ],
+      "operations": [
+        "map",
+        "omit",
+        "median",
+        "sign check"
+      ],
+      "shape": "3da1b6f33eda52141af9d4b6be72f477a43259106811487fd0aa6e13bcc32d98"
+    },
+    {
+      "arm": "full",
+      "name": "rule",
+      "method": "procedure",
+      "status": "complete",
+      "level": "procedure",
+      "correct": true,
+      "answer": "A compact rule survived the reserved examples.",
+      "ms": 147,
+      "peakKiB": 57872,
+      "steps": [
+        "Find the shortest exact calculation",
+        "Open the reserved rows once. Reject on a single failure.",
+        "Check (max(North, West) + Offset) on an independent sample before use."
+      ],
+      "operations": [
+        "enumerate",
+        "confirm"
+      ],
+      "shape": "4dfb51fa110cac7fd39e52480486cdf90c9aad977d28421a268c3dadb1d7f5fa",
+      "rule": "(max(North, West) + Offset)"
+    },
+    {
+      "arm": "full",
+      "name": "incomplete",
+      "method": "procedure",
+      "status": "complete",
+      "level": "abstain",
+      "correct": true,
+      "answer": "The question is still open.",
+      "ms": 67,
+      "peakKiB": 53968,
+      "steps": [
+        "Measure elapsed time between unlike categories, excluding processing. Repeat at least twice and supply the change time and unit with this table."
+      ]
+    },
+    {
+      "arm": "full",
+      "name": "transfer",
+      "method": "procedure",
+      "status": "complete",
+      "level": "composition",
+      "correct": true,
+      "answer": "Grouping ties the best feasible order.",
+      "ms": 135,
+      "peakKiB": 54400,
+      "steps": [
+        "Test the listed baseline",
+        "Search for an order with fewer misses and challenge strict groups.",
+        "y → x → z"
+      ],
+      "operations": [
+        "fold",
+        "permute",
+        "check",
+        "boundary"
+      ],
+      "shape": "209010b0baa6a03bbc7e6663ed7d506cc0fb6a9e94effd739e6a03f398972528"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "existing",
+      "question": "Does packing the heaviest items first always use the fewest boxes?",
+      "sources": []
+    },
+    {
+      "name": "storage",
+      "question": "Is the paired difference in size robust to a single observation?",
+      "sources": [
+        {
+          "text": "File,Gzip (bytes),Brotli (bytes)\nsolar-index.html,10000,9423\nsolar-record.json,2822,2565\ncadence-index.html,12312,11759\ncadence-record.json,6445,5908\npacking-index.html,9068,8546\npacking-record.json,3046,2699\nretrieval-index.html,8893,8423\nretrieval-record.json,3047,2791",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        }
+      ]
+    },
+    {
+      "name": "direction",
+      "question": "Is the paired change robust to an outlier?",
+      "sources": [
+        {
+          "text": "Chamber,First (K),Second (K)\nU,101,103\nV,112,113\nW,99,102",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        }
+      ]
+    },
+    {
+      "name": "influential",
+      "question": "Is the paired change robust to an outlier?",
+      "sources": [
+        {
+          "text": "Chamber,First (K),Second (K)\nU,101,103\nV,112,113\nW,99,91",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        }
+      ]
+    },
+    {
+      "name": "rule",
+      "question": "Infer the formula for Index.",
+      "sources": [
+        {
+          "text": "Cell,North,West,Offset,Index\nx,5,2,3,8\ny,4,9,1,10\nz,10,6,5,15\nw,6,4,2,8\nv,9,11,8,19\ns,14,7,6,20",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        }
+      ]
+    },
+    {
+      "name": "incomplete",
+      "question": "Which order best meets the deadlines?",
+      "sources": [
+        {
+          "text": "Key,Mode,Duration,Deadline\nx,R,4,15\ny,S,3,10",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        },
+        {
+          "text": "Durations and cutoffs in minutes.",
+          "kind": "Reviewed text",
+          "label": "Source 2",
+          "locator": "Local extract"
+        }
+      ]
+    },
+    {
+      "name": "transfer",
+      "question": "Should we reorder this batch to meet deadlines?",
+      "sources": [
+        {
+          "text": "Key,Mode,Duration,Deadline\nx,R,4,15\ny,S,3,4\nz,R,1,16",
+          "kind": "Reviewed text",
+          "label": "Source 1",
+          "locator": "Local extract"
+        },
+        {
+          "text": "1 resource. All times in minutes. A reset takes 2 minutes.",
+          "kind": "Reviewed text",
+          "label": "Source 2",
+          "locator": "Local extract"
+        }
+      ]
+    }
+  ]
+}

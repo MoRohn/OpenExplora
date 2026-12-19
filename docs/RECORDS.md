@@ -12,7 +12,7 @@ The sensitivity comparison reuses observations after the experiment. For example
 
 | File or field | Contents and scope |
 | --- | --- |
-| `record.json` | New decisions use `openexplora/3`. Legacy ordinary and assembled results retain `openexplora/1` and `openexplora/2` respectively. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
+| `record.json` | [Experimental procedures](PROCEDURES.md) use `openexplora/4`. Other new decisions use `openexplora/3`. Legacy ordinary and assembled results retain `openexplora/1` and `openexplora/2` respectively. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
 | `record.sources` | Text, display labels, kind, locator and per-text hashes. No binary originals. A transcription error can survive replay. |
 | `record.steps` | Each observation, its predecessor, next decision, artifact and usage. Timing and environment metadata describe the original execution. Replays check calculations, without requiring identical timing. |
 | `story` | An `exploration/1` projection with evidence IDs, context, scope, visibility, rights notes and any timed cues. |

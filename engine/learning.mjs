@@ -72,6 +72,7 @@ export function memory(db, get, isPublic) {
       !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes
     )
       return
+    if (r.problem?.proposal?.goal === 'induce') return
     r.sources.forEach((s, i) => {
       if (!['Prior computation', 'Derived table'].includes(s.kind))
         insert.run(s.text, r.id, i, s.sha256)

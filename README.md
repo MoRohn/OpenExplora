@@ -58,6 +58,18 @@ Open [the private Studio](http://127.0.0.1:4331). Choose **Will a cap save boxes
 
 These are controlled examples. For a measured problem using the project's own files, inspect the [compression comparison](examples/compression.json) and its [round-trip checks](docs/MISSION.md#an-unfamiliar-question).
 
+## Can you design a test from my data?
+
+“Would grouping jobs by paper help us meet more pickup deadlines?” Both paper types average five minutes. That leaves the real question open. From a table and a note, the experimental planner builds a timing calculation, checks 120 orders and verifies the best scores with a separate subset algorithm.
+
+With a three-minute changeover, **A → B → D → E → C** meets all five deadlines in 31 minutes. Finishing the batch in 28 minutes misses one. Each row must be ready at opening and the machine must handle one at a time.
+
+![The Studio compares listed, grouped and unrestricted orders and offers the chosen sequence.](docs/renders/procedure/order.png)
+
+[Try the inputs and inspect the method](docs/PROCEDURES.md) · [Download the checked package](examples/procedure-order.zip) · [See where the recommendation changes](examples/procedure-range.zip)
+
+Run `npm run eval:procedures` with the repository history to reproduce the development checks. The planner also tests paired measurements and derives short formulas from examples. Review inferred units and priorities. Independent practitioner trials remain open.
+
 ## How discovery continues
 
 A question can stay open after a run finishes. In a fresh local archive run the three **Continuity** examples in order. Leave **Keep exploring** on for Line times. Supply Workload and Timer correction separately. Open **Library → Since your last visit**.

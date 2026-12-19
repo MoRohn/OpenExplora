@@ -129,7 +129,7 @@ export function network(db, get, { off, backward = true, reactivate = true, tran
   function index(r) {
     if (off || !['complete', 'failed', 'paused', 'stopped'].includes(r.status)) return
     sql('INSERT OR IGNORE INTO profiled VALUES(?)').run(r.id)
-    if (r.visibility !== 'local') return
+    if (r.visibility !== 'local' || r.problem?.proposal?.goal === 'induce') return
     const insert = sql('INSERT OR IGNORE INTO cues VALUES(?,?,?)')
     if (!r.lineage && !r.assembly)
       for (const [i, s] of r.sources.entries()) for (const k of features(s)) insert.run(r.id, i, k)

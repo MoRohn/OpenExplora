@@ -60,6 +60,14 @@ export function directive(d) {
     mode,
     seconds,
   }
+  if (method === 'procedure') {
+    requireThat(
+      p.brief === true &&
+        (!Object.hasOwn(p, 'priority') || ['late', 'elapsed'].includes(p.priority)),
+      'Review the requested objective.',
+    )
+    if (p.priority) plan.priority = p.priority
+  }
   if (p.brief) {
     plan.brief = true
     const goal = problemFor(q, p, snapshots)
@@ -96,6 +104,11 @@ export function directive(d) {
     }
   }
   const rules = {
+    procedure: [
+      'Test the requested outcome on the submitted observations',
+      'Check a simpler alternative and the strongest counterexample',
+      'Freeze the bounded program before confirmation and reject a failed check.',
+    ],
     handling: [
       'Minimize the number of boxes',
       'A smaller optimality gap may hide higher absolute cost',
@@ -154,11 +167,14 @@ export function directive(d) {
 export const pack = (record) => {
   const story = compose(record)
   return {
-    format: record.problem
-      ? 'openexplora/3'
-      : record.assembly || record.lineage
-        ? 'openexplora/2'
-        : 'openexplora/1',
+    format:
+      record.plan.method === 'procedure'
+        ? 'openexplora/4'
+        : record.problem
+          ? 'openexplora/3'
+          : record.assembly || record.lineage
+            ? 'openexplora/2'
+            : 'openexplora/1',
     record,
     story,
     challenge: challenge(record, story),
@@ -169,8 +185,13 @@ export function verify(pkg) {
   const r = pkg.record
   requireThat(
     pkg.format ===
-      (r.problem ? 'openexplora/3' : r.assembly || r.lineage ? 'openexplora/2' : 'openexplora/1') &&
-      hash(JSON.stringify(r)) === pkg.sha256,
+      (r.plan.method === 'procedure'
+        ? 'openexplora/4'
+        : r.problem
+          ? 'openexplora/3'
+          : r.assembly || r.lineage
+            ? 'openexplora/2'
+            : 'openexplora/1') && hash(JSON.stringify(r)) === pkg.sha256,
     'Package checksum mismatch',
   )
   const d = directive(r)
@@ -194,7 +215,31 @@ export function verify(pkg) {
   let assembly
   if (r.assembly) assembly = verifyAssembly(r)
   if (r.lineage?.version === 'connection/1') assembly = verifyConnection(r)
-  else if (r.lineage) {
+  else if (r.lineage?.version === 'procedure-source/1') {
+    const refs = r.lineage.inputs
+    requireThat(
+      r.visibility === 'local' &&
+        !r.assembly &&
+        r.series &&
+        r.plan.method === 'procedure' &&
+        r.problem.proposal.goal === 'optimize' &&
+        !r.problem.proposal.issue &&
+        refs.length === 2 &&
+        refs[0].run === r.series.root &&
+        refs[1].run !== refs[0].run &&
+        r.sources.length === 2 &&
+        refs.every(
+          (x, i) =>
+            x.access === 'local' &&
+            int(x.position + 1, 10) &&
+            /^[a-f0-9]{64}$/.test(x.record) &&
+            /^[a-f0-9-]{36}$/.test(x.run) &&
+            equal(x.source, r.sources[i]),
+        ),
+      'Invalid procedure sources',
+    )
+    assembly = { verified: true, inputs: 2, version: r.lineage.version }
+  } else if (r.lineage) {
     const a = r.lineage
     requireThat(
       !r.assembly &&

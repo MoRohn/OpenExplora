@@ -795,6 +795,9 @@ export function story(s, c = null, canFork = false) {
           )
           .join('') +
         '</tbody></table>'
+      if (s.type === 'procedure') {
+        visual = table
+      }
       if (s.type === 'handling') {
         visual = table
         more =
@@ -803,7 +806,49 @@ export function story(s, c = null, canFork = false) {
             .map((x) => proof('cost-' + x.capacity, esc(x.capacity + ' kg · inspect one order')))
             .join(' · ') +
           '</p>'
-      } else more = table + more
+      } else if (s.type !== 'procedure') more = table + more
+    }
+    if (s.type === 'procedure') {
+      const a = d.artifact
+      visual = d.comparison.length ? visual : '<p class="boundary">' + esc(a.details) + '</p>'
+      more = '<h2>What decided it</h2><p>' + esc(a.details) + '</p>'
+      if (a.results)
+        more += a.results
+          .map(
+            (x) =>
+              '<details class="advanced"><summary>' +
+              esc(x.cost + ' min · ' + (x.grouped ? 'group' : 'interleave')) +
+              '</summary>' +
+              x.options
+                .map(
+                  (o, i) =>
+                    '<h3>' +
+                    ['Listed', 'Best grouped', 'Best unrestricted'][i] +
+                    '</h3><table class="contrast"><thead><tr><th>Key</th><th>Finish</th><th>Due</th><th>Result</th></tr></thead><tbody>' +
+                    o.timeline
+                      .map(
+                        (y) =>
+                          '<tr><th scope="row">' +
+                          esc(y.key) +
+                          '</th><td>' +
+                          esc(y.finish) +
+                          '</td><td>' +
+                          esc(y.due) +
+                          '</td><td>' +
+                          (y.late ? 'Late' : 'Met') +
+                          '</td></tr>',
+                      )
+                      .join('') +
+                    '</tbody></table>',
+                )
+                .join('') +
+              '</details>',
+          )
+          .join('')
+      more +=
+        '<div class="origins">' +
+        s.exhibits.map((e) => proof(e.id, esc(e.name), 'quote')).join('') +
+        '</div>'
     }
     if (s.bridge)
       more =

@@ -14,6 +14,7 @@ jobs:
       - name: Verify the published examples with the portable checker
         run: |
           npm run verify
+          node tools/check-pantry.mjs
           npm run verify -- examples/initial-packing.json
           npm run verify -- examples/compression.json
           for file in examples/*.zip; do

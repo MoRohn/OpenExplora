@@ -1,0 +1,4069 @@
+{
+  "format": "openexplora/4",
+  "record": {
+    "id": "0a14476d-f107-4e59-898b-4912ad5b4e72",
+    "created": "2026-12-19T02:22:05.448Z",
+    "revision": "7669d03c1a11d6717ac43a4d050245b5f01ad669aee36a9e869edd8a31d9303d",
+    "environment": {
+      "node": "v24.24.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": null
+    },
+    "visibility": "local",
+    "parent": null,
+    "problem": {
+      "version": "problem/2",
+      "request": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+      "proposal": {
+        "version": "proposal/1",
+        "goal": "optimize",
+        "question": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+        "source": 0,
+        "headers": [
+          "Pantry",
+          "Carton",
+          "Minutes",
+          "Cutoff"
+        ],
+        "rows": 7,
+        "id": 0,
+        "duration": 2,
+        "due": 3,
+        "group": 1,
+        "scale": [
+          1,
+          1
+        ],
+        "costs": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "primary": "late",
+        "strict": false,
+        "baseline": "Rows in listed order. Also test contiguous groups of Carton.",
+        "outcome": "Minimize missed cutoffs, then finish earliest.",
+        "fixed": "One resource, all rows ready, first setup free. Finish by Cutoff. Change cost in minutes · 1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+        "check": "Test every feasible order against a separate subset calculation. Inspect the closest change in the decision."
+      },
+      "kind": "optimize",
+      "baseline": "Rows in listed order. Also test contiguous groups of Carton.",
+      "fixed": "One resource, all rows ready, first setup free. Finish by Cutoff. Change cost in minutes · 1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+      "outcome": "Minimize missed cutoffs, then finish earliest.",
+      "check": "Test every feasible order against a separate subset calculation. Inspect the closest change in the decision.",
+      "assumptions": "Check column meanings, units, row identity and independence before starting.",
+      "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+      "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+    },
+    "question": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+    "plan": {
+      "method": "procedure",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "once",
+      "seconds": 60,
+      "priority": "late",
+      "brief": true
+    },
+    "sources": [
+      {
+        "text": "Pantry,Carton,Minutes,Cutoff\nAsh,Medium,7,14\nBay,Small,4,23\nCedar,Large,9,39\nDale,Small,10,41\nElm,Large,11,64\nFern,Medium,11,68\nGrove,Small,11,91\n",
+        "label": "pickups.csv",
+        "locator": "Document",
+        "kind": "Text",
+        "sha256": "13c075d02be178e3fe8c0e89755a905cf3d2c8138bdabaee0f8162d93e11b741"
+      },
+      {
+        "text": "Synthetic food bank shift. One packing line handles one pantry order at a time without interruption. All orders are ready at opening. Minutes gives packing time. Cutoff gives the latest acceptable finish in minutes after opening. Finishing exactly at the cutoff counts. The first setup is free. Each switch between carton sizes takes the same time within a shift. Current practice is the listed order, earliest cutoff first. Each pickup counts equally.\n",
+        "label": "shift.txt",
+        "locator": "Document",
+        "kind": "Text",
+        "sha256": "98ea53c83aa1b5edc932dc87b3bb146e6dad2be89c265a54e9a7514a04d92fbe"
+      }
+    ],
+    "rules": [
+      "Test the requested outcome on the submitted observations",
+      "Check a simpler alternative and the strongest counterexample",
+      "Freeze the bounded program before confirmation and reject a failed check."
+    ],
+    "evaluator": "procedure/1",
+    "model": null,
+    "imported": null,
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "Minimize missed cutoffs, then finish earliest.",
+        "next": "Test the listed baseline",
+        "artifact": {
+          "compiled": {
+            "version": "procedure/1",
+            "level": "composition",
+            "code": {
+              "bind": {
+                "key": 0,
+                "category": 1,
+                "length": 2,
+                "bound": 3
+              },
+              "units": "seconds",
+              "initial": {
+                "clock": 0,
+                "previous": null,
+                "started": false,
+                "zero": 0
+              },
+              "advance": [
+                "+",
+                [
+                  "+",
+                  "clock",
+                  "length"
+                ],
+                [
+                  "if",
+                  [
+                    "and",
+                    "started",
+                    [
+                      "ne",
+                      "previous",
+                      "category"
+                    ]
+                  ],
+                  "cost",
+                  "zero"
+                ]
+              ],
+              "fails": [
+                "gt",
+                "clock",
+                "bound"
+              ],
+              "score": [
+                "late",
+                "elapsed"
+              ],
+              "domain": [
+                60,
+                120,
+                180,
+                240,
+                300,
+                360,
+                420,
+                480,
+                540,
+                600
+              ],
+              "invariants": [
+                "unique permutation",
+                "one row per transition",
+                "first transition free",
+                "no overlap"
+              ]
+            },
+            "versions": [
+              {
+                "expr": "started",
+                "counter": [
+                  {
+                    "started": true,
+                    "previous": "a",
+                    "category": "a"
+                  },
+                  false
+                ]
+              },
+              {
+                "expr": [
+                  "ne",
+                  "previous",
+                  "category"
+                ],
+                "counter": [
+                  {
+                    "started": false,
+                    "previous": null,
+                    "category": "a"
+                  },
+                  false
+                ]
+              },
+              {
+                "expr": [
+                  "eq",
+                  "previous",
+                  "category"
+                ],
+                "counter": [
+                  {
+                    "started": true,
+                    "previous": "a",
+                    "category": "a"
+                  },
+                  false
+                ]
+              },
+              {
+                "expr": [
+                  "or",
+                  "started",
+                  [
+                    "ne",
+                    "previous",
+                    "category"
+                  ]
+                ],
+                "counter": [
+                  {
+                    "started": false,
+                    "previous": null,
+                    "category": "a"
+                  },
+                  false
+                ]
+              },
+              {
+                "expr": [
+                  "and",
+                  "started",
+                  [
+                    "ne",
+                    "previous",
+                    "category"
+                  ]
+                ],
+                "counter": null
+              },
+              {
+                "expr": "length",
+                "counter": [
+                  {
+                    "clock": 1,
+                    "length": 1,
+                    "started": true,
+                    "previous": "a",
+                    "category": "a",
+                    "cost": 2,
+                    "zero": 0
+                  },
+                  2
+                ]
+              },
+              {
+                "expr": [
+                  "+",
+                  "clock",
+                  "length"
+                ],
+                "counter": [
+                  {
+                    "clock": 2,
+                    "length": 1,
+                    "started": true,
+                    "previous": "a",
+                    "category": "b",
+                    "cost": 2,
+                    "zero": 0
+                  },
+                  5
+                ]
+              },
+              {
+                "expr": [
+                  "+",
+                  "length",
+                  [
+                    "if",
+                    [
+                      "and",
+                      "started",
+                      [
+                        "ne",
+                        "previous",
+                        "category"
+                      ]
+                    ],
+                    "cost",
+                    "zero"
+                  ]
+                ],
+                "counter": [
+                  {
+                    "clock": 1,
+                    "length": 1,
+                    "started": true,
+                    "previous": "a",
+                    "category": "a",
+                    "cost": 2,
+                    "zero": 0
+                  },
+                  2
+                ]
+              },
+              {
+                "expr": [
+                  "+",
+                  [
+                    "+",
+                    "clock",
+                    "length"
+                  ],
+                  [
+                    "if",
+                    [
+                      "and",
+                      "started",
+                      [
+                        "ne",
+                        "previous",
+                        "category"
+                      ]
+                    ],
+                    "cost",
+                    "zero"
+                  ]
+                ],
+                "counter": null
+              },
+              {
+                "expr": [
+                  "gt",
+                  "clock",
+                  "bound"
+                ],
+                "counter": null
+              }
+            ],
+            "nodes": [
+              {
+                "op": "fold",
+                "why": "Test the listed baseline",
+                "from": [
+                  "rows",
+                  "code"
+                ],
+                "schema": "timeline",
+                "limit": 7,
+                "pass": "permute",
+                "fail": "stop",
+                "inputs": [
+                  {
+                    "name": "rows",
+                    "type": "keyed records"
+                  },
+                  {
+                    "name": "code",
+                    "type": "typed expression"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Pantry",
+                    "Carton",
+                    "Minutes",
+                    "Cutoff"
+                  ],
+                  "first": 2,
+                  "last": 8
+                },
+                "invariants": [
+                  "unique permutation",
+                  "one row per transition",
+                  "first transition free",
+                  "no overlap"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              },
+              {
+                "op": "permute",
+                "why": "Compare contiguous and unrestricted orders",
+                "from": [
+                  "rows",
+                  "fold"
+                ],
+                "schema": "ranked timelines",
+                "limit": 50400,
+                "pass": "check",
+                "fail": "stop",
+                "inputs": [
+                  {
+                    "name": "rows",
+                    "type": "keyed records"
+                  },
+                  {
+                    "name": "fold",
+                    "type": "timeline"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Pantry",
+                    "Carton",
+                    "Minutes",
+                    "Cutoff"
+                  ],
+                  "first": 2,
+                  "last": 8
+                },
+                "invariants": [
+                  "unique permutation",
+                  "one row per transition",
+                  "first transition free",
+                  "no overlap"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              },
+              {
+                "op": "check",
+                "why": "Check each optimum independently",
+                "from": [
+                  "permute"
+                ],
+                "schema": "subset minima",
+                "limit": 1280,
+                "pass": "boundary",
+                "fail": "reject",
+                "inputs": [
+                  {
+                    "name": "permute",
+                    "type": "ranked timelines"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Pantry",
+                    "Carton",
+                    "Minutes",
+                    "Cutoff"
+                  ],
+                  "first": 2,
+                  "last": 8
+                },
+                "invariants": [
+                  "unique permutation",
+                  "one row per transition",
+                  "first transition free",
+                  "no overlap"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              },
+              {
+                "op": "boundary",
+                "why": "Look for a changed decision",
+                "from": [
+                  "check"
+                ],
+                "schema": "adjacent regimes",
+                "limit": 10,
+                "pass": "stop",
+                "fail": "stop",
+                "inputs": [
+                  {
+                    "name": "check",
+                    "type": "subset minima"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Pantry",
+                    "Carton",
+                    "Minutes",
+                    "Cutoff"
+                  ],
+                  "first": 2,
+                  "last": 8
+                },
+                "invariants": [
+                  "unique permutation",
+                  "one row per transition",
+                  "first transition free",
+                  "no overlap"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              }
+            ],
+            "limit": 50400,
+            "split": null,
+            "stop": "One bounded search and one independent check. Never refit on confirmation.",
+            "source": 0
+          },
+          "frozen": "29c1cf500fd574c6b8a682328a409d33406e81a8f72f9005c63da40450704070",
+          "inputs": [
+            "13c075d02be178e3fe8c0e89755a905cf3d2c8138bdabaee0f8162d93e11b741",
+            "98ea53c83aa1b5edc932dc87b3bb146e6dad2be89c265a54e9a7514a04d92fbe"
+          ]
+        },
+        "done": false,
+        "usage": {
+          "ms": 1.047,
+          "peakKiB": 54560,
+          "kernel": null,
+          "wallMs": 39
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "Listed order · 0 late in 69 minutes.",
+        "next": "Check whether another order can shorten completion while respecting the priorities.",
+        "artifact": {
+          "listed": {
+            "timeline": [
+              {
+                "key": "Ash",
+                "finish": 420,
+                "due": 840,
+                "late": false
+              },
+              {
+                "key": "Bay",
+                "finish": 720,
+                "due": 1380,
+                "late": false
+              },
+              {
+                "key": "Cedar",
+                "finish": 1320,
+                "due": 2340,
+                "late": false
+              },
+              {
+                "key": "Dale",
+                "finish": 1980,
+                "due": 2460,
+                "late": false
+              },
+              {
+                "key": "Elm",
+                "finish": 2700,
+                "due": 3840,
+                "late": false
+              },
+              {
+                "key": "Fern",
+                "finish": 3420,
+                "due": 4080,
+                "late": false
+              },
+              {
+                "key": "Grove",
+                "finish": 4140,
+                "due": 5460,
+                "late": false
+              }
+            ],
+            "elapsed": 4140,
+            "late": 0
+          }
+        },
+        "done": false,
+        "usage": {
+          "ms": 0.623,
+          "peakKiB": 54272,
+          "kernel": null,
+          "wallMs": 35
+        }
+      },
+      {
+        "id": 3,
+        "because": 2,
+        "observation": "The best strategy changes with the transition cost.",
+        "next": "1–4 min · interleave / 5 min · group / 6–10 min · interleave",
+        "artifact": {
+          "result": {
+            "type": "order comparison",
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 12,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 22,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 33,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 45,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 57,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 69,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 69,
+                "late": 0
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 23,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 33,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 44,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 56,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 65,
+                    "due": 39,
+                    "late": true
+                  }
+                ],
+                "elapsed": 65,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 12,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 22,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 32,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 43,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 55,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 67,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 67,
+                "late": 0
+              }
+            ],
+            "results": [
+              {
+                "cost": 1,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 12,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 22,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 33,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 45,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 57,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 69,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 69,
+                    "late": 0
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 23,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 33,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 44,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 56,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 65,
+                        "due": 39,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 65,
+                    "late": 1
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 12,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 22,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 32,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 43,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 55,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 67,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 67,
+                    "late": 0
+                  }
+                ]
+              },
+              {
+                "cost": 2,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 13,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 24,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 36,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 49,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 62,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 75,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 75,
+                    "late": 0
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 25,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 36,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 47,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 56,
+                        "due": 14,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 67,
+                        "due": 68,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 67,
+                    "late": 1
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 13,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 23,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 34,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 45,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 58,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 71,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 71,
+                    "late": 0
+                  }
+                ]
+              },
+              {
+                "cost": 3,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 14,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 26,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 39,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 53,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 67,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 81,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 81,
+                    "late": 0
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 25,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 37,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 48,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 62,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 69,
+                        "due": 14,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 69,
+                    "late": 1
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 14,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 24,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 36,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 47,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 61,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 75,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 75,
+                    "late": 0
+                  }
+                ]
+              },
+              {
+                "cost": 4,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 15,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 28,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 42,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 57,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 72,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 87,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 87,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 25,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 38,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 49,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 64,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 71,
+                        "due": 14,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 71,
+                    "late": 1
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 15,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 25,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 38,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 49,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 64,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 79,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 79,
+                    "late": 0
+                  }
+                ]
+              },
+              {
+                "cost": 5,
+                "grouped": true,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 16,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 30,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 45,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 61,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 77,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 93,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 93,
+                    "late": 3
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 25,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 39,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 50,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 66,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 73,
+                        "due": 14,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 73,
+                    "late": 1
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 25,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 39,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 50,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 66,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 73,
+                        "due": 14,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 73,
+                    "late": 1
+                  }
+                ]
+              },
+              {
+                "cost": 6,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 17,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 32,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 48,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 65,
+                        "due": 64,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 82,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 99,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 99,
+                    "late": 4
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 33,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 44,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 54,
+                        "due": 23,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 64,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 75,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 75,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 29,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 40,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 53,
+                        "due": 14,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 64,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 81,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 81,
+                    "late": 1
+                  }
+                ]
+              },
+              {
+                "cost": 7,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 18,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 34,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 51,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 69,
+                        "due": 64,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 87,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 105,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 105,
+                    "late": 4
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 34,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 45,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 56,
+                        "due": 23,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 66,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 77,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 77,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 30,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 41,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 55,
+                        "due": 14,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 66,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 84,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 84,
+                    "late": 1
+                  }
+                ]
+              },
+              {
+                "cost": 8,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 19,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 36,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 54,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 73,
+                        "due": 64,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 92,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 111,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 111,
+                    "late": 4
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 35,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 46,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 58,
+                        "due": 23,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 68,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 79,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 79,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 31,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 42,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 57,
+                        "due": 14,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 68,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 87,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 87,
+                    "late": 1
+                  }
+                ]
+              },
+              {
+                "cost": 9,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 20,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 38,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 57,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 77,
+                        "due": 64,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 97,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 117,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 117,
+                    "late": 4
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 36,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 47,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 60,
+                        "due": 23,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 70,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 81,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 81,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 32,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 43,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 63,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 70,
+                        "due": 14,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 90,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 90,
+                    "late": 1
+                  }
+                ]
+              },
+              {
+                "cost": 10,
+                "grouped": false,
+                "options": [
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 21,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 40,
+                        "due": 39,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 60,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 81,
+                        "due": 64,
+                        "late": true
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 102,
+                        "due": 68,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 123,
+                        "due": 91,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 123,
+                    "late": 5
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Ash",
+                        "finish": 7,
+                        "due": 14,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 18,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 37,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 48,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Bay",
+                        "finish": 62,
+                        "due": 23,
+                        "late": true
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 72,
+                        "due": 41,
+                        "late": true
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 83,
+                        "due": 91,
+                        "late": false
+                      }
+                    ],
+                    "elapsed": 83,
+                    "late": 2
+                  },
+                  {
+                    "timeline": [
+                      {
+                        "key": "Bay",
+                        "finish": 4,
+                        "due": 23,
+                        "late": false
+                      },
+                      {
+                        "key": "Dale",
+                        "finish": 14,
+                        "due": 41,
+                        "late": false
+                      },
+                      {
+                        "key": "Cedar",
+                        "finish": 33,
+                        "due": 39,
+                        "late": false
+                      },
+                      {
+                        "key": "Elm",
+                        "finish": 44,
+                        "due": 64,
+                        "late": false
+                      },
+                      {
+                        "key": "Fern",
+                        "finish": 65,
+                        "due": 68,
+                        "late": false
+                      },
+                      {
+                        "key": "Grove",
+                        "finish": 86,
+                        "due": 91,
+                        "late": false
+                      },
+                      {
+                        "key": "Ash",
+                        "finish": 103,
+                        "due": 14,
+                        "late": true
+                      }
+                    ],
+                    "elapsed": 103,
+                    "late": 1
+                  }
+                ]
+              }
+            ],
+            "action": "1–4 min · interleave / 5 min · group / 6–10 min · interleave",
+            "details": "1 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Bay 23/23, Dale 33/41, Grove 44/91, Elm 56/64, Cedar 65/39 late. Best unrestricted · Ash 7/14, Bay 12/23, Dale 22/41, Cedar 32/39, Elm 43/64, Fern 55/68, Grove 67/91. 5 min. Even the best order misses 1. Grouping now ties it on time. Grouped finishes / cutoffs · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. Best unrestricted · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. 6 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Cedar 33/39, Elm 44/64, Bay 54/23 late, Dale 64/41 late, Grove 75/91. Best unrestricted · Bay 4/23, Dale 14/41, Cedar 29/39, Elm 40/64, Ash 53/14 late, Fern 64/68, Grove 81/91.",
+            "title": "The best strategy changes with the transition cost.",
+            "lead": "Checked all orders at each of 10 change times. Open a time below to inspect every finish against its cutoff.",
+            "comparison": [
+              [
+                "1–4 min · interleave",
+                "0 late at start"
+              ],
+              [
+                "5 min · group",
+                "1 late at start"
+              ],
+              [
+                "6–10 min · interleave",
+                "1 late at start"
+              ]
+            ],
+            "limitation": "Exact only for these rows, fixed change times and one uninterrupted resource. All rows must be ready at the start.",
+            "check": "All permutations checked against independent subset minima. Times in minutes."
+          }
+        },
+        "done": true,
+        "usage": {
+          "ms": 138.277,
+          "peakKiB": 66640,
+          "kernel": null,
+          "wallMs": 353
+        }
+      }
+    ],
+    "status": "complete"
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "0a14476d-f107-4e59-898b-4912ad5b4e72",
+    "question": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "procedure",
+    "title": "The best strategy changes with the transition cost.",
+    "lead": "Checked all orders at each of 10 change times. Open a time below to inspect every finish against its cutoff.",
+    "caption": "All permutations checked against independent subset minima. Times in minutes.",
+    "turn": "1 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Bay 23/23, Dale 33/41, Grove 44/91, Elm 56/64, Cedar 65/39 late. Best unrestricted · Ash 7/14, Bay 12/23, Dale 22/41, Cedar 32/39, Elm 43/64, Fern 55/68, Grove 67/91. 5 min. Even the best order misses 1. Grouping now ties it on time. Grouped finishes / cutoffs · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. Best unrestricted · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. 6 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Cedar 33/39, Elm 44/64, Bay 54/23 late, Dale 64/41 late, Grove 75/91. Best unrestricted · Bay 4/23, Dale 14/41, Cedar 29/39, Elm 40/64, Ash 53/14 late, Fern 64/68, Grove 81/91.",
+    "action": "1–4 min · interleave / 5 min · group / 6–10 min · interleave",
+    "exhibits": [
+      {
+        "id": "program",
+        "claim": "finding-program",
+        "name": "Compiled procedure",
+        "kind": "Bounded operations",
+        "location": "29c1cf500fd574c6b8a682328a409d33406e81a8f72f9005c63da40450704070",
+        "body": "{\n  \"version\": \"procedure/1\",\n  \"level\": \"composition\",\n  \"code\": {\n    \"bind\": {\n      \"key\": 0,\n      \"category\": 1,\n      \"length\": 2,\n      \"bound\": 3\n    },\n    \"units\": \"seconds\",\n    \"initial\": {\n      \"clock\": 0,\n      \"previous\": null,\n      \"started\": false,\n      \"zero\": 0\n    },\n    \"advance\": [\n      \"+\",\n      [\n        \"+\",\n        \"clock\",\n        \"length\"\n      ],\n      [\n        \"if\",\n        [\n          \"and\",\n          \"started\",\n          [\n            \"ne\",\n            \"previous\",\n            \"category\"\n          ]\n        ],\n        \"cost\",\n        \"zero\"\n      ]\n    ],\n    \"fails\": [\n      \"gt\",\n      \"clock\",\n      \"bound\"\n    ],\n    \"score\": [\n      \"late\",\n      \"elapsed\"\n    ],\n    \"domain\": [\n      60,\n      120,\n      180,\n      240,\n      300,\n      360,\n      420,\n      480,\n      540,\n      600\n    ],\n    \"invariants\": [\n      \"unique permutation\",\n      \"one row per transition\",\n      \"first transition free\",\n      \"no overlap\"\n    ]\n  },\n  \"versions\": [\n    {\n      \"expr\": \"started\",\n      \"counter\": [\n        {\n          \"started\": true,\n          \"previous\": \"a\",\n          \"category\": \"a\"\n        },\n        false\n      ]\n    },\n    {\n      \"expr\": [\n        \"ne\",\n        \"previous\",\n        \"category\"\n      ],\n      \"counter\": [\n        {\n          \"started\": false,\n          \"previous\": null,\n          \"category\": \"a\"\n        },\n        false\n      ]\n    },\n    {\n      \"expr\": [\n        \"eq\",\n        \"previous\",\n        \"category\"\n      ],\n      \"counter\": [\n        {\n          \"started\": true,\n          \"previous\": \"a\",\n          \"category\": \"a\"\n        },\n        false\n      ]\n    },\n    {\n      \"expr\": [\n        \"or\",\n        \"started\",\n        [\n          \"ne\",\n          \"previous\",\n          \"category\"\n        ]\n      ],\n      \"counter\": [\n        {\n          \"started\": false,\n          \"previous\": null,\n          \"category\": \"a\"\n        },\n        false\n      ]\n    },\n    {\n      \"expr\": [\n        \"and\",\n        \"started\",\n        [\n          \"ne\",\n          \"previous\",\n          \"category\"\n        ]\n      ],\n      \"counter\": null\n    },\n    {\n      \"expr\": \"length\",\n      \"counter\": [\n        {\n          \"clock\": 1,\n          \"length\": 1,\n          \"started\": true,\n          \"previous\": \"a\",\n          \"category\": \"a\",\n          \"cost\": 2,\n          \"zero\": 0\n        },\n        2\n      ]\n    },\n    {\n      \"expr\": [\n        \"+\",\n        \"clock\",\n        \"length\"\n      ],\n      \"counter\": [\n        {\n          \"clock\": 2,\n          \"length\": 1,\n          \"started\": true,\n          \"previous\": \"a\",\n          \"category\": \"b\",\n          \"cost\": 2,\n          \"zero\": 0\n        },\n        5\n      ]\n    },\n    {\n      \"expr\": [\n        \"+\",\n        \"length\",\n        [\n          \"if\",\n          [\n            \"and\",\n            \"started\",\n            [\n              \"ne\",\n              \"previous\",\n              \"category\"\n            ]\n          ],\n          \"cost\",\n          \"zero\"\n        ]\n      ],\n      \"counter\": [\n        {\n          \"clock\": 1,\n          \"length\": 1,\n          \"started\": true,\n          \"previous\": \"a\",\n          \"category\": \"a\",\n          \"cost\": 2,\n          \"zero\": 0\n        },\n        2\n      ]\n    },\n    {\n      \"expr\": [\n        \"+\",\n        [\n          \"+\",\n          \"clock\",\n          \"length\"\n        ],\n        [\n          \"if\",\n          [\n            \"and\",\n            \"started\",\n            [\n              \"ne\",\n              \"previous\",\n              \"category\"\n            ]\n          ],\n          \"cost\",\n          \"zero\"\n        ]\n      ],\n      \"counter\": null\n    },\n    {\n      \"expr\": [\n        \"gt\",\n        \"clock\",\n        \"bound\"\n      ],\n      \"counter\": null\n    }\n  ],\n  \"nodes\": [\n    {\n      \"op\": \"fold\",\n      \"why\": \"Test the listed baseline\",\n      \"from\": [\n        \"rows\",\n        \"code\"\n      ],\n      \"schema\": \"timeline\",\n      \"limit\": 7,\n      \"pass\": \"permute\",\n      \"fail\": \"stop\",\n      \"inputs\": [\n        {\n          \"name\": \"rows\",\n          \"type\": \"keyed records\"\n        },\n        {\n          \"name\": \"code\",\n          \"type\": \"typed expression\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Pantry\",\n          \"Carton\",\n          \"Minutes\",\n          \"Cutoff\"\n        ],\n        \"first\": 2,\n        \"last\": 8\n      },\n      \"invariants\": [\n        \"unique permutation\",\n        \"one row per transition\",\n        \"first transition free\",\n        \"no overlap\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    },\n    {\n      \"op\": \"permute\",\n      \"why\": \"Compare contiguous and unrestricted orders\",\n      \"from\": [\n        \"rows\",\n        \"fold\"\n      ],\n      \"schema\": \"ranked timelines\",\n      \"limit\": 50400,\n      \"pass\": \"check\",\n      \"fail\": \"stop\",\n      \"inputs\": [\n        {\n          \"name\": \"rows\",\n          \"type\": \"keyed records\"\n        },\n        {\n          \"name\": \"fold\",\n          \"type\": \"timeline\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Pantry\",\n          \"Carton\",\n          \"Minutes\",\n          \"Cutoff\"\n        ],\n        \"first\": 2,\n        \"last\": 8\n      },\n      \"invariants\": [\n        \"unique permutation\",\n        \"one row per transition\",\n        \"first transition free\",\n        \"no overlap\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    },\n    {\n      \"op\": \"check\",\n      \"why\": \"Check each optimum independently\",\n      \"from\": [\n        \"permute\"\n      ],\n      \"schema\": \"subset minima\",\n      \"limit\": 1280,\n      \"pass\": \"boundary\",\n      \"fail\": \"reject\",\n      \"inputs\": [\n        {\n          \"name\": \"permute\",\n          \"type\": \"ranked timelines\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Pantry\",\n          \"Carton\",\n          \"Minutes\",\n          \"Cutoff\"\n        ],\n        \"first\": 2,\n        \"last\": 8\n      },\n      \"invariants\": [\n        \"unique permutation\",\n        \"one row per transition\",\n        \"first transition free\",\n        \"no overlap\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    },\n    {\n      \"op\": \"boundary\",\n      \"why\": \"Look for a changed decision\",\n      \"from\": [\n        \"check\"\n      ],\n      \"schema\": \"adjacent regimes\",\n      \"limit\": 10,\n      \"pass\": \"stop\",\n      \"fail\": \"stop\",\n      \"inputs\": [\n        {\n          \"name\": \"check\",\n          \"type\": \"subset minima\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Pantry\",\n          \"Carton\",\n          \"Minutes\",\n          \"Cutoff\"\n        ],\n        \"first\": 2,\n        \"last\": 8\n      },\n      \"invariants\": [\n        \"unique permutation\",\n        \"one row per transition\",\n        \"first transition free\",\n        \"no overlap\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    }\n  ],\n  \"limit\": 50400,\n  \"split\": null,\n  \"stop\": \"One bounded search and one independent check. Never refit on confirmation.\",\n  \"source\": 0\n}",
+        "scope": "All permutations checked against independent subset minima. Times in minutes."
+      },
+      {
+        "id": "reason",
+        "claim": "finding-reason",
+        "name": "What decided it",
+        "kind": "Observation",
+        "location": "3 · order comparison",
+        "body": "1 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Bay 23/23, Dale 33/41, Grove 44/91, Elm 56/64, Cedar 65/39 late. Best unrestricted · Ash 7/14, Bay 12/23, Dale 22/41, Cedar 32/39, Elm 43/64, Fern 55/68, Grove 67/91. 5 min. Even the best order misses 1. Grouping now ties it on time. Grouped finishes / cutoffs · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. Best unrestricted · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. 6 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Cedar 33/39, Elm 44/64, Bay 54/23 late, Dale 64/41 late, Grove 75/91. Best unrestricted · Bay 4/23, Dale 14/41, Cedar 29/39, Elm 40/64, Ash 53/14 late, Fern 64/68, Grove 81/91.",
+        "scope": "All permutations checked against independent subset minima. Times in minutes."
+      },
+      {
+        "id": "input-0",
+        "claim": "finding-input-0",
+        "name": "pickups.csv",
+        "kind": "Text",
+        "location": "Document",
+        "body": "Pantry,Carton,Minutes,Cutoff\nAsh,Medium,7,14\nBay,Small,4,23\nCedar,Large,9,39\nDale,Small,10,41\nElm,Large,11,64\nFern,Medium,11,68\nGrove,Small,11,91\n",
+        "scope": "Reviewed extract · 13c075d02be178e3fe8c0e89755a905cf3d2c8138bdabaee0f8162d93e11b741"
+      },
+      {
+        "id": "input-1",
+        "claim": "finding-input-1",
+        "name": "shift.txt",
+        "kind": "Text",
+        "location": "Document",
+        "body": "Synthetic food bank shift. One packing line handles one pantry order at a time without interruption. All orders are ready at opening. Minutes gives packing time. Cutoff gives the latest acceptable finish in minutes after opening. Finishing exactly at the cutoff counts. The first setup is free. Each switch between carton sizes takes the same time within a shift. Current practice is the listed order, earliest cutoff first. Each pickup counts equally.\n",
+        "scope": "Reviewed extract · 98ea53c83aa1b5edc932dc87b3bb146e6dad2be89c265a54e9a7514a04d92fbe"
+      }
+    ],
+    "cues": [],
+    "label": "Experimental · composition",
+    "decision": {
+      "problem": {
+        "version": "problem/2",
+        "request": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+        "proposal": {
+          "version": "proposal/1",
+          "goal": "optimize",
+          "question": "If changing carton size takes 1 through 10 whole minutes, which sequence meets the most pickup deadlines? Break ties by finishing earliest.",
+          "source": 0,
+          "headers": [
+            "Pantry",
+            "Carton",
+            "Minutes",
+            "Cutoff"
+          ],
+          "rows": 7,
+          "id": 0,
+          "duration": 2,
+          "due": 3,
+          "group": 1,
+          "scale": [
+            1,
+            1
+          ],
+          "costs": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "primary": "late",
+          "strict": false,
+          "baseline": "Rows in listed order. Also test contiguous groups of Carton.",
+          "outcome": "Minimize missed cutoffs, then finish earliest.",
+          "fixed": "One resource, all rows ready, first setup free. Finish by Cutoff. Change cost in minutes · 1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+          "check": "Test every feasible order against a separate subset calculation. Inspect the closest change in the decision."
+        },
+        "kind": "optimize",
+        "baseline": "Rows in listed order. Also test contiguous groups of Carton.",
+        "fixed": "One resource, all rows ready, first setup free. Finish by Cutoff. Change cost in minutes · 1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
+        "outcome": "Minimize missed cutoffs, then finish earliest.",
+        "check": "Test every feasible order against a separate subset calculation. Inspect the closest change in the decision.",
+        "assumptions": "Check column meanings, units, row identity and independence before starting.",
+        "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+        "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+      },
+      "limitation": "Exact only for these rows, fixed change times and one uninterrupted resource. All rows must be ready at the start.",
+      "comparison": [
+        [
+          "1–4 min · interleave",
+          "0 late at start"
+        ],
+        [
+          "5 min · group",
+          "1 late at start"
+        ],
+        [
+          "6–10 min · interleave",
+          "1 late at start"
+        ]
+      ],
+      "artifact": {
+        "type": "order comparison",
+        "options": [
+          {
+            "timeline": [
+              {
+                "key": "Ash",
+                "finish": 7,
+                "due": 14,
+                "late": false
+              },
+              {
+                "key": "Bay",
+                "finish": 12,
+                "due": 23,
+                "late": false
+              },
+              {
+                "key": "Cedar",
+                "finish": 22,
+                "due": 39,
+                "late": false
+              },
+              {
+                "key": "Dale",
+                "finish": 33,
+                "due": 41,
+                "late": false
+              },
+              {
+                "key": "Elm",
+                "finish": 45,
+                "due": 64,
+                "late": false
+              },
+              {
+                "key": "Fern",
+                "finish": 57,
+                "due": 68,
+                "late": false
+              },
+              {
+                "key": "Grove",
+                "finish": 69,
+                "due": 91,
+                "late": false
+              }
+            ],
+            "elapsed": 69,
+            "late": 0
+          },
+          {
+            "timeline": [
+              {
+                "key": "Ash",
+                "finish": 7,
+                "due": 14,
+                "late": false
+              },
+              {
+                "key": "Fern",
+                "finish": 18,
+                "due": 68,
+                "late": false
+              },
+              {
+                "key": "Bay",
+                "finish": 23,
+                "due": 23,
+                "late": false
+              },
+              {
+                "key": "Dale",
+                "finish": 33,
+                "due": 41,
+                "late": false
+              },
+              {
+                "key": "Grove",
+                "finish": 44,
+                "due": 91,
+                "late": false
+              },
+              {
+                "key": "Elm",
+                "finish": 56,
+                "due": 64,
+                "late": false
+              },
+              {
+                "key": "Cedar",
+                "finish": 65,
+                "due": 39,
+                "late": true
+              }
+            ],
+            "elapsed": 65,
+            "late": 1
+          },
+          {
+            "timeline": [
+              {
+                "key": "Ash",
+                "finish": 7,
+                "due": 14,
+                "late": false
+              },
+              {
+                "key": "Bay",
+                "finish": 12,
+                "due": 23,
+                "late": false
+              },
+              {
+                "key": "Dale",
+                "finish": 22,
+                "due": 41,
+                "late": false
+              },
+              {
+                "key": "Cedar",
+                "finish": 32,
+                "due": 39,
+                "late": false
+              },
+              {
+                "key": "Elm",
+                "finish": 43,
+                "due": 64,
+                "late": false
+              },
+              {
+                "key": "Fern",
+                "finish": 55,
+                "due": 68,
+                "late": false
+              },
+              {
+                "key": "Grove",
+                "finish": 67,
+                "due": 91,
+                "late": false
+              }
+            ],
+            "elapsed": 67,
+            "late": 0
+          }
+        ],
+        "results": [
+          {
+            "cost": 1,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 12,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 22,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 33,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 45,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 57,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 69,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 69,
+                "late": 0
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 23,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 33,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 44,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 56,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 65,
+                    "due": 39,
+                    "late": true
+                  }
+                ],
+                "elapsed": 65,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 12,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 22,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 32,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 43,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 55,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 67,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 67,
+                "late": 0
+              }
+            ]
+          },
+          {
+            "cost": 2,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 13,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 24,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 36,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 49,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 62,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 75,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 75,
+                "late": 0
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 25,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 36,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 47,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 56,
+                    "due": 14,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 67,
+                    "due": 68,
+                    "late": false
+                  }
+                ],
+                "elapsed": 67,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 13,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 23,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 34,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 45,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 58,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 71,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 71,
+                "late": 0
+              }
+            ]
+          },
+          {
+            "cost": 3,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 14,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 26,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 39,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 53,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 67,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 81,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 81,
+                "late": 0
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 25,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 37,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 48,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 62,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 69,
+                    "due": 14,
+                    "late": true
+                  }
+                ],
+                "elapsed": 69,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 14,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 24,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 36,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 47,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 61,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 75,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 75,
+                "late": 0
+              }
+            ]
+          },
+          {
+            "cost": 4,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 15,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 28,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 42,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 57,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 72,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 87,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 87,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 25,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 38,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 49,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 64,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 71,
+                    "due": 14,
+                    "late": true
+                  }
+                ],
+                "elapsed": 71,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 15,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 25,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 38,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 49,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 64,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 79,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 79,
+                "late": 0
+              }
+            ]
+          },
+          {
+            "cost": 5,
+            "grouped": true,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 16,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 30,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 45,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 61,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 77,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 93,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 93,
+                "late": 3
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 25,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 39,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 50,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 66,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 73,
+                    "due": 14,
+                    "late": true
+                  }
+                ],
+                "elapsed": 73,
+                "late": 1
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 25,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 39,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 50,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 66,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 73,
+                    "due": 14,
+                    "late": true
+                  }
+                ],
+                "elapsed": 73,
+                "late": 1
+              }
+            ]
+          },
+          {
+            "cost": 6,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 17,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 32,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 48,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 65,
+                    "due": 64,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 82,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 99,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 99,
+                "late": 4
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 33,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 44,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 54,
+                    "due": 23,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 64,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 75,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 75,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 29,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 40,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 53,
+                    "due": 14,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 64,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 81,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 81,
+                "late": 1
+              }
+            ]
+          },
+          {
+            "cost": 7,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 18,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 34,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 51,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 69,
+                    "due": 64,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 87,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 105,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 105,
+                "late": 4
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 34,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 45,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 56,
+                    "due": 23,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 66,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 77,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 77,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 30,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 41,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 55,
+                    "due": 14,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 66,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 84,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 84,
+                "late": 1
+              }
+            ]
+          },
+          {
+            "cost": 8,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 19,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 36,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 54,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 73,
+                    "due": 64,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 92,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 111,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 111,
+                "late": 4
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 35,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 46,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 58,
+                    "due": 23,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 68,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 79,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 79,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 31,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 42,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 57,
+                    "due": 14,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 68,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 87,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 87,
+                "late": 1
+              }
+            ]
+          },
+          {
+            "cost": 9,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 20,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 38,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 57,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 77,
+                    "due": 64,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 97,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 117,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 117,
+                "late": 4
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 36,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 47,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 60,
+                    "due": 23,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 70,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 81,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 81,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 32,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 43,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 63,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 70,
+                    "due": 14,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 90,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 90,
+                "late": 1
+              }
+            ]
+          },
+          {
+            "cost": 10,
+            "grouped": false,
+            "options": [
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 21,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 40,
+                    "due": 39,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 60,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 81,
+                    "due": 64,
+                    "late": true
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 102,
+                    "due": 68,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 123,
+                    "due": 91,
+                    "late": true
+                  }
+                ],
+                "elapsed": 123,
+                "late": 5
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Ash",
+                    "finish": 7,
+                    "due": 14,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 18,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 37,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 48,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Bay",
+                    "finish": 62,
+                    "due": 23,
+                    "late": true
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 72,
+                    "due": 41,
+                    "late": true
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 83,
+                    "due": 91,
+                    "late": false
+                  }
+                ],
+                "elapsed": 83,
+                "late": 2
+              },
+              {
+                "timeline": [
+                  {
+                    "key": "Bay",
+                    "finish": 4,
+                    "due": 23,
+                    "late": false
+                  },
+                  {
+                    "key": "Dale",
+                    "finish": 14,
+                    "due": 41,
+                    "late": false
+                  },
+                  {
+                    "key": "Cedar",
+                    "finish": 33,
+                    "due": 39,
+                    "late": false
+                  },
+                  {
+                    "key": "Elm",
+                    "finish": 44,
+                    "due": 64,
+                    "late": false
+                  },
+                  {
+                    "key": "Fern",
+                    "finish": 65,
+                    "due": 68,
+                    "late": false
+                  },
+                  {
+                    "key": "Grove",
+                    "finish": 86,
+                    "due": 91,
+                    "late": false
+                  },
+                  {
+                    "key": "Ash",
+                    "finish": 103,
+                    "due": 14,
+                    "late": true
+                  }
+                ],
+                "elapsed": 103,
+                "late": 1
+              }
+            ]
+          }
+        ],
+        "action": "1–4 min · interleave / 5 min · group / 6–10 min · interleave",
+        "details": "1 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Bay 23/23, Dale 33/41, Grove 44/91, Elm 56/64, Cedar 65/39 late. Best unrestricted · Ash 7/14, Bay 12/23, Dale 22/41, Cedar 32/39, Elm 43/64, Fern 55/68, Grove 67/91. 5 min. Even the best order misses 1. Grouping now ties it on time. Grouped finishes / cutoffs · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. Best unrestricted · Bay 4/23, Dale 14/41, Grove 25/91, Cedar 39/39, Elm 50/64, Fern 66/68, Ash 73/14 late. 6 min. Interleaving recovers 1 cutoff. Grouped finishes / cutoffs · Ash 7/14, Fern 18/68, Cedar 33/39, Elm 44/64, Bay 54/23 late, Dale 64/41 late, Grove 75/91. Best unrestricted · Bay 4/23, Dale 14/41, Cedar 29/39, Elm 40/64, Ash 53/14 late, Fern 64/68, Grove 81/91.",
+        "title": "The best strategy changes with the transition cost.",
+        "lead": "Checked all orders at each of 10 change times. Open a time below to inspect every finish against its cutoff.",
+        "comparison": [
+          [
+            "1–4 min · interleave",
+            "0 late at start"
+          ],
+          [
+            "5 min · group",
+            "1 late at start"
+          ],
+          [
+            "6–10 min · interleave",
+            "1 late at start"
+          ]
+        ],
+        "limitation": "Exact only for these rows, fixed change times and one uninterrupted resource. All rows must be ready at the start.",
+        "check": "All permutations checked against independent subset minima. Times in minutes."
+      },
+      "revision": 1
+    }
+  },
+  "challenge": null,
+  "sha256": "70f9712fb2d79741351670ab7416da6a754f0921a824c9ea0024844296107cd7"
+}

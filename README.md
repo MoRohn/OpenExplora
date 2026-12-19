@@ -13,62 +13,68 @@
   <a href="NOTICE"><img alt="Original shareable research under CC BY 4.0" src="https://img.shields.io/badge/research-CC_BY_4.0-85501d"></a>
 </p>
 
-OpenExplora’s mission is to help people everywhere solve important problems in machine learning, science and engineering. We’re building open-source AI that can pursue a question independently on an everyday computer, connect findings across fields and test possible solutions. By making discoveries easier to verify, share and build on, we aim to shorten the time it takes for a solution found in one community to improve lives in many others.
+OpenExplora’s mission is to give anyone with an everyday computer the tools to investigate problems that shape their lives. We’re building open-source AI that can pursue a question independently, test competing explanations and show its work so others can challenge the answer.
 
-Today you can bring a question and reviewed evidence to a local Studio, compare a proposed solution with current practice and take away a checked result or the next measurement to make.
+**Who benefits, who gets left out, and what would change the decision?** A clinic can shorten average wait times while people who need an interpreter wait longer. A faster bus timetable can leave night-shift workers without a ride home. A school can raise reading scores and still miss the children who need the most help.
+
+We want a community working on food access, affordable housing, clean water or climate resilience to be able to try a method developed elsewhere, check it against local evidence and share what held up. That exchange goes both ways. A question from a neighborhood can open a new line of inquiry in science, engineering or machine learning.
+
+Today you can bring a question and reviewed evidence to the local Studio, [compare alternatives](docs/PROCEDURES.md) and revisit the decision when new evidence arrives.
 
 ## See it work
 
-**Would a three-item limit save boxes?** The rule made a common packing algorithm match the optimum in 76 more cases. It also raised the minimum number of boxes. Across 5,341 seven-item orders, the limit used more boxes on 5,180 and fewer on **zero**.
+**Seven pantries are waiting. Which one should the food bank ask for one extra minute?**
 
-![OpenExplora recommends skipping an optional cap and shows the counts, two example orders and the limits of the simulation.](docs/renders/mission/packing.png)
+In this synthetic shift, one line packs orders for seven pickups. Changing carton size takes time. The team wants to meet as many cutoffs as possible, then finish as early as possible. OpenExplora tests **5,040 sequences at each of ten changeover times** and checks the best scores with a second algorithm.
 
-If the goal is fewer boxes, skip the cap and test exact placement on your own orders. If the cap is mandatory, 5,295 unrestricted placements are invalid. Both compliant methods use **16,023 boxes** in total. Keep the simpler one. The simulation gives every eligible order equal weight. It cannot tell you how much time your team would spend packing.
+With four-minute changes, exactly one sequence meets every cutoff. At five minutes, none does. Following the deadlines gets four orders ready on time. Grouping by carton size gets six, but **Ash** finishes 59 minutes late. Another sequence misses just one cutoff by a single minute. It loses the tie because the shift ends ten minutes later.
 
-[Optional cap · verified package](examples/mission-packing.zip) · [Mandatory cap · verified fork](examples/mission-handling.zip) · [How the comparison works](docs/MISSION.md)
+![Three schedules with five-minute changes. Deadline order meets four cutoffs and grouping meets six. Moving Cedar’s cutoff to minute 40 and reordering gets all seven ready by minute 83.](docs/renders/pantry-shift.png)
+
+**Ask Cedar.** A [separate check](tools/check-pantry.mjs) tries all seven one-minute extensions. Only moving Cedar’s cutoff from minute 39 to 40 works. With that change, OpenExplora switches its recommendation. Start with Ash, pack Bay and Dale back to back in small cartons, then switch to large cartons for Cedar. All seven make it. At six minutes per change, even that extra minute falls short.
+
+[Follow the calculation](docs/PANTRY.md) · [Original record](examples/pantry/original.json) · [Cedar fork](examples/pantry/cedar.json)
 
 ## Try it locally
 
-Use **Node.js 24.14 or later** with built-in SQLite and a current browser. The core works without an install step, account, API key or model. Local history is stored in plaintext on your machine. A separate public demo exposes accepted questions, extracts and outcomes, including failures. Only submit material cleared for public reuse there.
+Use **Node.js 24.14 or later** with built-in SQLite. The example needs no install step, account, API key or model.
 
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
 cd OpenExplora
+node tools/check-pantry.mjs
 npm start
 ```
 
-Open [the private Studio](http://127.0.0.1:4331). Choose **Will a cap save boxes? → Explore** and check the baseline and the proposed constraint. Select **Start Exploration**.
+The check reproduces both records and counts the schedules that work for each one-minute extension. To try the decision yourself, open [the private Studio](http://127.0.0.1:4331) in a current browser.
 
-1. Open a 14 kg or 15 kg order. Check which items move.
-2. Choose **Actions → Fork**, make the three-item cap required and start again. Use **Parent Exploration** to compare the two decisions.
-3. **Replay** steps through the work. **Verify** recomputes it. **Verify inputs** checks linked archive records when present.
-4. Choose **Outputs → Evidence package**. Unzip it and read `index.html` offline. Use **Library → Import a package** with `record.json` to continue locally.
+1. Choose **Library → Import a package** and select `examples/pantry/original.json`. To start from the CSV instead, use [the question and two input files](docs/PANTRY.md#from-the-raw-inputs).
+2. Expand **4 min** and **5 min** under **What decided it**. Compare the finish and cutoff for Ash. Choose **Fork**, open **pickups.csv**, change Cedar’s `39` to `40` and save.
+3. Keep **Meet as many cutoffs as possible**, then select **Start Exploration**. Open **5 min** again. Try **Parent Exploration** to compare, **Replay** to step through the work or **Verify** to recompute it.
+4. Choose **Outputs → Evidence package**. Unzip it and read `index.html` offline. The included `record.json` can be imported into another Studio.
 
-![The Studio invites a question, a voice note or files and offers examples in machine learning, science and engineering.](docs/renders/mission/studio.png)
+Local history is stored in plaintext on your machine. The separate public demo exposes accepted questions, extracts and outcomes, including failures. Only submit material cleared for public reuse there.
 
-[Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
+[Studio preview](docs/renders/mission/studio.png) · [Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
 
-## Explore three fields
+## More questions you can test
 
 | Question | What the test found | What to try next |
 | --- | --- | --- |
-| [Can a smaller model input preserve the evidence?](examples/mission-retrieval.zip) | Shortening 45 whitespace tokens to 28 dropped one required exception. A 33-token selection kept all six passages, but the [local model](docs/evidence-policy.json) missed the answer criterion on all three questions with that selection. | Keep full context and test more questions before switching. |
+| [Would a three-item limit save boxes?](examples/mission-packing.zip) | The limit improved the algorithm’s score against the optimum but used more boxes on 5,180 of 5,341 orders and fewer on zero. | Skip the optional limit. If [handling rules require it](examples/mission-handling.zip), the two compliant methods tie. [See the counts](docs/DISCOVERY.md). |
+| [Can a smaller model input preserve the evidence?](examples/mission-retrieval.zip) | Shortening 45 whitespace tokens to 28 dropped one required exception. A 33-token selection kept all six passages, but in an [earlier SmolLM3 trial](docs/evidence-policy.json) the model missed the answer criterion on all three questions with that selection. | Keep full context and test more questions before switching. |
 | [Is the dip a planet or a detector glitch?](examples/mission-science.zip) | The predicted dips repeated. The comparison star dimmed too. | Observe both stars with a second detector around the next predicted dip. Timing alone cannot identify a planet. |
 | [Can a monitor catch more brief events with the same 60 readings?](examples/mission-timing.zip) | Six offsets of 0, 0, 2, 4, 1 and 3 seconds cover at least 50 of 60 possible starts under the tested constant drift, up from 10. | Try the exported schedule against an independent event log. Faster drift can cut coverage to 30. |
 
 These are controlled examples. For a measured problem using the project's own files, inspect the [compression comparison](examples/compression.json) and its [round-trip checks](docs/MISSION.md#an-unfamiliar-question).
 
-## Can you design a test from my data?
+## What can the planner do with my data?
 
-“Would grouping jobs by paper help us meet more pickup deadlines?” Both paper types average five minutes. That leaves the real question open. From a table and a note, the experimental planner builds a timing calculation, checks 120 orders and verifies the best scores with a separate subset algorithm.
+The experimental planner can [compare schedules](docs/PROCEDURES.md), [test whether a paired change depends on one observation](examples/procedure-pairs.zip) or [derive a short formula and check it on reserved rows](examples/procedure-rule.zip). Review the column roles, units and priorities before starting.
 
-With a three-minute changeover, **A → B → D → E → C** meets all five deadlines in 31 minutes. Finishing the batch in 28 minutes misses one. Each row must be ready at opening and the machine must handle one at a time.
+For a smaller scheduling exercise, [try the five-job print shop](examples/procedure-order.zip). Change the objective from meeting deadlines to finishing earliest. The [31-minute sequence](docs/renders/procedure/order.png) meets all five deadlines. Saving three minutes costs one pickup. You can also [vary the setup time](examples/procedure-range.zip).
 
-![The Studio compares listed, grouped and unrestricted orders and offers the chosen sequence.](docs/renders/procedure/order.png)
-
-[Try the inputs and inspect the method](docs/PROCEDURES.md) · [Download the checked package](examples/procedure-order.zip) · [See where the recommendation changes](examples/procedure-range.zip)
-
-Run `npm run eval:procedures` with the repository history to reproduce the development checks. The planner also tests paired measurements and derives short formulas from examples. Review inferred units and priorities. Independent practitioner trials remain open.
+Run `npm run eval:procedures` with the repository history to reproduce the development checks. Independent practitioner trials remain open.
 
 ## How discovery continues
 

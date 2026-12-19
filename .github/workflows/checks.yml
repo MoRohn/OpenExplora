@@ -79,6 +79,7 @@ jobs:
           docker load -i "$RUNNER_TEMP/site/site.tar.gz"
           bash evals/qualification/launch.sh
           bash evals/qualification/launch.sh --downloads
+          bash evals/operations/switch.sh
           tar -C "$RUNNER_TEMP/site" -cf site-bundle.tar .
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6
         with:

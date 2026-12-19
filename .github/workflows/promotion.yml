@@ -34,6 +34,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.24.0
       - name: Promote or recover an exact archive-compatible release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,8 +54,6 @@ jobs:
           printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
           unset KEY HOSTS
+          export OE_VERIFIED_MANIFEST="$RUNNER_TEMP/pair.json"
           bash ops/promote.sh "$OPERATION" "$RUN" "$PREVIOUS"
-          for delay in 0 60; do
-            sleep "$delay"
-            curl --max-time 15 -fsS https://openexplora.com/readyz | jq -e '.state=="healthy" and .monitored and .canaryFailures==0'
-          done
+          node ops/smoke.mjs "$OE_VERIFIED_MANIFEST"

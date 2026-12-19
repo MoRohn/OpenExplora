@@ -16,6 +16,12 @@ trap 'rm -rf "$dir"' EXIT
 cd "$dir"
 gh run download "$run" -R "$repo" -n "site-$sha"
 gh attestation verify site-bundle.tar --repo "$repo" --signer-workflow "$repo/.github/workflows/checks.yml" --source-ref refs/heads/main --source-digest "$sha"
+tar -xf site-bundle.tar ./manifest.json
+test "$(node -p "require('./manifest.json').commit")" = "$sha"
+if test -n "${OE_VERIFIED_MANIFEST:-}";then
+  [[ $OE_VERIFIED_MANIFEST == /* ]]
+  cp manifest.json "$OE_VERIFIED_MANIFEST"
+fi
 digest=$(shasum -a 256 site-bundle.tar|cut -d' ' -f1)
 if test "${OE_VERIFY_ONLY:-0}" = 1; then echo "$sha $digest";exit 0;fi
 : "${OE_TARGET:?Set authorized user@host}"

@@ -11,7 +11,7 @@ docker build --platform linux/amd64 -t "$OE_RELEASE_IMAGE" -f deploy/Public.Dock
 docker image inspect "$OE_RELEASE_IMAGE" --format '{{.Id}} {{.Os}}/{{.Architecture}}' >"$out/IMAGE.txt"
 docker image save "$OE_RELEASE_IMAGE" | gzip -1 >"$out/site.tar.gz"
 cp deploy/{compose.launch.yaml,compose.downloads.yaml,compose.assets.yaml,openexplora.caddy} "$out/"
-cp ops/{activate.sh,verify.mjs,archive.mjs,compatibility.py,monitor.mjs} "$out/"
+cp ops/{activate.sh,verify.mjs,archive.mjs,compatibility.py,monitor.mjs,smoke.mjs} "$out/"
 # Derive the revision in the exact image that will be promoted.
 docker run --rm --network none --platform linux/amd64 --read-only --tmpfs /tmp:rw,size=32m -e OE_DATA=/tmp "$OE_RELEASE_IMAGE" node --input-type=module -e '
  import {spawn} from "node:child_process"

@@ -187,11 +187,15 @@ export async function probe(cfg) {
     (async () => {
       try {
         const page = await (await request('/')).text()
-        if (!page.includes('OpenExplora')) bad.add('release')
+        if (
+          !page.includes('OpenExplora') ||
+          (cfg.asset && !page.includes('/assets/' + cfg.current + '/app.js'))
+        )
+          bad.add('release')
         if (
           cfg.asset &&
           createHash('sha256')
-            .update(await (await request('/app.js')).bytes())
+            .update(await (await request('/assets/' + cfg.current + '/app.js')).bytes())
             .digest('hex') !== cfg.asset
         )
           bad.add('release')

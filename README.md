@@ -250,3 +250,5 @@ Years from now, someone should be able to pick up where you left off, improve yo
 [Contribute](CONTRIBUTING.md) · [Research](docs/RESEARCH.md) · [Discovery experiments](docs/DISCOVERY.md) · [Openness audit](docs/OPENNESS.md) · [Dependency inventory](docs/inventory.json)
 
 Code is licensed under [Apache 2.0](LICENSE). Original shareable research is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit OpenExplora contributors, link to the source and license, and identify changes. [NOTICE](NOTICE) covers scope, third-party terms and brand marks. You retain control of your evidence.
+
+[Public performance, release gates and recovery](docs/RELIABILITY.md)

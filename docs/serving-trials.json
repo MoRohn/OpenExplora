@@ -1,0 +1,2797 @@
+{
+  "protocol": "evals/operations/protocol.md",
+  "pilotRevision": "d509c77a2e6fe550194c26cc85b822c5438152538219340af14c1ef786eb2b10",
+  "baselineImage": "sha256:b29a96d1da7e3a90d48362ec2e16e7e400f20ce631dbd75a0cbab7072ee8760c",
+  "pilotImage": "sha256:36eaa9ca23c2bdbb8660a753286919e844f37980a62b6acca0ea75f45ee66bea",
+  "samples": {
+    "baseline/focused": {
+      "start": 1797711494376,
+      "elapsedMs": 60001,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 20244
+        }
+      ],
+      "verifiedAnswersPerMinute": 9.0,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.41,
+      "peakMiB": 199.26,
+      "writesBytes": 3080192,
+      "archiveMaxMs": 12,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          64,
+          10,
+          13,
+          10,
+          6,
+          6,
+          5,
+          7,
+          7,
+          10
+        ],
+        "first": [
+          94,
+          22,
+          27,
+          19,
+          16,
+          13,
+          15,
+          14,
+          12,
+          15
+        ],
+        "wait": [
+          47,
+          4,
+          6,
+          4,
+          4,
+          2,
+          2,
+          3,
+          3,
+          6
+        ],
+        "ms": [
+          2389,
+          2078,
+          3059,
+          1527,
+          1533,
+          948,
+          2970,
+          1481,
+          2062,
+          2971
+        ],
+        "verifyMs": [
+          20.17,
+          2.13,
+          45.96,
+          1.36,
+          5.8,
+          1.5,
+          6.25,
+          2.76,
+          3.3,
+          4.4
+        ]
+      }
+    },
+    "baseline/deep": {
+      "start": 1797711555930,
+      "elapsedMs": 60002,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 20111
+        }
+      ],
+      "verifiedAnswersPerMinute": 9.0,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.18,
+      "peakMiB": 201.54,
+      "writesBytes": 3080192,
+      "archiveMaxMs": 18,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          62,
+          9,
+          15,
+          6,
+          7,
+          8,
+          10,
+          6,
+          7,
+          6
+        ],
+        "first": [
+          151,
+          18,
+          33,
+          14,
+          15,
+          23,
+          16,
+          14,
+          16,
+          14
+        ],
+        "wait": [
+          17,
+          3,
+          8,
+          3,
+          3,
+          3,
+          5,
+          3,
+          2,
+          4
+        ],
+        "ms": [
+          2332,
+          2100,
+          3054,
+          1542,
+          1555,
+          953,
+          2964,
+          1476,
+          1957,
+          3158
+        ],
+        "verifyMs": [
+          20.63,
+          2.34,
+          49.39,
+          1.37,
+          6.5,
+          1.13,
+          7.38,
+          2.94,
+          3,
+          3.51
+        ]
+      }
+    },
+    "baseline/mixed": {
+      "start": 1797711617440,
+      "elapsedMs": 60004,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 20246
+        }
+      ],
+      "verifiedAnswersPerMinute": 8.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.31,
+      "peakMiB": 198.95,
+      "writesBytes": 3162112,
+      "archiveMaxMs": 49,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          57,
+          8,
+          14,
+          8,
+          6,
+          7,
+          6,
+          9,
+          6,
+          4
+        ],
+        "first": [
+          143,
+          18,
+          24,
+          16,
+          16,
+          21,
+          14,
+          17,
+          14,
+          9
+        ],
+        "wait": [
+          13,
+          3,
+          5,
+          3,
+          3,
+          2,
+          2,
+          3,
+          3,
+          2
+        ],
+        "ms": [
+          2271,
+          2095,
+          3046,
+          1542,
+          1553,
+          943,
+          3149,
+          1543,
+          2096,
+          3146
+        ],
+        "verifyMs": [
+          22.32,
+          2.03,
+          45.67,
+          1.57,
+          6.88,
+          0.94,
+          5.3,
+          3.78,
+          3.18,
+          3.86
+        ]
+      }
+    },
+    "baseline/burst": {
+      "start": 1797711678989,
+      "elapsedMs": 30001,
+      "eligible": 16,
+      "accepted": 4,
+      "retries": 4,
+      "completed": 4,
+      "answers": 4,
+      "abstentions": 0,
+      "deferred": 12,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 13,
+          "ms": 8718
+        }
+      ],
+      "verifiedAnswersPerMinute": 8.0,
+      "supportedFraction": 0.25,
+      "cpuSeconds": 9.16,
+      "peakMiB": 192.36,
+      "writesBytes": 1191936,
+      "archiveMaxMs": 12,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          71,
+          8,
+          7,
+          5
+        ],
+        "first": [
+          96,
+          19,
+          14,
+          7
+        ],
+        "wait": [
+          55,
+          606,
+          1018,
+          1364
+        ],
+        "ms": [
+          5993,
+          6768,
+          8699,
+          4402
+        ],
+        "verifyMs": [
+          7.29,
+          1.86,
+          43.76,
+          8.23
+        ]
+      }
+    },
+    "baseline/overload": {
+      "start": 1797711710553,
+      "elapsedMs": 60001,
+      "eligible": 20,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 8,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 24108
+        }
+      ],
+      "verifiedAnswersPerMinute": 11.0,
+      "supportedFraction": 0.6,
+      "cpuSeconds": 25.0,
+      "peakMiB": 196.92,
+      "writesBytes": 3674112,
+      "archiveMaxMs": 16,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          61,
+          5,
+          11,
+          5,
+          4,
+          7,
+          5,
+          10,
+          5,
+          6,
+          4,
+          6
+        ],
+        "first": [
+          150,
+          13,
+          24,
+          9,
+          13,
+          15,
+          11,
+          14,
+          14,
+          14,
+          6,
+          10
+        ],
+        "wait": [
+          14,
+          3,
+          4,
+          602,
+          5,
+          5,
+          4,
+          506,
+          4,
+          3,
+          525,
+          19
+        ],
+        "ms": [
+          2246,
+          2070,
+          3213,
+          2161,
+          1477,
+          1115,
+          3160,
+          2075,
+          2063,
+          3158,
+          2576,
+          2068
+        ],
+        "verifyMs": [
+          19.65,
+          2.2,
+          80.27,
+          1.5,
+          6.75,
+          0.74,
+          14.71,
+          2.64,
+          2.45,
+          4.57,
+          6.81,
+          1.65
+        ]
+      }
+    },
+    "pilot/sweep/focused": {
+      "start": 1797712392513,
+      "elapsedMs": 60001,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 11029
+        }
+      ],
+      "verifiedAnswersPerMinute": 9.0,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 13.08,
+      "peakMiB": 207.15,
+      "writesBytes": 4562944,
+      "archiveMaxMs": 46,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          64,
+          7,
+          10,
+          7,
+          6,
+          8,
+          6,
+          7,
+          6,
+          6
+        ],
+        "first": [
+          144,
+          12,
+          18,
+          15,
+          16,
+          16,
+          13,
+          13,
+          11,
+          11
+        ],
+        "wait": [
+          12,
+          5,
+          3,
+          4,
+          3,
+          3,
+          3,
+          3,
+          3,
+          2
+        ],
+        "ms": [
+          1334,
+          2157,
+          1151,
+          970,
+          1150,
+          1120,
+          1152,
+          1144,
+          1152,
+          1157
+        ],
+        "verifyMs": [
+          23.69,
+          13.37,
+          48.51,
+          1.34,
+          7.09,
+          0.86,
+          6.56,
+          3.17,
+          2.41,
+          4.27
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161304,
+        "workerMs": 5300,
+        "verifyMs": 5724,
+        "commitMs": 96,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87436
+      }
+    },
+    "pilot/sweep/deep": {
+      "start": 1797712454149,
+      "elapsedMs": 60001,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 11189
+        }
+      ],
+      "verifiedAnswersPerMinute": 9.0,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 13.19,
+      "peakMiB": 202.69,
+      "writesBytes": 4562944,
+      "archiveMaxMs": 11,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          31,
+          6,
+          9,
+          8,
+          7,
+          10,
+          6,
+          6,
+          7,
+          7
+        ],
+        "first": [
+          98,
+          12,
+          19,
+          16,
+          17,
+          18,
+          16,
+          12,
+          12,
+          12
+        ],
+        "wait": [
+          47,
+          3,
+          2,
+          5,
+          3,
+          4,
+          3,
+          4,
+          2,
+          4
+        ],
+        "ms": [
+          1234,
+          2194,
+          1117,
+          1114,
+          1121,
+          1123,
+          1125,
+          1122,
+          1136,
+          1108
+        ],
+        "verifyMs": [
+          20.97,
+          2.82,
+          45.45,
+          1.67,
+          4.64,
+          2.87,
+          6.98,
+          4.41,
+          3.14,
+          3.45
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161453,
+        "workerMs": 5386,
+        "verifyMs": 5797,
+        "commitMs": 83,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87300
+      }
+    },
+    "pilot/sweep/mixed": {
+      "start": 1797712515658,
+      "elapsedMs": 60004,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 11053
+        }
+      ],
+      "verifiedAnswersPerMinute": 8.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 13.04,
+      "peakMiB": 208.41,
+      "writesBytes": 4562944,
+      "archiveMaxMs": 44,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          56,
+          5,
+          9,
+          9,
+          14,
+          8,
+          7,
+          7,
+          7,
+          5
+        ],
+        "first": [
+          86,
+          11,
+          17,
+          14,
+          26,
+          13,
+          13,
+          14,
+          12,
+          10
+        ],
+        "wait": [
+          11,
+          2,
+          4,
+          2,
+          4,
+          3,
+          3,
+          3,
+          2,
+          2
+        ],
+        "ms": [
+          1447,
+          2177,
+          1159,
+          1118,
+          1132,
+          943,
+          1124,
+          1116,
+          1156,
+          1112
+        ],
+        "verifyMs": [
+          21.22,
+          2.53,
+          47.71,
+          1.37,
+          6.87,
+          1.4,
+          5.48,
+          3.2,
+          3.04,
+          4.27
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161385,
+        "workerMs": 5309,
+        "verifyMs": 5741,
+        "commitMs": 80,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87296
+      }
+    },
+    "pilot/sweep/burst": {
+      "start": 1797712577266,
+      "elapsedMs": 30007,
+      "eligible": 16,
+      "accepted": 4,
+      "retries": 4,
+      "completed": 4,
+      "answers": 4,
+      "abstentions": 0,
+      "deferred": 12,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 13,
+          "ms": 7860
+        }
+      ],
+      "verifiedAnswersPerMinute": 7.998,
+      "supportedFraction": 0.25,
+      "cpuSeconds": 9.93,
+      "peakMiB": 191.56,
+      "writesBytes": 2523136,
+      "archiveMaxMs": 18,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          61,
+          8,
+          7,
+          4
+        ],
+        "first": [
+          88,
+          21,
+          14,
+          8
+        ],
+        "wait": [
+          42,
+          553,
+          987,
+          1332
+        ],
+        "ms": [
+          6087,
+          6869,
+          7782,
+          4580
+        ],
+        "verifyMs": [
+          6.78,
+          1.96,
+          43.13,
+          18.69
+        ]
+      },
+      "engine": {
+        "starts": 11,
+        "hits": 2,
+        "sent": 64435,
+        "workerMs": 5739,
+        "verifyMs": 2120,
+        "commitMs": 27,
+        "expired": 0,
+        "wal": 1730432,
+        "highKiB": 86548
+      }
+    },
+    "pilot/sweep/overload": {
+      "start": 1797712608907,
+      "elapsedMs": 60002,
+      "eligible": 20,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 8,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 13395
+        }
+      ],
+      "verifiedAnswersPerMinute": 11.0,
+      "supportedFraction": 0.6,
+      "cpuSeconds": 15.31,
+      "peakMiB": 206.66,
+      "writesBytes": 5201920,
+      "archiveMaxMs": 13,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          29,
+          8,
+          14,
+          6,
+          7,
+          7,
+          7,
+          10,
+          5,
+          4,
+          5,
+          6
+        ],
+        "first": [
+          102,
+          16,
+          23,
+          24,
+          15,
+          12,
+          14,
+          19,
+          10,
+          11,
+          10,
+          11
+        ],
+        "wait": [
+          13,
+          3,
+          3,
+          7,
+          3,
+          3,
+          4,
+          3,
+          3,
+          2,
+          3,
+          3
+        ],
+        "ms": [
+          1260,
+          1126,
+          2411,
+          1179,
+          1147,
+          1128,
+          1139,
+          1013,
+          1120,
+          1140,
+          1117,
+          1134
+        ],
+        "verifyMs": [
+          19.66,
+          1.95,
+          104.51,
+          1.38,
+          4.03,
+          2.35,
+          6.14,
+          3.51,
+          2.23,
+          3.39,
+          4.33,
+          1.66
+        ]
+      },
+      "engine": {
+        "starts": 12,
+        "hits": 25,
+        "sent": 188801,
+        "workerMs": 6480,
+        "verifyMs": 6909,
+        "commitMs": 83,
+        "expired": 0,
+        "wal": 4074712,
+        "highKiB": 87172
+      }
+    },
+    "pilot/limit-1": {
+      "start": 1797712670604,
+      "elapsedMs": 60003,
+      "eligible": 12,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 13221
+        }
+      ],
+      "verifiedAnswersPerMinute": 10.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 15.11,
+      "peakMiB": 201.56,
+      "writesBytes": 5193728,
+      "archiveMaxMs": 13,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          29,
+          22,
+          11,
+          8,
+          11,
+          6,
+          7,
+          5,
+          6,
+          3,
+          6,
+          4
+        ],
+        "first": [
+          121,
+          28,
+          19,
+          14,
+          23,
+          13,
+          15,
+          12,
+          12,
+          9,
+          12,
+          9
+        ],
+        "wait": [
+          11,
+          3,
+          5,
+          3,
+          4,
+          3,
+          3,
+          4,
+          3,
+          3,
+          4,
+          3
+        ],
+        "ms": [
+          1430,
+          2184,
+          1130,
+          1116,
+          1138,
+          1136,
+          1144,
+          1116,
+          995,
+          1143,
+          1124,
+          1104
+        ],
+        "verifyMs": [
+          18.17,
+          1.91,
+          47.88,
+          1.46,
+          4.61,
+          2.53,
+          5.66,
+          3.81,
+          2.9,
+          4.03,
+          4.65,
+          1.87
+        ]
+      },
+      "engine": {
+        "starts": 12,
+        "hits": 25,
+        "sent": 188789,
+        "workerMs": 6369,
+        "verifyMs": 6845,
+        "commitMs": 64,
+        "expired": 0,
+        "wal": 4074712,
+        "highKiB": 87184
+      }
+    },
+    "pilot/limit-2": {
+      "start": 1797712732277,
+      "elapsedMs": 60003,
+      "eligible": 12,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 14726
+        }
+      ],
+      "verifiedAnswersPerMinute": 10.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 16.79,
+      "peakMiB": 206.29,
+      "writesBytes": 5275648,
+      "archiveMaxMs": 25,
+      "archiveCount": 59,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          31,
+          6,
+          11,
+          11,
+          7,
+          8,
+          12,
+          6,
+          6,
+          5,
+          7,
+          3
+        ],
+        "first": [
+          115,
+          12,
+          22,
+          24,
+          15,
+          13,
+          34,
+          14,
+          11,
+          11,
+          12,
+          9
+        ],
+        "wait": [
+          11,
+          3,
+          5,
+          6,
+          3,
+          3,
+          6,
+          3,
+          3,
+          3,
+          3,
+          2
+        ],
+        "ms": [
+          1273,
+          2031,
+          1310,
+          1702,
+          1120,
+          1110,
+          1746,
+          1115,
+          1114,
+          1116,
+          1112,
+          1105
+        ],
+        "verifyMs": [
+          20.02,
+          2.27,
+          47.26,
+          1.56,
+          5.93,
+          1.21,
+          7.37,
+          4.01,
+          3.6,
+          4.4,
+          4.46,
+          1.67
+        ]
+      },
+      "engine": {
+        "starts": 12,
+        "hits": 25,
+        "sent": 188791,
+        "workerMs": 7063,
+        "verifyMs": 7652,
+        "commitMs": 143,
+        "expired": 0,
+        "wal": 4074712,
+        "highKiB": 87264
+      }
+    },
+    "train-baseline-1": {
+      "start": 1797712869433,
+      "elapsedMs": 23167,
+      "eligible": 12,
+      "accepted": 11,
+      "retries": 11,
+      "completed": 11,
+      "answers": 10,
+      "abstentions": 1,
+      "deferred": 1,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 34,
+          "ms": 22901
+        }
+      ],
+      "verifiedAnswersPerMinute": 25.899,
+      "supportedFraction": 0.9167,
+      "cpuSeconds": 23.04,
+      "peakMiB": 210.55,
+      "writesBytes": 3350528,
+      "archiveMaxMs": 40,
+      "archiveCount": 23,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          58,
+          6,
+          9,
+          11,
+          4,
+          5,
+          5,
+          5,
+          4,
+          4,
+          4
+        ],
+        "first": [
+          148,
+          9,
+          17,
+          59,
+          12,
+          8,
+          9,
+          9,
+          10,
+          6,
+          7
+        ],
+        "wait": [
+          18,
+          865,
+          483,
+          1185,
+          826,
+          2485,
+          2123,
+          2289,
+          1995,
+          1085,
+          1270
+        ],
+        "ms": [
+          2417,
+          3442,
+          9397,
+          3779,
+          3998,
+          3556,
+          12243,
+          5493,
+          7460,
+          10559,
+          6705
+        ],
+        "verifyMs": [
+          36.69,
+          2,
+          77.18,
+          2.31,
+          4.42,
+          2.78,
+          17.46,
+          5.28,
+          2.44,
+          3.2,
+          2.34
+        ]
+      }
+    },
+    "train-candidate-1": {
+      "start": 1797712894115,
+      "elapsedMs": 16519,
+      "eligible": 12,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 12208
+        }
+      ],
+      "verifiedAnswersPerMinute": 39.954,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 12.87,
+      "peakMiB": 196.52,
+      "writesBytes": 3870720,
+      "archiveMaxMs": 7,
+      "archiveCount": 16,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          59,
+          5,
+          10,
+          4,
+          3,
+          5,
+          7,
+          5,
+          6,
+          3,
+          6,
+          4
+        ],
+        "first": [
+          93,
+          14,
+          20,
+          10,
+          12,
+          13,
+          17,
+          10,
+          11,
+          8,
+          11,
+          10
+        ],
+        "wait": [
+          40,
+          2,
+          4,
+          3,
+          3,
+          3,
+          5,
+          2,
+          4,
+          2,
+          4,
+          3
+        ],
+        "ms": [
+          1241,
+          1111,
+          1144,
+          969,
+          1133,
+          1175,
+          1118,
+          1152,
+          1125,
+          1110,
+          1154,
+          1112
+        ],
+        "verifyMs": [
+          27.43,
+          2.04,
+          45.83,
+          1.22,
+          5.88,
+          1.34,
+          7.09,
+          3,
+          2.65,
+          3.82,
+          4.58,
+          1.68
+        ]
+      },
+      "engine": {
+        "starts": 11,
+        "hits": 23,
+        "sent": 175323,
+        "workerMs": 5353,
+        "verifyMs": 5389,
+        "commitMs": 67,
+        "expired": 0,
+        "wal": 3732752,
+        "highKiB": 87428
+      }
+    },
+    "train-baseline-2": {
+      "start": 1797712912191,
+      "elapsedMs": 22853,
+      "eligible": 12,
+      "accepted": 11,
+      "retries": 11,
+      "completed": 11,
+      "answers": 10,
+      "abstentions": 1,
+      "deferred": 1,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 34,
+          "ms": 22622
+        }
+      ],
+      "verifiedAnswersPerMinute": 26.255,
+      "supportedFraction": 0.9167,
+      "cpuSeconds": 22.73,
+      "peakMiB": 207.85,
+      "writesBytes": 3350528,
+      "archiveMaxMs": 45,
+      "archiveCount": 22,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          61,
+          8,
+          8,
+          4,
+          5,
+          5,
+          5,
+          6,
+          4,
+          5,
+          4
+        ],
+        "first": [
+          150,
+          15,
+          14,
+          7,
+          16,
+          10,
+          7,
+          10,
+          6,
+          7,
+          7
+        ],
+        "wait": [
+          15,
+          811,
+          425,
+          1045,
+          628,
+          2223,
+          2846,
+          1987,
+          1042,
+          1700,
+          1903
+        ],
+        "ms": [
+          2261,
+          3365,
+          8476,
+          3666,
+          3677,
+          3251,
+          11989,
+          4560,
+          6155,
+          10244,
+          6529
+        ],
+        "verifyMs": [
+          19.17,
+          7.21,
+          48.12,
+          7.64,
+          4.66,
+          2.16,
+          4.18,
+          13.92,
+          4.96,
+          4.09,
+          2.61
+        ]
+      }
+    },
+    "train-candidate-2": {
+      "start": 1797712936542,
+      "elapsedMs": 16522,
+      "eligible": 12,
+      "accepted": 12,
+      "retries": 12,
+      "completed": 12,
+      "answers": 11,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 37,
+          "ms": 11937
+        }
+      ],
+      "verifiedAnswersPerMinute": 39.947,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 12.69,
+      "peakMiB": 197.8,
+      "writesBytes": 3870720,
+      "archiveMaxMs": 50,
+      "archiveCount": 16,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          58,
+          5,
+          7,
+          4,
+          7,
+          7,
+          8,
+          5,
+          5,
+          5,
+          4,
+          6
+        ],
+        "first": [
+          99,
+          13,
+          17,
+          9,
+          17,
+          29,
+          14,
+          11,
+          12,
+          11,
+          10,
+          11
+        ],
+        "wait": [
+          42,
+          2,
+          6,
+          3,
+          5,
+          3,
+          4,
+          2,
+          3,
+          4,
+          3,
+          4
+        ],
+        "ms": [
+          1235,
+          1111,
+          1136,
+          963,
+          1165,
+          955,
+          1122,
+          1124,
+          1109,
+          1108,
+          1109,
+          1113
+        ],
+        "verifyMs": [
+          20.66,
+          2.08,
+          46.15,
+          1.47,
+          5.83,
+          1.04,
+          5.77,
+          2.7,
+          2.51,
+          3.34,
+          3.92,
+          1.57
+        ]
+      },
+      "engine": {
+        "starts": 11,
+        "hits": 23,
+        "sent": 175326,
+        "workerMs": 5307,
+        "verifyMs": 5164,
+        "commitMs": 65,
+        "expired": 0,
+        "wal": 3732752,
+        "highKiB": 87456
+      }
+    },
+    "paired-fresh-1": {
+      "start": 1797711963625,
+      "elapsedMs": 29999,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 20988
+        }
+      ],
+      "verifiedAnswersPerMinute": 18.001,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.32,
+      "peakMiB": 204.41,
+      "writesBytes": 3301376,
+      "archiveMaxMs": 42,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          51,
+          6,
+          7,
+          5,
+          4,
+          4,
+          6,
+          11,
+          4,
+          3
+        ],
+        "first": [
+          141,
+          10,
+          23,
+          9,
+          10,
+          7,
+          8,
+          14,
+          9,
+          6
+        ],
+        "wait": [
+          15,
+          611,
+          20,
+          479,
+          1380,
+          1410,
+          1870,
+          781,
+          1217,
+          633
+        ],
+        "ms": [
+          2276,
+          3197,
+          6251,
+          2597,
+          5274,
+          2555,
+          9652,
+          2853,
+          5450,
+          6954
+        ],
+        "verifyMs": [
+          20.49,
+          2.08,
+          64.11,
+          2.11,
+          6.42,
+          11.54,
+          4.19,
+          17.47,
+          2.57,
+          3.96
+        ]
+      },
+      "engine": {
+        "starts": 0,
+        "hits": 0,
+        "sent": 0,
+        "workerMs": 15718,
+        "verifyMs": 5265,
+        "commitMs": 97,
+        "expired": 0,
+        "wal": 3559712,
+        "highKiB": 85804
+      }
+    },
+    "paired-warm-1": {
+      "start": 1797711995136,
+      "elapsedMs": 30002,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 10110
+        }
+      ],
+      "verifiedAnswersPerMinute": 17.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 11.08,
+      "peakMiB": 199.0,
+      "writesBytes": 3239936,
+      "archiveMaxMs": 50,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          53,
+          6,
+          11,
+          5,
+          4,
+          4,
+          7,
+          7,
+          6,
+          6
+        ],
+        "first": [
+          143,
+          13,
+          20,
+          12,
+          15,
+          10,
+          15,
+          14,
+          11,
+          10
+        ],
+        "wait": [
+          13,
+          2,
+          5,
+          4,
+          3,
+          2,
+          5,
+          3,
+          2,
+          2
+        ],
+        "ms": [
+          1323,
+          1118,
+          1146,
+          965,
+          1118,
+          1135,
+          1110,
+          1149,
+          1119,
+          1104
+        ],
+        "verifyMs": [
+          20.59,
+          2.1,
+          45.27,
+          1.39,
+          6.35,
+          1.35,
+          6.35,
+          3.3,
+          2.93,
+          3.95
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161390,
+        "workerMs": 4851,
+        "verifyMs": 5250,
+        "commitMs": 90,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87388
+      }
+    },
+    "paired-fresh-2": {
+      "start": 1797712026641,
+      "elapsedMs": 30003,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 21121
+        }
+      ],
+      "verifiedAnswersPerMinute": 17.998,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.47,
+      "peakMiB": 203.89,
+      "writesBytes": 3297280,
+      "archiveMaxMs": 15,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          55,
+          7,
+          8,
+          6,
+          5,
+          5,
+          5,
+          7,
+          4,
+          8
+        ],
+        "first": [
+          146,
+          11,
+          18,
+          11,
+          13,
+          10,
+          7,
+          11,
+          8,
+          10
+        ],
+        "wait": [
+          13,
+          624,
+          67,
+          632,
+          1009,
+          1436,
+          1913,
+          824,
+          1236,
+          644
+        ],
+        "ms": [
+          2272,
+          3267,
+          8467,
+          2653,
+          3075,
+          2584,
+          9751,
+          2958,
+          5589,
+          7078
+        ],
+        "verifyMs": [
+          19.89,
+          2.29,
+          47.21,
+          1.99,
+          4.56,
+          2.08,
+          5.58,
+          9.95,
+          2.54,
+          3.95
+        ]
+      },
+      "engine": {
+        "starts": 0,
+        "hits": 0,
+        "sent": 0,
+        "workerMs": 15862,
+        "verifyMs": 5254,
+        "commitMs": 74,
+        "expired": 0,
+        "wal": 3559712,
+        "highKiB": 86704
+      }
+    },
+    "paired-warm-2": {
+      "start": 1797712058150,
+      "elapsedMs": 30001,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 10284
+        }
+      ],
+      "verifiedAnswersPerMinute": 17.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 11.31,
+      "peakMiB": 198.83,
+      "writesBytes": 3239936,
+      "archiveMaxMs": 9,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          61,
+          5,
+          11,
+          7,
+          6,
+          5,
+          11,
+          6,
+          6,
+          5
+        ],
+        "first": [
+          92,
+          12,
+          23,
+          11,
+          18,
+          10,
+          19,
+          14,
+          12,
+          10
+        ],
+        "wait": [
+          43,
+          3,
+          6,
+          4,
+          3,
+          2,
+          4,
+          2,
+          3,
+          3
+        ],
+        "ms": [
+          1409,
+          1114,
+          1123,
+          1111,
+          1125,
+          1165,
+          1298,
+          1115,
+          1159,
+          1106
+        ],
+        "verifyMs": [
+          18.83,
+          2.55,
+          45.05,
+          1.38,
+          3.89,
+          2.26,
+          6.19,
+          4.19,
+          2.76,
+          3.45
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161382,
+        "workerMs": 4859,
+        "verifyMs": 5418,
+        "commitMs": 72,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87312
+      }
+    },
+    "test-1-1": {
+      "start": 1797711773210,
+      "elapsedMs": 30000,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 10009
+        }
+      ],
+      "verifiedAnswersPerMinute": 18,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 10.92,
+      "peakMiB": 196.65,
+      "writesBytes": 3239936,
+      "archiveMaxMs": 7,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          30,
+          5,
+          11,
+          3,
+          3,
+          6,
+          6,
+          4,
+          6,
+          6
+        ],
+        "first": [
+          95,
+          12,
+          22,
+          9,
+          12,
+          11,
+          11,
+          11,
+          11,
+          11
+        ],
+        "wait": [
+          51,
+          4,
+          5,
+          2,
+          2,
+          2,
+          3,
+          4,
+          3,
+          4
+        ],
+        "ms": [
+          1235,
+          1113,
+          1124,
+          1117,
+          1114,
+          1127,
+          1115,
+          1117,
+          974,
+          1122
+        ],
+        "verifyMs": [
+          18.73,
+          2.26,
+          43.37,
+          1.5,
+          5.75,
+          1.8,
+          6.09,
+          2.86,
+          2.75,
+          4.03
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161387,
+        "workerMs": 4793,
+        "verifyMs": 5211,
+        "commitMs": 55,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87316
+      }
+    },
+    "test-1-1-burst": {
+      "start": 1797711804711,
+      "elapsedMs": 30002,
+      "eligible": 16,
+      "accepted": 4,
+      "retries": 4,
+      "completed": 4,
+      "answers": 4,
+      "abstentions": 0,
+      "deferred": 12,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 13,
+          "ms": 7726
+        }
+      ],
+      "verifiedAnswersPerMinute": 7.999,
+      "supportedFraction": 0.25,
+      "cpuSeconds": 8.3,
+      "peakMiB": 199.45,
+      "writesBytes": 1298432,
+      "archiveMaxMs": 37,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          48,
+          10,
+          8,
+          3
+        ],
+        "first": [
+          136,
+          90,
+          15,
+          6
+        ],
+        "wait": [
+          13,
+          602,
+          945,
+          1326
+        ],
+        "ms": [
+          6031,
+          6791,
+          7582,
+          4364
+        ],
+        "verifyMs": [
+          7.54,
+          1.76,
+          44.59,
+          8.44
+        ]
+      },
+      "engine": {
+        "starts": 11,
+        "hits": 2,
+        "sent": 64435,
+        "workerMs": 5667,
+        "verifyMs": 2058,
+        "commitMs": 59,
+        "expired": 0,
+        "wal": 1730432,
+        "highKiB": 86220
+      }
+    },
+    "test-2-0": {
+      "start": 1797711836211,
+      "elapsedMs": 30004,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 39557
+        }
+      ],
+      "verifiedAnswersPerMinute": 17.998,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 21.4,
+      "peakMiB": 239.98,
+      "writesBytes": 3301376,
+      "archiveMaxMs": 39,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          50,
+          7,
+          9,
+          64,
+          60,
+          77,
+          5,
+          4,
+          4,
+          5
+        ],
+        "first": [
+          138,
+          12,
+          47,
+          70,
+          68,
+          81,
+          7,
+          7,
+          7,
+          7
+        ],
+        "wait": [
+          15,
+          2,
+          4,
+          396,
+          933,
+          321,
+          825,
+          305,
+          821,
+          217
+        ],
+        "ms": [
+          2814,
+          3661,
+          7451,
+          3665,
+          6358,
+          2477,
+          11185,
+          3599,
+          5949,
+          6945
+        ],
+        "verifyMs": [
+          37.15,
+          2.11,
+          115.12,
+          2.7,
+          6.44,
+          0.64,
+          5.69,
+          4.35,
+          50.89,
+          3.71
+        ]
+      },
+      "engine": {
+        "starts": 0,
+        "hits": 0,
+        "sent": 0,
+        "workerMs": 29458,
+        "verifyMs": 10093,
+        "commitMs": 205,
+        "expired": 0,
+        "wal": 3559712,
+        "highKiB": 85884
+      }
+    },
+    "test-2-0-burst": {
+      "start": 1797711867846,
+      "elapsedMs": 30006,
+      "eligible": 16,
+      "accepted": 4,
+      "retries": 4,
+      "completed": 4,
+      "answers": 4,
+      "abstentions": 0,
+      "deferred": 12,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 13,
+          "ms": 16534
+        }
+      ],
+      "verifiedAnswersPerMinute": 7.998,
+      "supportedFraction": 0.25,
+      "cpuSeconds": 9.8,
+      "peakMiB": 226.12,
+      "writesBytes": 1269760,
+      "archiveMaxMs": 54,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          66,
+          8,
+          73,
+          4
+        ],
+        "first": [
+          162,
+          21,
+          84,
+          7
+        ],
+        "wait": [
+          52,
+          7,
+          1004,
+          913
+        ],
+        "ms": [
+          6762,
+          7580,
+          9138,
+          5104
+        ],
+        "verifyMs": [
+          9.14,
+          1.96,
+          43.76,
+          8.88
+        ]
+      },
+      "engine": {
+        "starts": 0,
+        "hits": 0,
+        "sent": 0,
+        "workerMs": 12631,
+        "verifyMs": 3900,
+        "commitMs": 37,
+        "expired": 0,
+        "wal": 1701592,
+        "highKiB": 85756
+      }
+    },
+    "test-2-1": {
+      "start": 1797711899483,
+      "elapsedMs": 30001,
+      "eligible": 10,
+      "accepted": 10,
+      "retries": 10,
+      "completed": 10,
+      "answers": 9,
+      "abstentions": 1,
+      "deferred": 0,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 31,
+          "ms": 10324
+        }
+      ],
+      "verifiedAnswersPerMinute": 17.999,
+      "supportedFraction": 1.0,
+      "cpuSeconds": 11.12,
+      "peakMiB": 196.89,
+      "writesBytes": 3239936,
+      "archiveMaxMs": 7,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          29,
+          6,
+          10,
+          4,
+          5,
+          9,
+          7,
+          8,
+          6,
+          5
+        ],
+        "first": [
+          110,
+          13,
+          18,
+          10,
+          19,
+          17,
+          14,
+          19,
+          14,
+          10
+        ],
+        "wait": [
+          13,
+          3,
+          4,
+          2,
+          3,
+          3,
+          4,
+          4,
+          3,
+          3
+        ],
+        "ms": [
+          1355,
+          1146,
+          1143,
+          1113,
+          1130,
+          1117,
+          1122,
+          1137,
+          1112,
+          1132
+        ],
+        "verifyMs": [
+          20.03,
+          2.35,
+          44.59,
+          1.4,
+          5.76,
+          1.78,
+          6.46,
+          3.6,
+          2.93,
+          3.68
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 21,
+        "sent": 161393,
+        "workerMs": 4994,
+        "verifyMs": 5325,
+        "commitMs": 71,
+        "expired": 0,
+        "wal": 3502032,
+        "highKiB": 87524
+      }
+    },
+    "test-2-1-burst": {
+      "start": 1797711931148,
+      "elapsedMs": 30005,
+      "eligible": 16,
+      "accepted": 4,
+      "retries": 4,
+      "completed": 4,
+      "answers": 4,
+      "abstentions": 0,
+      "deferred": 12,
+      "attempts": [
+        {
+          "outcome": "committed",
+          "n": 13,
+          "ms": 14810
+        }
+      ],
+      "verifiedAnswersPerMinute": 7.999,
+      "supportedFraction": 0.25,
+      "cpuSeconds": 8.16,
+      "peakMiB": 265.92,
+      "writesBytes": 1298432,
+      "archiveMaxMs": 13,
+      "archiveCount": 29,
+      "oomKill": false,
+      "milliseconds": {
+        "ack": [
+          29,
+          67,
+          8,
+          4
+        ],
+        "first": [
+          106,
+          81,
+          15,
+          7
+        ],
+        "wait": [
+          14,
+          63,
+          917,
+          804
+        ],
+        "ms": [
+          6695,
+          7453,
+          7362,
+          5004
+        ],
+        "verifyMs": [
+          8.15,
+          18.9,
+          44.02,
+          10.14
+        ]
+      },
+      "engine": {
+        "starts": 10,
+        "hits": 3,
+        "sent": 62025,
+        "workerMs": 10471,
+        "verifyMs": 4336,
+        "commitMs": 25,
+        "expired": 0,
+        "wal": 1730432,
+        "highKiB": 87056
+      }
+    }
+  },
+  "quality-final": {
+    "scores": {
+      "leading": 0,
+      "lexical": 0,
+      "unique": 0,
+      "exact": 12,
+      "coverage": 12
+    },
+    "rows": [
+      {
+        "field": "water",
+        "n": 59,
+        "scanned": 86,
+        "incomplete": false
+      },
+      {
+        "field": "water",
+        "n": 60,
+        "scanned": 87,
+        "incomplete": false
+      },
+      {
+        "field": "water",
+        "n": 61,
+        "scanned": 88,
+        "incomplete": true
+      },
+      {
+        "field": "vibration",
+        "n": 59,
+        "scanned": 86,
+        "incomplete": false
+      },
+      {
+        "field": "vibration",
+        "n": 60,
+        "scanned": 87,
+        "incomplete": false
+      },
+      {
+        "field": "vibration",
+        "n": 61,
+        "scanned": 88,
+        "incomplete": true
+      },
+      {
+        "field": "sediment",
+        "n": 59,
+        "scanned": 86,
+        "incomplete": false
+      },
+      {
+        "field": "sediment",
+        "n": 60,
+        "scanned": 87,
+        "incomplete": false
+      },
+      {
+        "field": "sediment",
+        "n": 61,
+        "scanned": 88,
+        "incomplete": true
+      },
+      {
+        "field": "radiance",
+        "n": 59,
+        "scanned": 86,
+        "incomplete": false
+      },
+      {
+        "field": "radiance",
+        "n": 60,
+        "scanned": 87,
+        "incomplete": false
+      },
+      {
+        "field": "radiance",
+        "n": 61,
+        "scanned": 88,
+        "incomplete": true
+      }
+    ],
+    "linked": [
+      {
+        "direct": "supported",
+        "linked": "supported",
+        "missing": "budget"
+      },
+      {
+        "direct": "unavailable",
+        "linked": "supported",
+        "missing": "budget"
+      }
+    ]
+  },
+  "reverse": {
+    "start": 1797712658607,
+    "timeline": [
+      {
+        "event": "serving ceff807fb6b1",
+        "ms": 604
+      },
+      {
+        "event": "serving 23bfe18d4a72",
+        "ms": 908
+      },
+      {
+        "event": "lost response after durable receipt, retrying same ticket",
+        "ms": 908
+      },
+      {
+        "event": "four acknowledged",
+        "ms": 921
+      },
+      {
+        "event": "serving 153831562b25",
+        "ms": 992
+      },
+      {
+        "event": "reconciled old client, retry, charges and committed steps",
+        "ms": 1840
+      },
+      {
+        "event": "serving 40209918933b",
+        "ms": 1924
+      },
+      {
+        "event": "verifier outage, reads available, intake paused, local fallback received",
+        "ms": 67113
+      },
+      {
+        "event": "serving 23bfe18d4a72",
+        "ms": 67181
+      },
+      {
+        "event": "rolled back binary on current archive",
+        "ms": 67199
+      },
+      {
+        "event": "serving d509c77a2e6f",
+        "ms": 67271
+      },
+      {
+        "event": "verified restoration and recovery",
+        "ms": 102438
+      }
+    ],
+    "receipt": "local test sink only",
+    "attempts": [
+      {
+        "outcome": "committed",
+        "n": 13
+      },
+      {
+        "outcome": "failed",
+        "n": 1
+      },
+      {
+        "outcome": "interrupted \u00b7 reserved ceiling",
+        "n": 1
+      }
+    ],
+    "backup": {
+      "version": 1,
+      "schema": 1,
+      "release": "153831562b258c83c188b535e22700af86401e942faabe3240f62cd6a19116c6",
+      "saved": 1797712660449,
+      "sha256": "351c0ef6469182247771081198c632471c76acb93261cbc931f689e73f17202e",
+      "records": 4,
+      "verified": 4,
+      "receipts": 4,
+      "newest": 1797712659528
+    },
+    "detectMs": 65189,
+    "restore": {
+      "records": 4,
+      "verified": 4,
+      "receipts": 4,
+      "newest": 1797712659528
+    },
+    "restoreMs": 81,
+    "logs": [
+      [
+        "fallback",
+        "open"
+      ],
+      [
+        "fallback",
+        "resolved"
+      ]
+    ],
+    "pass": true
+  },
+  "recovery-final": {
+    "start": 1797712658607,
+    "timeline": [
+      {
+        "event": "serving 23bfe18d4a72",
+        "ms": 603
+      },
+      {
+        "event": "four acknowledged",
+        "ms": 850
+      },
+      {
+        "event": "serving 86c4077f4e85",
+        "ms": 924
+      },
+      {
+        "event": "reconciled old client, retry, charges and committed steps",
+        "ms": 1776
+      },
+      {
+        "event": "serving 40209918933b",
+        "ms": 1871
+      },
+      {
+        "event": "verifier outage, reads available, intake paused, local fallback received",
+        "ms": 67053
+      },
+      {
+        "event": "serving 23bfe18d4a72",
+        "ms": 67121
+      },
+      {
+        "event": "rolled back binary on current archive",
+        "ms": 67138
+      },
+      {
+        "event": "serving d509c77a2e6f",
+        "ms": 67211
+      },
+      {
+        "event": "verified restoration and recovery",
+        "ms": 102431
+      }
+    ],
+    "receipt": "local test sink only",
+    "attempts": [
+      {
+        "outcome": "committed",
+        "n": 13
+      },
+      {
+        "outcome": "failed",
+        "n": 1
+      },
+      {
+        "outcome": "interrupted \u00b7 reserved ceiling",
+        "n": 1
+      }
+    ],
+    "backup": {
+      "version": 1,
+      "schema": 1,
+      "release": "86c4077f4e85d98f5d1050d6ceb6136ef1530c5d180bd96ebed2ecf6bf030f11",
+      "saved": 1797712660384,
+      "sha256": "b26b11175ab15348dc01e1b6417866958b660ad52f6146428598ca588e49bd0b",
+      "records": 4,
+      "verified": 4,
+      "receipts": 4,
+      "newest": 1797712659455
+    },
+    "detectMs": 65182,
+    "restore": {
+      "records": 4,
+      "verified": 4,
+      "receipts": 4,
+      "newest": 1797712659455
+    },
+    "restoreMs": 81,
+    "logs": [
+      [
+        "fallback",
+        "open"
+      ],
+      [
+        "fallback",
+        "resolved"
+      ]
+    ],
+    "pass": true
+  },
+  "alerts-final": {
+    "localOnly": true,
+    "simulatedClock": true,
+    "log": [
+      {
+        "at": 30000,
+        "signal": "verifier",
+        "kind": "open",
+        "route": "page",
+        "ok": false
+      },
+      {
+        "at": 30000,
+        "signal": "verifier",
+        "kind": "open",
+        "route": "fallback",
+        "ok": true
+      },
+      {
+        "at": 340000,
+        "signal": "verifier",
+        "kind": "escalate",
+        "route": "page",
+        "ok": false
+      },
+      {
+        "at": 340000,
+        "signal": "verifier",
+        "kind": "escalate",
+        "route": "fallback",
+        "ok": true
+      },
+      {
+        "at": 400000,
+        "signal": "verifier",
+        "kind": "resolved",
+        "route": "page",
+        "ok": false
+      },
+      {
+        "at": 400000,
+        "signal": "verifier",
+        "kind": "resolved",
+        "route": "fallback",
+        "ok": true
+      }
+    ],
+    "messages": [
+      {
+        "environment": "synthetic",
+        "start": "1970-01-01T00:00:00.000Z",
+        "kind": "open",
+        "signal": "verifier",
+        "level": "page",
+        "current": "local-next",
+        "previous": "local-stable",
+        "impact": "New Explorations may stall despite a working homepage.",
+        "evidence": "local-drill",
+        "runbook": "docs/OPERATIONS.md",
+        "action": "Check readiness, preserve records and pause admissions if checks fail."
+      },
+      {
+        "environment": "synthetic",
+        "start": "1970-01-01T00:00:00.000Z",
+        "kind": "escalate",
+        "signal": "verifier",
+        "level": "page",
+        "current": "local-next",
+        "previous": "local-stable",
+        "impact": "New Explorations may stall despite a working homepage.",
+        "evidence": "local-drill",
+        "runbook": "docs/OPERATIONS.md",
+        "action": "Check readiness, preserve records and pause admissions if checks fail."
+      },
+      {
+        "environment": "synthetic",
+        "start": "1970-01-01T00:00:00.000Z",
+        "kind": "resolved",
+        "signal": "verifier",
+        "level": "page",
+        "current": "local-next",
+        "previous": "local-stable",
+        "impact": "New Explorations may stall despite a working homepage.",
+        "evidence": "local-drill",
+        "runbook": "docs/OPERATIONS.md",
+        "action": "Confirm backlog and replay."
+      }
+    ]
+  }
+}

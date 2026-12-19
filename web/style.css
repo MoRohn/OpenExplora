@@ -930,3 +930,93 @@ header .logo img {
     height: 29px;
   }
 }
+
+.home h1 {
+  max-width: 24ch;
+  margin: 0 auto 26px;
+  line-height: 1.08;
+  font-size: clamp(34px, 4.45vw, 56px);
+}
+.home .voyage {
+  width: clamp(135px, 18vh, 206px);
+  margin-bottom: 16px;
+}
+.privacy {
+  color: #355556;
+  font-size: 13px;
+  margin: 11px auto;
+}
+#changes-home button {
+  margin: 0 auto 16px;
+  white-space: normal;
+}
+.interpretation {
+  display: grid;
+  gap: 0.7rem;
+  border-left: 3px solid #14796d;
+  padding: 2px 0 2px 20px;
+}
+.interpretation div {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) 2.7fr;
+  gap: 10px;
+}
+.interpretation b,
+.relationships small {
+  color: #116456;
+}
+.interpretation p {
+  font-size: 14px;
+  color: #465d61;
+}
+.advanced summary {
+  cursor: pointer;
+  color: #134e48;
+  font-weight: 600;
+}
+.advanced[open] summary {
+  margin-bottom: 18px;
+}
+.relationships {
+  max-width: 820px;
+  margin: 32px auto;
+  text-align: left;
+}
+.relationships article {
+  border-top: 1px solid #cfd9d2;
+  margin-top: 18px;
+  padding: 20px 0;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.relationships blockquote {
+  margin: 0.25rem 0;
+  border-left: 3px solid #d28a4a;
+  padding-left: 16px;
+  overflow-wrap: anywhere;
+}
+.relationships h3,
+.relationships p,
+.relationships button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .interpretation div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .home h1 {
+    font-size: clamp(29px, 8.4vw, 39px);
+  }
+  .home .voyage {
+    width: 130px;
+  }
+  .privacy {
+    font-size: 12px;
+  }
+  .home .examples small {
+    display: block;
+  }
+}

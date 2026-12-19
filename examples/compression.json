@@ -1,0 +1,646 @@
+{
+  "format": "openexplora/3",
+  "record": {
+    "id": "824e8374-06c8-4864-8a3c-c4ba7929f016",
+    "created": "2026-12-19T01:40:22.498Z",
+    "revision": "test",
+    "environment": {
+      "node": "v24.24.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": {
+        "id": "6a3a6faed765640ab7ffb5bfc92185484a25e8c1df289b34a7fb9b4667adfd5b",
+        "name": "openexplora-kernel/1"
+      }
+    },
+    "visibility": "local",
+    "parent": null,
+    "model": null,
+    "imported": null,
+    "status": "complete",
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "Brotli minus Gzip is -439.88 in Bytes.",
+        "next": "The groups may have been sampled under different conditions. Compare them within each condition.",
+        "artifact": {
+          "pooled": {
+            "name": "All observations",
+            "stats": [
+              {
+                "group": "Brotli",
+                "rows": [
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12,
+                  14,
+                  16
+                ],
+                "mean": 6514.25
+              },
+              {
+                "group": "Gzip",
+                "rows": [
+                  3,
+                  5,
+                  7,
+                  9,
+                  11,
+                  13,
+                  15,
+                  17
+                ],
+                "mean": 6954.125
+              }
+            ],
+            "delta": -439.875
+          },
+          "unit": "Bytes"
+        },
+        "done": false,
+        "usage": {
+          "ms": 0.271,
+          "peakKiB": 53936,
+          "kernel": null,
+          "wallMs": 30
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "The pooled difference does not reverse in every condition.",
+        "next": "Sample both groups equally under matched conditions. Other differences may still explain the result.",
+        "artifact": {
+          "pooled": {
+            "name": "All observations",
+            "stats": [
+              {
+                "group": "Brotli",
+                "rows": [
+                  2,
+                  4,
+                  6,
+                  8,
+                  10,
+                  12,
+                  14,
+                  16
+                ],
+                "mean": 6514.25
+              },
+              {
+                "group": "Gzip",
+                "rows": [
+                  3,
+                  5,
+                  7,
+                  9,
+                  11,
+                  13,
+                  15,
+                  17
+                ],
+                "mean": 6954.125
+              }
+            ],
+            "delta": -439.875
+          },
+          "matched": [
+            {
+              "name": "record.json",
+              "stats": [
+                {
+                  "group": "Brotli",
+                  "rows": [
+                    2,
+                    6,
+                    10,
+                    14
+                  ],
+                  "mean": 3490.75
+                },
+                {
+                  "group": "Gzip",
+                  "rows": [
+                    3,
+                    7,
+                    11,
+                    15
+                  ],
+                  "mean": 3840
+                }
+              ],
+              "delta": -349.25
+            },
+            {
+              "name": "index.html",
+              "stats": [
+                {
+                  "group": "Brotli",
+                  "rows": [
+                    4,
+                    8,
+                    12,
+                    16
+                  ],
+                  "mean": 9537.75
+                },
+                {
+                  "group": "Gzip",
+                  "rows": [
+                    5,
+                    9,
+                    13,
+                    17
+                  ],
+                  "mean": 10068.25
+                }
+              ],
+              "delta": -530.5
+            }
+          ],
+          "reversed": false,
+          "unit": "Bytes",
+          "groups": [
+            "Brotli",
+            "Gzip"
+          ]
+        },
+        "done": true,
+        "usage": {
+          "ms": 0.286,
+          "peakKiB": 54096,
+          "kernel": null,
+          "wallMs": 65
+        }
+      }
+    ],
+    "problem": {
+      "version": "problem/1",
+      "request": "Which lossless archive representation uses fewer bytes across our exported files?",
+      "kind": "explanation",
+      "baseline": "Pooled difference",
+      "outcome": "Within-condition differences",
+      "fixed": "Require both groups in each condition",
+      "check": "Check the direction in every represented category.",
+      "needed": "Row identities, two groups, a measure and a condition",
+      "required": false,
+      "schedule": null,
+      "minimumGain": null,
+      "assumptions": null,
+      "stop": "Stop after the planned checks or the time limit of 60 seconds.",
+      "uncertainty": "Reviewed extracts can omit context."
+    },
+    "question": "Which lossless archive representation uses fewer bytes across our exported files?",
+    "plan": {
+      "method": "matched",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "keep",
+      "seconds": 60,
+      "brief": true
+    },
+    "sources": [
+      {
+        "text": "Stream,Codec,Bytes,Format\nDOC-1000,Brotli,2699,record.json\nDOC-1001,Gzip,3046,record.json\nDOC-1002,Brotli,8546,index.html\nDOC-1003,Gzip,9068,index.html\nDOC-1004,Brotli,2791,record.json\nDOC-1005,Gzip,3047,record.json\nDOC-1006,Brotli,8423,index.html\nDOC-1007,Gzip,8893,index.html\nDOC-1008,Brotli,5908,record.json\nDOC-1009,Gzip,6445,record.json\nDOC-1010,Brotli,11759,index.html\nDOC-1011,Gzip,12312,index.html\nDOC-1012,Brotli,2565,record.json\nDOC-1013,Gzip,2822,record.json\nDOC-1014,Brotli,9423,index.html\nDOC-1015,Gzip,10000,index.html",
+        "label": "Linked observations",
+        "locator": "Inferred key · Stream",
+        "kind": "Derived table",
+        "sha256": "e8f20f6d2f88efbf21242e9ef044134754d30df0bd3cde0b4522b74931fbce32"
+      }
+    ],
+    "rules": [
+      "Pooled group difference",
+      "Imbalanced sampling by condition",
+      "Compare both groups within every observed condition. No causal inference."
+    ],
+    "evaluator": "matched/1",
+    "series": {
+      "number": 2,
+      "root": "6b757071-e825-42cc-93ef-b138ff01cdfa",
+      "previous": "6b757071-e825-42cc-93ef-b138ff01cdfa",
+      "reason": "Matched all 16 unique Stream keys to Format. No rows were dropped.",
+      "previousHash": "30608d7bb45426d0354ae0f77efc8677e4ca21ae4ea7071072ca73049c533d8e"
+    },
+    "lineage": {
+      "version": "connection/1",
+      "inputs": [
+        {
+          "run": "6b757071-e825-42cc-93ef-b138ff01cdfa",
+          "position": 0,
+          "source": {
+            "text": "Stream,Codec,Bytes\nDOC-1000,Brotli,2699\nDOC-1001,Gzip,3046\nDOC-1002,Brotli,8546\nDOC-1003,Gzip,9068\nDOC-1004,Brotli,2791\nDOC-1005,Gzip,3047\nDOC-1006,Brotli,8423\nDOC-1007,Gzip,8893\nDOC-1008,Brotli,5908\nDOC-1009,Gzip,6445\nDOC-1010,Brotli,11759\nDOC-1011,Gzip,12312\nDOC-1012,Brotli,2565\nDOC-1013,Gzip,2822\nDOC-1014,Brotli,9423\nDOC-1015,Gzip,10000",
+            "label": "OpenExplora output audit",
+            "locator": "Local compression trial",
+            "kind": "Table",
+            "sha256": "12545bdd6bdb14b958ea698bd3bbf63803fbef65af195b5ca6479a0ce0bc241a"
+          },
+          "learned": "2026-12-19T01:40:22.332Z",
+          "record": "30608d7bb45426d0354ae0f77efc8677e4ca21ae4ea7071072ca73049c533d8e",
+          "access": "local",
+          "rights": "Review required before sharing"
+        },
+        {
+          "run": "7626e89e-3eb1-4719-ad0e-8710b8353dd6",
+          "position": 0,
+          "source": {
+            "text": "Stream,Format\nDOC-1015,index.html\nDOC-1014,index.html\nDOC-1013,record.json\nDOC-1012,record.json\nDOC-1011,index.html\nDOC-1010,index.html\nDOC-1009,record.json\nDOC-1008,record.json\nDOC-1007,index.html\nDOC-1006,index.html\nDOC-1005,record.json\nDOC-1004,record.json\nDOC-1003,index.html\nDOC-1002,index.html\nDOC-1001,record.json\nDOC-1000,record.json",
+            "label": "OpenExplora output audit",
+            "locator": "Local compression trial",
+            "kind": "Table",
+            "sha256": "a6a13ac8b86bb3af1e2a99ff984b1f483ba36495160ad517a59f217394bb9585"
+          },
+          "learned": "2026-12-19T01:40:22.432Z",
+          "record": "bef999492b6748b2d84561669b7b9ed67a89b86938d31170cf4b3b0e2b1b2616",
+          "access": "local",
+          "rights": "Review required before sharing"
+        }
+      ],
+      "report": {
+        "kind": "join",
+        "anchor": "Stream",
+        "reason": "Matched all 16 unique Stream keys to Format. No rows were dropped.",
+        "next": "Confirm that both extracts use the same population and time window. Key identity is inferred.",
+        "rows": [
+          [
+            "DOC-1000",
+            2,
+            17
+          ],
+          [
+            "DOC-1001",
+            3,
+            16
+          ],
+          [
+            "DOC-1002",
+            4,
+            15
+          ],
+          [
+            "DOC-1003",
+            5,
+            14
+          ],
+          [
+            "DOC-1004",
+            6,
+            13
+          ],
+          [
+            "DOC-1005",
+            7,
+            12
+          ],
+          [
+            "DOC-1006",
+            8,
+            11
+          ],
+          [
+            "DOC-1007",
+            9,
+            10
+          ],
+          [
+            "DOC-1008",
+            10,
+            9
+          ],
+          [
+            "DOC-1009",
+            11,
+            8
+          ],
+          [
+            "DOC-1010",
+            12,
+            7
+          ],
+          [
+            "DOC-1011",
+            13,
+            6
+          ],
+          [
+            "DOC-1012",
+            14,
+            5
+          ],
+          [
+            "DOC-1013",
+            15,
+            4
+          ],
+          [
+            "DOC-1014",
+            16,
+            3
+          ],
+          [
+            "DOC-1015",
+            17,
+            2
+          ]
+        ]
+      }
+    }
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "824e8374-06c8-4864-8a3c-c4ba7929f016",
+    "question": "Which lossless archive representation uses fewer bytes across our exported files?",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "matched",
+    "title": "The pattern does not reverse consistently.",
+    "lead": "The pooled average puts Brotli 439.88 below Gzip for Bytes. Check the group sizes before drawing a conclusion.",
+    "caption": "Means by group. Select a comparison for the source rows and sample sizes.",
+    "turn": "record.json · Brotli minus Gzip = -349.25. index.html · Brotli minus Gzip = -530.5. The data cannot establish cause.",
+    "action": "Sample both groups equally under matched conditions. Other differences may still explain the result.",
+    "exhibits": [
+      {
+        "id": "match-0",
+        "claim": "finding-match-0",
+        "name": "All observations",
+        "kind": "Group means",
+        "location": "Linked observations",
+        "body": "Stream,Codec,Bytes,Format\nDOC-1000,Brotli,2699,record.json\nDOC-1002,Brotli,8546,index.html\nDOC-1004,Brotli,2791,record.json\nDOC-1006,Brotli,8423,index.html\nDOC-1008,Brotli,5908,record.json\nDOC-1010,Brotli,11759,index.html\nDOC-1012,Brotli,2565,record.json\nDOC-1014,Brotli,9423,index.html\nMean = 6514.25 (n = 8)\n\nDOC-1001,Gzip,3046,record.json\nDOC-1003,Gzip,9068,index.html\nDOC-1005,Gzip,3047,record.json\nDOC-1007,Gzip,8893,index.html\nDOC-1009,Gzip,6445,record.json\nDOC-1011,Gzip,12312,index.html\nDOC-1013,Gzip,2822,record.json\nDOC-1015,Gzip,10000,index.html\nMean = 6954.13 (n = 8)",
+        "scope": "Difference = -439.88 in Bytes"
+      },
+      {
+        "id": "match-1",
+        "claim": "finding-match-1",
+        "name": "record.json",
+        "kind": "Group means",
+        "location": "Linked observations",
+        "body": "Stream,Codec,Bytes,Format\nDOC-1000,Brotli,2699,record.json\nDOC-1004,Brotli,2791,record.json\nDOC-1008,Brotli,5908,record.json\nDOC-1012,Brotli,2565,record.json\nMean = 3490.75 (n = 4)\n\nDOC-1001,Gzip,3046,record.json\nDOC-1005,Gzip,3047,record.json\nDOC-1009,Gzip,6445,record.json\nDOC-1013,Gzip,2822,record.json\nMean = 3840 (n = 4)",
+        "scope": "Difference = -349.25 in Bytes"
+      },
+      {
+        "id": "match-2",
+        "claim": "finding-match-2",
+        "name": "index.html",
+        "kind": "Group means",
+        "location": "Linked observations",
+        "body": "Stream,Codec,Bytes,Format\nDOC-1002,Brotli,8546,index.html\nDOC-1006,Brotli,8423,index.html\nDOC-1010,Brotli,11759,index.html\nDOC-1014,Brotli,9423,index.html\nMean = 9537.75 (n = 4)\n\nDOC-1003,Gzip,9068,index.html\nDOC-1007,Gzip,8893,index.html\nDOC-1011,Gzip,12312,index.html\nDOC-1015,Gzip,10000,index.html\nMean = 10068.25 (n = 4)",
+        "scope": "Difference = -530.5 in Bytes"
+      }
+    ],
+    "cues": [],
+    "label": "Revision 2 · Matched comparison",
+    "comparisons": [
+      {
+        "name": "All observations",
+        "stats": [
+          {
+            "group": "Brotli",
+            "rows": [
+              2,
+              4,
+              6,
+              8,
+              10,
+              12,
+              14,
+              16
+            ],
+            "mean": 6514.25
+          },
+          {
+            "group": "Gzip",
+            "rows": [
+              3,
+              5,
+              7,
+              9,
+              11,
+              13,
+              15,
+              17
+            ],
+            "mean": 6954.125
+          }
+        ],
+        "delta": -439.875
+      },
+      {
+        "name": "record.json",
+        "stats": [
+          {
+            "group": "Brotli",
+            "rows": [
+              2,
+              6,
+              10,
+              14
+            ],
+            "mean": 3490.75
+          },
+          {
+            "group": "Gzip",
+            "rows": [
+              3,
+              7,
+              11,
+              15
+            ],
+            "mean": 3840
+          }
+        ],
+        "delta": -349.25
+      },
+      {
+        "name": "index.html",
+        "stats": [
+          {
+            "group": "Brotli",
+            "rows": [
+              4,
+              8,
+              12,
+              16
+            ],
+            "mean": 9537.75
+          },
+          {
+            "group": "Gzip",
+            "rows": [
+              5,
+              9,
+              13,
+              17
+            ],
+            "mean": 10068.25
+          }
+        ],
+        "delta": -530.5
+      }
+    ],
+    "groups": [
+      "Brotli",
+      "Gzip"
+    ],
+    "unit": "Bytes",
+    "bridge": {
+      "kind": "join",
+      "anchor": "Stream",
+      "reason": "Matched all 16 unique Stream keys to Format. No rows were dropped.",
+      "next": "Confirm that both extracts use the same population and time window. Key identity is inferred.",
+      "rows": [
+        [
+          "DOC-1000",
+          2,
+          17
+        ],
+        [
+          "DOC-1001",
+          3,
+          16
+        ],
+        [
+          "DOC-1002",
+          4,
+          15
+        ],
+        [
+          "DOC-1003",
+          5,
+          14
+        ],
+        [
+          "DOC-1004",
+          6,
+          13
+        ],
+        [
+          "DOC-1005",
+          7,
+          12
+        ],
+        [
+          "DOC-1006",
+          8,
+          11
+        ],
+        [
+          "DOC-1007",
+          9,
+          10
+        ],
+        [
+          "DOC-1008",
+          10,
+          9
+        ],
+        [
+          "DOC-1009",
+          11,
+          8
+        ],
+        [
+          "DOC-1010",
+          12,
+          7
+        ],
+        [
+          "DOC-1011",
+          13,
+          6
+        ],
+        [
+          "DOC-1012",
+          14,
+          5
+        ],
+        [
+          "DOC-1013",
+          15,
+          4
+        ],
+        [
+          "DOC-1014",
+          16,
+          3
+        ],
+        [
+          "DOC-1015",
+          17,
+          2
+        ]
+      ]
+    },
+    "decision": {
+      "problem": {
+        "version": "problem/1",
+        "request": "Which lossless archive representation uses fewer bytes across our exported files?",
+        "kind": "explanation",
+        "baseline": "Pooled difference",
+        "outcome": "Within-condition differences",
+        "fixed": "Require both groups in each condition",
+        "check": "Check the direction in every represented category.",
+        "needed": "Row identities, two groups, a measure and a condition",
+        "required": false,
+        "schedule": null,
+        "minimumGain": null,
+        "assumptions": null,
+        "stop": "Stop after the planned checks or the time limit of 60 seconds.",
+        "uncertainty": "Reviewed extracts can omit context."
+      },
+      "limitation": "Reviewed extracts can omit context.",
+      "comparison": [],
+      "artifact": {
+        "type": "next test",
+        "procedure": "Sample both groups equally under matched conditions. Other differences may still explain the result."
+      },
+      "revision": 2
+    }
+  },
+  "challenge": {
+    "version": "sensitivity/1",
+    "question": "Which comparison changes the direction?",
+    "summary": "Balancing the conditions moves the gap from -439.875 to -439.875.",
+    "method": "Subtract Gzip from Brotli in Bytes. Give each condition equal weight.",
+    "reference": "match-0",
+    "focus": 0,
+    "rows": [
+      {
+        "label": "All observations",
+        "value": -439.875,
+        "detail": "Brotli 6514.25 (n = 8) versus Gzip 6954.125 (n = 8).",
+        "changed": false,
+        "ref": "match-0"
+      },
+      {
+        "label": "record.json",
+        "value": -349.25,
+        "detail": "Brotli 3490.75 (n = 4) versus Gzip 3840 (n = 4).",
+        "changed": false,
+        "ref": "match-1"
+      },
+      {
+        "label": "index.html",
+        "value": -530.5,
+        "detail": "Brotli 9537.75 (n = 4) versus Gzip 10068.25 (n = 4).",
+        "changed": false,
+        "ref": "match-2"
+      },
+      {
+        "label": "Equal weights",
+        "value": -439.875,
+        "detail": "Add the 2 matched differences, then divide by 2.",
+        "changed": false,
+        "ref": "match-0"
+      }
+    ]
+  },
+  "sha256": "eff59f3b40ec8a29c41a336adefceae4806881bb1d241059c2f32ff2cf2a79b2"
+}

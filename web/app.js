@@ -3,7 +3,7 @@ import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
-import { samples, methods, infer } from './plans.js'
+import { samples, methods, infer, problemFor, prepared } from './plans.js'
 import { extract } from './intake.js'
 const $ = (q) => document.querySelector(q),
   main = $('main'),
@@ -71,7 +71,53 @@ const select = (label, id, value, entries) =>
     )
     .join('') +
   '</select></label>'
-const examples = [...samples, initial, revised, transfer, cadence, discrepancy, ...stages]
+const examples = [
+  ...samples,
+  initial,
+  revised,
+  transfer,
+  cadence,
+  discrepancy,
+  ...stages,
+  {
+    subject: 'Engineering · fewer boxes',
+    title: 'Will a cap save boxes?',
+    art: 'city',
+    question: 'Would a three-item limit save boxes on seven-item orders at 14 and 15 kg?',
+    sources: [],
+  },
+  {
+    subject: 'Engineering · event detection',
+    question:
+      'My monitor runs for six minutes with ten readings per minute. How can it catch more brief events without taking more readings?',
+    sources: [],
+  },
+  {
+    subject: 'Connections · reservoir log',
+    question: 'How much water did reservoir RZ-917 release in June 2025?',
+    sources: [
+      {
+        kind: 'Field note',
+        label: 'Water survey · synthetic',
+        locator: 'June log · row 4',
+        text: 'Reservoir RZ-917 released 42 ML in June 2025.',
+      },
+    ],
+  },
+  {
+    subject: 'Connections · oral history',
+    question: 'What did the archivist recall about the summer survey?',
+    sources: [
+      {
+        kind: 'Transcript',
+        label: 'Oral history · synthetic',
+        locator: 'Interview · 00:12',
+        text: 'The archivist said reservoir RZ-917 released 24 ML in June 2025.',
+      },
+    ],
+  },
+]
+let suggestedMode = null
 let searchResults = []
 let toastTimer,
   poll,
@@ -141,6 +187,7 @@ function home(reset = true) {
   clearTimeout(poll)
   dialog.close()
   if (reset) {
+    suggestedMode = null
     question = ''
     sources.forEach((s) => s.url && URL.revokeObjectURL(s.url))
     sources = []
@@ -150,11 +197,11 @@ function home(reset = true) {
   main.className = ''
   document.body.className = 'home'
   main.innerHTML =
-    '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>explore?</em></h1>' +
+    '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>understand, solve or improve?</em></h1>' +
     (demo
       ? '<div class="notice">Public archive · Your question and reviewed extracts will be public. Only use material cleared for reuse. Review before you submit.</div>'
-      : '') +
-    '<div class="composer"><div class="chips" id="chips"></div><textarea id="question" aria-label="Exploration question" placeholder="Ask a question, paste links, or drop files here…" rows="2">' +
+      : '<div id="changes-home"></div>') +
+    '<div class="composer"><div class="chips" id="chips"></div><textarea id="question" aria-label="Exploration question" placeholder="Describe a problem, ask a question or drop your evidence here…" rows="2">' +
     esc(question) +
     '</textarea><div class="spread"><div class="row">' +
     btn('attach', 'Add sources', 'Paperclip', 'attach') +
@@ -163,10 +210,21 @@ function home(reset = true) {
     '</div>' +
     primary('explore', 'Explore') +
     '</div></div>' +
+    (demo
+      ? ''
+      : '<div class="privacy">Private by default · your work stays in the local archive</div>') +
     '<div class="try">Try an example</div><div class="examples">' +
-    [3, 4, 5]
+    [5, 3, 15]
       .map((i) => {
-        const s = samples[i]
+        const s = {
+          ...examples[i],
+          subject: { 5: 'Machine learning', 3: 'Science', 15: 'Engineering' }[i],
+          title: {
+            5: 'Can we keep every citation?',
+            3: 'A planet or a detector glitch?',
+            15: 'Will a cap save boxes?',
+          }[i],
+        }
         return (
           '<button data-do="sample:' +
           i +
@@ -183,7 +241,26 @@ function home(reset = true) {
     '</div><div class="more">' +
     btn('all', 'All examples', 'ArrowRight', '') +
     '</div>'
+  if (!demo)
+    api('continuity')
+      .then((data) => {
+        const fresh = data.directives.find(
+          (d) =>
+            d.current &&
+            d.revision > 1 &&
+            Number(localStorage.getItem('revision-' + d.root) || 0) < d.revision,
+        )
+        const node = $('#changes-home')
+        if (node && fresh)
+          node.innerHTML = btn(
+            'open:' + fresh.current,
+            'New finding · ' + esc(fresh.question.slice(0, 85)),
+            'History',
+          )
+      })
+      .catch(() => {})
   $('#question').oninput = (e) => {
+    suggestedMode = null
     question = e.target.value
     plan = draft = null
   }
@@ -293,67 +370,102 @@ function review() {
   main.className = ''
   document.body.className = ''
   const m = plan.method
+  plan.brief = true
+  const purpose = problemFor(question, plan, sources)
+  const handling =
+    m === 'handling' || (m === 'discovery' && sources[0]?.text.startsWith('Packing 6'))
+  const meaningful = handling
+    ? select('Is the three-item cap required?', 'required', purpose.required ? 'yes' : 'no', [
+        ['no', 'No, minimize boxes'],
+        ['yes', 'Yes, only compare compliant options'],
+      ])
+    : purpose.schedule
+      ? '<div class="grid">' +
+        field('Minutes · 3–6', 'minutes', purpose.schedule.minutes, 'number') +
+        field('Readings per minute · 1–12', 'reads', purpose.schedule.reads, 'number') +
+        field('Minimum extra starts detected', 'gain', purpose.minimumGain, 'number') +
+        '</div>'
+      : ''
+  const decision =
+    '<div class="interpretation">' +
+    [
+      ['Current approach', purpose.baseline],
+      ['Keep fixed', purpose.fixed],
+      ['Success measure', purpose.outcome],
+      ['How to check', purpose.check],
+    ]
+      .map(([k, v]) => '<div><b>' + k + '</b><span>' + esc(v) + '</span></div>')
+      .join('') +
+    (purpose.assumptions ? '<p>' + esc(purpose.assumptions) + '</p>' : '') +
+    '</div>'
   const params =
-    m === 'discovery'
-      ? select('Compare evidence', 'matching', plan.match || 'full', [
-          ['full', 'Match relationships'],
-          ['off', 'Direct evidence only'],
-          ['wide', 'All tests without a link'],
-          ['shuffle', 'Shuffled partner control'],
-        ]) +
-        '<p class="sub">' +
-        (sources[0]?.text.startsWith('Packing 6')
-          ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
-          : 'Start the first extract with Cadence 6 × 10 for six minutes and ten reads each. Edit the width (3–6) or reads (1–12) to test a different clock.') +
-        ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
-        (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
-      : m === 'research'
-        ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
-          (!demo && info.policy?.enabled
-            ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
-              (plan.lesson !== false ? 'checked' : '') +
-              '>Follow validated coverage references · version 1</label>'
-            : '')
-        : m === 'transit' || m === 'matched'
-          ? '<p class="sub">' +
-            (m === 'transit'
-              ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-              : 'Use four columns for ID, group, measurement with units and matching condition.') +
-            ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-          : m === 'packing'
-            ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-              field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-              select('Item limit per box', 'limit', plan.limit, [
-                [10, 'No extra limit'],
-                [2, 'At most two'],
-                [3, 'At most three'],
-                [1, 'One only'],
-              ]) +
-              field('Search through size · 1–7', 'max', plan.max, 'number') +
-              field(
-                'Specific weights (optional)',
-                'weights',
-                plan.weights.join(', '),
-                'text',
-                'placeholder="e.g. 4, 3, 2"',
-              ) +
-              '</div>'
-            : m === 'table'
-              ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-                field('Group column', 'group', plan.group, 'number') +
-                field('Measurement column', 'value', plan.value, 'number') +
+    m === 'handling'
+      ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
+      : m === 'discovery'
+        ? select('Compare evidence', 'matching', plan.match || 'full', [
+            ['full', 'Match relationships'],
+            ['off', 'Direct evidence only'],
+            ['wide', 'All tests without a link'],
+            ['shuffle', 'Shuffled partner control'],
+          ]) +
+          '<p class="sub">' +
+          (sources[0]?.text.startsWith('Packing 6')
+            ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
+            : 'Describe how long the monitor runs and how many readings it takes per minute.') +
+          ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
+          (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
+        : m === 'research'
+          ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
+            (!demo && info.policy?.enabled
+              ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
+                (plan.lesson !== false ? 'checked' : '') +
+                '>Follow validated coverage references · version 1</label>'
+              : '')
+          : m === 'transit' || m === 'matched'
+            ? '<p class="sub">' +
+              (m === 'transit'
+                ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+                : 'Use four columns for ID, group, measurement with units and matching condition.') +
+              ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+            : m === 'packing'
+              ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+                field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+                select('Item limit per box', 'limit', plan.limit, [
+                  [10, 'No extra limit'],
+                  [2, 'At most two'],
+                  [3, 'At most three'],
+                  [1, 'One only'],
+                ]) +
+                field('Search through size · 1–7', 'max', plan.max, 'number') +
+                field(
+                  'Specific weights (optional)',
+                  'weights',
+                  plan.weights.join(', '),
+                  'text',
+                  'placeholder="e.g. 4, 3, 2"',
+                ) +
                 '</div>'
-              : m === 'retrieval'
-                ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-                : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+              : m === 'table'
+                ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+                  field('Group column', 'group', plan.group, 'number') +
+                  field('Measurement column', 'value', plan.value, 'number') +
+                  '</div>'
+                : m === 'retrieval'
+                  ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+                  : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
     '<span class="tag">' +
     icon(demo ? 'Globe' : 'LockKeyhole') +
     visibility +
-    '</span></div><h1>Review your Exploration</h1><div class="card stack">' +
-    area('Your question', 'directive', question, 2) +
+    '</span></div><h1>What should we test?</h1><div class="card stack">' +
+    area('Your question or decision', 'directive', question, 2) +
+    meaningful +
+    decision +
+    '<details class="advanced"><summary>Method and test settings · ' +
+    esc(methods[m][0]) +
+    '</summary><div class="stack">' +
     select(
       'How to test it',
       'method',
@@ -366,6 +478,7 @@ function review() {
     methods[m][2] +
     '</p>' +
     params +
+    '</div></details>' +
     (sources.length
       ? '<div><b>Source snapshots</b><p class="sub">Only the reviewed text, title, type and locator are saved. Original files stay in your browser.</p></div><div id="chips" class="chips"></div>'
       : '') +
@@ -401,6 +514,23 @@ function review() {
     primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start Exploration') +
     '</div></div></div>'
   chips()
+  if ($('#required'))
+    $('#required').onchange = () => {
+      readPlan()
+      review()
+      $('#required').focus()
+    }
+  $('#directive').onchange = () => {
+    const previous = question
+    readPlan()
+    if (previous !== question) {
+      const next = infer(question, sources)
+      if (next.method !== plan.method || next.schedule || next.method === 'handling') {
+        plan = { ...next, mode: plan.mode, seconds: plan.seconds }
+        review()
+      }
+    }
+  }
   $('#method').onchange = (e) => {
     readPlan()
     plan.method = e.target.value
@@ -410,6 +540,12 @@ function review() {
 function readPlan() {
   if (!$('#directive')) return
   question = $('#directive').value.trim()
+  plan.brief = true
+  if ($('#required')) plan.required = $('#required').value === 'yes'
+  if ($('#minutes')) {
+    plan.schedule = { minutes: +$('#minutes').value, reads: +$('#reads').value }
+    plan.gain = +$('#gain').value
+  }
   for (const k of ['capacity', 'limit', 'max', 'group', 'value', 'seconds'])
     if ($('#' + k)) plan[k] = Number($('#' + k).value)
   if ($('#weights'))
@@ -428,13 +564,13 @@ function readPlan() {
 }
 function payload() {
   readPlan()
-  return {
+  return prepared({
     question,
     sources: sources.map(({ text, label, kind, locator }) => ({ text, label, kind, locator })),
     plan,
     parent,
     draft: draft?.id,
-  }
+  })
 }
 function comparison(w, p) {
   const colors = [
@@ -570,6 +706,42 @@ function visualize(r, steps) {
     )
   return ''
 }
+function connections(items) {
+  if (demo || !items?.length) return ''
+  return (
+    '<section class="relationships"><h2>Connections across Explorations</h2>' +
+    items
+      .map(
+        (x) =>
+          '<article><small>' +
+          esc(
+            {
+              observation: 'New observation',
+              analogy: 'Test idea · related method',
+              method: 'Tested method',
+              lead: 'Source lead',
+              conflict: 'Possible conflict',
+              units: 'Incompatible units',
+              join: 'Matching keys',
+            }[x.kind],
+          ) +
+          '</small><h3>' +
+          esc(x.question) +
+          '</h3><p>' +
+          esc(x.reason) +
+          '</p>' +
+          (x.left ? '<blockquote>' + esc(x.left) + '</blockquote>' : '') +
+          (x.right ? '<blockquote>' + esc(x.right) + '</blockquote>' : '') +
+          '<p class="sub">' +
+          esc(x.next) +
+          '</p>' +
+          btn('open:' + x.id, 'Inspect related Exploration', 'ArrowRight') +
+          '</article>',
+      )
+      .join('') +
+    '</section>'
+  )
+}
 function timeline(r) {
   const d = current.standing
   if (!d || demo) return ''
@@ -632,7 +804,7 @@ function timeline(r) {
 async function updates() {
   const node = $('#continuity')
   if (!node || demo) return
-  const { coverage: c, directives } = await api('continuity')
+  const { coverage: c, directives, connections } = await api('continuity')
   const active = directives.filter((d) => d.state !== 'stopped')
   const rows = active.map((d) => {
     const fresh = d.revision > Number(localStorage.getItem('revision-' + d.root) || 0)
@@ -657,6 +829,22 @@ async function updates() {
   node.innerHTML =
     '<div class="return-panel"><b>Since your last visit</b>' +
     (rows.join('') || '<p>No active questions. Choose Keep exploring to follow a question.</p>') +
+    (connections.length
+      ? detail(
+          'Connections across Explorations',
+          connections
+            .slice(0, 4)
+            .map((x) =>
+              btn(
+                'open:' + x.id,
+                '<span>' + esc(x.question) + '<small>' + esc(x.reason) + '</small></span>',
+                'History',
+                'entry',
+              ),
+            )
+            .join(''),
+        )
+      : '') +
     '<small>Local service online · ' +
     c.indexed +
     ' of ' +
@@ -674,9 +862,9 @@ function scopeFields(s) {
   const [, role, batch, site, period, namespace, unit, version] = s.locator.split('|')
   return detail(
     'Connect records across Explorations',
-    '<p>Use the same collection and key heading for related tables. A newer edition replaces the earlier measurement or condition. A correction changes only named values.</p>' +
+    '<p>OpenExplora can infer matches from distinctive keys. For a series of corrections, use the same collection and key heading for related tables. A newer edition replaces the earlier measurement or condition. A correction changes only named values.</p>' +
       select('Table role', 'scope-role', role || 'none', [
-        ['none', 'No automatic join'],
+        ['none', 'Infer relationships from evidence'],
         ['measure', 'Key, group, measurement'],
         ['condition', 'Key, condition'],
         ['patch', 'Key, corrected measurement'],
@@ -728,6 +916,7 @@ function finished(r, s) {
               .join('')) +
         '</div>'
       : '') +
+    connections(current.connections) +
     (!demo && current.nearby?.length
       ? '<div class="record">' +
         detail(
@@ -895,6 +1084,15 @@ function renderRun() {
         btn('parent', 'Parent Exploration', 'GitFork', '') +
         '<small id="changes"></small></div>'
       : '') +
+    (r.problem
+      ? '<div class="sub">' +
+        esc(r.problem.baseline) +
+        ' · ' +
+        esc(r.rules[1]) +
+        '<br>' +
+        esc(r.problem.check) +
+        '</div>'
+      : '') +
     '<div class="card stack ' +
     (done ? 'result' : '') +
     '"><div class="tag">' +
@@ -1004,6 +1202,7 @@ async function loadRun(id, first = false) {
   if (
     first ||
     data.pkg.sha256 !== current?.pkg.sha256 ||
+    JSON.stringify(data.connections) !== JSON.stringify(current?.connections) ||
     JSON.stringify(data.standing) !== JSON.stringify(current?.standing)
   ) {
     if (data.standing?.current === id && !document.hidden)
@@ -1175,7 +1374,7 @@ async function act(id) {
       modal(
         'Explore the examples',
         '<p class="sub">Open a question and edit the evidence before running it. The packing study uses OpenExplora experiment records. Other cases are illustrative.</p><div>' +
-          [...(demo ? [] : [12, 13, 14]), 10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
+          [...(demo ? [] : [12, 13, 14, 17, 18]), 15, 16, 10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
             .map((j) => {
               const s = examples[j]
               return btn(
@@ -1195,6 +1394,7 @@ async function act(id) {
       )
       break
     case 'sample':
+      suggestedMode = [12, 17].includes(i) ? 'keep' : null
       question = examples[i].question
       sources = structuredClone(examples[i].sources)
       draft = parent = plan = null
@@ -1433,13 +1633,10 @@ async function act(id) {
       }
       if (!question.trim()) question = 'What do these sources establish?'
       if (sources.some((s) => !s.text.trim())) return edit(sources.findIndex((s) => !s.text.trim()))
-      plan ??= infer(question, sources)
-      if (
-        !demo &&
-        question === stages[0].question &&
-        sources[0]?.locator === stages[0].sources[0].locator
-      )
-        plan.mode = 'keep'
+      if (!plan) {
+        plan = infer(question, sources)
+        if (!demo && suggestedMode) plan.mode = suggestedMode
+      }
       review()
       break
     }
@@ -1456,6 +1653,10 @@ async function act(id) {
                 action: 'propose',
                 input: { question, passages: sources.map((s) => s.text.slice(0, 300)) },
               })
+      if (!Object.hasOwn(methods, draft.output.method) || draft.output.method !== plan.method)
+        throw Error(
+          'The proposed test changes the reviewed method. Choose a method in test settings.',
+        )
       plan.method = draft.output.method
       toast('Local proposal ready')
       review()
@@ -1647,6 +1848,13 @@ async function act(id) {
       )
       break
     }
+    case 'decision':
+      await api('verify', { id: r.id })
+      download(
+        'OpenExplora-decision.json',
+        JSON.stringify(current.pkg.story.decision, null, 2) + '\n',
+      )
+      break
     case 'outputs': {
       const { story: s, challenge: c } = current.pkg
       const choice = (id, title, description) =>
@@ -1668,6 +1876,13 @@ async function act(id) {
           ' · ' +
           esc(s.rights) +
           '</small>' +
+          (s.decision
+            ? choice(
+                'decision',
+                'Use the ' + esc(s.decision.artifact.type) + ' · JSON',
+                'Decision, conditions and next test for this revision',
+              )
+            : '') +
           choice(
             'bundle',
             'Evidence package · ZIP',
@@ -1920,6 +2135,10 @@ $('.logo').onclick = (e) => {
 window.onhashchange = route
 route()
 if (!demo && info.firstRun) {
-  await settings()
+  modal(
+    'What would you like to solve?',
+    '<p>Describe what happens today and what you want to improve. You can also start with a question. OpenExplora works locally and shows how to check its conclusions.</p><p>Models are optional. Review evidence and constraints before starting.</p>' +
+      primary('close', 'Start exploring'),
+  )
   api('onboard', {}).catch((e) => toast(e.message))
 }

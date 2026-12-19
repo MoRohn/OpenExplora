@@ -171,7 +171,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     })
   }
   function create(input, owner = '', model = null, history = null) {
-    const d = directive(input)
+    const d = directive(history ? input : { ...input, plan: { ...input.plan, brief: true } })
     if (
       !isPublic &&
       archive
@@ -429,9 +429,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         step.usage.kernel = kernel && r.plan.method === 'packing' ? kernel.name : null
         step.usage.wallMs = Math.round(performance.now() - start)
         r.steps.push(step)
-        if (step.done && (r.assembly || r.lineage)) {
+        if (step.done && (r.assembly || r.lineage || r.problem)) {
           r.status = 'complete'
-          if (!r.imported) archive.checkRefs(r)
+          if (!r.imported && (r.assembly || r.lineage)) archive.checkRefs(r)
           await worker('verify', pack(r), budget - (performance.now() - start))
           step.usage.wallMs = Math.ceil(performance.now() - start)
         }

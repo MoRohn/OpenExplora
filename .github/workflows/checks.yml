@@ -15,6 +15,7 @@ jobs:
         run: |
           npm run verify
           npm run verify -- examples/initial-packing.json
+          npm run verify -- examples/compression.json
           for file in examples/*.zip; do
             unzip -p "$file" record.json > "$RUNNER_TEMP/record.json"
             npm run verify -- "$RUNNER_TEMP/record.json"

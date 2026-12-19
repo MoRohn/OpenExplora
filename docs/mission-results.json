@@ -1,0 +1,258 @@
+{
+  "reference": "1d4392223eaca5809bcccdaf7d2ce9018ed3facc",
+  "node": "v24.24.0",
+  "cpu": "Apple M4 Pro",
+  "ram": 51539607552,
+  "runs": [
+    {
+      "version": "before",
+      "results": [
+        {
+          "question": "My monitor runs for six minutes with ten readings per minute. How can it catch more brief events without taking more readings?",
+          "method": "evidence",
+          "outcome": "There is no source to check yet.",
+          "checkedAction": false,
+          "ms": 34,
+          "steps": 1,
+          "workerMs": 30,
+          "peakStepKiB": 53952
+        },
+        {
+          "question": "Would a three-item limit save boxes on seven-item orders at 14 and 15 kg?",
+          "method": "packing",
+          "outcome": "The same six items fit in two boxes. Heaviest first uses three.",
+          "checkedAction": false,
+          "ms": 309,
+          "steps": 7,
+          "workerMs": 279,
+          "peakStepKiB": 70480
+        },
+        {
+          "question": "We must respect a three-item cap per box. What works better for seven-item orders?",
+          "method": "packing",
+          "outcome": "The same six items fit in two boxes. Heaviest first uses three.",
+          "checkedAction": false,
+          "ms": 301,
+          "steps": 7,
+          "workerMs": 283,
+          "peakStepKiB": 70976
+        },
+        {
+          "question": "Can a retrieval experiment cut the text sent to a local AI without losing citations or hiding exceptions?",
+          "method": "retrieval",
+          "outcome": "A shorter excerpt dropped an exception.",
+          "checkedAction": true,
+          "ms": 124,
+          "steps": 4,
+          "workerMs": 119,
+          "peakStepKiB": 53920
+        },
+        {
+          "question": "The star dims every few nights. Can we predict its next dip, and does the neighboring star rule out an instrument glitch?",
+          "method": "transit",
+          "outcome": "Two stars dim on the same nights.",
+          "checkedAction": true,
+          "ms": 96,
+          "steps": 3,
+          "workerMs": 93,
+          "peakStepKiB": 53888
+        },
+        {
+          "question": "What caused the unexplained outage?",
+          "method": "evidence",
+          "outcome": "There is no source to check yet.",
+          "checkedAction": false,
+          "ms": 31,
+          "steps": 1,
+          "workerMs": 29,
+          "peakStepKiB": 53776
+        }
+      ]
+    },
+    {
+      "version": "after",
+      "results": [
+        {
+          "question": "My monitor runs for six minutes with ten readings per minute. How can it catch more brief events without taking more readings?",
+          "method": "discovery",
+          "outcome": "Change the timing. Keep the reading count.",
+          "checkedAction": true,
+          "ms": 276,
+          "steps": 5,
+          "workerMs": 245,
+          "peakStepKiB": 63296
+        },
+        {
+          "question": "Would a three-item limit save boxes on seven-item orders at 14 and 15 kg?",
+          "method": "handling",
+          "outcome": "A better score saved no boxes.",
+          "checkedAction": true,
+          "ms": 330,
+          "steps": 2,
+          "workerMs": 256,
+          "peakStepKiB": 64720
+        },
+        {
+          "question": "We must respect a three-item cap per box. What works better for seven-item orders?",
+          "method": "handling",
+          "outcome": "Keep the cap. Heaviest first already matches the minimum.",
+          "checkedAction": true,
+          "ms": 325,
+          "steps": 2,
+          "workerMs": 256,
+          "peakStepKiB": 64608
+        },
+        {
+          "question": "Can a retrieval experiment cut the text sent to a local AI without losing citations or hiding exceptions?",
+          "method": "retrieval",
+          "outcome": "Keep full context as the default.",
+          "checkedAction": true,
+          "ms": 163,
+          "steps": 4,
+          "workerMs": 159,
+          "peakStepKiB": 54192
+        },
+        {
+          "question": "The star dims every few nights. Can we predict its next dip, and does the neighboring star rule out an instrument glitch?",
+          "method": "transit",
+          "outcome": "The comparison star dimmed too.",
+          "checkedAction": true,
+          "ms": 129,
+          "steps": 3,
+          "workerMs": 125,
+          "peakStepKiB": 54048
+        },
+        {
+          "question": "What caused the unexplained outage?",
+          "method": "evidence",
+          "outcome": "There is no source to check yet.",
+          "checkedAction": false,
+          "ms": 65,
+          "steps": 1,
+          "workerMs": 64,
+          "peakStepKiB": 54048
+        }
+      ]
+    }
+  ],
+  "archive": {
+    "sizes": [
+      {
+        "key": "DOC-1000",
+        "file": "packing",
+        "name": "record.json",
+        "algorithm": "Brotli",
+        "bytes": 2699
+      },
+      {
+        "key": "DOC-1001",
+        "file": "packing",
+        "name": "record.json",
+        "algorithm": "Gzip",
+        "bytes": 3046
+      },
+      {
+        "key": "DOC-1002",
+        "file": "packing",
+        "name": "index.html",
+        "algorithm": "Brotli",
+        "bytes": 8546
+      },
+      {
+        "key": "DOC-1003",
+        "file": "packing",
+        "name": "index.html",
+        "algorithm": "Gzip",
+        "bytes": 9068
+      },
+      {
+        "key": "DOC-1004",
+        "file": "retrieval",
+        "name": "record.json",
+        "algorithm": "Brotli",
+        "bytes": 2791
+      },
+      {
+        "key": "DOC-1005",
+        "file": "retrieval",
+        "name": "record.json",
+        "algorithm": "Gzip",
+        "bytes": 3047
+      },
+      {
+        "key": "DOC-1006",
+        "file": "retrieval",
+        "name": "index.html",
+        "algorithm": "Brotli",
+        "bytes": 8423
+      },
+      {
+        "key": "DOC-1007",
+        "file": "retrieval",
+        "name": "index.html",
+        "algorithm": "Gzip",
+        "bytes": 8893
+      },
+      {
+        "key": "DOC-1008",
+        "file": "cadence",
+        "name": "record.json",
+        "algorithm": "Brotli",
+        "bytes": 5908
+      },
+      {
+        "key": "DOC-1009",
+        "file": "cadence",
+        "name": "record.json",
+        "algorithm": "Gzip",
+        "bytes": 6445
+      },
+      {
+        "key": "DOC-1010",
+        "file": "cadence",
+        "name": "index.html",
+        "algorithm": "Brotli",
+        "bytes": 11759
+      },
+      {
+        "key": "DOC-1011",
+        "file": "cadence",
+        "name": "index.html",
+        "algorithm": "Gzip",
+        "bytes": 12312
+      },
+      {
+        "key": "DOC-1012",
+        "file": "solar",
+        "name": "record.json",
+        "algorithm": "Brotli",
+        "bytes": 2565
+      },
+      {
+        "key": "DOC-1013",
+        "file": "solar",
+        "name": "record.json",
+        "algorithm": "Gzip",
+        "bytes": 2822
+      },
+      {
+        "key": "DOC-1014",
+        "file": "solar",
+        "name": "index.html",
+        "algorithm": "Brotli",
+        "bytes": 9423
+      },
+      {
+        "key": "DOC-1015",
+        "file": "solar",
+        "name": "index.html",
+        "algorithm": "Gzip",
+        "bytes": 10000
+      }
+    ],
+    "question": "Which lossless archive representation uses fewer bytes across our exported files?",
+    "change": "record.json · Brotli minus Gzip = -349.25. index.html · Brotli minus Gzip = -530.5. The data cannot establish cause.",
+    "revision": 2,
+    "roundTrips": 16
+  }
+}

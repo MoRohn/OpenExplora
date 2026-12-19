@@ -123,3 +123,45 @@ export function experiment(i, steps, event) {
     true,
   )
 }
+// Protect qualification clauses even if they do not repeat the query.
+// No labels are available to this selector.
+export function passages(query, lines, policy) {
+  const terms = query.toLowerCase().split(/\s+/)
+  const ranked = lines
+    .map((text, i) => ({
+      i,
+      text,
+      rank: terms.filter((w) => text.toLowerCase().includes(w)).length,
+    }))
+    .sort((a, b) => b.rank - a.rank || a.i - b.i)
+  if (policy === 'full') return lines.map((_, i) => i)
+  if (policy === 'short') return ranked.slice(0, 2).map((x) => x.i)
+  return ranked
+    .filter(
+      (x, j) =>
+        j < 2 ||
+        /\b(no|never|exclude\w*|except\w*|unless|only|extra|free|nothing|without|not)\b/i.test(
+          x.text,
+        ),
+    )
+    .map((x) => x.i)
+}
+export function comparePolicies() {
+  return ['full', 'short', 'protected'].map((policy) => {
+    let tokens = 0,
+      retained = 0,
+      needed = 0,
+      exceptionsLost = 0
+    const rows = corpus
+      .filter((x) => x[0] === 'test')
+      .map(([, query, lines, gold]) => {
+        const ids = passages(query, lines, policy)
+        retained += gold.filter((i) => ids.includes(i)).length
+        needed += gold.length
+        exceptionsLost += Number(!ids.includes(gold[1]))
+        tokens += ids.reduce((n, i) => n + lines[i].split(/\s+/).length, 0)
+        return { query, ids, missing: gold.filter((i) => !ids.includes(i)) }
+      })
+    return { policy, tokens, retained, needed, exceptionsLost, rows }
+  })
+}

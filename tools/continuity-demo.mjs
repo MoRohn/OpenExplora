@@ -57,7 +57,7 @@ async function capture(name, width = 1440) {
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(1, 1)
   await page.screenshot({
-    path: 'docs/renders/continuity-' + name + '.png',
+    path: 'docs/renders/mission/continuity-' + name + '.png',
     fullPage: width === 390,
   })
   const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
@@ -88,13 +88,13 @@ try {
     [13, 3],
   ]) {
     await run(i)
-    await page.waitForFunction(
-      async (expected) =>
-        (await (await fetch('/api/continuity')).json()).directives[0].revision === expected,
-      revision,
-    )
-    const { standing: d } = await read('runs/' + id)
-    assert.equal(d.revision, revision)
+    let status
+    for (let attempt = 0; attempt < 140; attempt++) {
+      status = (await read('runs/' + id)).standing
+      if (status.revision === revision) break
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    assert.equal(status.revision, revision, status.reason)
     if (i === 13 && revision === 2) await restart()
   }
   await page.goto(origin)
@@ -123,18 +123,18 @@ try {
   await click('outputs')
   const dl = page.waitForEvent('download')
   await click('bundle')
-  await (await dl).saveAs('examples/continuity.zip')
+  await (await dl).saveAs('examples/mission-continuity.zip')
   await page.keyboard.press('Escape')
   const extracted = join(folder, 'extracted')
   mkdirSync(extracted)
-  execFileSync('unzip', ['-q', 'examples/continuity.zip', '-d', extracted])
+  execFileSync('unzip', ['-q', 'examples/mission-continuity.zip', '-d', extracted])
   console.log(
     execFileSync(process.execPath, ['--permission', '--allow-fs-read=.', 'verify.mjs'], {
       cwd: extracted,
       encoding: 'utf8',
     }),
   )
-  copyFileSync(join(extracted, 'index.html'), 'examples/continuity.html')
+  copyFileSync(join(extracted, 'index.html'), 'examples/mission-continuity.html')
   await click('replay')
   await click('next')
   await click('next')

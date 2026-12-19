@@ -648,7 +648,9 @@ export function story(s, c = null, canFork = false) {
     quote +
     '<p>' +
     esc(s.lead) +
-    '</p></div>'
+    '</p>' +
+    (s.decision ? '<p class="boundary">' + esc(s.decision.limitation) + '</p>' : '') +
+    '</div>'
   let visual = '',
     more = ''
   if (s.type === 'discovery') {
@@ -779,6 +781,46 @@ export function story(s, c = null, canFork = false) {
         ),
       )
       .join('')
+  if (s.decision) {
+    const d = s.decision
+    if (d.comparison.length) {
+      const table =
+        '<table class="contrast"><caption>' +
+        esc(d.problem.outcome) +
+        '</caption><tbody>' +
+        d.comparison
+          .map(
+            ([label, value]) =>
+              '<tr><th scope="row">' + esc(label) + '</th><td>' + esc(value) + '</td></tr>',
+          )
+          .join('') +
+        '</tbody></table>'
+      if (s.type === 'handling') {
+        visual = table
+        more =
+          '<p>' +
+          d.artifact.totals.rows
+            .map((x) => proof('cost-' + x.capacity, esc(x.capacity + ' kg · inspect one order')))
+            .join(' · ') +
+          '</p>'
+      } else more = table + more
+    }
+    if (s.bridge)
+      more =
+        '<h2>How the connection was made</h2><p>' +
+        esc(s.bridge.reason) +
+        '</p><p>' +
+        esc(s.bridge.next) +
+        '</p>' +
+        more
+    more =
+      '<div class="apply"><b>' +
+      esc(d.artifact.type) +
+      '</b><p>' +
+      esc(s.action) +
+      '</p></div>' +
+      more
+  }
   if (s.continuity) {
     const t = s.continuity
     more =
@@ -826,8 +868,10 @@ export function story(s, c = null, canFork = false) {
         )
       : '') +
     sensitivity(c, canFork) +
-    '<h2>Next test</h2><p>' +
-    esc(s.action) +
+    '<h2>' +
+    (s.decision ? 'How it was tested' : 'Next test') +
+    '</h2><p>' +
+    esc(s.decision?.problem.check || s.action) +
     '</p></div></article>'
   )
 }

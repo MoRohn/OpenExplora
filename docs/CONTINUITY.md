@@ -1,8 +1,14 @@
 # When a new Exploration changes an earlier answer
 
-[First answer](renders/continuity-first.png) · [Corrected answer](renders/continuity-return.png) · [Phone view](renders/continuity-phone.png) · [Offline report](../examples/continuity.html) · [Evidence package](../examples/continuity.zip)
+[First answer](renders/mission/continuity-first.png) · [Corrected answer](renders/mission/continuity-return.png) · [Phone view](renders/mission/continuity-phone.png) · [Offline report](../examples/mission-continuity.html) · [Evidence package](../examples/mission-continuity.zip)
 
 The unit of ongoing work is a question. The unit of verification is one finite run. In the line-times example, a person can leave the question open, explore workload allocation and return to a comparison that was impossible on the first visit.
+
+## Connections without a collection tag
+
+The [local evidence index](../engine/network.mjs) ranks up to 24 neighboring records by source keys, identifiers, shared terms and comparable tests. It displays up to six connections per question. [Comparison rules](../engine/connections.mjs) scan bounded excerpts and simple numeric columns. A transcript can challenge a scanned statement. A missing observation can arrive in a different kind of Exploration. A verified reversal can trigger a within-group test on another table. Cross-field analogies suggest tests and never substantiate the other field’s conclusions.
+
+A single eligible source can trigger a checked successor for a standing evidence review or table. An untagged measurement table needs identical, unique key sets and a matching heading plus a shared collection identifier or distinctive keys. Generic row numbers are insufficient. An inferred match is a hypothesis about identity. Check the population and time period. Competing matches and further revisions to an inferred join need review. Use explicit editions below for ongoing corrections. This is bounded lexical and structural matching. It can miss paraphrases, confuse names or overlook distant neighbors. [Tests and known limits](MISSION.md).
 
 ## Before and after
 
@@ -77,7 +83,7 @@ unzip -p examples/continuity.zip record.json > "$prefix/record.json"
 npm run verify -- "$prefix/record.json"
 ```
 
-The browser check uses installed Chrome, desktop and 390-pixel views, automated accessibility checks, the actual local service, control actions, replay and a fork. It also executes the checker in the newly generated package and compares 17 regenerated outputs. For external packages use only a trusted checkout.
+The browser check uses installed Chrome, desktop and 390-pixel views, automated accessibility checks, the actual local service, control actions, replay and a fork. It also executes the checker in the newly generated package and compares 18 regenerated outputs. For external packages use only a trusted checkout.
 
 ### Remaining hardware checks
 

@@ -124,6 +124,11 @@ export const samples = [
   },
 ]
 export const methods = {
+  handling: [
+    'Packing decision',
+    'Compare total box use with and without a handling limit.',
+    'Test both rules on the same seven-item lists.',
+  ],
   discovery: [
     'Autonomous discovery',
     'Compare rival predictions and freeze one before generating new outcomes.',
@@ -166,40 +171,243 @@ export const methods = {
     'Require equal citation recall and no extra missed objections.',
   ],
 }
+// The review and the trusted directive use the same input contract. A proposed
+// model method cannot change limits, the objective, or a protected constraint.
+export const definitions = {
+  handling: [
+    'Seven-item simulation at 14 and 15 kg',
+    'Heaviest first without an item cap',
+    'Boxes used on each identical list',
+    'Keep capacity and weights fixed',
+    'Compare constrained and unrestricted placements with exact minima',
+    'optimization',
+  ],
+  discovery: [
+    'A sampling window and rate, or a packing experiment log',
+    'Fixed sampling offsets',
+    'Distinct event starts detected in the worst case',
+    'Keep the reading count fixed',
+    'Enumerate starts at drift −1, 0 and +1. Challenge the winner with faster and irregular drift.',
+    'optimization',
+  ],
+  packing: [
+    'A capacity and an item list or size limit',
+    'Heaviest first',
+    'Boxes used',
+    'Respect weight and item limits',
+    'Check the exact packing with a second algorithm.',
+    'optimization',
+  ],
+  transit: [
+    'Daily target and comparison brightness in percent',
+    'A shared detector artifact',
+    'Predicted dips on reserved days',
+    'Reserve the last third of observations',
+    'Predict before opening the reserved days. Look for coincident control dips.',
+    'prediction',
+  ],
+  retrieval: [
+    'Built-in synthetic passage benchmark',
+    'Full documents',
+    'Required passages retained and whitespace tokens',
+    'Lose no required evidence or exceptions',
+    'Test the frozen selection on separate documents.',
+    'optimization',
+  ],
+  research: [
+    'Register, dated extracts and coverage rules',
+    'Reported change',
+    'Change across observed days',
+    'Keep sources and denominators traceable',
+    'Reconcile missing observations and corrections.',
+    'explanation',
+  ],
+  table: [
+    'Two groups and a numeric measure',
+    'Observed group averages',
+    'Difference of means',
+    'Keep units consistent',
+    'Inspect group sizes and influential rows.',
+    'explanation',
+  ],
+  matched: [
+    'Row identities, two groups, a measure and a condition',
+    'Pooled difference',
+    'Within-condition differences',
+    'Require both groups in each condition',
+    'Check the direction in every represented category.',
+    'explanation',
+  ],
+  evidence: [
+    'An account, source extract or open question',
+    'Available accounts',
+    'Specific agreement, conflict or missing observation',
+    'Preserve original passages',
+    'Check for repetition, conflicting claims and incompatible units.',
+    'inquiry',
+  ],
+}
+const numberWords = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
+const numeric = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[–‑-]/g, ' ')
+    .replace(/\b[a-z]+\b/g, (w) => (numberWords.includes(w) ? String(numberWords.indexOf(w)) : w))
+export function monitor(text) {
+  const t = numeric(text)
+  const duration = t.match(/\b(\d+)\s*(?:minutes?|mins?)\b/)?.[1]
+  const reads =
+    t.match(
+      /\b(\d+)\s*(?:sensor\s+)?(?:readings?|reads?|samples?|measurements?|observations?|times?|scans?)\s*(?:per|a|every|each|\/)\s*(?:minute|min)\b/,
+    )?.[1] ||
+    t.match(/\b(?:each|per|every) minute.{0,25}?\b(\d+) (?:readings?|samples?|times?)\b/)?.[1]
+  if (
+    duration &&
+    reads &&
+    /monitor|event|detect|sampling|sensor|signal|miss|catch|pulse|flash/.test(t)
+  )
+    return { minutes: +duration, reads: +reads }
+  return null
+}
+export function problemFor(q, p, sources) {
+  const [needed, baseline, outcome, fixed, check, kind] = definitions[p.method]
+  const study = p.method === 'discovery' && sources[0]?.text.startsWith('Packing 6')
+  const cap = p.method === 'handling' || study
+  const required =
+    cap &&
+    (p.required ??
+      /\b(must|mandatory|required|binding|cannot exceed|safety rule|no more than)\b/i.test(q))
+  const timing = p.method === 'discovery' && !study
+  const head = sources[0]?.text.match(/^Cadence (\d+) × (\d+)/)
+  const schedule = timing
+    ? p.schedule || (head ? { minutes: +head[1], reads: +head[2] } : monitor(q))
+    : null
+  return {
+    version: 'problem/1',
+    request: q,
+    kind,
+    baseline: cap
+      ? required
+        ? 'Heaviest first with up to three items'
+        : 'Heaviest first without an item cap'
+      : baseline,
+    outcome: cap ? 'Fewest boxes over the same seven-item lists' : outcome,
+    fixed: cap
+      ? required
+        ? 'Three items per box is mandatory. Compare only compliant placements.'
+        : 'The three-item cap is optional. Count all boxes used.'
+      : fixed,
+    check: cap ? definitions.handling[4] : check,
+    needed,
+    required: !!required,
+    schedule,
+    minimumGain: timing ? (p.gain ?? 1) : null,
+    assumptions: timing
+      ? 'One event per minute in one discrete slot. Test all starting slots. Offsets are zero-based.'
+      : cap
+        ? 'Every eligible seven-item list counts once at each capacity. This is a simulation.'
+        : null,
+    stop: 'Stop after the planned checks or the time limit of ' + p.seconds + ' seconds.',
+    uncertainty: sources.length
+      ? 'Reviewed extracts can omit context.'
+      : 'No external measurements supplied.',
+  }
+}
+export function prepared(input) {
+  const { question: q, plan: p, sources } = input
+  const plan = { ...p, brief: true }
+  const design = problemFor(q, plan, sources)
+  if (plan.method === 'discovery' && !design.schedule && !sources[0]?.text.startsWith('Packing 6'))
+    throw Error(
+      'Describe the number of minutes and readings per minute or supply a packing experiment log.',
+    )
+  if (design.schedule) {
+    const { minutes, reads } = design.schedule
+    if (
+      !Number.isInteger(minutes) ||
+      minutes < 3 ||
+      minutes > 6 ||
+      !Number.isInteger(reads) ||
+      reads < 1 ||
+      reads > 12
+    )
+      throw Error('This simulation supports 3–6 minutes and 1–12 readings per minute.')
+    const header = 'Cadence ' + minutes + ' × ' + reads
+    if (sources[0]?.text.split('\n')[0] !== header) {
+      const original = sources.filter((x) => x.kind !== 'Simulation setup')
+      return {
+        ...input,
+        plan,
+        sources: [
+          {
+            kind: 'Simulation setup',
+            label: 'Reviewed timing assumptions',
+            locator: 'Problem review',
+            text: header + '\n' + design.assumptions,
+          },
+          ...original,
+        ],
+      }
+    }
+  }
+  return { ...input, plan }
+}
+
 export function infer(q, sources) {
   const text = (q + ' ' + sources.map((x) => x.text).join(' ')).toLowerCase()
   const capacity = Number(text.match(/(\d+)\s*(?:kg|kilogram)\s*(?:box|bin)/)?.[1]) || 10
-  const limit = /two items|2 items|two per box/.test(text) ? 2 : 10
+  const limit = /two items|2 items|two per box/.test(text)
+    ? 2
+    : /(?:three|3)[ -]items?/.test(text)
+      ? 3
+      : 10
   const weights = (q.match(/\b\d+(?:\s*,\s*\d+){1,8}\b/)?.[0] || '')
     .split(',')
     .filter(Boolean)
     .map(Number)
   const scoped = sources[0]?.locator?.startsWith('OE1|')
+  const timing = /^(Cadence |Packing 6)/.test(sources[0]?.text)
+    ? null
+    : monitor(q) || sources.map((s) => monitor(s.text)).find(Boolean)
+  const handling =
+    !/\b(?!14\b|15\b)\d+\s*(kg|kilograms?)\b/i.test(q) &&
+    /\b(pack|packing|boxes|box|bins)\b/i.test(q) &&
+    /\b(3|three)[ -](items?|per|pieces?)\b/i.test(q) &&
+    /cap|limit|fewer|save|mandatory|required|must|per box|handling/i.test(q)
   const method = scoped
     ? sources[0].locator.startsWith('OE1|measure|')
       ? 'table'
       : 'evidence'
     : /^(Cadence |Packing 6)/.test(sources[0]?.text)
       ? 'discovery'
-      : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-        ? 'research'
-        : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-          ? 'transit'
-          : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-            ? 'matched'
-            : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-              ? 'packing'
-              : /citation.*(cost|token)|retrieval experiment/.test(q)
-                ? 'retrieval'
-                : sources.some((s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'))
-                  ? 'table'
-                  : 'evidence'
+      : timing
+        ? 'discovery'
+        : handling
+          ? 'handling'
+          : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+            ? 'research'
+            : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+              ? 'transit'
+              : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                ? 'matched'
+                : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                  ? 'packing'
+                  : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                        q,
+                      )
+                    ? 'retrieval'
+                    : sources.some(
+                          (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+                        )
+                      ? 'table'
+                      : 'evidence'
   return {
     method,
-    ...(method === 'discovery' ? { follow: true } : {}),
+    ...(timing || method === 'handling' ? { brief: true } : {}),
+    ...(method === 'discovery' ? { follow: true, ...(timing ? { schedule: timing } : {}) } : {}),
     capacity,
     limit,
-    weights: scoped ? [] : weights,
+    weights: method === 'packing' ? weights : [],
     max: 6,
     group: 2,
     value: 3,

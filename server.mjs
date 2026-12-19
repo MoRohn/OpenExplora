@@ -137,6 +137,7 @@ async function api(req, res, url) {
         'NOTICE',
         'engine/record.mjs',
         'engine/assembly.mjs',
+        'engine/connections.mjs',
         'engine/observe.mjs',
         'engine/research.mjs',
         'engine/predictions.mjs',
@@ -177,7 +178,13 @@ async function api(req, res, url) {
       requireThat(r, 'Exploration not found.')
       return {
         pkg: pack(r),
-        ...(!demo ? { standing: db.archive.status(r.id), nearby: db.archive.nearby(r) } : {}),
+        ...(!demo
+          ? {
+              connections: db.archive.connections(r.id),
+              standing: db.archive.status(r.id),
+              nearby: db.archive.nearby(r),
+            }
+          : {}),
         watch: db.knowledge.watch(r.id),
         canEdit: db.owns(r.id, owner),
       }

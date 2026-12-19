@@ -60,6 +60,15 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (s.decision) {
+    body.push(
+      '## Decision · revision ' + s.decision.revision,
+      md(s.decision.problem.fixed),
+      md(s.decision.limitation),
+      ...s.decision.comparison.map(([k, v]) => md(k + ' · ' + v)),
+    )
+    if (s.bridge) body.push(md(s.bridge.reason), md(s.bridge.next))
+  }
   if (s.continuity) {
     const t = s.continuity
     body.push(
@@ -271,6 +280,11 @@ export function plate({ story: s, challenge: c, sha256 }) {
   wrap(s.title, 48, 700)
   y += 3
   wrap(s.lead, 25, 400, muted)
+  if (s.decision) {
+    y += 20
+    for (const [label, value] of s.decision.comparison) wrap(label + ' · ' + value, 22, 600, teal)
+    wrap(s.decision.limitation, 22, 400, muted)
+  }
   if (s.layout) {
     y += 34
     const start = y
@@ -459,6 +473,27 @@ export function documents(pkg) {
             v.miss ?? '',
           ]),
         ),
+      ])
+  }
+  if (s.decision) {
+    files['decision.json'] = JSON.stringify(s.decision, null, 2) + '\n'
+    const a = s.decision.artifact
+    if (a.minuteSlots)
+      files['schedule.csv'] = table([
+        ['minute', 'zero-based slots'],
+        ...a.minuteSlots.map((v, i) => [i + 1, v.join(' ')]),
+      ])
+    if (a.totals)
+      files['placements.csv'] = table([
+        ['capacity', 'cases', 'more boxes', 'saved boxes', 'feasible baseline', 'feasible optimum'],
+        ...a.totals.rows.map((x) => [
+          x.capacity,
+          x.total,
+          x.moreBoxes,
+          x.fewerBoxes,
+          x.feasible,
+          x.feasibleExact,
+        ]),
       ])
   }
   if (r.assembly || r.lineage) {

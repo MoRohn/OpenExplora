@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h1 align="center">Explorations you can revisit, verify and build on</h1>
+<h1 align="center">Find out what works. Show the evidence.</h1>
 
 <p align="center">
   <a href="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml"><img alt="Reproduction checks" src="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml/badge.svg"></a>
@@ -13,17 +13,23 @@
   <a href="NOTICE"><img alt="Original shareable research under CC BY 4.0" src="https://img.shields.io/badge/research-CC_BY_4.0-85501d"></a>
 </p>
 
-OpenExplora is a local research studio. Bring a question, review the evidence and choose a test. Each finished **Exploration** gives you a finding, its strongest limitation, the steps behind it and a way to challenge it.
+OpenExplora’s mission is to help people everywhere solve important problems in machine learning, science and engineering. We’re building open-source AI that can pursue a question independently on an everyday computer, connect findings across fields and test possible solutions. By making discoveries easier to verify, share and build on, we aim to shorten the time it takes for a solution found in one community to improve lives in many others.
 
-A shaded street can look hotter in a survey even when it is cooler in **every** matched comparison. Open the urban climate example to see which visits produce that reversal. Then inspect the sensor rows, change the sample or take the calculation offline.
+Today you can bring a question and reviewed evidence to a local Studio, compare a proposed solution with current practice and take away a checked result or the next measurement to make.
 
-[Quick start](#quick-start) · [Follow a changing answer](#follow-a-changing-answer) · [Read a final draft](examples/finding.md) · [See the evidence](docs/EDITORIAL.md) · [Build for Mac](docs/OPERATIONS.md#apple-silicon) · [Contribute](CONTRIBUTING.md)
+## See it work
 
-![OpenExplora studio with a question field and example Explorations in astronomy, urban climate and AI research](docs/renders/studio.png)
+**Would a three-item limit save boxes?** The rule made a common packing algorithm match the optimum in 76 more cases. It also raised the minimum number of boxes. Across 5,341 seven-item orders, the limit used more boxes on 5,180 and fewer on **zero**.
 
-## Quick start
+![OpenExplora recommends skipping an optional cap and shows the counts, two example orders and the limits of the simulation.](docs/renders/mission/packing.png)
 
-Use **Node.js 24.14 or later** with built-in SQLite and a current browser. Runtime assets are included. The core tests and Explorations run without a package install, account, API key or model.
+If the goal is fewer boxes, skip the cap and test exact placement on your own orders. If the cap is mandatory, 5,295 unrestricted placements are invalid. Both compliant methods use **16,023 boxes** in total. Keep the simpler one. The simulation gives every eligible order equal weight. It cannot tell you how much time your team would spend packing.
+
+[Optional cap · verified package](examples/mission-packing.zip) · [Mandatory cap · verified fork](examples/mission-handling.zip) · [How the comparison works](docs/MISSION.md)
+
+## Try it locally
+
+Use **Node.js 24.14 or later** with built-in SQLite and a current browser. The core works without an install step, account, API key or model. Local history is stored in plaintext on your machine. A separate public demo exposes accepted questions, extracts and outcomes, including failures. Only submit material cleared for public reuse there.
 
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
@@ -31,107 +37,61 @@ cd OpenExplora
 npm start
 ```
 
-Open [127.0.0.1:4331](http://127.0.0.1:4331). Choose **All examples → Packing boxes → Explore**, check the proposed rule and select **Start Exploration**.
+Open [the private Studio](http://127.0.0.1:4331). Choose **Will a cap save boxes? → Explore** and check the baseline and the proposed constraint. Select **Start Exploration**.
 
-1. Follow item **F** between the arrangements. Its weight stays the same, but the second arrangement eliminates an entire box.
-2. Select the proof to inspect the lower bound. **Verify** independently replays the observations. **Replay** shows why the search expanded.
-3. Under **Challenge the finding**, open **10 kg · 2 max**. Choose **Fork with this change** and start the new run. Three boxes now really are necessary. Use **Parent Exploration** to return.
-4. Choose **Outputs → Evidence package**. Unzip it and open `index.html` offline. Use **Library → Import a package** with the extracted `record.json` to continue in another installation.
+1. Open a 14 kg or 15 kg order. Check which items move.
+2. Choose **Actions → Fork**, make the three-item cap required and start again. Use **Parent Exploration** to compare the two decisions.
+3. **Replay** steps through the work. **Verify** recomputes it. **Verify inputs** checks linked archive records when present.
+4. Choose **Outputs → Evidence package**. Unzip it and read `index.html` offline. Use **Library → Import a package** with `record.json` to continue locally.
 
-<details>
-<summary>See the packing proof and the effect of changing the constraints</summary>
+![The Studio invites a question, a voice note or files and offers examples in machine learning, science and engineering.](docs/renders/mission/studio.png)
 
-![The same six items fill three boxes under first-fit decreasing and two under an optimal arrangement. The gap disappears under a two-item limit.](examples/comparison.svg)
+[Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
 
-Every list of one to five whole weights from 1 to 10 kg passed. Four of the 5,005 six-item lists failed. This is a calibration problem with a known class of counterexamples. The two independent searches provide a way to check the scope of the claim.
+## Explore three fields
 
-</details>
-
-## Follow a changing answer
-
-**Is line A slower than line B on comparable jobs?** In a fresh local archive, open **All examples** and start the three **Continuity** Explorations in order. Keep the first on **Keep exploring**. Run the other two separately. Return to **Library → Since your last visit** after each one.
-
-| What arrived | A minus B | What the evidence supports |
+| Question | What the test found | What to try next |
 | --- | --- | --- |
-| Line times | +1 minute overall | A averages longer. The jobs may differ. |
-| Workload | −2 minutes for both heavy and light jobs | A averages less time within each load. The pooled comparison reverses. |
-| Timer correction | +1.75 overall, +1 heavy, −2 light | The reversal no longer holds across both loads. |
+| [Can a smaller model input preserve the evidence?](examples/mission-retrieval.zip) | Shortening 45 whitespace tokens to 28 dropped one required exception. A 33-token selection kept all six passages, but the [local model](docs/evidence-policy.json) missed the answer criterion on all three questions with that selection. | Keep full context and test more questions before switching. |
+| [Is the dip a planet or a detector glitch?](examples/mission-science.zip) | The predicted dips repeated. The comparison star dimmed too. | Observe both stars with a second detector around the next predicted dip. Timing alone cannot identify a planet. |
+| [Can a monitor catch more brief events with the same 60 readings?](examples/mission-timing.zip) | Six offsets of 0, 0, 2, 4, 1 and 3 seconds cover at least 50 of 60 possible starts under the tested constant drift, up from 10. | Try the exported schedule against an independent event log. Faster drift can cut coverage to 30. |
 
-OpenExplora matches the eight job IDs, checks the arithmetic and links each revision to its inputs. **Verify inputs** checks the assembly. **Replay** follows the calculation. Each earlier answer remains readable. This synthetic example shows how job mix can mislead. It cannot establish what caused the differences.
+These are controlled examples. For a measured problem using the project's own files, inspect the [compression comparison](examples/compression.json) and its [round-trip checks](docs/MISSION.md#an-unfamiliar-question).
 
-[Read the corrected report](examples/continuity.html) · [Download the verified package](examples/continuity.zip) · [Inspect the comparison and limits](docs/CONTINUITY.md)
+## How discovery continues
 
-![Revision three with the corrected overall, heavy and light job gaps](docs/renders/continuity-return.png)
+A question can stay open after a run finishes. In a fresh local archive run the three **Continuity** examples in order. Leave **Keep exploring** on for Line times. Supply Workload and Timer correction separately. Open **Library → Since your last visit**.
 
-**Run once** consults eligible local history and finishes. **Keep exploring** maintains a local question for supported updates. **Work while idle** adds Mac inactivity checks. Automatic follow-up currently handles explicitly scoped measurement tables and linked register corrections. Other methods retain the next proposed test for review. [See scheduling and recovery](docs/OPERATIONS.md#standing-questions).
+| New evidence | Line A minus line B |
+| --- | --- |
+| Eight job times | A takes one minute longer overall. |
+| Workload for each job | A takes two minutes less within both categories. |
+| One timer correction | A takes one minute longer on heavy work and two less on light work. |
 
-## Test a prediction before seeing the result
+[Open the corrected report](examples/mission-continuity.html) · [Check all three inputs](examples/mission-continuity.zip) · [Explore the rules and controls](docs/CONTINUITY.md)
 
-Choose **All examples → Discovery · when packing fails → Explore**. OpenExplora compares past experiments, saves a prediction and checks it on new lists. At seven items, a three-item cap erased 76 apparent mistakes. **It saved zero boxes.** Open a row to see the actual arrangements and why the minimum changed.
-
-Try **Discovery · the invisible signal** for a timing problem. Move the readings without adding any, then see where the new schedule fails. Both studies work offline. Use **Fork** to change the source or select **All tests without a link** to check whether the analogy contributed.
-
-[Study and controls](docs/DISCOVERY.md) · [Packing package](examples/packing-boundary.zip) · [Timing package](examples/cadence.zip)
-
-## Follow a correction across two visits
-
-In **All examples**, choose **Deep research · first visit**. Three reports repeat the same 20% solar claim. Trace the school log to the meter, open the April correction, then test the revised result. The correction changes which days count. It leaves the cause unresolved.
-
-[Read the Exploration](docs/DEEP-RESEARCH.md) · [Open the PDF](docs/renders/juniper.pdf) · [Inspect the rows](examples/juniper.csv) · [Download the package](examples/juniper.zip)
-
-The local search rule can follow an explicit reference to a separate data-quality bulletin. In the transfer example a shutdown explains a zero that must stay in the calculation. The reversible rule resolved two more cases in a seven-case synthetic evaluation. Neither model by itself satisfied the complete evidence criteria. See [the measurements and limitations](docs/DEEP-RESEARCH.md#what-the-measurements-show).
-
-## Read real runs
-
-These reports come from the application using purpose-built examples. Download the HTML or ZIP to read locally. The PDFs open directly on GitHub.
-
-| Question | What changed the answer | Outputs |
-| --- | --- | --- |
-| Does heaviest first always work? | The same 20 kg fits in two boxes. A count limit changes the proof. | [PDF](docs/renders/after/packing.pdf) · [Draft](examples/finding.md) · [HTML](examples/packing.html) · [ZIP](examples/packing.zip) |
-| Did clouds halve rooftop production? | One cloudy day beat a clear day. The transcript supplies neither site nor date. | [PDF](docs/renders/after/solar.pdf) · [Film](examples/solar.mp4) · [Captions](examples/solar.vtt) · [HTML](examples/solar.html) · [ZIP](examples/solar.zip) |
-| Can shorter AI context preserve every citation? | A candidate passed development and dropped the child fare exception on separate documents. Keep full context. | [PDF](docs/renders/after/retrieval.pdf) · [HTML](examples/retrieval.html) · [ZIP](examples/retrieval.zip) |
-
-The other examples use a comparison star, street temperatures, coral surveys and conflicting accounts of a trail opening. The observations are synthetic. A comparison can expose a confounder without establishing its cause.
-
-### One record, several ways to use it
-
-The [outputs menu](docs/renders/outputs.png) offers a source-linked Markdown draft, an editable SVG, a script-free HTML report, a JSON record and a CSV when there is a sensitivity analysis. The ZIP adds a decision timeline, exhibits, a file manifest and a portable checker. Timecoded illustrated material includes WebVTT captions. The [record guide](docs/RECORDS.md) explains what each check establishes.
-
-To replay the two included records using this checkout, run the following commands.
-
-```sh
-npm run verify
-npm test
+```mermaid
+flowchart LR
+  A[Studio and reviewed inputs] --> B[Plan and decision criteria]
+  B --> C[SQLite queue]
+  C --> D[Bounded workers]
+  D --> E[Replay and verification]
+  E --> F[Record and exports]
+  E --> G[Local evidence index]
+  G -->|Eligible new evidence| C
 ```
 
-To check another record, use `npm run verify -- /path/to/record.json`. Use your own trusted checkout for data from another person. **Never execute code from an untrusted archive.** A successful replay establishes that the supplied observations follow from the submitted extracts and rules. It cannot authenticate the author or verify that a source described the world accurately.
+The [planner](web/plans.js) records what matters. The [queue](engine/queue.mjs) budgets [experiments](engine/observe.mjs). The [checker](engine/record.mjs) verifies a result before the [report](web/story.js) and [exports](web/outputs.js) present it. The [local index](engine/network.mjs) looks for shared observations, disagreements and ways to reuse a test. A reef survey can suggest comparing a materials experiment within humidity groups. Only the materials data enter those means.
 
-## How it works
+**Run once** ends after a finite run. **Work while idle** waits for an eligible idle Mac. **Keep exploring** can react to local evidence while the service runs, even with the browser closed. Sleep and shutdown suspend work. Ambiguous links need review. The [scheduler](engine/continuity.mjs) limits accepted revisions and preserves prior answers.
 
-| Layer | Responsibility |
-| --- | --- |
-| [Studio](web/app.js) | Preview extracts, review a typed plan, schedule work and open a result. |
-| [Queue](engine/queue.mjs) | Store observations in SQLite with a full-text index, content hashes, budgets and restart recovery. |
-| [Continuous discovery](engine/continuity.mjs) | Match eligible inputs across the archive, wake affected questions and [verify the assembly](engine/assembly.mjs) before accepting a revision. |
-| [Experiments](engine/observe.mjs) | Select the next bounded step from the previous observation. Methods cover exact packing, numeric and matched comparisons, light curves, passage review, linked register research and a fixed retrieval benchmark. |
-| [Native kernel](rattle/src/main.rs) | Accelerate packing search and evaluation with Rust. A pinned [Rattle build path](tools/rattle.sh) targets compatible Linux hosts. |
-| [Checker](engine/record.mjs) | Replay the record without the model. For packing, a second enumeration and subset dynamic program cross-check the optimizer. |
-| [Editorial layer](web/story.js) | Bind findings to evidence, calculate [sensitivity](engine/challenges.mjs) after the run and derive the [exports](web/outputs.js). |
+## Trust and contribute
 
-**Local by default.** Source mode listens on loopback. Selected link retrieval, explicit Crossref searches and optional model downloads require network access. Explorations use reviewed text snapshots. Keep original files separately. Audio and video need a reviewed transcript. Source review uses lexical checks and can miss disagreement or mistake a denial for a conflict.
+- **Check a result.** Run `npm run verify` and `npm test` or use `npm run verify -- examples/compression.json`. For someone else's package, use a trusted checkout with the extracted record. Never execute untrusted checker code. Reproduction cannot authenticate the author or validate a real-world measurement.
+- **Control your data.** The source service listens on loopback. Selected links, Crossref searches and optional model downloads need network access. Review OCR and transcripts. Private exports can include full extracts from earlier work. Inspect every source before sharing.
+- **Understand the limits.** This release supports bounded tests and can miss relevant connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of the same decision. No field benefit has been measured. Physical 8 and 16 GB devices, day-long endurance and first-time reader studies remain open.
+- **Inspect the stack.** JavaScript runs the portable path. [Rust](rattle/src/main.rs) accelerates selected packing work. The [Rattle build](tools/rattle.sh) targets compatible Linux hosts. Local inference uses an optional [pinned checkpoint](engine/model.mjs). The [openness audit](docs/OPENNESS.md) documents unresolved model provenance, optional platform components, generated art and third-party rights.
 
-**Publication is separate.** A public demo has its own store. Its accepted submissions, including failed runs, are public. Review extracts and rights before publishing anything. A private ZIP can include complete extracts from earlier Explorations, including method examples. Review every source before sharing. See [operations and privacy](docs/OPERATIONS.md).
-
-## Measurements and limits
-
-On one 48 GB Apple M4 Pro, the recorded median for the six-item search was **1.52 ms** with Rust and **2.78 ms** in JavaScript over 20 measured iterations. The complete seven-step queue run took **73 ms** at the median, excluding HTTP and rendering. The seven comparison tasks showed **no reduction in cases** from observation feedback. [Measurements](docs/measurements.json) · [Method](evals/run.mjs)
-
-The synthetic retrieval test reduced 45 whitespace tokens to 28 and recovered five of six target passages. That loss failed the acceptance rule. The [local model trials](docs/model-measurements.json) are small routing and citation checks. They do not establish general model quality.
-
-This is an early working release. Rattle compilation, a full offline device trial, constrained 8 GB and 16 GB Macs, 24-hour reliability and five-reader usability tests remain open. The [openness audit](docs/OPENNESS.md) lists exceptions for model provenance, platform components and generated artwork. See [verification procedures](docs/OPERATIONS.md#release-checks) and the [editorial comparison](docs/EDITORIAL.md).
-
-## Contribute and reuse
-
-Start with a small example where an apparently good answer fails. Include the observation that should change the result and an independent way to check it. See [CONTRIBUTING.md](CONTRIBUTING.md), the [research notes](docs/RESEARCH.md) and the [dependency inventory](docs/inventory.json).
+Bring a problem, the current approach, a rival explanation and a check that could prove the proposed improvement wrong. See [contributing](CONTRIBUTING.md), [research](docs/RESEARCH.md), [discovery experiments](docs/DISCOVERY.md) and the [dependency inventory](docs/inventory.json).
 
 Original software is under [Apache-2.0](LICENSE). Original shareable research is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit OpenExplora contributors, link to the source and license, and identify changes. [NOTICE](NOTICE) covers scope, third-party terms and brand marks. You retain control of your own evidence.

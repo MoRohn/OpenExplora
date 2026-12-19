@@ -23,7 +23,10 @@
     "eval:models": "node evals/models.mjs",
     "verify": "node tools/verify.mjs",
     "eval:discovery": "node evals/discovery.mjs",
-    "eval:continuity": "node evals/continuous.mjs"
+    "eval:continuity": "node evals/continuous.mjs",
+    "eval:mission": "node evals/mission.mjs",
+    "eval:evidence": "node evals/evidence-policy.mjs",
+    "render:mission": "node tools/mission-demo.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -38,5 +41,5 @@
   },
   "license": "Apache-2.0",
   "repository": "https://github.com/MoRohn/OpenExplora.git",
-  "description": "Local-first Explorations with evidence you can inspect, replay and verify."
+  "description": "Test ideas in machine learning, science and engineering against a baseline. Verify the result and revisit it when evidence changes."
 }

@@ -146,5 +146,5 @@ export function resident(bin, model, home, idle = 90000) {
       }
     }
   }
-  return { available, read, stop, loaded: () => !!slot }
+  return { available, read, stop, pid: () => slot?.child.pid, loaded: () => !!slot }
 }

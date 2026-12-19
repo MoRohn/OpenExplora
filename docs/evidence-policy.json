@@ -1,0 +1,224 @@
+{
+  "model": "SmolLM3-Q4_K_M.gguf",
+  "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+  "seed": 17,
+  "metric": "Extractive answers, every required passage including the exception and no unrelated IDs",
+  "results": [
+    {
+      "policy": "full",
+      "tokens": 45,
+      "retained": 6,
+      "supported": 1,
+      "rows": [
+        {
+          "query": "trail access",
+          "ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            3,
+            0,
+            1
+          ],
+          "gold": [
+            0,
+            1
+          ],
+          "supported": false,
+          "ms": 172,
+          "rssKiB": 2280160,
+          "inputTokens": 71,
+          "outputTokens": 6
+        },
+        {
+          "query": "ferry fare",
+          "ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            3,
+            1,
+            2,
+            0
+          ],
+          "gold": [
+            1,
+            3
+          ],
+          "supported": false,
+          "ms": 198,
+          "rssKiB": 2280192,
+          "inputTokens": 68,
+          "outputTokens": 8
+        },
+        {
+          "query": "library loans",
+          "ids": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "selected": [
+            3,
+            2
+          ],
+          "gold": [
+            2,
+            3
+          ],
+          "supported": true,
+          "ms": 147,
+          "rssKiB": 2281344,
+          "inputTokens": 68,
+          "outputTokens": 4
+        }
+      ]
+    },
+    {
+      "policy": "short",
+      "tokens": 28,
+      "retained": 5,
+      "supported": 1,
+      "rows": [
+        {
+          "query": "trail access",
+          "ids": [
+            0,
+            1
+          ],
+          "selected": [
+            3,
+            1
+          ],
+          "gold": [
+            0,
+            1
+          ],
+          "supported": false,
+          "ms": 131,
+          "rssKiB": 2281376,
+          "inputTokens": 58,
+          "outputTokens": 4
+        },
+        {
+          "query": "ferry fare",
+          "ids": [
+            1,
+            0
+          ],
+          "selected": [
+            3,
+            1
+          ],
+          "gold": [
+            1,
+            3
+          ],
+          "supported": false,
+          "ms": 131,
+          "rssKiB": 2281440,
+          "inputTokens": 57,
+          "outputTokens": 4
+        },
+        {
+          "query": "library loans",
+          "ids": [
+            2,
+            3
+          ],
+          "selected": [
+            3,
+            2
+          ],
+          "gold": [
+            2,
+            3
+          ],
+          "supported": true,
+          "ms": 121,
+          "rssKiB": 2281472,
+          "inputTokens": 57,
+          "outputTokens": 4
+        }
+      ]
+    },
+    {
+      "policy": "protected",
+      "tokens": 33,
+      "retained": 6,
+      "supported": 0,
+      "rows": [
+        {
+          "query": "trail access",
+          "ids": [
+            0,
+            1
+          ],
+          "selected": [
+            3,
+            1
+          ],
+          "gold": [
+            0,
+            1
+          ],
+          "supported": false,
+          "ms": 135,
+          "rssKiB": 2281488,
+          "inputTokens": 58,
+          "outputTokens": 4
+        },
+        {
+          "query": "ferry fare",
+          "ids": [
+            1,
+            0,
+            3
+          ],
+          "selected": [
+            3,
+            1,
+            0
+          ],
+          "gold": [
+            1,
+            3
+          ],
+          "supported": false,
+          "ms": 145,
+          "rssKiB": 2281504,
+          "inputTokens": 63,
+          "outputTokens": 6
+        },
+        {
+          "query": "library loans",
+          "ids": [
+            2,
+            3,
+            1
+          ],
+          "selected": [
+            3,
+            1
+          ],
+          "gold": [
+            2,
+            3
+          ],
+          "supported": false,
+          "ms": 119,
+          "rssKiB": 2281504,
+          "inputTokens": 62,
+          "outputTokens": 4
+        }
+      ]
+    }
+  ]
+}

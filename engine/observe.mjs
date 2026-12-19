@@ -3,7 +3,8 @@ import { research } from './research.mjs'
 import { transit, stratify } from './field.mjs'
 import { search } from './packing.mjs'
 import { checkLevel } from './check.mjs'
-import { experiment } from './retrieval.mjs'
+import { handlingCost } from './cost.mjs'
+import { experiment, comparePolicies } from './retrieval.mjs'
 function citations(run) {
   const seen = new Map(),
     lines = []
@@ -73,7 +74,36 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
-  if (p.method === 'discovery') return exploration(run, event, at)
+  if (p.method === 'handling') {
+    if (!i)
+      return event(
+        'Compare identical seven-item lists at 14 and 15 kg.',
+        p.required
+          ? 'Reject placements above three items. Compare heaviest first with exact placement.'
+          : 'Test whether a three-item limit saves any boxes. Compare exact placement separately.',
+        {
+          goal: run.problem,
+          rule: 'Minimize total boxes across unique unscaled lists weighing at most twice capacity. Count every loss.',
+        },
+      )
+    const cost = handlingCost(p.required)
+    return event(
+      'The cap saved boxes on ' +
+        cost.fewerBoxes +
+        ' lists and used more on ' +
+        cost.moreBoxes +
+        '.',
+      'Check actual order frequencies and handling costs before adopting the rule.',
+      { cost },
+      true,
+    )
+  }
+  if (p.method === 'discovery') {
+    const step = exploration(run, event, at)
+    if (p.brief && step.done && steps[0]?.artifact.design.type === 'packing')
+      step.artifact.cost = handlingCost(p.required)
+    return step
+  }
   if (p.method === 'research') return research(run, event)
   if (p.method === 'transit') return transit(run, event)
   if (p.method === 'matched') return stratify(run, event)
@@ -117,7 +147,17 @@ export function observe(run, precomputed, at) {
       level,
     )
   }
-  if (p.method === 'retrieval') return experiment(i, steps, event)
+  if (p.method === 'retrieval') {
+    const step = experiment(i, steps, event)
+    if (p.brief && i === 0)
+      step.artifact.protocols = [
+        'Full context',
+        'Top two by shared terms',
+        'Top two plus qualifying passages. Preserve every required passage and exception.',
+      ]
+    if (p.brief && step.done) step.artifact.policies = comparePolicies()
+    return step
+  }
   if (p.method === 'table') {
     const t = table(run)
     if (!t)

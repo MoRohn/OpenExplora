@@ -9,7 +9,7 @@ const sum = (a) => a.reduce((x, y) => x + y, 0)
 function requireRef(ok) {
   if (!ok) throw Error('Evidence incomplete. Verify the record before exporting.')
 }
-export function compose(r) {
+function project(r) {
   const last = r.steps.at(-1)
   if (!last?.done || r.status !== 'complete') return null
   const p = r.plan,
@@ -34,6 +34,11 @@ export function compose(r) {
   }
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
+  }
+  if (p.method === 'handling') {
+    result.type = 'handling'
+    result.label = 'Engineering · packing simulation'
+    return result
   }
   if (p.method === 'discovery') {
     const { protocol, seal } = r.steps[1].artifact
@@ -944,7 +949,224 @@ export function compose(r) {
     )
   }
   if (r.lineage) {
-    result.label = 'Revision ' + (r.series?.number || 1) + ' · ' + result.label
+    result.label =
+      'Revision ' + (r.series?.number || 1) + ' · ' + (result.label || 'Source comparison')
   }
   return result
+}
+
+// A single decision drives the screen, report and portable artifact.
+export function compose(r) {
+  const s = project(r)
+  if (!s || !r.problem) return s
+  if (r.assembly?.unit === 'Minutes') {
+    for (const k of ['title', 'lead'])
+      s[k] = s[k].replace(
+        /(\d+(?:\.\d+)?) Minutes /g,
+        (_, x) => x + (+x === 1 ? ' minute ' : ' minutes '),
+      )
+  }
+  const p = r.problem,
+    end = r.steps.at(-1).artifact
+  let limitation = p.uncertainty,
+    artifact = { type: 'next test', procedure: s.action },
+    comparison = []
+  const cost = end.cost?.rows ? end.cost : null
+  if (cost) {
+    const n = (x) => x.toLocaleString('en-US')
+    const savings = cost.feasible - cost.feasibleExact
+    s.title = cost.required
+      ? savings
+        ? 'Keep the cap and use exact placement.'
+        : 'Keep the cap. Heaviest first already matches the minimum.'
+      : 'A better score saved no boxes.'
+    s.lead = cost.required
+      ? 'The cap disqualifies ' +
+        n(cost.rejected) +
+        ' unrestricted placements. With the cap, exact placement saves ' +
+        n(savings) +
+        ' boxes against compliant heaviest first.'
+      : 'Skip the optional three-item cap. It removed ' +
+        n(cost.removedFailures) +
+        ' apparent failures but used more boxes on ' +
+        n(cost.moreBoxes) +
+        ' of ' +
+        n(cost.total) +
+        ' lists. No list used fewer boxes.'
+    s.turn =
+      'The cap raised the minimum on ' +
+      n(cost.raisedOptimum) +
+      ' lists. Matching a higher minimum can look better even when the shipment needs more boxes.'
+    for (const x of cost.rows)
+      s.exhibits.push({
+        id: 'cost-' + x.capacity,
+        claim: 'finding-cost-' + x.capacity,
+        name: x.capacity + ' kg · example order',
+        kind: 'Verified placement',
+        location: 'First list where the cap uses more boxes',
+        body: JSON.stringify(x.witness, null, 2),
+        scope:
+          'This individual order illustrates the rule. The aggregate includes all eligible lists.',
+      })
+    limitation =
+      'Simulation of seven-item orders at 14 and 15 kg. Each eligible list counts once. Actual order frequencies and labor costs are unknown.'
+    if (cost.required)
+      s.turn =
+        'The handling rule costs ' +
+        n(cost.feasible - cost.reference) +
+        ' additional boxes over unrestricted heaviest first. That baseline violates the rule on ' +
+        n(cost.rejected) +
+        ' lists.'
+    if (s.type === 'handling') s.caption = s.turn
+    comparison = cost.required
+      ? [
+          ['Lists tested', n(cost.total)],
+          ['Compliant heaviest first', n(cost.feasible) + ' boxes'],
+          ['Compliant minimum', n(cost.feasibleExact) + ' boxes'],
+          ['Savings from exact placement', n(savings) + ' boxes'],
+        ]
+      : [
+          ['Lists tested', n(cost.total)],
+          ['More boxes under cap', n(cost.moreBoxes)],
+          ['Fewer boxes under cap', n(cost.fewerBoxes)],
+          ['Apparent failures removed', n(cost.removedFailures)],
+        ]
+    s.action =
+      (cost.required
+        ? 'Retain the three-item constraint. '
+        : 'Leave the item count unrestricted. ') +
+      (savings
+        ? 'Test exact placement on a week of orders.'
+        : 'Keep heaviest first for this sample.') +
+      ' Record handling time as well as box count.'
+    artifact = {
+      type: 'packing rule',
+      limit: cost.required ? 3 : null,
+      algorithm: cost.selected,
+      scope: 'Seven whole weights, 14 or 15 kg, total at most two loads, common scales excluded',
+      totals: cost,
+    }
+  } else if (p.schedule && s.schedules) {
+    const [fixed, moving, win] = s.schedules
+    const adopt = win.worst - fixed.worst >= p.minimumGain
+    s.title = adopt
+      ? 'Change the timing. Keep the reading count.'
+      : 'Keep the current schedule for now.'
+    s.lead =
+      'The best schedule covers at least ' +
+      win.worst +
+      ' of ' +
+      s.slots +
+      ' possible starts, versus ' +
+      fixed.worst +
+      ' for fixed timing. Your minimum gain is ' +
+      p.minimumGain +
+      '.'
+    comparison = [
+      ['Fixed offset', fixed.worst],
+      ['Moving offset', moving.worst],
+      ['Best minimum', win.worst],
+      ['Irregular drift', s.tests[1].worst],
+    ]
+    limitation =
+      'Simulated event starts. Under faster drift the candidate’s worst-case coverage is ' +
+      s.tests[0].worst +
+      ' of ' +
+      s.slots +
+      '.'
+    const offsets = (adopt ? win : fixed).offsets
+    s.action =
+      'Use offsets ' +
+      offsets.join(', ') +
+      ', one per minute. Start at slot zero and read every ' +
+      offsets.length +
+      ' slots from that offset. Check against an independent event log.'
+    artifact = {
+      type: 'schedule',
+      offsets,
+      slotsPerMinute: s.slots,
+      readsPerMinute: p.schedule.reads,
+      minuteSlots: offsets.map((x) =>
+        Array.from({ length: p.schedule.reads }, (_, j) => x + j * offsets.length),
+      ),
+      drifts: win.drifts,
+      scores: adopt ? win.scores : fixed.scores,
+    }
+  } else if (end.policies) {
+    const [full, short, protectedResult] = end.policies
+    comparison = end.policies.map((x) => [
+      x.policy + ' · ' + x.tokens + ' words',
+      x.retained + ' / ' + x.needed,
+    ])
+    s.title = 'Keep full context as the default.'
+    s.lead =
+      'The shortcut kept ' +
+      short.retained +
+      ' of ' +
+      full.needed +
+      ' required passages in ' +
+      short.tokens +
+      ' whitespace tokens instead of ' +
+      full.tokens +
+      '. It lost an exception. Protecting qualifiers retained ' +
+      protectedResult.retained +
+      ' in ' +
+      protectedResult.tokens +
+      '.'
+    limitation =
+      'Three synthetic holdouts measure evidence retention. A complete selection still needs an answer-quality test on fresh questions.'
+    s.action =
+      'Test the protected selection on unseen documents. Require every exception and a supported answer before switching.'
+    artifact = {
+      type: 'retrieval policy',
+      baseline: 'full',
+      candidate: 'Keep the top two passages plus qualifying clauses',
+      benchmark: end.policies,
+    }
+  } else if (s.type === 'transit' && end.flux) {
+    s.title = !end.confirmed
+      ? 'The predicted timing failed.'
+      : end.shared.length
+        ? 'The comparison star dimmed too.'
+        : 'The signal repeated. Its cause is open.'
+    s.lead =
+      'The first ' +
+      end.cut +
+      ' days predicted dips on days ' +
+      end.predictions.join(', ') +
+      '. ' +
+      end.shared.length +
+      ' dips also affected the comparison star.'
+    limitation =
+      'A repeating signal alone cannot identify a planet. Shared dimming can indicate an instrument effect.'
+    s.action =
+      'Observe both stars with a second detector at day ' +
+      (end.predictions.at(-1) + end.period) +
+      ' and on neighboring days. Check whether the dip follows only the target across instruments.'
+    artifact = {
+      type: 'observation protocol',
+      procedure: s.action,
+      period: end.period,
+      controlDays: end.shared,
+      forecast: end.predictions,
+    }
+  } else if (s.continuity)
+    limitation =
+      'Group differences describe these observations. Unmeasured conditions could still explain the gap.'
+  else if (s.type === 'research') limitation = s.analysis.reason || s.action
+  else if (s.type === 'review') limitation = 'A source statement alone cannot establish the claim.'
+  if (r.lineage?.version === 'connection/1') {
+    s.bridge = r.lineage.report
+    if (s.type === 'review') {
+      s.title =
+        s.bridge.kind === 'conflict'
+          ? 'A new account challenges the earlier one.'
+          : 'A new source changes what we can check.'
+      s.lead = s.bridge.reason
+      s.action = s.bridge.next
+      artifact = { type: 'source comparison', ...s.bridge }
+    }
+  }
+  s.decision = { problem: p, limitation, comparison, artifact, revision: r.series?.number || 1 }
+  return s
 }

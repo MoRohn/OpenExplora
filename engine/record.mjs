@@ -1,10 +1,11 @@
+import { verifyConnection } from './connections.mjs'
 import { verifyAssembly } from './assembly.mjs'
 import { contract } from './predictions.mjs'
 import { challenge } from './challenges.mjs'
 import { compose } from '../web/story.js'
 import { createHash } from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
-import { methods } from '../web/plans.js'
+import { methods, prepared, problemFor } from '../web/plans.js'
 import { observe } from './observe.mjs'
 export const hash = (data) => createHash('sha256').update(data).digest('hex')
 export function requireThat(ok, msg = 'Invalid record') {
@@ -13,6 +14,13 @@ export function requireThat(ok, msg = 'Invalid record') {
 const int = (x, max) => Number.isInteger(x) && x > 0 && x <= max
 const str = (s, n) => typeof s === 'string' && s.length <= n
 export function directive(d) {
+  if (
+    d?.plan?.brief &&
+    typeof d.question === 'string' &&
+    Array.isArray(d.sources) &&
+    Object.hasOwn(methods, d.plan.method)
+  )
+    d = prepared(d)
   const { question: q, plan: p, sources } = d
   requireThat(
     str(q, 2000) && q.trim() && typeof p.method === 'string' && Object.hasOwn(methods, p.method),
@@ -52,6 +60,26 @@ export function directive(d) {
     mode,
     seconds,
   }
+  if (p.brief) {
+    plan.brief = true
+    const goal = problemFor(q, p, snapshots)
+    if (goal.schedule) {
+      requireThat(
+        int(goal.minimumGain, goal.schedule.minutes * goal.schedule.reads),
+        'Choose a positive minimum gain no larger than the number of possible starts.',
+      )
+      plan.schedule = { minutes: goal.schedule.minutes, reads: goal.schedule.reads }
+      plan.gain = goal.minimumGain
+    }
+    if (
+      method === 'handling' ||
+      (method === 'discovery' && snapshots[0]?.text.startsWith('Packing 6'))
+    ) {
+      requireThat(typeof goal.required === 'boolean')
+      plan.required = goal.required
+    }
+  }
+  requireThat(method !== 'handling' || plan.brief, 'Review the handling constraint.')
   if (method === 'research') plan.lesson = p.lesson === true
   if (method === 'discovery') {
     const design = contract(snapshots)
@@ -68,6 +96,11 @@ export function directive(d) {
     }
   }
   const rules = {
+    handling: [
+      'Minimize the number of boxes',
+      'A smaller optimality gap may hide higher absolute cost',
+      'Compare compliant placements on identical lists and verify exact minima.',
+    ],
     discovery: [
       'Compare fixed timing or unrestricted placement',
       'A counting artifact can hide a different pattern',
@@ -109,12 +142,23 @@ export function directive(d) {
       'Zero recall loss, no new missed objections and fewer whitespace tokens',
     ],
   }[method]
-  return { question: q, plan, sources: snapshots, rules, evaluator: method + '/1' }
+  return {
+    ...(plan.brief ? { problem: problemFor(q, plan, snapshots) } : {}),
+    question: q,
+    plan,
+    sources: snapshots,
+    rules,
+    evaluator: method + '/1',
+  }
 }
 export const pack = (record) => {
   const story = compose(record)
   return {
-    format: record.assembly || record.lineage ? 'openexplora/2' : 'openexplora/1',
+    format: record.problem
+      ? 'openexplora/3'
+      : record.assembly || record.lineage
+        ? 'openexplora/2'
+        : 'openexplora/1',
     record,
     story,
     challenge: challenge(record, story),
@@ -124,11 +168,13 @@ export const pack = (record) => {
 export function verify(pkg) {
   const r = pkg.record
   requireThat(
-    pkg.format === (r.assembly || r.lineage ? 'openexplora/2' : 'openexplora/1') &&
+    pkg.format ===
+      (r.problem ? 'openexplora/3' : r.assembly || r.lineage ? 'openexplora/2' : 'openexplora/1') &&
       hash(JSON.stringify(r)) === pkg.sha256,
     'Package checksum mismatch',
   )
   const d = directive(r)
+  requireThat(equal(r.problem, d.problem), 'Decision contract changed')
   for (const k in d) requireThat(equal(d[k], r[k]), 'Source hash or rules changed')
   requireThat(Array.isArray(r.steps) && r.steps.length <= 8 && /^[a-f0-9-]{36}$/.test(r.id))
   if (r.series) {
@@ -147,7 +193,8 @@ export function verify(pkg) {
   if (r.intake) requireThat(r.assembly && !r.series && !r.imported, 'Unexpected original input')
   let assembly
   if (r.assembly) assembly = verifyAssembly(r)
-  if (r.lineage) {
+  if (r.lineage?.version === 'connection/1') assembly = verifyConnection(r)
+  else if (r.lineage) {
     const a = r.lineage
     requireThat(
       !r.assembly &&

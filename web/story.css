@@ -990,3 +990,68 @@ dialog.inspection {
     display: none;
   }
 }
+
+.story .boundary {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #465f5c;
+  border-left: 3px solid #d99757;
+  padding-left: 14px;
+}
+.story .contrast {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 17px;
+  margin: 12px 0 24px;
+  table-layout: auto;
+}
+.story .contrast caption {
+  font-weight: 650;
+  text-align: left;
+  padding: 8px 0 18px;
+}
+.story .contrast :is(th, td) {
+  padding: 14px 10px;
+  border-block-end: 1px solid #c4d5ce;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.story .contrast td {
+  text-align: right;
+  font-size: 24px;
+  color: #07574d;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.story .contrast tr:nth-child(3) {
+  background: #e0f1e9;
+}
+.story .apply {
+  border-top: 2px solid #15675c;
+  padding: 16px 0;
+  margin: 18px 0 30px;
+}
+.story .apply b {
+  display: block;
+  color: #106456;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  margin-bottom: 5px;
+}
+@media (max-width: 600px) {
+  .story .contrast {
+    font-size: 15px;
+  }
+  .story .contrast td {
+    font-size: 18px;
+  }
+  .story .contrast :is(th, td) {
+    padding: 10px 6px;
+  }
+  .story h1 {
+    font-size: clamp(30px, 9vw, 40px);
+  }
+}

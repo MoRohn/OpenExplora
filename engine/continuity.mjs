@@ -1,4 +1,5 @@
 // SQLite materialized indexes can be rebuilt. Runs, attempts, and directive decisions survive.
+import { network } from './network.mjs'
 import { randomUUID } from 'node:crypto'
 import { describe, build, digest, reference, explainRevision } from './assembly.mjs'
 import { directive } from './record.mjs'
@@ -36,6 +37,11 @@ export function continuity(
  CREATE TABLE IF NOT EXISTS denied(digest TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS decisions(root TEXT, at INTEGER,note TEXT);
  `)
+  const graph = network(db, get, { backward, reactivate, transfer, off })
+  if (!off)
+    db.exec(
+      "DELETE FROM coverage WHERE status='indexed' AND run NOT IN (SELECT run FROM profiled) AND run IN (SELECT id FROM runs WHERE json_extract(record,'$.status') NOT IN ('queued','waiting'))",
+    )
   function coverage() {
     const counts = {
       total: sql('SELECT count(*) n FROM runs').get().n,
@@ -67,9 +73,11 @@ export function continuity(
       link(
         r.id,
         ref.run,
-        ref.source.kind === 'Correction' || ref.source.locator.startsWith('OE1|patch|')
-          ? 'correction'
-          : 'input',
+        r.lineage?.report?.kind === 'method' && ref.run !== r.series?.root
+          ? 'method'
+          : ref.source.kind === 'Correction' || ref.source.locator.startsWith('OE1|patch|')
+            ? 'correction'
+            : 'input',
       )
     for (const ref of r.assembly?.methods || []) link(r.id, ref.run, 'method')
   }
@@ -101,6 +109,7 @@ export function continuity(
       stamp,
     )
     if (r.visibility !== 'local') return
+    graph.index(r)
     const body = [
       r.question,
       r.reason,
@@ -161,13 +170,17 @@ export function continuity(
         r.steps.at(-1).artifact.reversed
       )
         add(i, s, 'method', 'reversal', 1, s.sha256)
-      else if (s.kind === 'Correction') {
+      else if (
+        s.kind === 'Correction' &&
+        /zero codes count|valid shutdown|marked 0 (?:is|are) missing telemetry/i.test(s.text)
+      ) {
         const m = /^([A-Z]\d+)\s.+\bEdition (\d+)\./.exec(s.text)
         if (m) add(i, s, 'register:' + m[1], 'correction', Number(m[2]), m[1])
       }
     }
   }
   function clearIndex(id) {
+    graph.clear(id)
     for (const table of ['coverage', 'scientific', 'material', 'context_keys'])
       sql('DELETE FROM ' + table + ' WHERE run=?').run(id)
   }
@@ -286,7 +299,7 @@ export function continuity(
       return
     const a = r.assembly
     const protocol = {
-      operator: a ? 'compare/1' : r.plan.method === 'research' ? 'register/1' : null,
+      operator: a ? 'compare/1' : r.plan.method === 'research' ? 'register/1' : 'connection/1',
       claim: a?.prediction.claim || r.rules[0],
       rival: a?.prediction.rival || r.rules[1],
       test: a?.prediction.rule || r.rules[2],
@@ -294,20 +307,21 @@ export function continuity(
         ? 'A condition or revised measurement in this collection'
         : r.plan.method === 'research'
           ? 'A versioned notice for the register'
-          : 'A compatible checked operator is needed',
+          : 'New linked evidence, conflicts or a transferable test',
       collection: a?.scope || null,
     }
     const settings = {
       version: 1,
       protocol,
       question: r.question,
+      problem: r.problem || null,
       mode: r.plan.mode,
       scope: 'local archive',
       network: false,
       runSeconds: r.plan.seconds,
       totalSeconds: r.plan.seconds * 8,
       maxRevisions: 8,
-      policy: 'compare/1',
+      policy: protocol.operator,
       stop: 'Stop manually or after eight revisions or the cumulative time limit.',
     }
     sql('INSERT OR IGNORE INTO standing VALUES(?,?,?,?,?,?,?,?,?)').run(
@@ -350,13 +364,14 @@ export function continuity(
         : 'Waiting for a condition per key in the same collection.'
       : dataset
         ? 'Waiting for a versioned correction to ' + dataset + '.'
-        : 'No automatic test is available. ' + r.steps.at(-1).next
+        : 'Watching for connected evidence. ' + r.steps.at(-1).next
     sql("UPDATE work SET state='accepted' WHERE id=?").run(r.id)
     sql(
       "UPDATE standing SET state='sleeping',current=?,revision=?,reason=?,channel=coalesce(?,channel),next=? WHERE root=?",
     ).run(r.id, w.revision, wake, dataset ? 'register:' + dataset : null, clock() + 3600000, w.root)
     record(w.root, w.decision + ' · ' + wake)
-    if (dataset && w.revision === 1) sql('UPDATE standing SET dirty=1 WHERE root=?').run(w.root)
+    if ((dataset || graph.links(w.root).some((x) => x.action)) && w.revision === 1)
+      sql('UPDATE standing SET dirty=1 WHERE root=?').run(w.root)
   }
   function proposal(d) {
     const root = get(d.root),
@@ -383,6 +398,7 @@ export function continuity(
         decision: explainRevision(current.assembly.inputs, recipe),
       }
     }
+    if (!d.channel.startsWith('register:')) return graph.propose(root, current)
     if (d.channel.startsWith('register:')) {
       const prior = new Set(root.sources.map((x) => x.sha256))
       const inputs = unique(sources(d.channel)).filter((x) => !prior.has(x.source.sha256))
@@ -587,6 +603,7 @@ export function continuity(
       if (
         !prev ||
         prev.visibility !== 'local' ||
+        prev.question !== r.question ||
         digest(prev) !== r.series.previousHash ||
         (r.assembly && digest(prev.assembly.inputs) !== digest(r.series.earlierInputs)) ||
         r.series.root !== (prev.series?.root || prev.id) ||
@@ -599,12 +616,33 @@ export function continuity(
   function summary() {
     return {
       coverage: coverage(),
+      connections: off
+        ? []
+        : sql(
+            "SELECT a,b,kind,detail FROM connections WHERE kind!='analogy' ORDER BY rowid DESC LIMIT 8",
+          )
+            .all()
+            .flatMap((x) => {
+              const source = get(x.a)
+              return source
+                ? [
+                    {
+                      id: x.a,
+                      peer: x.b,
+                      question: source.question,
+                      reason: JSON.parse(x.detail).report.reason,
+                      kind: x.kind,
+                    },
+                  ]
+                : []
+            }),
       directives: sql(
         "SELECT s.root,s.current,s.state,s.reason,s.revision,s.dirty,json_extract(s.settings,'$.question') question,w.decision FROM standing s LEFT JOIN work w ON w.id=s.current ORDER BY s.rowid DESC LIMIT 100",
       ).all(),
     }
   }
   return {
+    connections: graph.links,
     originals,
     checkRefs,
     index,
@@ -627,7 +665,7 @@ export function continuity(
     },
     rebuild() {
       db.exec(
-        'DELETE FROM scientific;DELETE FROM material;DELETE FROM context_keys;DELETE FROM coverage;',
+        'DELETE FROM profiled;DELETE FROM cues;DELETE FROM connections;DELETE FROM scientific;DELETE FROM material;DELETE FROM context_keys;DELETE FROM coverage;',
       )
     },
     record,

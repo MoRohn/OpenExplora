@@ -1,8 +1,8 @@
 # What changes after a forecast fails?
 
-Choose **Try an example → Can we predict a rise in ozone?** The Shunyi record begins at midnight on March 1, 2016. The value specialist wins 12 of 28 comparisons and loses nine. Its larger misses still make the last reading a better estimate on average. Inspect the worst miss, then open **All examples** to compare the water access series in Ghana.
+Choose **All examples → Atmospheric science → Explore**. The Shunyi record begins at midnight on March 1, 2016. The value specialist wins 12 of 28 comparisons and loses nine. Its larger misses still make the last reading a better estimate on average. Inspect the worst miss, then open **All examples** to compare the water access series in Ghana.
 
-The other two featured Explorations use simulations. A telescope has 48 readings to catch a drifting pulse. A prosthetics lab must schedule seven print jobs. Change a deadline or the time needed to switch material and inspect the schedules that survive. Neither example supplies field evidence.
+Under **All examples**, **Signal discovery** and **Human innovation** use simulations. A telescope has 48 readings to catch a drifting pulse. A prosthetics lab must schedule seven print jobs. Change a deadline or the time needed to switch material and inspect the schedules that survive. Neither example supplies field evidence.
 
 ## Run your own check
 

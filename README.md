@@ -13,57 +13,54 @@
   <a href="NOTICE"><img alt="Original shareable research under CC BY 4.0" src="https://img.shields.io/badge/research-CC_BY_4.0-85501d"></a>
 </p>
 
-OpenExplora’s mission is to accelerate discovery across **science, engineering and biology**. We’re building open-source AI that can pursue a research question on an everyday computer, connect findings across disciplines and test its own explanations against new evidence.
+OpenExplora’s mission is to accelerate discovery across **science, engineering and biology**. We’re building open-source AI that can pursue a research question on an everyday computer, connect findings across disciplines and test its explanations against new evidence.
 
-How can we tell whether a distant planet has an atmosphere when the star itself changes brightness? Which measurements reveal a fracture developing inside a turbine blade? Why do some tissues recover faster than others after months in microgravity?
+Did an ancient port import more pottery, or did more of its jars break? Why did a new heat shield run cooler in seven tests and still lose on average? Do divers see more young fish in kelp because of the habitat or because of where they surveyed?
 
-The hardest questions often span all three fields. Keeping humans alive on a voyage to Mars means understanding how the body adapts, how water and gases move through a habitat, and how life-support systems behave when a component fails. OpenExplora’s local Studio lets you investigate one part of a problem, inspect the calculations and challenge the result with another experiment.
+In the local Studio, you can inspect the observations behind a finding, challenge it with a second experiment and share a record that someone else can verify.
 
 ## See it work
 
-**Four astronauts. 900 days. Can a 300-liter water reserve cover three days without recycling?**
+**Did pottery imports double?** Archaeologists excavating a fictional port find 48 pottery fragments in an earlier storeroom and 96 in a later one. Counting pieces is easy. Working out how many jars those pieces represent takes another step.
 
-[NASA demonstrated 98% water recovery on the International Space Station](https://www.nasa.gov/missions/station/nasa-achieves-water-recovery-milestone-on-international-space-station/). In this simulated Mars mission, the crew uses 15 liters a day. If the system eventually returns 98%, the crew loses 270 liters over the voyage. That seems to leave **30 liters to spare**.
+OpenExplora learns a simple rule from seven simulated inventories. Count the whole jars and add the surviving rims from broken jars. **It fails all three rooms held back for testing.** In room H, one whole jar and three rims suggest four jars. Seven separate bases mean there must have been at least eight.
 
-Across seven simulated missions, OpenExplora finds that replacing the water lost over the whole trip is enough. Then it tests that rule on three missions it held back. **The rule fails all three.** It accounts for how much water comes back, but misses when the crew needs it.
+In a follow-up, OpenExplora uses those failures to revise the rule. It tests 4,708 expressions and finds one that matches all five new inventories. Each broken jar can contribute one complete rim and one complete base, so the smallest possible count is **whole jars + the larger of the rim and base counts**.
 
-![A simulated water recovery outage begins after day 870. A 39-liter reserve falls to 24 liters, then 9. The third day’s demand exceeds the reserve by 6 liters before recycling resumes.](docs/renders/mars-water.png)
+![Studio compares the earlier deposit with 48 fragments and at least 10 jars to the later deposit with 96 fragments and at least 9 jars. Sliders let you vary how many rims and bases belong together.](docs/renders/port-pottery.png)
 
-We give OpenExplora the three failures and five fresh test cases in a fork. It tests 984 expressions and finds a rule that matches **all five new cases**. It compares the total loss over the voyage with the cumulative draw just before recycling restarts. The larger number sets the minimum reserve.
+The fragments doubled, yet the minimum fell from **10 jars to 9**. That leaves the direction of trade open. If only four of the later rims belong with a surviving base, the same finds represent 11 jars. Checking which pieces fit together would tell us more than counting fragments again.
 
-Suppose recycling stops after day 870, when the crew has 39 liters left. The next three days require 45 liters. The crew comes up **6 liters short** before the recovered water arrives.
-
-**How quickly must the system restart?** A [separate daily simulation](tools/check-mars-water.mjs) checks every possible start date. The reserve covers every two-day outage. A three-day outage breaks the budget on 47 of 898 start dates. The simulation illustrates a design tradeoff. It cannot establish flight safety limits.
-
-[Follow the experiment and check the assumptions](docs/MARS-WATER.md) · [First result](examples/mars-water/initial.json) · [Revised result](examples/mars-water/revised.json)
+[Inspect the inventories](web/featured-studies.js) · [First result](examples/port-pottery/first.json) · [Revised result](examples/port-pottery/revised.json)
 
 ## Try it locally
 
-Use **Node.js 24.14 or later** with built-in SQLite. The example needs no install step, account, API key or model.
+Use **Node.js 24.14 or later** with built-in SQLite. The examples need no install step, account, API key or model.
 
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
 cd OpenExplora
-node tools/check-mars-water.mjs
 npm start
 ```
 
-The check rebuilds the water balances and verifies both records. To repeat the Exploration in [the private Studio](http://127.0.0.1:4331), use a current browser.
+Open [the private Studio](http://127.0.0.1:4331) in a current browser. Each home example includes its data and a follow-up experiment.
 
-1. Choose **Library → Import a package** and select `examples/mars-water/initial.json`. Inspect **Reserved matches** and **What decided it**. The first withheld case, an outage starting on day 811, misses by 18 liters.
-2. Choose **Fork**, open **trials-10.csv** and replace the extract with the contents of [trials-15.csv](examples/mars-water/trials-15.csv), including the header. Update the source title to `trials-15.csv`, save and select **Start Exploration**.
-3. Compare the new formula with **Parent Exploration**. **Replay** steps through the work. **Verify** recomputes the result.
-4. Choose **Outputs → Evidence package** to save an offline report and importable `record.json`.
+1. Choose **Did pottery imports double? → Start Exploration**. Look at the first failed prediction under **What decided it**.
+2. Choose **Examine five more rooms → Start Exploration**. Studio keeps the original run and opens a fork with the expanded inventory.
+3. Move **Later rim–base pairs** from six to four. Watch the reconstruction change, then choose **Reset to minimum**.
+4. Use **Parent Exploration** to compare the runs, **Verify** to recompute a result or **Outputs → Evidence package** to take it offline.
 
-Local history is stored in plaintext on your machine. The separate public demo exposes accepted questions, extracts and outcomes, including failures. Only submit material cleared for public reuse there.
+Try **Which heat shield stays cooler?** to investigate an unusual reading across eight paired tests, or **Do more young fish live in kelp?** to see why comparing dives at the same depth reverses a survey’s conclusion.
 
-[Start from the raw data](docs/MARS-WATER.md#from-the-raw-inputs) · [Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
+Local history is stored in plaintext on your machine. The separate public demo exposes accepted questions, extracts and outcomes, including failures. It allows one publication per session, so the archaeology example there opens with the expanded inventory. Only submit material cleared for public reuse there.
+
+[Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
 
 ## Explore with Glimmer on a Mac mini
 
 On a [supported Apple silicon Mac](docs/LEARNING.md), choose **Local only → Download or resume** to install Muse Glimmer 1.5 30B with vision. Glimmer leads the model review. It can challenge an objective, propose competing explanations, check source corrections and inspect visual evidence. Independent tools verify the result.
 
-**Local learning** trains up to four specialists alongside frozen Glimmer. Plot and measurement helpers flag readings to reconsider. The [value and direction specialists](docs/FORECASTS.md) test annual and six-hour forecasts against simple baselines. Try the Beijing ozone example to see why winning more comparisons can still mean larger average errors. Private candidates stay on your Mac and cannot replace the open weights.
+**Local learning** trains up to four specialists alongside frozen Glimmer. Plot and measurement helpers flag readings to reconsider. The [value and direction specialists](docs/FORECASTS.md) test annual and six-hour forecasts against simple baselines. Under **All examples**, try **Atmospheric science** to see why winning more comparisons can still mean larger average errors. Private candidates stay on your Mac and cannot replace the open weights.
 
 On a 48 GiB M4 Pro, assisted review gave a fully supported answer on **7 of 7 synthetic source questions**, including cases where it needed to withhold judgment. Direct review reached 2 of 7 after revision. The assisted run changed source retrieval, instructions and measurement support together. [Compare the recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources).
 

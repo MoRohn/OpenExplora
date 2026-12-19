@@ -1,0 +1,705 @@
+{
+  "format": "openexplora/4",
+  "record": {
+    "id": "3b5ee412-ef02-4162-8499-ba2e8cbf8e39",
+    "created": "2026-12-19T12:03:12.809Z",
+    "revision": "0997589be0e33417c2244ded53d28b772f5997bac3cb52d9e9d39c951993f973",
+    "environment": {
+      "node": "v24.24.0",
+      "arch": "arm64",
+      "platform": "darwin",
+      "kernel": null
+    },
+    "visibility": "local",
+    "parent": "2abcea94-a0bb-4903-b7f5-b4008b966440",
+    "problem": {
+      "version": "problem/2",
+      "request": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+      "proposal": {
+        "version": "proposal/1",
+        "goal": "induce",
+        "question": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+        "source": 0,
+        "headers": [
+          "Room",
+          "Sherds",
+          "Whole",
+          "Rims",
+          "Bases",
+          "Minimum"
+        ],
+        "rows": 15,
+        "id": 0,
+        "target": 5,
+        "features": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "cut": 10,
+        "baseline": "Copy one measured input unchanged.",
+        "outcome": "Recover Minimum exactly from Sherds, Whole, Rims, Bases.",
+        "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+        "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently."
+      },
+      "kind": "induce",
+      "baseline": "Copy one measured input unchanged.",
+      "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+      "outcome": "Recover Minimum exactly from Sherds, Whole, Rims, Bases.",
+      "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently.",
+      "assumptions": "Check column meanings, units, row identity and independence before starting.",
+      "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+      "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+    },
+    "question": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+    "plan": {
+      "method": "procedure",
+      "capacity": 10,
+      "limit": 10,
+      "weights": [],
+      "max": 6,
+      "group": 2,
+      "value": 3,
+      "mode": "once",
+      "seconds": 60,
+      "brief": true
+    },
+    "sources": [
+      {
+        "text": "Room,Sherds,Whole,Rims,Bases,Minimum\nA,32,1,6,3,7\nB,41,0,5,4,5\nC,67,3,7,2,10\nD,26,2,3,1,5\nE,79,1,9,6,10\nF,38,4,4,4,8\nG,56,2,8,3,10\nH,55,1,3,7,8\nI,33,0,2,4,4\nJ,87,2,6,9,11\nK,43,3,2,5,8\nL,64,0,9,4,9\nM,37,2,5,5,7\nEarlier,48,2,4,8,10\nLater,96,1,8,6,9",
+        "label": "Jar inventory · 15 rooms",
+        "locator": "Synthetic excavation · imported pottery",
+        "kind": "Table",
+        "sha256": "bd70ea2f1f4d34fde637ffb2dce80313128b2523f6b77e6ad0bc1eb6d1f065c7"
+      },
+      {
+        "text": "Each row describes one deposit of imported jars. Sherds counts all loose fragments. Whole jars are separate. Rims and Bases count complete surviving rims and bases from broken jars, one of each per jar. Any rim could belong to the same jar as any one base. Body fragments need not add another jar. Minimum is the smallest number of jars consistent with the finds. Earlier and Later label two deposits from successive periods. The other rooms are reference collections. The survey cannot measure trade volume directly.",
+        "label": "Excavation protocol",
+        "locator": "Fictional port · sealed storerooms",
+        "kind": "Field note",
+        "sha256": "aa73429f98ca5906783619dbbea75435f252b83314fbdadf129d33f68efb3556"
+      }
+    ],
+    "rules": [
+      "Test the requested outcome on the submitted observations",
+      "Check a simpler alternative and the strongest counterexample",
+      "Freeze the bounded program before confirmation and reject a failed check."
+    ],
+    "evaluator": "procedure/1",
+    "model": null,
+    "imported": null,
+    "steps": [
+      {
+        "id": 1,
+        "because": null,
+        "observation": "Recover Minimum exactly from Sherds, Whole, Rims, Bases.",
+        "next": "Find the shortest exact calculation",
+        "artifact": {
+          "compiled": {
+            "version": "procedure/1",
+            "level": "procedure",
+            "code": {
+              "expression": [
+                "+",
+                [
+                  "max",
+                  3,
+                  4
+                ],
+                2
+              ],
+              "unit": "",
+              "rule": "(max(Rims, Bases) + Whole)",
+              "tested": 4708,
+              "ties": 4,
+              "objective": "zero error on every reserved example",
+              "invariants": [
+                "matching dimensions",
+                "no future columns",
+                "no refit"
+              ]
+            },
+            "versions": [
+              {
+                "tree": 1,
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": 2,
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": 3,
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": 4,
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": [
+                  "+",
+                  1,
+                  1
+                ],
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": [
+                  "-",
+                  1,
+                  1
+                ],
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": [
+                  "min",
+                  1,
+                  1
+                ],
+                "failedRow": 2,
+                "expected": 7
+              },
+              {
+                "tree": [
+                  "max",
+                  1,
+                  1
+                ],
+                "failedRow": 2,
+                "expected": 7
+              }
+            ],
+            "nodes": [
+              {
+                "op": "enumerate",
+                "why": "Find the shortest exact calculation",
+                "from": [
+                  "development"
+                ],
+                "schema": "expression",
+                "limit": 6000,
+                "pass": "confirm",
+                "fail": "collect",
+                "inputs": [
+                  {
+                    "name": "development",
+                    "type": "training rows"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Room",
+                    "Sherds",
+                    "Whole",
+                    "Rims",
+                    "Bases",
+                    "Minimum"
+                  ],
+                  "first": 2,
+                  "last": 11
+                },
+                "invariants": [
+                  "matching dimensions",
+                  "no future columns",
+                  "no refit"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              },
+              {
+                "op": "confirm",
+                "why": "Test without further tuning",
+                "from": [
+                  "enumerate",
+                  "reserved"
+                ],
+                "schema": "independent scores",
+                "limit": 5,
+                "pass": "stop",
+                "fail": "collect",
+                "inputs": [
+                  {
+                    "name": "enumerate",
+                    "type": "expression"
+                  },
+                  {
+                    "name": "reserved",
+                    "type": "confirmation rows"
+                  }
+                ],
+                "evidence": {
+                  "source": 0,
+                  "columns": [
+                    "Room",
+                    "Sherds",
+                    "Whole",
+                    "Rims",
+                    "Bases",
+                    "Minimum"
+                  ],
+                  "first": 12,
+                  "last": 16
+                },
+                "invariants": [
+                  "matching dimensions",
+                  "no future columns",
+                  "no refit"
+                ],
+                "failure": "Stop on a schema, range or invariant violation."
+              }
+            ],
+            "limit": 6000,
+            "split": 10,
+            "stop": "One bounded search and one independent check. Never refit on confirmation.",
+            "source": 0
+          },
+          "frozen": "dd725d5883494322dda86c64956d1f51ce6797a46680febc9da591e58519df4c",
+          "inputs": [
+            "bd70ea2f1f4d34fde637ffb2dce80313128b2523f6b77e6ad0bc1eb6d1f065c7",
+            "aa73429f98ca5906783619dbbea75435f252b83314fbdadf129d33f68efb3556"
+          ]
+        },
+        "done": false,
+        "usage": {
+          "ms": 3.704,
+          "peakKiB": 61184,
+          "kernel": null,
+          "wallMs": 45
+        }
+      },
+      {
+        "id": 2,
+        "because": 1,
+        "observation": "Frozen candidate · (max(Rims, Bases) + Whole)",
+        "next": "Open the reserved rows once. Reject on a single failure.",
+        "artifact": {
+          "rule": "(max(Rims, Bases) + Whole)",
+          "cut": 10
+        },
+        "done": false,
+        "usage": {
+          "ms": 0.352,
+          "peakKiB": 54288,
+          "kernel": null,
+          "wallMs": 34
+        }
+      },
+      {
+        "id": 3,
+        "because": 2,
+        "observation": "A compact rule survived the reserved examples.",
+        "next": "Check (max(Rims, Bases) + Whole) on an independent sample before use.",
+        "artifact": {
+          "result": {
+            "type": "derived rule",
+            "predictions": [
+              {
+                "line": 2,
+                "key": "A",
+                "actual": 7,
+                "prediction": 7,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 3,
+                "key": "B",
+                "actual": 5,
+                "prediction": 5,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 4,
+                "key": "C",
+                "actual": 10,
+                "prediction": 10,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 5,
+                "key": "D",
+                "actual": 5,
+                "prediction": 5,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 6,
+                "key": "E",
+                "actual": 10,
+                "prediction": 10,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 7,
+                "key": "F",
+                "actual": 8,
+                "prediction": 8,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 8,
+                "key": "G",
+                "actual": 10,
+                "prediction": 10,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 9,
+                "key": "H",
+                "actual": 8,
+                "prediction": 8,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 10,
+                "key": "I",
+                "actual": 4,
+                "prediction": 4,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 11,
+                "key": "J",
+                "actual": 11,
+                "prediction": 11,
+                "stage": "development",
+                "pass": true
+              },
+              {
+                "line": 12,
+                "key": "K",
+                "actual": 8,
+                "prediction": 8,
+                "stage": "confirmation",
+                "pass": true
+              },
+              {
+                "line": 13,
+                "key": "L",
+                "actual": 9,
+                "prediction": 9,
+                "stage": "confirmation",
+                "pass": true
+              },
+              {
+                "line": 14,
+                "key": "M",
+                "actual": 7,
+                "prediction": 7,
+                "stage": "confirmation",
+                "pass": true
+              },
+              {
+                "line": 15,
+                "key": "Earlier",
+                "actual": 10,
+                "prediction": 10,
+                "stage": "confirmation",
+                "pass": true
+              },
+              {
+                "line": 16,
+                "key": "Later",
+                "actual": 9,
+                "prediction": 9,
+                "stage": "confirmation",
+                "pass": true
+              }
+            ],
+            "action": "Check (max(Rims, Bases) + Whole) on an independent sample before use.",
+            "title": "A compact rule survived the reserved examples.",
+            "lead": "Minimum = (max(Rims, Bases) + Whole). 4708 expressions tested. 4 shortest matches before confirmation.",
+            "comparison": [
+              [
+                "Development rows",
+                "10"
+              ],
+              [
+                "Reserved matches",
+                "5 / 5"
+              ]
+            ],
+            "details": "Every row agrees. Other formulas can fit the same observations.",
+            "check": "Independent stack calculation on each row. Exact numerical agreement required.",
+            "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved."
+          }
+        },
+        "done": true,
+        "usage": {
+          "ms": 0.608,
+          "peakKiB": 54160,
+          "kernel": null,
+          "wallMs": 76
+        }
+      }
+    ],
+    "status": "complete"
+  },
+  "story": {
+    "version": "exploration/1",
+    "id": "3b5ee412-ef02-4162-8499-ba2e8cbf8e39",
+    "question": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+    "visibility": "local",
+    "rights": "Private snapshot · check rights before sharing",
+    "type": "procedure",
+    "title": "A compact rule survived the reserved examples.",
+    "lead": "Minimum = (max(Rims, Bases) + Whole). 4708 expressions tested. 4 shortest matches before confirmation.",
+    "caption": "Independent stack calculation on each row. Exact numerical agreement required.",
+    "turn": "Every row agrees. Other formulas can fit the same observations.",
+    "action": "Check (max(Rims, Bases) + Whole) on an independent sample before use.",
+    "exhibits": [
+      {
+        "id": "program",
+        "claim": "finding-program",
+        "name": "Compiled procedure",
+        "kind": "Bounded operations",
+        "location": "dd725d5883494322dda86c64956d1f51ce6797a46680febc9da591e58519df4c",
+        "body": "{\n  \"version\": \"procedure/1\",\n  \"level\": \"procedure\",\n  \"code\": {\n    \"expression\": [\n      \"+\",\n      [\n        \"max\",\n        3,\n        4\n      ],\n      2\n    ],\n    \"unit\": \"\",\n    \"rule\": \"(max(Rims, Bases) + Whole)\",\n    \"tested\": 4708,\n    \"ties\": 4,\n    \"objective\": \"zero error on every reserved example\",\n    \"invariants\": [\n      \"matching dimensions\",\n      \"no future columns\",\n      \"no refit\"\n    ]\n  },\n  \"versions\": [\n    {\n      \"tree\": 1,\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": 2,\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": 3,\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": 4,\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": [\n        \"+\",\n        1,\n        1\n      ],\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": [\n        \"-\",\n        1,\n        1\n      ],\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": [\n        \"min\",\n        1,\n        1\n      ],\n      \"failedRow\": 2,\n      \"expected\": 7\n    },\n    {\n      \"tree\": [\n        \"max\",\n        1,\n        1\n      ],\n      \"failedRow\": 2,\n      \"expected\": 7\n    }\n  ],\n  \"nodes\": [\n    {\n      \"op\": \"enumerate\",\n      \"why\": \"Find the shortest exact calculation\",\n      \"from\": [\n        \"development\"\n      ],\n      \"schema\": \"expression\",\n      \"limit\": 6000,\n      \"pass\": \"confirm\",\n      \"fail\": \"collect\",\n      \"inputs\": [\n        {\n          \"name\": \"development\",\n          \"type\": \"training rows\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Room\",\n          \"Sherds\",\n          \"Whole\",\n          \"Rims\",\n          \"Bases\",\n          \"Minimum\"\n        ],\n        \"first\": 2,\n        \"last\": 11\n      },\n      \"invariants\": [\n        \"matching dimensions\",\n        \"no future columns\",\n        \"no refit\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    },\n    {\n      \"op\": \"confirm\",\n      \"why\": \"Test without further tuning\",\n      \"from\": [\n        \"enumerate\",\n        \"reserved\"\n      ],\n      \"schema\": \"independent scores\",\n      \"limit\": 5,\n      \"pass\": \"stop\",\n      \"fail\": \"collect\",\n      \"inputs\": [\n        {\n          \"name\": \"enumerate\",\n          \"type\": \"expression\"\n        },\n        {\n          \"name\": \"reserved\",\n          \"type\": \"confirmation rows\"\n        }\n      ],\n      \"evidence\": {\n        \"source\": 0,\n        \"columns\": [\n          \"Room\",\n          \"Sherds\",\n          \"Whole\",\n          \"Rims\",\n          \"Bases\",\n          \"Minimum\"\n        ],\n        \"first\": 12,\n        \"last\": 16\n      },\n      \"invariants\": [\n        \"matching dimensions\",\n        \"no future columns\",\n        \"no refit\"\n      ],\n      \"failure\": \"Stop on a schema, range or invariant violation.\"\n    }\n  ],\n  \"limit\": 6000,\n  \"split\": 10,\n  \"stop\": \"One bounded search and one independent check. Never refit on confirmation.\",\n  \"source\": 0\n}",
+        "scope": "Independent stack calculation on each row. Exact numerical agreement required."
+      },
+      {
+        "id": "reason",
+        "claim": "finding-reason",
+        "name": "What decided it",
+        "kind": "Observation",
+        "location": "3 · derived rule",
+        "body": "Every row agrees. Other formulas can fit the same observations.",
+        "scope": "Independent stack calculation on each row. Exact numerical agreement required."
+      },
+      {
+        "id": "input-0",
+        "claim": "finding-input-0",
+        "name": "Jar inventory · 15 rooms",
+        "kind": "Table",
+        "location": "Synthetic excavation · imported pottery",
+        "body": "Room,Sherds,Whole,Rims,Bases,Minimum\nA,32,1,6,3,7\nB,41,0,5,4,5\nC,67,3,7,2,10\nD,26,2,3,1,5\nE,79,1,9,6,10\nF,38,4,4,4,8\nG,56,2,8,3,10\nH,55,1,3,7,8\nI,33,0,2,4,4\nJ,87,2,6,9,11\nK,43,3,2,5,8\nL,64,0,9,4,9\nM,37,2,5,5,7\nEarlier,48,2,4,8,10\nLater,96,1,8,6,9",
+        "scope": "Reviewed extract · bd70ea2f1f4d34fde637ffb2dce80313128b2523f6b77e6ad0bc1eb6d1f065c7"
+      },
+      {
+        "id": "input-1",
+        "claim": "finding-input-1",
+        "name": "Excavation protocol",
+        "kind": "Field note",
+        "location": "Fictional port · sealed storerooms",
+        "body": "Each row describes one deposit of imported jars. Sherds counts all loose fragments. Whole jars are separate. Rims and Bases count complete surviving rims and bases from broken jars, one of each per jar. Any rim could belong to the same jar as any one base. Body fragments need not add another jar. Minimum is the smallest number of jars consistent with the finds. Earlier and Later label two deposits from successive periods. The other rooms are reference collections. The survey cannot measure trade volume directly.",
+        "scope": "Reviewed extract · aa73429f98ca5906783619dbbea75435f252b83314fbdadf129d33f68efb3556"
+      }
+    ],
+    "cues": [],
+    "label": "Experimental · procedure",
+    "decision": {
+      "problem": {
+        "version": "problem/2",
+        "request": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+        "proposal": {
+          "version": "proposal/1",
+          "goal": "induce",
+          "question": "Did twice as many pottery fragments mean twice as many imported jars? Derive a formula for the minimum jar count in each storeroom.",
+          "source": 0,
+          "headers": [
+            "Room",
+            "Sherds",
+            "Whole",
+            "Rims",
+            "Bases",
+            "Minimum"
+          ],
+          "rows": 15,
+          "id": 0,
+          "target": 5,
+          "features": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "cut": 10,
+          "baseline": "Copy one measured input unchanged.",
+          "outcome": "Recover Minimum exactly from Sherds, Whole, Rims, Bases.",
+          "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+          "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently."
+        },
+        "kind": "induce",
+        "baseline": "Copy one measured input unchanged.",
+        "fixed": "Use the last rows once for confirmation. Treat unlabelled values as dimensionless.",
+        "outcome": "Recover Minimum exactly from Sherds, Whole, Rims, Bases.",
+        "check": "Reject a formula on any nonmatching row. Verify the remaining examples independently.",
+        "assumptions": "Check column meanings, units, row identity and independence before starting.",
+        "uncertainty": "Conclusions apply only under the reviewed assumptions.",
+        "stop": "One bounded comparison within 60 seconds. Stop on a failed check."
+      },
+      "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved.",
+      "comparison": [
+        [
+          "Development rows",
+          "10"
+        ],
+        [
+          "Reserved matches",
+          "5 / 5"
+        ]
+      ],
+      "artifact": {
+        "type": "derived rule",
+        "predictions": [
+          {
+            "line": 2,
+            "key": "A",
+            "actual": 7,
+            "prediction": 7,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 3,
+            "key": "B",
+            "actual": 5,
+            "prediction": 5,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 4,
+            "key": "C",
+            "actual": 10,
+            "prediction": 10,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 5,
+            "key": "D",
+            "actual": 5,
+            "prediction": 5,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 6,
+            "key": "E",
+            "actual": 10,
+            "prediction": 10,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 7,
+            "key": "F",
+            "actual": 8,
+            "prediction": 8,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 8,
+            "key": "G",
+            "actual": 10,
+            "prediction": 10,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 9,
+            "key": "H",
+            "actual": 8,
+            "prediction": 8,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 10,
+            "key": "I",
+            "actual": 4,
+            "prediction": 4,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 11,
+            "key": "J",
+            "actual": 11,
+            "prediction": 11,
+            "stage": "development",
+            "pass": true
+          },
+          {
+            "line": 12,
+            "key": "K",
+            "actual": 8,
+            "prediction": 8,
+            "stage": "confirmation",
+            "pass": true
+          },
+          {
+            "line": 13,
+            "key": "L",
+            "actual": 9,
+            "prediction": 9,
+            "stage": "confirmation",
+            "pass": true
+          },
+          {
+            "line": 14,
+            "key": "M",
+            "actual": 7,
+            "prediction": 7,
+            "stage": "confirmation",
+            "pass": true
+          },
+          {
+            "line": 15,
+            "key": "Earlier",
+            "actual": 10,
+            "prediction": 10,
+            "stage": "confirmation",
+            "pass": true
+          },
+          {
+            "line": 16,
+            "key": "Later",
+            "actual": 9,
+            "prediction": 9,
+            "stage": "confirmation",
+            "pass": true
+          }
+        ],
+        "action": "Check (max(Rims, Bases) + Whole) on an independent sample before use.",
+        "title": "A compact rule survived the reserved examples.",
+        "lead": "Minimum = (max(Rims, Bases) + Whole). 4708 expressions tested. 4 shortest matches before confirmation.",
+        "comparison": [
+          [
+            "Development rows",
+            "10"
+          ],
+          [
+            "Reserved matches",
+            "5 / 5"
+          ]
+        ],
+        "details": "Every row agrees. Other formulas can fit the same observations.",
+        "check": "Independent stack calculation on each row. Exact numerical agreement required.",
+        "limitation": "The split follows supplied row order. Independence, provenance and generality remain unproved."
+      },
+      "revision": 1
+    }
+  },
+  "challenge": null,
+  "sha256": "d1c65ea6db011ef3026928d041ad7670c82173b8eb13770cd8123c881e6e2e5a"
+}

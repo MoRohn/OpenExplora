@@ -1,3 +1,5 @@
+import { featuredStudies, studyInputs, studyStage } from './featured-studies.js'
+import { showStudy, studyPrompt } from './study-view.js'
 import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
@@ -118,8 +120,10 @@ const examples = [
     ],
   },
   ...fieldStudies,
+  ...featuredStudies,
 ]
-const studyStart = examples.length - fieldStudies.length
+const featuredStart = examples.length - featuredStudies.length
+const studyStart = featuredStart - fieldStudies.length
 let suggestedMode = null
 let searchResults = []
 let toastTimer,
@@ -217,12 +221,11 @@ function home(reset = true) {
       ? ''
       : '<div class="privacy">Private by default · your work stays in the local archive</div>') +
     '<div class="try">Try an example</div><div class="examples">' +
-    fieldStudies
-      .slice(0, 3)
+    featuredStudies
       .map(
         (s, i) =>
           '<button data-do="sample:' +
-          (studyStart + i) +
+          (featuredStart + i) +
           '"><img src="/brand/' +
           s.art +
           '.svg" alt=""><span><small>' +
@@ -267,6 +270,7 @@ function home(reset = true) {
   chips()
 }
 function chips() {
+  if ($('#study-prompt') && !studyPrompt(question, sources)) $('#study-prompt').remove()
   if (!$('#chips')) return
   $('#chips').innerHTML = sources
     .map((s, i) =>
@@ -475,6 +479,7 @@ function review() {
   main.className = ''
   document.body.className = ''
   const m = plan.method
+  const prompt = studyPrompt(question, sources)
   plan.brief = true
   const purpose = problemFor(question, plan, sources)
   const handling =
@@ -583,6 +588,7 @@ function review() {
     visibility +
     '</span></div><h1>What should we test?</h1><div class="card stack">' +
     area('Your question or decision', 'directive', question, 2) +
+    (prompt ? '<p class="sub" id="study-prompt">' + esc(prompt) + '</p>' : '') +
     meaningful +
     (m === 'figure' && sources[0]?.kind === 'Plot region'
       ? plotPreview(sources[0]) +
@@ -1178,6 +1184,7 @@ function finished(r, s) {
     ' observations · ' +
     r.steps.reduce((a, t) => a + t.usage.wallMs, 0) +
     ' ms</small></div>'
+  showStudy(main, r, demo)
   bindPlayer()
   if (r.parent)
     api('runs/' + r.parent)
@@ -1638,8 +1645,9 @@ async function act(id) {
     case 'all':
       modal(
         'Explore the examples',
-        '<p class="sub">Open a question and edit the evidence before running it. Weather, air quality and annual series use public data. The telescope and prosthetics lab are simulations. Each source opens for inspection before you start.</p><div>' +
+        '<p class="sub">Open a question and edit the evidence before running it. Weather, air quality and annual series use public data. The archaeology, heat shield, marine biology, telescope and prosthetics studies are simulations. Each source opens for inspection before you start.</p><div>' +
           [
+            ...featuredStudies.map((_, i) => featuredStart + i),
             ...fieldStudies.map((_, i) => studyStart + i),
             ...(demo ? [] : [12, 13, 14, 17, 18]),
             15,
@@ -1675,15 +1683,33 @@ async function act(id) {
           '</div>',
       )
       break
-    case 'sample':
+    case 'study-next':
+    case 'sample': {
+      const next = action === 'study-next'
+      const stage = next && studyStage(r)
+      if (next && (demo || !stage || stage.followup || r.status !== 'complete')) return
+      const study = next ? stage.study : featuredStudies[i - featuredStart]
+      if (study) {
+        // A public session can publish only one run. Start with the expanded evidence there.
+        const input = studyInputs(study, next || (demo && study.art === 'amphora'))
+        dialog.close()
+        draft = suggestedMode = null
+        question = input.question
+        sources = input.sources
+        parent = next ? r.id : null
+        plan = infer(question, sources)
+        review()
+        window.scrollTo(0, 0)
+        break
+      }
       suggestedMode = [12, 17].includes(i) ? 'keep' : null
       question = examples[i].question
       sources = structuredClone(examples[i].sources)
       draft = parent = plan = null
       home(false)
       $('#question').focus()
-
       break
+    }
     case 'attach':
       modal(
         'Add sources',

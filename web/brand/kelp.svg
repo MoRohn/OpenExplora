@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+ <defs><clipPath id="sea"><circle cx="40" cy="40" r="38"/></clipPath>
+ <linearGradient id="ocean" x2="0" y2="1"><stop stop-color="#63d7ca"/><stop offset="1" stop-color="#0a4357"/></linearGradient></defs>
+ <g clip-path="url(#sea)">
+ <rect width="80" height="80" fill="url(#ocean)"/>
+ <path d="M23 0 4 55 36 0h8L29 43 60 0" fill="#d9fff2" opacity=".3"/>
+ <path d="M22 80Q0 47 19 16Q32 31 15 41Q31 37 27 55Q14 51 22 80M61 76Q48 63 59 47Q70 51 59 65Q62 28 79 30Q76 47 67 49V75" fill="#a4d588"/>
+ <path d="M29 83Q14 65 35 45Q38 54 29 66Q38 53 46 56L36 76M4 74V46Q16 51 14 62L26 79M63 77Q67 56 82 53V80" fill="#104c4d"/>
+ <path d="M54 31Q42 17 26 32Q41 44 54 33L64 40V23Z" fill="#ffe490"/>
+ <path d="M45 33Q42 27 37 30L39 35" fill="#ef8744"/>
+ <circle cx="33" cy="31" r="1.8" fill="#123c49"/>
+ <path d="M42 46Q50 38 59 46Q52 53 42 47L37 51V42Z" fill="#fff5cb"/>
+ <circle cx="55" cy="46" r="1" fill="#123c49"/>
+ </g>
+</svg>

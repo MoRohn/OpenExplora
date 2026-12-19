@@ -1,0 +1,123 @@
+.study-result {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  background: #eff5ee;
+  border-radius: 16px;
+  margin: 16px 0;
+  line-height: 1.4;
+}
+.study-result img {
+  width: 54px;
+}
+.study-result strong {
+  font:
+    700 15px Studio,
+    sans-serif;
+  color: var(--teal);
+}
+.study-result p {
+  margin: 3px 0 0;
+  max-width: 74ch;
+}
+.study-result button {
+  flex: none;
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .study-result {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .study-result div {
+    flex: 1 0 75%;
+  }
+  .study-result button {
+    margin-left: 0;
+    white-space: normal;
+  }
+}
+
+.pottery {
+  margin: 20px 0;
+  padding: clamp(16px, 3vw, 34px);
+  background: #f5ecdc;
+  border-radius: 18px;
+  color: #392f28;
+}
+.pottery h2 {
+  font:
+    760 clamp(22px, 2.4vw, 32px)/1.2 Studio,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.pottery .spread {
+  flex-wrap: wrap;
+}
+.pottery p {
+  margin: 8px 0;
+}
+.pottery-rooms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+.pottery-rooms > div {
+  background: #fffdf7;
+  border-radius: 12px;
+  padding: clamp(14px, 2vw, 24px);
+}
+.pottery h3 {
+  margin: 0;
+  color: #873a28;
+  font:
+    700 clamp(18px, 1.6vw, 22px)/1.25 Studio,
+    sans-serif;
+}
+.pottery-jars {
+  display: flex;
+  align-items: end;
+  height: 88px;
+  padding-bottom: 8px;
+  margin: 10px 0 16px;
+  border-bottom: 2px solid #dcc5a8;
+}
+.pottery-jars svg {
+  width: 10%;
+  min-width: 0;
+  max-height: 76px;
+}
+.pottery label {
+  font-size: 16px;
+  color: #392f28;
+}
+.pottery input {
+  cursor: pointer;
+  padding: 0;
+  width: 100%;
+  height: 28px;
+  margin: 4px 0;
+  accent-color: #873a28;
+}
+.pottery input:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+.pottery output {
+  display: block;
+  color: var(--teal);
+  font-weight: 700;
+}
+.pottery .pottery-note {
+  margin: 18px 0 0;
+  color: #55473d;
+  font-size: 15px;
+}
+@media (max-width: 820px) {
+  .pottery-rooms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

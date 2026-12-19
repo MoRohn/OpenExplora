@@ -103,16 +103,9 @@ In a fresh local archive, run the **Continuity** examples in order. Choose **Kee
 <details>
 <summary><strong>Follow a question through the code</strong></summary>
 
-```mermaid
-flowchart TD
-  A[Question and reviewed sources] --> B[Plan and decision criteria]
-  B --> C[SQLite queue]
-  C --> D[Bounded experiment]
-  D --> E[Replay and verification]
-  E --> F[Report and evidence package]
-  E --> G[Local evidence index]
-  G -->|Eligible new evidence| C
-```
+<p align="center">
+  <img width="460" src="docs/readme/exploration.svg" alt="Reviewed sources and a plan enter the SQLite queue. OpenExplora runs a bounded experiment, replays and verifies it, then creates the evidence package and updates the local index. Eligible new evidence can return the question to the queue.">
+</p>
 
 The [planner](web/plans.js) records the objective. The [queue](engine/queue.mjs) budgets [experiments](engine/observe.mjs). The [checker](engine/record.mjs) replays the calculation before the [report](web/story.js) and [exports](web/outputs.js) present it.
 

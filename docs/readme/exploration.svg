@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="568" viewBox="0 0 460 568" role="img" aria-labelledby="title desc">
+  <title id="title">How an Exploration runs</title>
+  <desc id="desc">The plan enters a SQLite queue. A bounded experiment is replayed and checked. Verified results go to a report and the local evidence index. Eligible new evidence can return the question to the queue.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#29655e"/>
+    </marker>
+    <marker id="return" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#9f4819"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="458" height="566" rx="15" fill="#fcfaf3" stroke="#cdd9d2"/>
+  <g stroke="#29655e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M207 73v27"/>
+    <path d="M207 151v27"/>
+    <path d="M207 229v27"/>
+    <path d="M207 307v27"/>
+    <path d="M207 385v10q0 7-7 7h-87q-7 0-7 7v11"/>
+    <path d="M207 385v10q0 7 7 7h87q7 0 7 7v11"/>
+  </g>
+  <g fill="#fffefa" stroke="#7da6a0" stroke-width="1.5">
+    <rect x="46" y="102" width="322" height="49" rx="9"/>
+    <rect x="46" y="180" width="322" height="49" rx="9"/>
+    <rect x="46" y="258" width="322" height="49" rx="9"/>
+    <rect x="46" y="336" width="322" height="49" rx="9"/>
+  </g>
+  <g fill="#063c3e">
+    <rect x="46" y="23" width="322" height="50" rx="9"/>
+    <rect x="16" y="422" width="180" height="73" rx="9"/>
+    <rect x="218" y="422" width="180" height="73" rx="9"/>
+  </g>
+  <path d="M308 495v28q0 12 12 12h99q12 0 12-12V217q0-12-12-12h-48" fill="none" stroke="#9f4819" stroke-width="2.2" marker-end="url(#return)"/>
+  <g font-family="Arial, sans-serif" text-anchor="middle" font-size="19" fill="#063c3e">
+    <text x="207" y="55" fill="#fffaf0" font-weight="bold">Question and reviewed sources</text>
+    <text x="207" y="133">Plan and decision criteria</text>
+    <text x="207" y="211">SQLite queue</text>
+    <text x="207" y="289">Bounded experiment</text>
+    <text x="207" y="367">Replay and verification</text>
+    <g fill="#fffaf0" font-weight="bold">
+      <text x="106" y="453">Report and<tspan x="106" dy="24">evidence package</tspan></text>
+      <text x="308" y="453">Local evidence<tspan x="308" dy="24">index</tspan></text>
+    </g>
+    <text x="178" y="541" fill="#934117">Eligible new evidence</text>
+  </g>
+</svg>

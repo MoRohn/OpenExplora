@@ -1,0 +1,12 @@
+# The operator retains only previously verified public assets for old tabs.
+services:
+  explorer:
+    environment:
+      OE_ASSETS: /opt/assets
+    volumes:
+      - type: bind
+        source: /opt/openexplora/assets
+        target: /opt/assets
+        read_only: true
+        bind:
+          create_host_path: false

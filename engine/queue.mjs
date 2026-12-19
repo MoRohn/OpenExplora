@@ -1,3 +1,4 @@
+import { lanes } from './lanes.mjs'
 import { allowance } from './governor.mjs'
 import { compileStudy } from './study.mjs'
 import { evidenceGraph } from './evidence-graph.mjs'
@@ -14,7 +15,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { accepted, directive, hash, requireThat, pack } from './record.mjs'
-export function worker(action, data, timeout = 10000) {
+export function worker(action, data, timeout = 10000, signal) {
   const planner = action === 'forecast'
   return new Promise((resolve, reject) => {
     const child = spawn(
@@ -35,7 +36,11 @@ export function worker(action, data, timeout = 10000) {
         '--max-old-space-size=96',
         planner ? 'engine/forecast.mjs' : 'engine/worker.mjs',
       ],
-      { timeout: Math.max(1, Math.min(10000, Math.floor(timeout))), env: { LANG: 'en_US.UTF-8' } },
+      {
+        signal,
+        timeout: Math.max(1, Math.min(10000, Math.floor(timeout))),
+        env: { LANG: 'en_US.UTF-8' },
+      },
     )
     let out = ''
     child.stdout.setEncoding('utf8')
@@ -89,6 +94,21 @@ function pressure(dir, mode) {
   return ''
 }
 export function queue(dir, revision, isPublic = false, policy = {}) {
+  const width = isPublic && policy.workers === 2 ? 2 : 1
+  const metrics = {
+    starts: 0,
+    hits: 0,
+    sent: 0,
+    highKiB: 0,
+    steps: 0,
+    workers: width,
+    workerMs: 0,
+    verifyMs: 0,
+    commitMs: 0,
+    expired: 0,
+  }
+  const pool = isPublic && policy.reuse ? lanes(width, metrics) : null
+  const outstanding = new Map()
   const clock = policy.clock || Date.now
   const eligible = policy.pressure || ((mode) => pressure(dir, mode))
   const db = new DatabaseSync(join(dir, 'archive.sqlite'))
@@ -214,6 +234,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       for (const attempt of sql("SELECT id,start FROM attempts WHERE outcome='active'").all())
         interrupt(attempt)
     })
+  if (isPublic)
+    db.exec(
+      "CREATE INDEX IF NOT EXISTS active_leases ON attempts(run,until) WHERE outcome='active'",
+    )
   function claim(r) {
     const pos = r.steps.length
     const latest = get(r.id)
@@ -343,7 +367,15 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         'This session has used its public Exploration.',
       )
       requireThat(
-        sql('SELECT count(*) n FROM receipts WHERE created>?').get(clock() - 60000).n < 12 &&
+        !policy.paused?.() &&
+          (!policy.capacity ||
+            (policy.capacity() > 0 &&
+              sql(
+                "SELECT coalesce(sum(length(CAST(record AS BLOB))),0) n FROM runs WHERE json_extract(record,'$.status') IN ('queued','waiting')",
+              ).get().n +
+                Buffer.byteLength(JSON.stringify(d)) <
+                8 * 1024 * 1024)) &&
+          sql('SELECT count(*) n FROM receipts WHERE created>?').get(clock() - 60000).n < 12 &&
           sql(
             "SELECT count(*) n FROM runs WHERE json_extract(record,'$.status') IN ('queued','waiting')",
           ).get().n < 4 &&
@@ -473,6 +505,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       archive.status(id).state !== { pause: 'paused', resume: 'running', stop: 'stopped' }[action]
     )
       archive.control(id, action)
+    pool?.stop(id)
+    outstanding.get(id)?.abort()
     r.status = { pause: 'paused', resume: 'queued', stop: 'stopped' }[action]
     delete r.reason
     return save(r)
@@ -529,14 +563,15 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     }
     return true
   }
-  let busy = false
+  let busy = 0
   async function tick() {
-    if (busy) return
-    busy = true
+    if (busy >= Math.min(width, policy.capacity?.() ?? width)) return
+    busy++
+    let running
     try {
       const found = db
         .prepare(
-          "SELECT id FROM runs WHERE (json_extract(record,'$.status') ='queued' OR (json_extract(record,'$.status')='waiting' AND updated<?)) AND NOT EXISTS (SELECT 1 FROM attempts WHERE run=runs.id AND outcome='active' AND until>?) ORDER BY updated LIMIT 1",
+          "SELECT id FROM runs WHERE (json_extract(record,'$.status') ='queued' OR (json_extract(record,'$.status')='waiting' AND updated<?)) AND NOT EXISTS (SELECT 1 FROM attempts WHERE run=runs.id AND outcome='active' AND until>?) ORDER BY updated,rowid LIMIT 1",
         )
         .get(clock() - 15000, clock())
       if (!found) {
@@ -620,7 +655,11 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       )
       // Leave the mandatory reproduction and packaging margin intact even
       // on the last computation or a recovered lease.
-      const workBudget = r.plan.study ? budget - allowance(r, budget).final : budget
+      const workBudget = r.plan.study
+        ? budget - allowance(r, budget).final
+        : isPublic
+          ? budget - 750
+          : budget
       if (workBudget <= 0) {
         r.status = 'stopped'
         r.reason = 'Time budget reached'
@@ -630,6 +669,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       const attempt = tx(() => claim(r))
       if (attempt === 'recheck') return true
       if (!attempt) return
+      running = r.id
+      const controller = new AbortController()
+      outstanding.set(r.id, controller)
       const start = performance.now()
       try {
         const level =
@@ -642,8 +684,18 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           : r.plan.method === 'discovery' &&
               (r.steps.length === 1 ||
                 (r.steps.length === 4 && r.steps[0].artifact.design.type === 'packing'))
-            ? await worker('forecast', forecastInput(r, new Date().toISOString()), budget)
-            : await worker('step', r, workBudget)
+            ? await worker(
+                'forecast',
+                forecastInput(r, new Date().toISOString()),
+                workBudget,
+                controller.signal,
+              )
+            : pool
+              ? await pool.run(r, workBudget)
+              : await worker('step', r, workBudget, controller.signal)
+        metrics.steps++
+        metrics.workerMs += Math.round(performance.now() - start)
+        metrics.highKiB = Math.max(metrics.highKiB, step.usage?.peakKiB || 0)
         if (isPublic && r.steps.length === 0)
           r.waitMs = Math.max(
             0,
@@ -660,11 +712,18 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           const remainingMs = budget - (performance.now() - start)
           if ((isPublic || r.plan.study) && remainingMs <= 0)
             throw Error('Verification reserve exhausted')
-          await worker('verify', pack(r), remainingMs)
+          await worker(
+            'verify',
+            pack(r),
+            isPublic ? remainingMs - 100 : remainingMs,
+            controller.signal,
+          )
+          metrics.verifyMs += Math.round(performance.now() - verification)
           if (r.model?.policy === 'glimmer/2')
             r.model.verificationMs = Math.ceil(performance.now() - verification)
           step.usage.wallMs = Math.ceil(performance.now() - start)
         }
+        const committing = performance.now()
         tx(() => {
           const latest = get(r.id)
           if (
@@ -673,6 +732,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
               clock(),
             )
           ) {
+            metrics.expired++
             settle(attempt, step.usage.wallMs, 'expired')
             return
           }
@@ -709,7 +769,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           r.status = step.done ? 'complete' : 'queued'
           save(r)
         })
+        metrics.commitMs += Math.round(performance.now() - committing)
+        policy.committed?.(r.status)
       } catch (e) {
+        pool?.stop(r.id)
         tx(() => {
           const spent = Math.ceil(performance.now() - start)
           if (!sql("SELECT 1 FROM attempts WHERE id=? AND outcome='active'").get(attempt)) return
@@ -746,7 +809,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       }
       return true
     } finally {
-      busy = false
+      busy--
+      if (running) outstanding.delete(running)
     }
   }
   function remaining() {
@@ -818,9 +882,23 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         sql('DELETE FROM receipts WHERE run=?').run(run)
       }
     },
-    close: () => db.close(),
+    stats() {
+      const q = sql(
+        "SELECT count(*) n,min(updated) oldest FROM runs WHERE json_extract(record,'$.status') IN ('queued','waiting')",
+      ).get()
+      return { ...metrics, busy, queued: q.n, oldestMs: q.n ? Math.max(0, clock() - q.oldest) : 0 }
+    },
+    trim() {
+      pool?.trim()
+    },
+    close: () => {
+      pool?.close()
+      db.close()
+    },
     remove(id, withdraw = false) {
       return tx(() => {
+        pool?.stop(id)
+        outstanding.get(id)?.abort()
         const origin = get(id)
         if (!origin) return
         const withdrawn = withdraw

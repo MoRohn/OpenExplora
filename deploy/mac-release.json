@@ -1,0 +1,8 @@
+{
+  "version": "0.1.0",
+  "build": 6,
+  "platform": "darwin-arm64",
+  "commit": "7b830a28e34342332afddb4555e3829ad4bb6051",
+  "format": "openexplora-mac/1",
+  "editions": {}
+}

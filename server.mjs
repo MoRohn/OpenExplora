@@ -1,3 +1,4 @@
+import { serving } from './engine/serving.mjs'
 import { allowance } from './engine/governor.mjs'
 import { matchesRegion } from './engine/figure.mjs'
 import { failure, policyVersion } from './engine/requests.mjs'
@@ -79,8 +80,29 @@ function allowLinkedReview() {
   const policy = db.knowledge.policy()
   return policy ? policy.enabled : qualify().accepted
 }
+const publicService = demo ? serving(dir, revision) : null
+let lanesRunning = 0
 let awake = false
 function wake() {
+  if (demo) {
+    while (lanesRunning < publicService.capacity()) {
+      lanesRunning++
+      setImmediate(async () => {
+        try {
+          while (lanesRunning <= publicService.capacity()) {
+            publicService.beat()
+            if (!(await db.tick())) break
+            await new Promise((resolve) => setImmediate(resolve))
+          }
+        } catch {
+          console.error('Public scheduler interrupted')
+        } finally {
+          lanesRunning--
+        }
+      })
+    }
+    return
+  }
   if (awake) return
   awake = true
   setImmediate(async () => {
@@ -101,7 +123,12 @@ function wake() {
 function notify(event, id) {
   console.warn(JSON.stringify({ event, id, at: new Date().toISOString() }))
 }
-const db = queue(dir, revision, demo, { edition, exclusiveWriter: true, notify }),
+const db = queue(dir, revision, demo, {
+    edition,
+    exclusiveWriter: true,
+    notify,
+    ...publicService?.policy,
+  }),
   model = demo
     ? null
     : edition === 'lite'
@@ -111,9 +138,24 @@ const db = queue(dir, revision, demo, { edition, exclusiveWriter: true, notify }
         }
       : assistant(dir),
   learning = demo ? null : trainer(db, dir, model)
+let stopSampling
+if (demo) {
+  process.on('SIGUSR2', () => publicService.drain())
+  process.on('SIGHUP', () => {
+    publicService.resume()
+    wake()
+  })
+}
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, async () => {
+    publicService?.drain()
+    stopSampling?.()
     service.close()
+    if (demo) {
+      const until = Date.now() + 22000
+      while (lanesRunning && Date.now() < until) await new Promise((r) => setTimeout(r, 50))
+      if (!lanesRunning) db.close()
+    }
     await learning?.close()
     await compact?.close()
     await model?.close()
@@ -131,6 +173,9 @@ const artifact = zip
 const archives = new Map()
 if (zip) archives.set('/OpenExplora-arm64.zip', zip)
 const editions = []
+const pins = { Standard: process.env.OE_STANDARD_SHA256, Lite: process.env.OE_LITE_SHA256 }
+const release = demo && Object.values(pins).some(Boolean)
+if (release) requireThat(process.env.OE_MAC_EDITIONS && !zip, 'Expected the two Mac editions only.')
 if (demo && process.env.OE_MAC_EDITIONS) {
   for (const title of ['Standard', 'Lite']) {
     const name = 'OpenExplora-' + title + '-arm64.zip'
@@ -139,8 +184,12 @@ if (demo && process.env.OE_MAC_EDITIONS) {
       .trim()
       .split(' ')[0]
     requireThat(/^[a-f0-9]{64}$/.test(sha256), 'Missing edition digest')
-    archives.set('/' + name, file)
-    editions.push({ path: '/' + name, title, sha256, bytes: statSync(file).size })
+    if (release) requireThat(pins[title] === sha256, 'Wrong release digest for ' + title)
+    const path = (release ? '/downloads/' + sha256 : '') + '/' + name
+    const stat = statSync(file)
+    requireThat(stat.isFile() && stat.size > 0, 'Invalid Mac archive')
+    archives.set(path, file)
+    editions.push({ path, title, sha256, bytes: stat.size, release })
   }
 }
 const origin = process.env.OE_ORIGIN || 'http://127.0.0.1:' + port
@@ -274,6 +323,7 @@ async function api(req, res, url) {
       return {
         demo,
         revision,
+        availability: publicService?.message(),
         publication: demo ? db.receipt(owner) : null,
         artifact,
         editions,
@@ -900,10 +950,23 @@ const service = http.createServer(async (req, res) => {
     const internalHealth =
       demo &&
       req.method === 'GET' &&
-      req.url === '/healthz' &&
+      ['/healthz', '/livez', '/readyz'].includes(req.url) &&
       req.socket.remoteAddress === '127.0.0.1' &&
       req.headers.host === '127.0.0.1:' + port
     requireThat(internalHealth || req.headers.host === new URL(origin).host, 'Use ' + origin)
+    if (demo && req.method === 'GET' && ['/livez', '/readyz'].includes(url.pathname)) {
+      const ready = url.pathname === '/readyz'
+      const status = publicService.status()
+      res.writeHead(ready && publicService.paused() ? 503 : 200, {
+        'Content-Type': 'application/json',
+      })
+      const { state, heartbeatAgeMs, monitored, canaryAgeMs, canaryFailures, oldestMs } = status
+      const visible = internalHealth
+        ? status
+        : { state, heartbeatAgeMs, monitored, canaryAgeMs, canaryFailures, oldestMs }
+      res.end(JSON.stringify(ready ? { revision, ...visible } : { status: 'live', revision }))
+      return
+    }
     if (demo && req.method === 'GET' && url.pathname === '/healthz') {
       res.setHeader('Content-Type', 'application/json')
       db.remaining() // Exercise the store as well as the HTTP loop.
@@ -913,10 +976,15 @@ const service = http.createServer(async (req, res) => {
     if (archives.has(url.pathname) && ['HEAD', 'GET'].includes(req.method)) {
       const file = archives.get(url.pathname)
       const bytes = statSync(file).size
-      const range = req.headers.range
-      const span = /^bytes=(\d+)-(\d*)$/.exec(range || '')
-      const start = span ? Number(span[1]) : 0
-      const end = span?.[2] ? Math.min(Number(span[2]), bytes - 1) : bytes - 1
+      const item = editions.find((e) => e.path === url.pathname)
+      const etag = '"' + (item || artifact).sha256 + '"'
+      res.setHeader('ETag', etag)
+      const range =
+        req.headers['if-range'] && req.headers['if-range'] !== etag ? undefined : req.headers.range
+      const span = /^bytes=(\d*)-(\d*)$/.exec(range || '')
+      const suffix = span && !span[1]
+      const start = suffix ? Math.max(0, bytes - Number(span[2])) : Number(span?.[1] || 0)
+      const end = !suffix && span?.[2] ? Math.min(Number(span[2]), bytes - 1) : bytes - 1
       if (range && (!span || start > end)) {
         res.writeHead(416, { 'Content-Range': 'bytes */' + bytes }).end()
         return
@@ -926,7 +994,7 @@ const service = http.createServer(async (req, res) => {
         'Accept-Ranges': 'bytes',
         'Content-Length': end - start + 1,
         ...(span ? { 'Content-Range': 'bytes ' + start + '-' + end + '/' + bytes } : {}),
-        'Content-Disposition': 'attachment; filename="' + url.pathname.slice(1) + '"',
+        'Content-Disposition': 'attachment; filename="' + url.pathname.split('/').at(-1) + '"',
       })
       if (req.method === 'HEAD') {
         res.end()
@@ -947,20 +1015,43 @@ const service = http.createServer(async (req, res) => {
       res.writeHead(308, { Location: '/covenant/' + url.search }).end()
       return
     }
-    const name = ['/', '/covenant/'].includes(url.pathname)
-      ? url.pathname + 'index.html'
-      : url.pathname
+    const versioned = demo && /^\/assets\/([0-9a-f]{64})(\/.*)$/.exec(url.pathname)
+    const old = versioned && versioned[1] !== revision
+    if (old && !process.env.OE_ASSETS) {
+      res.writeHead(404).end()
+      return
+    }
+    const webRoot = old ? join(process.env.OE_ASSETS, versioned[1]) : 'web'
+    const name = versioned
+      ? versioned[2]
+      : ['/', '/covenant/'].includes(url.pathname)
+        ? url.pathname + 'index.html'
+        : url.pathname
     if (
       !/^\/[\w./-]+$/.test(name) ||
       name.includes('..') ||
       !types[extname(name)] ||
-      !existsSync('web' + name)
+      !statSync(webRoot + name, { throwIfNoEntry: false })?.isFile()
     ) {
       res.writeHead(404).end()
       return
     }
     res.setHeader('Content-Type', types[extname(name)])
-    res.end(readFileSync('web' + name))
+    if (demo && name === '/index.html' && !versioned) {
+      res.end(
+        readFileSync(webRoot + name, 'utf8').replace(
+          /(href|src)="\/(?!\/)/g,
+          '$1="/assets/' + revision + '/',
+        ),
+      )
+      return
+    }
+    if (versioned && !name.endsWith('.html'))
+      res.setHeader('Cache-Control', 'public, max-age=86400, immutable')
+    const stream = createReadStream(webRoot + name)
+    stream.on('error', () => res.destroy())
+    res.on('close', () => stream.destroy())
+    stream.pipe(res)
   } catch (e) {
     const busy = e.message === 'The demo is busy. Try later.'
     if (busy) res.setHeader('Retry-After', '60')
@@ -969,7 +1060,12 @@ const service = http.createServer(async (req, res) => {
     })
     res.end(
       JSON.stringify({
-        error: e.code ? 'Operation unavailable. Check local storage and setup.' : e.message,
+        error:
+          busy && publicService?.message()
+            ? publicService.message()
+            : e.code
+              ? 'Operation unavailable. Check local storage and setup.'
+              : e.message,
       }),
     )
   }
@@ -1004,6 +1100,7 @@ if (process.argv.includes('--disable-memory')) {
     console.log('OpenExplora ' + origin)
     wake()
     if (demo) {
+      stopSampling = publicService.start(db, wake)
       db.expire()
       setInterval(() => db.expire(), 15000)
     }

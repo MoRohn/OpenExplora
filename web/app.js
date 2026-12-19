@@ -422,6 +422,7 @@ function home(reset = true) {
   main.onchange = null
   main.innerHTML =
     '<img class="voyage" src="/brand/voyage.svg" alt=""><h1>What would you like to <em>understand, solve or improve?</em></h1><div class="actions studio-start">' +
+    (demo && info.availability ? '<p role="status">' + esc(info.availability) + '</p>' : '') +
     btn('ask', 'Ask a question', 'Plus', '') +
     (demo
       ? btn('mac', 'Get the Mac app', 'Download')
@@ -1560,6 +1561,7 @@ function finished(r, s) {
     (s.type === 'coverage' ? desk.trail(r, s, current) : timeline(r)) +
     editionPanel(current.dated, { id: r.id }) +
     (current.recall ? archiveCard(current.recall) : '') +
+    sourceReview(r) +
     story(s, current.pkg.challenge, !demo) +
     (s.type === 'coverage'
       ? desk.challenge(s.decision.artifact) + desk.keep(r, current) + timeline(r)
@@ -3861,3 +3863,34 @@ $('.logo').onclick = (e) => {
 window.onhashchange = route
 route()
 if (!demo && info.firstRun) api('onboard', {}).catch((e) => toast(e.message))
+
+import { reviewSpans } from './outputs.js'
+function sourceReview(r) {
+  const audit = reviewSpans(r)
+  if (!audit || !audit.rows.length) return ''
+  return (
+    '<details class="record"' +
+    (audit.incomplete ? ' open' : '') +
+    '><summary>Source review · ' +
+    audit.distinct +
+    ' distinct lines</summary><p>' +
+    esc(audit.status) +
+    '</p>' +
+    audit.rows
+      .map(
+        (x) =>
+          '<blockquote>' +
+          esc(x.text) +
+          '</blockquote><small>Source ' +
+          x.source +
+          ' · characters ' +
+          (x.start + 1) +
+          '–' +
+          x.end +
+          (x.copies ? ' · ' + x.copies + ' repeated copies' : '') +
+          '</small>',
+      )
+      .join('') +
+    '</details>'
+  )
+}

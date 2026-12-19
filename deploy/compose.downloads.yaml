@@ -1,0 +1,14 @@
+# Optional production overlay. Supply only the verified pair in a dedicated directory.
+services:
+  explorer:
+    environment:
+      OE_MAC_EDITIONS: /opt/downloads
+      OE_STANDARD_SHA256: ${OE_STANDARD_SHA256:?Set the verified Standard digest}
+      OE_LITE_SHA256: ${OE_LITE_SHA256:?Set the verified Lite digest}
+    volumes:
+      - type: bind
+        source: ${OE_DOWNLOAD_DIR:?Set the absolute release directory}
+        target: /opt/downloads
+        read_only: true
+        bind:
+          create_host_path: false

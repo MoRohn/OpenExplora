@@ -58,7 +58,7 @@ for (const [key, engine, width, depth] of matrix) {
   }
   try {
     await start()
-    b = await engine.launch(engine === chromium ? { channel: 'chrome' } : {})
+    b = await engine.launch(engine === chromium && !process.env.CI ? { channel: 'chrome' } : {})
     run.browser = b.version()
     const touch = width <= 390
     const ctx = await b.newContext({

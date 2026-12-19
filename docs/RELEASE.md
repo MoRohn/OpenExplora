@@ -60,3 +60,15 @@ The launch test uses a loaded image, one CPU, 384 MiB of memory and no container
 - In the existing proxy's own configuration, retain its current networks and add the external network `openexplora_private` to the proxy only. Validate the merged Caddyfile with the included site blocks. Check reachability from the proxy. Preserve other sites and test them after reload. Do not expose port 4332.
 - Point only the apex and explicit www records at the approved ingress, preserving unrelated records. Check for conflicting aliases and stale IPv6 answers. Verify public DNS, automatic TLS, www redirects, health, Covenant, Demo, export and the report queue. Use a designated synthetic record only with publication approval. Monitor resource pressure, retries, response times and disk use.
 - On failure, stop new submissions, preserve the public archive and export any pending reports. Restore prior DNS values, proxy configuration and network membership, accounting for cached DNS. Restore the last compatible image and archive where applicable. Validate existing sites and do not delete the data volume.
+
+## Combined website and Mac downloads
+
+Use the combined release only once both final ZIPs and matching hash files have passed the Mac checks. Run `bash evals/qualification/launch.sh --downloads` with the web image set to test the HTTP path using disposable byte fixtures. The checks require both digests, exercise byte ranges and confirm an interrupted transfer cannot combine two releases.
+
+Stage the four files in a new restricted release directory, verify the uploaded bytes independently against the Mac digests and preserve the current release for rollback. Confirm the expected storage device is mounted. Give the worker read access only to the selected release directory. Never mount a whole volume, a home directory or Keychain data. Record the absolute directory in `OE_DOWNLOAD_DIR` and the two verified SHA-256 values in `OE_STANDARD_SHA256` and `OE_LITE_SHA256`. The overlay checks the hash files at startup. The operator must verify the actual bytes before enabling it.
+
+```sh
+docker compose -p openexplora -f compose.launch.yaml -f compose.downloads.yaml config
+```
+
+With the worker still private, check both complete downloads against the trusted digests, verify the health revision, then enable the proxy and DNS. The download paths include the archive digest. Verify HTTPS, content length, the ETag and a resumed range from each public URL. To withdraw downloads while keeping the web demo online, recreate the worker with just the base Compose file, confirm the empty editions list and test that the former URLs return 404. Preserve the public archive.

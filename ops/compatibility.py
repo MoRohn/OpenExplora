@@ -1,0 +1,32 @@
+"""Validate an attested site pair before any container or archive change."""
+import json
+from pathlib import Path
+import re
+import sys
+
+
+def check(current, expected, revision, previous=None):
+    def require(condition):
+        if not condition:
+            raise ValueError("Incompatible site, configuration, schema or Mac release")
+
+    require(current["commit"] == expected and current["format"] == "openexplora-site/1")
+    require(current["schema"] == current["config"] == 1 and current["revision"] == revision)
+    require(re.fullmatch("[a-f0-9]{64}", revision))
+    pair = current["mac"]
+    require(pair["format"] == "openexplora-mac/1" and pair["version"] == current["version"])
+    require(pair["editions"].keys() == {"Standard", "Lite"})
+    for item in pair["editions"].values():
+        require(item["accepted"] is True and item["bytes"] > 0)
+        require(re.fullmatch("[0-9a-f]{64}", item["sha256"]))
+    if previous is not None:
+        require(previous["schema"] in current["reads"] and current["schema"] in previous["reads"])
+        require(previous["config"] == current["config"])
+        require(previous["records"] == current["records"])
+        require(previous["mac"] == current["mac"])
+
+
+if __name__ == "__main__":
+    target, active = sys.argv[1:]
+    old = None if active == "empty" else json.loads(Path("..", active, "manifest.json").read_text())
+    check(json.loads(Path("manifest.json").read_text()), target, Path("REVISION").read_text().strip(), old)

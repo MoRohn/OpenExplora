@@ -429,6 +429,18 @@ export function documents(pkg) {
       ...r.steps.map((x) => [x.id, x.observation, x.next]),
     ]),
   }
+  const review = reviewSpans(r)
+  if (review) {
+    files['source-review.json'] = JSON.stringify(review, null, 2) + '\n'
+    files['finding.md'] +=
+      '\n## Source review\n\n' +
+      review.status +
+      '\n\n' +
+      review.rows
+        .map((x) => '- Source ' + x.source + ' [' + x.start + ', ' + x.end + ') · ' + md(x.text))
+        .join('\n') +
+      '\n'
+  }
   if (c)
     files['sensitivity.csv'] = table([
       ['setting', 'value', 'calculation', 'evidence', 'measure'],
@@ -702,4 +714,108 @@ export function documents(pkg) {
         .join('')
   }
   return files
+}
+
+// Supplementary review over the complete snapshots. This never rewrites the
+// signed record or changes a denominator. Offsets index the original JS string.
+export function reviewSpans(r, variant = 'coverage') {
+  if (!['evidence', 'research'].includes(r.plan.method) || r.status !== 'complete') return null
+  const tokens = (s) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || [])
+  const question = tokens(r.question),
+    keys = new Set([...question].filter((x) => /\d/.test(x) && /[a-z]/.test(x)))
+  const trace = r.steps[1]?.artifact?.trace
+  for (const key of [trace?.route?.meter, trace?.route?.dataset, trace?.crosswalk?.code])
+    if (key) keys.add(key.toLowerCase())
+  const all = [],
+    seen = new Map()
+  let scanned = 0
+  for (const [source, s] of r.sources.entries()) {
+    for (const m of s.text.matchAll(/[^\n]+/g)) {
+      const line = m[0],
+        key = line.trim().replace(/\s+/g, ' ')
+      if (!key) continue
+      scanned++
+      if (variant !== 'lexical' && seen.has(key)) {
+        seen.get(key).copies++
+        continue
+      }
+      const words = tokens(line)
+      let matches = 0,
+        exact = false
+      for (const word of words) {
+        if (question.has(word)) matches++
+        if (keys.has(word)) exact = true
+      }
+      const objection =
+        /\b(?:never|denied|not|cannot|except\w*|incorrect|withdraw\w*|supersed\w*|missing|obsolete|disregard|invalid\w*|retract\w*|amend\w*|revision|replace\w*|correct\w*|erratum|exclude\w*|ignore|unless|reject\w*)\b/i.exec(
+          line,
+        )
+      const conflict = !!objection
+      const mandatory = variant === 'coverage' && (conflict || trace?.quality?.includes(source))
+      const score =
+        matches +
+        (variant !== 'lexical' && variant !== 'unique' && exact ? 1000 : 0) +
+        (mandatory ? 10000 : 0)
+      const anchor = objection?.index ?? 0
+      const offset = Math.max(0, anchor - 180)
+      const text = line.slice(offset, offset + 560)
+      const span = {
+        source: source + 1,
+        start: m.index + offset,
+        end: m.index + offset + text.length,
+        sha256: s.sha256,
+        text,
+        copies: 0,
+        exact,
+        conflict,
+        mandatory: !!mandatory,
+        partial: line.length > text.length,
+        score,
+      }
+      all.push(span)
+      seen.set(key, span)
+    }
+  }
+  all.sort((a, b) => b.score - a.score || a.source - b.source || a.start - b.start)
+  const rows = [],
+    limit = r.plan.depth === 'focused' ? 6 : 12
+  let bytes = 0,
+    omitted = 0
+  const encoder = new TextEncoder()
+  // Take one lead from each source first inside the mandatory and optional bands.
+  for (const priority of [true, false]) {
+    const covered = new Set()
+    const candidates = all.filter((x) => x.mandatory === priority)
+    const first = [],
+      rest = []
+    for (const c of candidates) {
+      ;(variant === 'coverage' && covered.has(c.source) ? rest : first).push(c)
+      covered.add(c.source)
+    }
+    for (const row of [...first, ...rest]) {
+      const size = encoder.encode(JSON.stringify(row)).length
+      if (rows.length === limit || bytes + size > 8000) {
+        if (priority) omitted++
+        continue
+      }
+      bytes += size
+      rows.push(row)
+    }
+  }
+  const incomplete = omitted > 0 || rows.some((x) => x.mandatory && x.partial)
+  const status = incomplete
+    ? 'Some qualifying evidence does not fit. Keep the question open and inspect the complete originals.'
+    : rows.some((x) => x.conflict)
+      ? 'Review the exceptions below before relying on the comparison. A wording match alone does not establish a contradiction.'
+      : 'These are leads from the supplied extracts. Missing evidence cannot establish a claim.'
+  return {
+    version: 'review-spans/1',
+    status,
+    scanned,
+    distinct: all.length,
+    omitted,
+    incomplete,
+    bytes,
+    rows,
+  }
 }

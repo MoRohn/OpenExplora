@@ -228,12 +228,12 @@ export function fieldDesk({ btn, primary, esc, detail, json, area, demo, info, r
           '</b><p>' +
           esc(
             e.title === 'Standard'
-              ? 'Glimmer · Text and images · 24 GiB or more · macOS 26.2+'
-              : 'Gemma 4 E4B · Text only · Smaller Macs still under evaluation',
+              ? 'Glimmer 1.5 · Text and images · 24 GiB or more · macOS 26.2+'
+              : 'Gemma 4 E4B · Text only · macOS 26+ · Testing on lower-memory Macs is ongoing',
           ) +
           '</p><a class="primary" href="' +
           esc(e.path) +
-          '" download>Save ' +
+          '" download>Download ' +
           esc(e.title) +
           ' · ' +
           (e.bytes / 1e9).toFixed(2) +
@@ -245,7 +245,10 @@ export function fieldDesk({ btn, primary, esc, detail, json, area, demo, info, r
     return (
       '<p>Apple silicon Mac mini or MacBook. The core engine and the November log are included. Standard includes Glimmer for text and image review. Lite includes Gemma 4 E4B for text. Core checks work offline in both editions.</p>' +
       (editions
-        ? '<p>Version 0.1.0 · Development builds. Apple distribution checks pending.</p>' + editions
+        ? (info.editions.every((e) => e.release)
+            ? '<p>Version 0.1.0 · Signed by Blerbz LLC and notarized by Apple. Allow space for both the ZIP and the expanded app. Unzip it, then drag OpenExplora to Applications.</p>'
+            : '<p>Version 0.1.0 · Development builds. Apple distribution checks pending.</p>') +
+          editions
         : a
           ? '<p>Local development build ' +
             esc(a.version) +

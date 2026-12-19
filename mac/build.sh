@@ -22,7 +22,7 @@ mv "$tmp/bin/node" "$dest/node"
 mv "$tmp/LICENSE" "$dest/node-LICENSE"
 rmdir "$tmp/bin"
 tar xzf .work/llama.tgz -C "$dest/llama" --strip-components=1
-find "$dest/llama" -type f -name 'llama-*' ! -name llama-completion -delete
+find "$dest/llama" -type f -name 'llama-*' ! -name llama-completion ! -name llama-server -delete
 cp .work/oe-kernel "$dest/.work/"
 cp -R web engine server.mjs LICENSE NOTICE "$dest/"
 cp mac/Info.plist "$tmp/Contents/"

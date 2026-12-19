@@ -1,3 +1,4 @@
+import { resident } from './resident.mjs'
 import { contextFor, validateReading, readingGrammar } from './context.mjs'
 import { discover, calculate } from './research.mjs'
 import fs from 'node:fs'
@@ -21,6 +22,11 @@ export function assistant(dir) {
   const model = join(dir, spec.file),
     partial = model + '.part',
     bin = process.env.OE_LLAMA || join(process.cwd(), 'llama/llama-completion')
+  const pool = resident(
+    process.env.OE_LLAMA_SERVER || join(process.cwd(), 'llama/llama-server'),
+    model,
+    dir,
+  )
   let busy = false,
     error = '',
     verified = false
@@ -32,6 +38,7 @@ export function assistant(dir) {
     verified,
     bytes: fs.existsSync(partial) ? fs.statSync(partial).size : 0,
     runtime: fs.existsSync(bin),
+    loaded: pool.loaded(),
   })
   async function check(file) {
     const h = createHash('sha256')
@@ -44,14 +51,16 @@ export function assistant(dir) {
       await check(model)
       verified = true
     }
-    const path = join(dir, 'request.tmp')
-    fs.writeFileSync(
-      path,
+    const text =
       '<|im_start|>user\n/no_think\n' +
-        instruction.replaceAll('<|', '') +
-        '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n',
-      { mode: 0o600 },
-    )
+      instruction.replaceAll('<|', '') +
+      '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n'
+    if (pool.available) {
+      const output = await pool.read(text, grammar, timeout, usage)
+      return JSON.parse(output.slice(output.indexOf('{'), output.lastIndexOf('}') + 1))
+    }
+    const path = join(dir, 'request.tmp')
+    fs.writeFileSync(path, text, { mode: 0o600 })
     try {
       const { stdout, stderr } = await exec(
         bin,
@@ -94,6 +103,7 @@ export function assistant(dir) {
     busy = true
     error = ''
     try {
+      if (['remove', 'install', 'import'].includes(action)) await pool.stop()
       if (action === 'remove') {
         for (const file of [model, partial]) fs.rmSync(file, { force: true })
         verified = false
@@ -211,6 +221,7 @@ export function assistant(dir) {
   }
   return {
     status,
+    close: pool.stop,
     run,
     chunk(offset, data) {
       if (busy || (offset && offset !== status().bytes) || offset + data.length > spec.size)

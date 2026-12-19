@@ -53,6 +53,12 @@ function wake() {
 }
 const db = queue(dir, revision, demo),
   model = assistant(dir)
+for (const signal of ['SIGINT', 'SIGTERM'])
+  process.once(signal, async () => {
+    service.close()
+    await model.close()
+    process.exit(0)
+  })
 const origin = process.env.OE_ORIGIN || 'http://127.0.0.1:' + port
 const handles = new Map()
 let checking = false

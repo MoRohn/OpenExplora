@@ -324,7 +324,116 @@ async function add(files, replace = -1) {
     if (files.length === 1 && sources.includes(s)) edit(sources.indexOf(s))
   }
 }
+function plotPreview(s) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  const pixels = ctx.createImageData(128, 128)
+  const bytes = atob(s.text)
+  for (let i = 0; i < bytes.length; i++) {
+    const v = bytes.charCodeAt(i)
+    pixels.data.set([v, v, v, 255], i * 4)
+  }
+  ctx.putImageData(pixels, 0, 0)
+  return (
+    '<img style="max-width:100%;width:210px" alt="Reviewed monochrome plot region" src="' +
+    canvas.toDataURL() +
+    '">'
+  )
+}
+async function loadPlot([file]) {
+  if (!file || file.size > 20000000) throw Error('Choose a cropped image under 20 MB.')
+  if (file.type.startsWith('video/')) {
+    const video = document.createElement('video')
+    const url = URL.createObjectURL(file)
+    try {
+      video.muted = true
+      await new Promise((ok, no) => {
+        video.onloadeddata = ok
+        video.onerror = () => no(Error('Video unavailable. Choose a local MP4 or WebM.'))
+        video.src = url
+      })
+      const sampled = await new Promise((ok, no) => {
+        modal(
+          'Compare two video frames',
+          '<p>Use one dark mark per frame. Each full frame becomes one half of a common crop. Times are in seconds.</p>' +
+            field('Left frame', 'timeA', 0, 'number') +
+            field('Right frame', 'timeB', Number((video.duration * 0.75).toFixed(3)), 'number') +
+            btn('sampleFrames', 'Review frames', 'Clock3'),
+        )
+        dialog.addEventListener('close', () => ok(null), { once: true })
+        $('#timeA').step = $('#timeB').step = 'any'
+        $('[data-do="sampleFrames"]').onclick = (event) => {
+          event.stopPropagation()
+          const t = [$('#timeA').valueAsNumber, $('#timeB').valueAsNumber]
+          if (!t.every((x) => x >= 0 && x < video.duration) || t[0] === t[1]) {
+            toast('Choose two different times within the video.')
+            return
+          }
+          ok(t)
+          dialog.close()
+        }
+      })
+      if (!sampled) return
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = 128
+      const ctx = canvas.getContext('2d')
+      for (const [i, time] of sampled.entries()) {
+        // Seek even at zero. A loaded offscreen video can still lack a
+        // drawable first frame until the decoder finishes a seek.
+        await new Promise((ok, no) => {
+          video.onseeked = ok
+          video.onerror = no
+          video.currentTime = time
+        })
+        ctx.drawImage(video, 64 * i, 0, 64, 128)
+        if (!ctx.getImageData(64 * i, 0, 64, 128).data.some((v, j) => j % 4 === 3 && v > 0))
+          throw Error('The video frame could not be decoded. Choose a different timestamp.')
+      }
+      commitPlot(
+        canvas,
+        'Video · requested frames ' + sampled.join(' s / ') + ' s · full frame at each time',
+      )
+      return
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+  const image = await createImageBitmap(file)
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 128
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = 'white'
+  ctx.fillRect(0, 0, 128, 128)
+  ctx.drawImage(image, 0, 0, 128, 128)
+  commitPlot(canvas, 'Full crop · ' + image.width + ' × ' + image.height + ' → 128 × 128')
+  image.close()
+}
+function commitPlot(canvas, locator) {
+  const ctx = canvas.getContext('2d')
+  const rgba = ctx.getImageData(0, 0, 128, 128).data
+  const raw = new Uint8Array(128 * 128)
+  for (let i = 0; i < raw.length; i++)
+    raw[i] = Math.round((rgba[i * 4] * 299 + rgba[i * 4 + 1] * 587 + rgba[i * 4 + 2] * 114) / 1000)
+  const text = btoa(String.fromCharCode(...raw))
+  sources.push({
+    text,
+    label: 'Reviewed plot',
+    kind: 'Plot region',
+    locator,
+  })
+  question = question || 'Which mark reaches higher on this common vertical scale?'
+  plan = draft = null
+  home(false)
+}
 function edit(i) {
+  if (sources[i]?.kind === 'Plot region')
+    return modal(
+      'Inspect the crop',
+      plotPreview(sources[i]) +
+        '<p>Keep one dark mark in each half. Remove axes, text and grid lines. Row zero starts at the top.</p>' +
+        btn('remove:' + i, 'Remove', 'Trash2', 'warn'),
+    )
   const s = sources[i]
   const tag = s.media === 'image' ? 'img' : s.media
   modal(
@@ -405,67 +514,69 @@ function review() {
     (purpose.assumptions ? '<p>' + esc(purpose.assumptions) + '</p>' : '') +
     '</div>'
   const params =
-    m === 'procedure'
-      ? '<p>' +
-        esc(
-          purpose.proposal.headers?.join(' · ') ||
-            'Add a table and a short description of constraints.',
-        ) +
-        '</p>'
-      : m === 'handling'
-        ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
-        : m === 'discovery'
-          ? select('Compare evidence', 'matching', plan.match || 'full', [
-              ['full', 'Match relationships'],
-              ['off', 'Direct evidence only'],
-              ['wide', 'All tests without a link'],
-              ['shuffle', 'Shuffled partner control'],
-            ]) +
-            '<p class="sub">' +
-            (sources[0]?.text.startsWith('Packing 6')
-              ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
-              : 'Describe how long the monitor runs and how many readings it takes per minute.') +
-            ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
-            (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
-          : m === 'research'
-            ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
-              (!demo && info.policy?.enabled
-                ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
-                  (plan.lesson !== false ? 'checked' : '') +
-                  '>Follow validated coverage references · version 1</label>'
-                : '')
-            : m === 'transit' || m === 'matched'
-              ? '<p class="sub">' +
-                (m === 'transit'
-                  ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
-                  : 'Use four columns for ID, group, measurement with units and matching condition.') +
-                ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
-              : m === 'packing'
-                ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
-                  field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
-                  select('Item limit per box', 'limit', plan.limit, [
-                    [10, 'No extra limit'],
-                    [2, 'At most two'],
-                    [3, 'At most three'],
-                    [1, 'One only'],
-                  ]) +
-                  field('Search through size · 1–7', 'max', plan.max, 'number') +
-                  field(
-                    'Specific weights (optional)',
-                    'weights',
-                    plan.weights.join(', '),
-                    'text',
-                    'placeholder="e.g. 4, 3, 2"',
-                  ) +
-                  '</div>'
-                : m === 'table'
-                  ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
-                    field('Group column', 'group', plan.group, 'number') +
-                    field('Measurement column', 'value', plan.value, 'number') +
+    m === 'figure'
+      ? '<p>One luminance sample per pixel. This test only measures upper edges on a common scale.</p>'
+      : m === 'procedure'
+        ? '<p>' +
+          esc(
+            purpose.proposal.headers?.join(' · ') ||
+              'Add a table and a short description of constraints.',
+          ) +
+          '</p>'
+        : m === 'handling'
+          ? '<p>Seven whole weights totaling at most two loads. Exclude common scale factors.</p>'
+          : m === 'discovery'
+            ? select('Compare evidence', 'matching', plan.match || 'full', [
+                ['full', 'Match relationships'],
+                ['off', 'Direct evidence only'],
+                ['wide', 'All tests without a link'],
+                ['shuffle', 'Shuffled partner control'],
+              ]) +
+              '<p class="sub">' +
+              (sources[0]?.text.startsWith('Packing 6')
+                ? 'Compare six-item packing at new capacities. If the direction reverses nearby, test the revision once.'
+                : 'Describe how long the monitor runs and how many readings it takes per minute.') +
+              ' Repeated experiments check reproducibility. They provide no new independent evidence.</p>' +
+              (!demo ? btn('recall', 'Look for a tested method', 'History') : '')
+            : m === 'research'
+              ? '<p class="sub">Use a site log, register link, coverage notes and a daily CSV with Dataset, Window, Row and a unit. Each window starts at row 1.</p>' +
+                (!demo && info.policy?.enabled
+                  ? '<label class="row"><input type="checkbox" id="use-lesson" ' +
+                    (plan.lesson !== false ? 'checked' : '') +
+                    '>Follow validated coverage references · version 1</label>'
+                  : '')
+              : m === 'transit' || m === 'matched'
+                ? '<p class="sub">' +
+                  (m === 'transit'
+                    ? 'Use consecutive daily readings with columns for day, target brightness (%) and comparison brightness (%).'
+                    : 'Use four columns for ID, group, measurement with units and matching condition.') +
+                  ' Inspect the source snapshots below and edit any value to challenge the result.</p>'
+                : m === 'packing'
+                  ? '<p class="sub">Sort whole kilograms from heaviest to lightest. Put each item in the first open box with enough room, or open another. Repeats allowed. Minimize item count first.</p><div class="grid">' +
+                    field('Capacity in kg · 1–12', 'capacity', plan.capacity, 'number') +
+                    select('Item limit per box', 'limit', plan.limit, [
+                      [10, 'No extra limit'],
+                      [2, 'At most two'],
+                      [3, 'At most three'],
+                      [1, 'One only'],
+                    ]) +
+                    field('Search through size · 1–7', 'max', plan.max, 'number') +
+                    field(
+                      'Specific weights (optional)',
+                      'weights',
+                      plan.weights.join(', '),
+                      'text',
+                      'placeholder="e.g. 4, 3, 2"',
+                    ) +
                     '</div>'
-                  : m === 'retrieval'
-                    ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
-                    : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
+                  : m === 'table'
+                    ? '<p class="sub">Use the first CSV with two groups. Count columns from 1. Confirm matching units and check decimals before continuing.</p><div class="grid">' +
+                      field('Group column', 'group', plan.group, 'number') +
+                      field('Measurement column', 'value', plan.value, 'number') +
+                      '</div>'
+                    : m === 'retrieval'
+                      ? '<p class="sub">Uses only the included synthetic development and evaluation passages.</p>'
+                      : '<p class="sub">Compare the supplied passages for copied text, negation and units. Add dated sources for a stronger test. Links alone are references.</p>'
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
     btn('back', 'Edit inputs', 'ArrowLeft', '') +
@@ -475,6 +586,10 @@ function review() {
     '</span></div><h1>What should we test?</h1><div class="card stack">' +
     area('Your question or decision', 'directive', question, 2) +
     meaningful +
+    (m === 'figure' && sources[0]?.kind === 'Plot region'
+      ? plotPreview(sources[0]) +
+        '<p>Use only a common scale increasing upward. Labels, grid lines and axes can invalidate this measurement.</p>'
+      : '') +
     decision +
     '<details class="advanced"><summary>Method and test settings · ' +
     esc(methods[m][0]) +
@@ -496,7 +611,7 @@ function review() {
       ? '<div><b>Source snapshots</b><p class="sub">Only the reviewed text, title, type and locator are saved. Original files stay in your browser.</p></div><div id="chips" class="chips"></div>'
       : '') +
     (draft
-      ? '<div class="result card"><b>Local model hypothesis</b><p>' +
+      ? '<div class="result card"><b>Glimmer hypothesis</b><p>' +
         esc(draft.output.hypothesis) +
         '</p><p>' +
         esc(draft.output.challenge) +
@@ -512,14 +627,17 @@ function review() {
         field('Time limit in seconds', 'seconds', plan.seconds, 'number') +
         '</div><small>Run once checks the local archive once. Keep exploring follows compatible local revisions, up to eight results. Idle mode also waits for inactivity. Background work yields on battery.</small>'
       : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
+    (!demo && info.model?.installed && m !== 'figure' && !draft
+      ? '<label class="row"><input type="checkbox" id="glimmer" checked>Ask Glimmer to lead the review within this test and time limit</label>'
+      : '') +
     '<div class="spread actions">' +
-    (info.model?.installed
+    (m !== 'figure' && info.model?.installed
       ? btn(
           'suggest',
           m === 'discovery'
             ? 'Propose local rivals'
             : m === 'research'
-              ? 'Check with local model'
+              ? 'Check with Glimmer'
               : m === 'procedure'
                 ? 'Challenge the plan'
                 : 'Suggest a test',
@@ -930,6 +1048,37 @@ function finished(r, s) {
       : '') +
     timeline(r) +
     story(s, current.pkg.challenge, !demo) +
+    (!demo && r.model?.spec?.name && r.model.output
+      ? '<div class="record">' +
+        detail(
+          'Glimmer’s review · ' + Math.round(r.model.ms / 1000) + ' s',
+          '<p>' +
+            esc(r.model.output.hypothesis) +
+            '</p><p>' +
+            esc(r.model.output.challenge) +
+            '</p>' +
+            (r.model.strategy ? '<p>Reading strategy · ' + esc(r.model.strategy) + '</p>' : '') +
+            (r.model.support ? detail('Measurement helper', json(r.model.support)) : '') +
+            '<small>The independent checks above determine the reported result.</small>',
+        ) +
+        '</div>'
+      : r.model?.unavailable
+        ? '<p>Glimmer was unavailable within the budget. This result uses the independent checks.</p>'
+        : '') +
+    (!demo && current.lesson
+      ? '<div class="record">' +
+        detail(
+          'What this Exploration taught OpenExplora',
+          '<p>' +
+            esc(current.lesson.note) +
+            '</p><p>Private record · ' +
+            esc(current.lesson.state) +
+            '</p>' +
+            json(current.lesson.sequence) +
+            btn('exclude-learning', 'Exclude from private learning', 'ShieldCheck'),
+        ) +
+        '</div>'
+      : '') +
     (!demo && (r.assembly || r.lineage)
       ? '<div class="record actions">' +
         btn('assembly', 'Verify inputs', 'ShieldCheck') +
@@ -1296,6 +1445,89 @@ function download(name, data) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
+async function learningPanel() {
+  info = await api('info')
+  const s = info.learning
+  if (!s) return
+  const m = s.last
+  const result = m?.details
+  const outcome =
+    m?.state === 'quarantined' && Number.isInteger(result?.probes)
+      ? '<div class="notice"><b>Private ' +
+        esc(result.role) +
+        ' trial</b><p>' +
+        Number(result.retained) +
+        ' of ' +
+        Number(result.probes) +
+        ' held-out checks passed. ' +
+        (result.gain === 0
+          ? 'The score stayed the same.'
+          : result.gain > 0
+            ? Number(result.gain) + ' more passed.'
+            : Number(-result.gain) + ' fewer passed.') +
+        ' ' +
+        (result.acceptedForReplay
+          ? 'Kept for the next private trial.'
+          : 'Rejected after a regression.') +
+        ' Active weights are unchanged.</p></div>'
+      : ''
+  modal(
+    'Local learning',
+    '<div class="interpretation"><div><b>Plot review</b><span>' +
+      esc(
+        s.policy === 'baseline'
+          ? 'Deterministic scan'
+          : s.policy === 'base'
+            ? 'Glimmer 1.5'
+            : 'Glimmer + plot helper',
+      ) +
+      '</span></div><div><b>Worker</b><span>' +
+      esc(s.busy) +
+      '</span></div><div><b>Next action</b><span>' +
+      esc(s.next) +
+      '</span></div><div><b>Private examples</b><span>' +
+      Number(s.counts.eligible || 0) +
+      ' eligible · ' +
+      Number(s.counts.used || 0) +
+      ' used</span></div></div>' +
+      '<h3>Muse Glimmer 1.5 · 30B</h3><p>Glimmer leads the review. Helpers can flag a second look. Independent checks decide what the evidence supports.</p>' +
+      '<p>Measurement review · ' +
+      (s.measurement === 'trial' ? 'Glimmer + measurement helper' : 'Glimmer alone') +
+      '</p>' +
+      '<p>Four distinct verified plots or four measured pairs start a private trial. The latest example stays out of training. Imported and public work is excluded.</p>' +
+      '<small>' +
+      s.serviceMiB +
+      ' MiB service RSS · ' +
+      s.availableSeconds +
+      ' seconds of daily compute left</small>' +
+      (s.lastMessage ? '<p>' + esc(s.lastMessage) + '</p>' : '') +
+      outcome +
+      (m ? detail('Latest window · ' + esc(m.state), json(m.details)) : '') +
+      '<p class="sub">No verified promotion yet. The experimental helpers below were trained on synthetic examples. Glimmer’s weights stay frozen.</p>' +
+      (s.ready
+        ? '<div class="actions">' +
+          btn(
+            'learning:' + (s.enabled ? 'pause' : 'enable'),
+            s.enabled ? 'Pause private learning' : 'Enable private learning',
+            'Sparkles',
+            'primary',
+          ) +
+          btn('learning:base', 'Glimmer alone for plots', 'FlaskConical') +
+          btn('learning:trial', 'Use plot helper', 'FlaskConical') +
+          btn(
+            'learning:' + (s.measurement === 'trial' ? 'unmeasure' : 'measure'),
+            s.measurement === 'trial' ? 'Disable measurement helper' : 'Use measurement helper',
+            'FlaskConical',
+          ) +
+          btn('learning:rollback', 'Restore baseline', 'RotateCcw') +
+          '</div>'
+        : '<p>Set up Glimmer in Local workspace to enable learning.</p>' +
+          btn('settings', 'Open setup', 'Download')) +
+      detail('Reading strategy · ' + esc(s.review.choice), json(s.review.arms)) +
+      detail('Inspect the ledger', json(s.counts)) +
+      btn('learning', 'Refresh status', 'RefreshCw'),
+  )
+}
 async function settings() {
   info = await api('info')
   if (demo)
@@ -1308,7 +1540,8 @@ async function settings() {
     m = info.model
   modal(
     'Local workspace',
-    '<p>Runs stay on this device. No telemetry. You can use the exact solvers without a model.</p><p class="sub">' +
+    btn('learning', 'Local learning', 'Sparkles') +
+      '<p>Runs stay on this device. No telemetry. You can use the exact solvers without a model.</p><p class="sub">' +
       esc(h.cpu) +
       ' · ' +
       esc(h.platform) +
@@ -1318,24 +1551,21 @@ async function settings() {
       h.disk +
       ' GB free<br>' +
       esc(h.power) +
-      '</p><h3>Optional local planner</h3><p>SmolLM3 3B · Q4_K_M · 1.92 GB download. Allow 4 GB free memory. One worker, three threads. ' +
-      (h.ram <= 8 ? 'On this device, start without a model.' : 'Start with a 60-second limit.') +
-      '</p><small>' +
-      (!m.runtime
-        ? 'Install the bundled llama.cpp runtime first. '
-        : m.busy
-          ? 'Working… ' + Math.round(m.bytes / 1e6) + ' MB'
-          : m.installed
-            ? 'Installed · ' + (m.verified ? 'Checked' : 'Check on first use')
-            : 'Download from Hugging Face or import a matching GGUF.') +
+      '</p><h3>Muse Glimmer 1.5 · 30B</h3><p>Local text and vision · 17.95 GB download. Requires Apple silicon, macOS 26.2 or later, uv and at least 24 GiB of memory. Allow 60 seconds for a cold start.</p><small>' +
+      (m.busy
+        ? 'Working… ' + (m.bytes ? Math.round(m.bytes / 1e6) + ' MB' : '')
+        : m.installed
+          ? m.verified
+            ? 'Verified · in memory'
+            : 'Installed · verified on load'
+          : 'Setup downloads the pinned runtime and weights.') +
       '</small><p class="error">' +
       esc(m.error) +
       '</p>' +
-      (m.runtime && !m.busy
+      (!m.busy
         ? '<div class="actions">' +
           btn('install', m.installed ? 'Check model' : 'Download or resume', 'Download') +
-          btn('gguf', 'Offline import', 'Upload') +
-          btn('uninstall', 'Remove', 'Trash2') +
+          (m.installed || m.bytes ? btn('uninstall', 'Remove weights', 'Trash2') : '') +
           '</div>'
         : '') +
       btn('settings', 'Refresh status', 'RefreshCw') +
@@ -1381,6 +1611,15 @@ async function act(id) {
       break
     case 'open':
       go(x)
+      break
+    case 'exclude-learning':
+      await api('learning', { action: 'exclude', id: r.id })
+      toast('Excluded. Related private candidates revoked.')
+      await loadRun(r.id)
+      break
+    case 'learning':
+      if (x) await api('learning', { action: x })
+      await learningPanel()
       break
     case 'settings':
       await settings()
@@ -1435,6 +1674,9 @@ async function act(id) {
         'Add sources',
         '<p class="sub">Drop up to ten files or paste a screenshot. Review every extraction. For deleted posts or private pages, paste a permitted excerpt or export.</p>' +
           btn('files', 'Choose files', 'FilePlus') +
+          (!demo && !sources.length
+            ? btn('plot', 'Compare marks in a cropped plot or video', 'FlaskConical')
+            : '') +
           btn('paste', 'Paste text or a public post', 'FileText') +
           (!demo
             ? btn('find', 'Search library or papers', 'Search') +
@@ -1497,6 +1739,10 @@ async function act(id) {
       sources.push({ label: 'Pasted excerpt', kind: 'Text', text: '', locator: 'Passage 1' })
       chips()
       edit(sources.length - 1)
+      break
+    case 'plot':
+      dialog.close()
+      filePicker(loadPlot, 'image/png,image/jpeg,image/webp,video/mp4,video/webm')
       break
     case 'files':
       dialog.close()
@@ -1704,7 +1950,15 @@ async function act(id) {
     case 'run': {
       const input = payload()
       if (demo && !$('#consent')?.checked) throw Error('Public consent required.')
-      const data = await api('run', { ...input, consent: demo })
+      const glimmer = !!$('#glimmer')?.checked
+      if (
+        glimmer ||
+        (input.plan.method === 'figure' &&
+          info.model?.installed &&
+          info.learning?.policy !== 'baseline')
+      )
+        toast('Glimmer is reviewing the evidence on this Mac…')
+      const data = await api('run', { ...input, consent: demo, glimmer })
       go(data.id)
       break
     }
@@ -2102,17 +2356,6 @@ async function act(id) {
     case 'uninstall':
       await api('model', { action: action === 'install' ? 'install' : 'remove' })
       await settings()
-      break
-    case 'gguf':
-      filePicker(async ([f]) => {
-        if (f.size !== info.model.spec.size) throw Error('Wrong model size')
-        for (let offset = 0; offset < f.size; offset += 4000000) {
-          await api('chunk?offset=' + offset, f.slice(offset, offset + 4000000))
-          toast('Copying ' + Math.round((offset / f.size) * 100) + '%')
-        }
-        await api('model', { action: 'import' })
-        await settings()
-      }, '.gguf')
       break
   }
 }

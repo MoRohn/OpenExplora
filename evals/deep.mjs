@@ -3,7 +3,8 @@ import { discover, calculate, indexSources } from '../engine/research.mjs'
 import { contextFor } from '../engine/context.mjs'
 import { qualify } from '../engine/learning.mjs'
 import { observe } from '../engine/observe.mjs'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { spec } from '../engine/model.mjs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
 import { hash } from '../engine/record.mjs'
 const result = {
@@ -108,28 +109,59 @@ for (const mode of Object.keys(modes)) {
   }
 }
 const getReport = (name) => JSON.parse(readFileSync('docs/research-' + name + '.json'))
-for (const type of ['smol-unconstrained', 'smol', 'olmo']) {
-  const raw = getReport(type)
-  for (const mode of new Set(raw.rows.map((x) => x.mode))) {
-    const rows = raw.rows.filter((x) => x.mode === mode)
-    const all = rows.filter((x) => x.correct && x.caveat && x.citations)
+for (const file of ['all', 'reader', 'assisted']) {
+  const path = 'docs/learning/' + file + '.json'
+  if (!existsSync(path)) continue
+  const snapshot = JSON.parse(readFileSync(path))
+  if (snapshot.spec.sha256 !== spec.sha256) throw Error('Stale Glimmer report')
+  const records = snapshot.trials.filter((x) => x.action === 'reader')
+  if (records.length !== tasks.length) throw Error('Incomplete Glimmer comparison')
+  for (const which of ['first', 'last']) {
+    const rows = records.map((r, i) => {
+      const t = tasks[i],
+        answer = r.attempts?.at(which === 'first' ? 0 : -1)?.answer
+      const correct = answer?.direction === t.direction
+      const caveat = answer?.cause === 'unknown'
+      const citations = answer && covers(t.gold, answer.refs)
+      return { answer, correct, caveat, citations }
+    })
     result.models.push({
-      type,
-      mode,
+      type: spec.name,
+      mode: file + ' · ' + which,
       n: rows.length,
       valid: rows.filter((x) => x.answer).length,
       correct: rows.filter((x) => x.correct).length,
       caveat: rows.filter((x) => x.caveat).length,
       requiredCitations: rows.filter((x) => x.citations).length,
-      supported: all.length,
-      read: sum(rows.map((x) => x.coverage)),
-      input: sum(rows.map((x) => x.input)),
-      output: sum(rows.map((x) => x.output)),
-      ms: sum(rows.map((x) => x.ms)),
-      peakProcessBytes: raw.peakRSS,
+      supported: rows.filter((x) => x.correct && x.caveat && x.citations).length,
+      // Timing covers the full call including any revision.
+      ms: sum(records.map((x) => x.ms)),
     })
   }
 }
+if (process.argv.includes('--history'))
+  for (const type of ['smol-unconstrained', 'smol', 'olmo']) {
+    const raw = getReport(type)
+    for (const mode of new Set(raw.rows.map((x) => x.mode))) {
+      const rows = raw.rows.filter((x) => x.mode === mode)
+      const all = rows.filter((x) => x.correct && x.caveat && x.citations)
+      result.models.push({
+        type,
+        mode,
+        n: rows.length,
+        valid: rows.filter((x) => x.answer).length,
+        correct: rows.filter((x) => x.correct).length,
+        caveat: rows.filter((x) => x.caveat).length,
+        requiredCitations: rows.filter((x) => x.citations).length,
+        supported: all.length,
+        read: sum(rows.map((x) => x.coverage)),
+        input: sum(rows.map((x) => x.input)),
+        output: sum(rows.map((x) => x.output)),
+        ms: sum(rows.map((x) => x.ms)),
+        peakProcessBytes: raw.peakRSS,
+      })
+    }
+  }
 const mini = getReport('mini')
 result.retrieval = {
   targets: sum(tasks.map((x) => x.gold.length)),

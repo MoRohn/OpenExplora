@@ -1,0 +1,122 @@
+[
+  {
+    "left": 30,
+    "right": 36,
+    "expected": "A",
+    "ms": 5814,
+    "first": "A",
+    "helper": "A",
+    "action": "A",
+    "outputTokens": 129
+  },
+  {
+    "left": 36,
+    "right": 30,
+    "expected": "B",
+    "ms": 5730,
+    "first": "B",
+    "helper": "B",
+    "action": "B",
+    "outputTokens": 124
+  },
+  {
+    "left": 31,
+    "right": 33,
+    "expected": "C",
+    "ms": 7807,
+    "first": "A",
+    "helper": "A",
+    "action": "A",
+    "outputTokens": 174
+  },
+  {
+    "left": 33,
+    "right": 31,
+    "expected": "C",
+    "ms": 11430,
+    "first": "B",
+    "helper": "B",
+    "action": "B",
+    "outputTokens": 255
+  },
+  {
+    "left": 48,
+    "right": 48,
+    "expected": "C",
+    "ms": 8198,
+    "first": "C",
+    "helper": "C",
+    "action": "C",
+    "outputTokens": 181
+  },
+  {
+    "left": 13,
+    "right": 113,
+    "expected": "A",
+    "ms": 11540,
+    "first": "A",
+    "helper": "C",
+    "action": "A",
+    "outputTokens": 253
+  },
+  {
+    "left": 113,
+    "right": 13,
+    "expected": "B",
+    "ms": 4899,
+    "first": "B",
+    "helper": "B",
+    "action": "B",
+    "outputTokens": 84
+  },
+  {
+    "left": null,
+    "right": 59,
+    "expected": "C",
+    "ms": 5236,
+    "first": "C",
+    "helper": "C",
+    "action": "C",
+    "outputTokens": 113
+  },
+  {
+    "left": 59,
+    "right": null,
+    "expected": "C",
+    "ms": 6921,
+    "first": "C",
+    "helper": "C",
+    "action": "C",
+    "outputTokens": 131
+  },
+  {
+    "left": null,
+    "right": null,
+    "expected": "C",
+    "ms": 4924,
+    "first": "C",
+    "helper": "C",
+    "action": "C",
+    "outputTokens": 100
+  },
+  {
+    "left": 65,
+    "right": 62,
+    "expected": "C",
+    "ms": 7275,
+    "first": "B",
+    "helper": "B",
+    "action": "B",
+    "outputTokens": 164
+  },
+  {
+    "left": 62,
+    "right": 65,
+    "expected": "C",
+    "ms": 6956,
+    "first": "A",
+    "helper": "A",
+    "action": "A",
+    "outputTokens": 161
+  }
+]

@@ -1,3 +1,4 @@
+import { plane } from './figure.mjs'
 import { verifyConnection } from './connections.mjs'
 import { verifyAssembly } from './assembly.mjs'
 import { contract } from './predictions.mjs'
@@ -60,6 +61,38 @@ export function directive(d) {
     mode,
     seconds,
   }
+  if (method === 'figure') {
+    requireThat(
+      p.brief && snapshots.length === 1 && snapshots[0].kind === 'Plot region',
+      'Select just one reviewed plot region.',
+    )
+    plane(snapshots[0].text)
+    if (p.policy) {
+      const { action, version, prompt, probability, ms, peak, tokens } = p.policy
+      requireThat(
+        ['A', 'B', 'C'].includes(action) &&
+          [version, prompt].every((s) => /^[a-f0-9]{64}$/.test(s)) &&
+          [ms, peak, tokens].every((x) => Number.isSafeInteger(x) && x >= 0) &&
+          Array.isArray(probability) &&
+          probability.length === 3 &&
+          probability.every((x) => Number.isFinite(x) && x >= 0 && x <= 1) &&
+          Math.abs(probability.reduce((a, b) => a + b) - 1) < 0.001 &&
+          'ABC'[probability.indexOf(Math.max(...probability))] === action,
+        'Invalid visual proposal',
+      )
+      plan.policy = { action, version, prompt, probability, ms, peak, tokens }
+      if (p.policy.base) {
+        const { base, first, helper } = p.policy
+        requireThat(
+          /^[a-f0-9]{64}$/.test(base) &&
+            ['A', 'B', 'C'].includes(first) &&
+            [null, 'A', 'B', 'C'].includes(helper),
+          'Invalid observation trace',
+        )
+        Object.assign(plan.policy, { base, first, helper })
+      }
+    }
+  }
   if (method === 'procedure') {
     requireThat(
       p.brief === true &&
@@ -104,6 +137,11 @@ export function directive(d) {
     }
   }
   const rules = {
+    figure: [
+      'Compare the upper edges of two marks',
+      'One mark could be absent or nearly tied',
+      'Check the first dark row and support count in each half.',
+    ],
     procedure: [
       'Test the requested outcome on the submitted observations',
       'Check a simpler alternative and the strongest counterexample',

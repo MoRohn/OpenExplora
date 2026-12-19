@@ -110,7 +110,7 @@ export function continuity(
     )
     if (r.visibility !== 'local') return
     // Held-out examples belong only to the originating test.
-    if (r.problem?.proposal?.goal === 'induce') return
+    if (r.problem?.proposal?.goal === 'induce' || r.plan.method === 'figure') return
     graph.index(r)
     const body = [
       r.question,

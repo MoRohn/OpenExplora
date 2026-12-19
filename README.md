@@ -57,6 +57,16 @@ Local history is stored in plaintext on your machine. The separate public demo e
 
 [Studio preview](docs/renders/mission/studio.png) · [Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
 
+## Explore with Glimmer on a Mac mini
+
+On a [supported Apple silicon Mac](docs/LEARNING.md), choose **Local only → Download or resume** to install Muse Glimmer 1.5 30B with vision. Glimmer leads the model review. It can challenge an objective, propose competing explanations, check source corrections and inspect visual evidence. Independent tools verify the result.
+
+**Local learning** can train small plot and measurement helpers from verified private Explorations. The helpers can ask Glimmer to reconsider a reading. A controller compares reading strategies and training schedules. Private weights stay on your Mac. The [open helper weights](learning/open/manifest.json) use only synthetic examples.
+
+On a 48 GiB M4 Pro, assisted review gave a fully supported answer on **7 of 7 synthetic source questions**, including cases where it needed to withhold judgment. Direct review reached 2 of 7 after revision. The assisted run changed source retrieval, instructions and measurement support together. [Compare the recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources).
+
+Frozen Glimmer answered **30 of 30** transfer plots correctly. That test left no room to demonstrate a helper gain. The helpers remain experimental. See the [model card, training commands and release limits](docs/LEARNING.md) before using them.
+
 ## More questions you can test
 
 | Question | What the test found | What to try next |

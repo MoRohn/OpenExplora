@@ -125,6 +125,11 @@ export const samples = [
   },
 ]
 export const methods = {
+  figure: [
+    'Visual evidence',
+    'Inspect two dark marks on a light background.',
+    'Position alone cannot establish what a chart measures.',
+  ],
   procedure: [
     'Design a test · experimental',
     'Compile a bounded comparison from the reviewed question and measured columns.',
@@ -180,6 +185,14 @@ export const methods = {
 // The review and the trusted directive use the same input contract. A proposed
 // model method cannot change limits, the objective, or a protected constraint.
 export const definitions = {
+  figure: [
+    'One 128 × 128 plot region',
+    'Two visual marks on a common vertical scale',
+    'Which mark reaches higher in the crop?',
+    'One mark in each half, at least eight dark pixels each. Ignore differences under four pixels.',
+    'Scan both halves independently. A missing mark requires a new crop.',
+    'measurement',
+  ],
   procedure: [
     'Reviewed data',
     'Current practice',
@@ -407,35 +420,37 @@ export function infer(q, sources) {
     /\b(3|three)[ -](items?|per|pieces?)\b/i.test(q) &&
     /cap|limit|fewer|save|mandatory|required|must|per box|handling/i.test(q)
   const method =
-    !scoped && intent(q)
-      ? 'procedure'
-      : scoped
-        ? sources[0].locator.startsWith('OE1|measure|')
-          ? 'table'
-          : 'evidence'
-        : /^(Cadence |Packing 6)/.test(sources[0]?.text)
-          ? 'discovery'
-          : timing
+    sources[0]?.kind === 'Plot region'
+      ? 'figure'
+      : !scoped && intent(q)
+        ? 'procedure'
+        : scoped
+          ? sources[0].locator.startsWith('OE1|measure|')
+            ? 'table'
+            : 'evidence'
+          : /^(Cadence |Packing 6)/.test(sources[0]?.text)
             ? 'discovery'
-            : handling
-              ? 'handling'
-              : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-                ? 'research'
-                : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-                  ? 'transit'
-                  : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-                    ? 'matched'
-                    : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-                      ? 'packing'
-                      : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
-                            q,
-                          )
-                        ? 'retrieval'
-                        : sources.some(
-                              (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+            : timing
+              ? 'discovery'
+              : handling
+                ? 'handling'
+                : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+                  ? 'research'
+                  : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+                    ? 'transit'
+                    : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+                      ? 'matched'
+                      : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+                        ? 'packing'
+                        : /citation.*(cost|token)|retrieval experiment|(?:token|compute|cheaper|shorter|less context).*(?:citation|evidence|passage|exception)|(?:citation|evidence).*(?:token|compute|cheaper)/i.test(
+                              q,
                             )
-                          ? 'table'
-                          : 'evidence'
+                          ? 'retrieval'
+                          : sources.some(
+                                (s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'),
+                              )
+                            ? 'table'
+                            : 'evidence'
   return {
     method,
     ...(timing || method === 'handling' || method === 'procedure' ? { brief: true } : {}),

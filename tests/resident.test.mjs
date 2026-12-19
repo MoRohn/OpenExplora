@@ -1,41 +1,35 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
 import { resident } from '../engine/resident.mjs'
-import { readingGrammar } from '../engine/context.mjs'
-test('missing optional runtime does not create a model process', async () => {
-  const worker = resident('./missing-model-binary', 'unused', '.')
+import { spec } from '../engine/model.mjs'
+test('a missing Muse installation cannot send a prompt elsewhere', async () => {
+  const worker = resident('./missing-environment', spec.revision)
   assert.equal(worker.available, false)
+  await assert.rejects(worker.read({ text: 'inert', limit: 30 }, 2000), /installation/)
   assert.equal(worker.loaded(), false)
   await worker.stop()
 })
 test(
-  'a local reader session reuses weights and releases its idle socket',
-  {
-    skip:
-      process.env.OE_TEST_READER !== '1' ||
-      !existsSync('.work/smol.gguf') ||
-      !existsSync('.work/llama/llama-server'),
-  },
+  'the private Glimmer process reuses weights and exits when idle',
+  { skip: process.env.OE_TEST_READER !== '1' },
   async (t) => {
     const worker = resident(
-      '.work/llama/llama-server',
-      '.work/smol.gguf',
-      process.cwd() + '/.work',
+      process.env.OE_MUSE_HOME ||
+        process.env.HOME + '/Library/Application Support/OpenExplora/muse',
+      spec.revision,
       500,
     )
     t.after(() => worker.stop())
-    for (const reuse of [false, true]) {
+    for (const reused of [false, true]) {
       const usage = {}
-      const text = await worker.read(
-        '<|im_start|>user\n/no_think\nReturn JSON<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n',
-        readingGrammar,
-        15000,
+      const reply = await worker.read(
+        { text: 'Return only the JSON object {"ok":true}.', limit: 256 },
+        90000,
         usage,
       )
-      assert.equal(usage.reused, reuse)
-      assert.ok(usage.outputTokens <= 90)
-      assert.ok(Array.isArray(JSON.parse(text).refs))
+      assert.equal(usage.reused, reused)
+      assert.ok(usage.outputTokens <= 256)
+      assert.equal(JSON.parse(reply.text).ok, true)
     }
     await new Promise((ok) => setTimeout(ok, 850))
     assert.equal(worker.loaded(), false)

@@ -1,132 +1,75 @@
-import { spec, prompt } from '../engine/model.mjs'
-import { createHash } from 'node:crypto'
-import { spawnSync } from 'node:child_process'
-import { writeFileSync, createReadStream } from 'node:fs'
-import { corpus } from '../engine/retrieval.mjs'
-const variants = [
-  { model: 'SmolLM3', path: '.work/smol.gguf', ...spec },
-  {
-    model: 'Olmo 3',
-    path: '.work/olmo.gguf',
-    repo: 'lmstudio-community/Olmo-3-7B-Instruct-GGUF',
-    revision: '893e8b40befaf8a27cadd1349c0a9cbbe529cffd',
-    file: 'Olmo-3-7B-Instruct-Q4_K_M.gguf',
-    sha256: 'a87e10578f328b087f888ac7bd1018555e26028a1130980f20312b4de3a10d70',
-  },
-]
-const tests = [
-  ['packing', 'Can taking big objects first waste a carton?'],
-  ['table', 'Compare output for groups in CSV. weather,output\nclear,7\nrainy,3'],
-  ['evidence', 'Two interviews disagree about who opened the bridge.'],
-]
-const results = []
-for (const v of variants) {
-  const digest = createHash('sha256')
-  for await (const s of createReadStream(v.path)) digest.update(s)
-  if (digest.digest('hex') !== v.sha256) throw Error('Model checksum failed')
-  function call(input) {
-    const text =
-      v.model === 'SmolLM3'
-        ? '<|im_start|>user\n/no_think\n' +
-          input +
-          '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n'
-        : '<|im_start|>system\nYou are a helpful function-calling AI assistant. You do not currently have access to any functions. <functions></functions><|im_end|>\n<|im_start|>user\n' +
-          input +
-          '<|im_end|>\n<|im_start|>assistant\n'
-    const start = performance.now()
-    const child = spawnSync(
-      '/usr/bin/time',
-      [
-        '-l',
-        '.work/llama/llama-completion',
-        '-m',
-        v.path,
-        '-no-cnv',
-        '--offline',
-        '--no-display-prompt',
-        '--no-warmup',
-        '--temp',
-        '0',
-        '--seed',
-        '17',
-        '-c',
-        '3072',
-        '-n',
-        '180',
-        '-t',
-        '3',
-        '-p',
-        text,
-      ],
-      { timeout: 65000, encoding: 'utf8', input: '' },
-    )
-    const ms = Math.round(performance.now() - start),
-      s = child.stdout || '',
-      log = child.stderr || ''
-    let output = null
-    try {
-      output = JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1))
-    } catch {}
-    return {
+// Exercise the same Glimmer advisor used by Studio, on original inputs only.
+import { assistant, spec } from '../engine/model.mjs'
+import { qualify } from '../engine/learning.mjs'
+import { infer } from '../web/plans.js'
+import { directive } from '../engine/record.mjs'
+import { cadence, discrepancy } from '../web/discovery-fixtures.js'
+import { writeFileSync } from 'node:fs'
+import { tasks } from './research-set.mjs'
+const client = assistant('.data/local')
+const trials = []
+export async function assess(action, d, options = {}) {
+  const input =
+    action === 'propose'
+      ? d
+      : directive({
+          ...d,
+          plan: { ...infer(d.question, d.sources), lesson: options.coverage === true },
+        })
+  const t = performance.now()
+  try {
+    const { suggestions, attempts, output, support, usage } = await client.run(
+      action,
       input,
+      options,
+    )
+    trials.push({
+      action,
+      options,
       output,
-      ms,
-      promptTokens: +log.match(/prompt eval time.*?\/\s*(\d+) tokens/)?.[1],
-      rssBytes: +log.match(/(\d+)\s+maximum resident set size/)?.[1],
-      status: child.status,
-    }
+      suggestions,
+      usage,
+      attempts,
+      support,
+      ms: Math.round(performance.now() - t),
+    })
+  } catch (e) {
+    trials.push({ action, error: e.message, ms: Math.round(performance.now() - t) })
   }
-  const plans = tests.map(([method, question]) => {
-    const x = call(prompt + '\n' + JSON.stringify({ question }))
-    return {
-      ...x,
-      valid:
-        ['evidence', 'packing', 'table'].includes(x.output?.method) &&
-        typeof x.output.hypothesis === 'string' &&
-        typeof x.output.challenge === 'string',
-      correct: x.output?.method === method,
-    }
-  })
-  let seed = 17
-  const citation = []
-  for (const [part, q, passages, gold] of corpus) {
-    if (part !== 'test') continue
-    const ranked = passages.map((t, i) => ({
-      i,
-      t,
-      rank: q.split(' ').filter((w) => t.toLowerCase().includes(w)).length,
-      rand: (seed = (seed * 16807) % 2147483647),
-    }))
-    for (const mode of ['fixed', 'chosen', 'random']) {
-      const keep =
-        mode === 'fixed'
-          ? ranked
-          : [...ranked]
-              .sort((a, b) => (mode === 'random' ? b.rand - a.rand : b.rank - a.rank))
-              .slice(0, 2)
-      const x = call(
-        'Which passages state a rule or exception for ' +
-          q +
-          '? Use only the provided IDs. Return JSON {"ids":[integer IDs]}.\n' +
-          keep.map(({ i, t }) => i + ' ' + t).join('\n'),
-      )
-      const ids = Array.isArray(x.output?.ids) ? x.output.ids : []
-      citation.push({
-        ...x,
-        mode,
-        exact:
-          ids.length === gold.length &&
-          gold.every((i) => ids.includes(i)) &&
-          ids.every((i) => keep.some((p) => p.i === i)),
-        missed: !ids.includes(gold[1]) || !keep.some((p) => p.i === gold[1]),
-      })
-    }
-  }
-  results.push({ variant: v, plans, citation })
-  writeFileSync('docs/model-measurements.json', JSON.stringify(results, null, 2))
   console.log(
-    v.model,
-    plans.map((p) => [p.valid, p.correct]),
-    citation.map((c) => [c.mode, c.exact, c.missed, c.ms, c.promptTokens]),
+    action,
+    trials.at(-1).ms,
+    trials.at(-1).error || trials.at(-1).attempts?.at(-1)?.valid || trials.at(-1).output?.method,
   )
+}
+try {
+  if (!client.status().installed)
+    throw Error('Install Glimmer or point OE_MUSE_HOME at the installed environment.')
+  const mode = process.argv[2] || 'all'
+  if (mode === 'all') {
+    await assess('propose', { question: 'Can I ship these items in fewer boxes?', passages: [] })
+    const question =
+      'I run a small print shop. Would grouping jobs by paper help us meet more pickup deadlines? If there is a better order, give me one. Meeting deadlines matters most. If two schedules meet the same number, finish the whole batch as early as possible.'
+    const sources = [
+      'Job,Paper,Minutes,Due\nA,X,3,15\nB,Y,4,15\nC,X,6,36\nD,Y,6,35\nE,X,6,30',
+      'One printer handles one job at a time without interruption. All jobs are ready at opening. Times are in minutes from opening. The first paper load is free. Switching paper takes three minutes. Finishing exactly at the deadline counts. Current practice is the listed order.',
+    ].map((text, i) => ({ text, kind: 'Text', label: 'Note ' + i, locator: 'Reviewed' }))
+    await assess('critique', { question, sources })
+    for (const x of [cadence, discrepancy]) await assess('rivals', x)
+  }
+  if (!['reader', 'assisted', 'all'].includes(mode)) throw Error('Use reader or assisted')
+  const assisted = mode === 'assisted'
+  if (assisted && !qualify().accepted) throw Error('Coverage validation failed.')
+  for (const { d } of tasks)
+    await assess(
+      'reader',
+      d,
+      assisted
+        ? { measurement: true, coverage: true, strategy: 'coverage' }
+        : { measurement: false },
+    )
+  writeFileSync('docs/learning/' + mode + '.json', JSON.stringify({ spec, trials }, null, 2) + '\n')
+  if (trials.some((x) => x.error)) process.exitCode = 1
+} finally {
+  await client.close()
 }

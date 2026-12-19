@@ -1,0 +1,269 @@
+{
+  "adapter": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+  "baseSHA256": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+  "seed": 73,
+  "mode": "combined",
+  "trials": [
+    {
+      "mode": "sft",
+      "correct": 9,
+      "actions": "ABCABCABC"
+    },
+    {
+      "mode": "rl",
+      "correct": 9,
+      "actions": "ABCABCABC"
+    },
+    {
+      "mode": "combined",
+      "correct": 9,
+      "actions": "ABCABCABC"
+    }
+  ],
+  "training": 18,
+  "cases": [
+    {
+      "values": [
+        -33.8,
+        -26.42
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 90
+    },
+    {
+      "values": [
+        16.33,
+        8.7
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 72
+    },
+    {
+      "values": [
+        -16.56,
+        -16.56
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 65
+    },
+    {
+      "values": [
+        -38.28,
+        -30.31
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 91
+    },
+    {
+      "values": [
+        0.58,
+        -6.81
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 99
+    },
+    {
+      "values": [
+        -17.65,
+        -17.65
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 73
+    },
+    {
+      "values": [
+        -25.6,
+        -25.02
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 95
+    },
+    {
+      "values": [
+        -39.76,
+        -42.27
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 107
+    },
+    {
+      "values": [
+        -36.63,
+        -36.63
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 74
+    },
+    {
+      "values": [
+        9.44,
+        12.3
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 80
+    },
+    {
+      "values": [
+        36.05,
+        29.43
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 72
+    },
+    {
+      "values": [
+        21.36,
+        21.36
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 65
+    },
+    {
+      "values": [
+        38.48,
+        43.4
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 76
+    },
+    {
+      "values": [
+        -27.33,
+        -31.53
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 91
+    },
+    {
+      "values": [
+        19.8,
+        19.8
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 73
+    },
+    {
+      "values": [
+        18.77,
+        24.89
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 80
+    },
+    {
+      "values": [
+        -34.71,
+        -37.15
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 105
+    },
+    {
+      "values": [
+        21.32,
+        21.32
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 65
+    },
+    {
+      "values": [
+        26.96,
+        23.5
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 72
+    },
+    {
+      "values": [
+        14.11,
+        14.95
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 80
+    },
+    {
+      "values": [
+        0.83,
+        0.83
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 73
+    },
+    {
+      "values": [
+        -32.1,
+        -35.96
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 106
+    },
+    {
+      "values": [
+        16.23,
+        21.69
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 76
+    },
+    {
+      "values": [
+        32.94,
+        32.94
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 65
+    },
+    {
+      "values": [
+        -4.81,
+        -11.45
+      ],
+      "target": "A",
+      "first": "A",
+      "tokens": 88
+    },
+    {
+      "values": [
+        -19.15,
+        -14.0
+      ],
+      "target": "B",
+      "first": "B",
+      "tokens": 89
+    },
+    {
+      "values": [
+        6.25,
+        6.25
+      ],
+      "target": "C",
+      "first": "C",
+      "tokens": 75
+    }
+  ]
+}

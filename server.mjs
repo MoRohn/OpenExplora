@@ -1,3 +1,4 @@
+import { trainer } from './engine/training.mjs'
 import { catalog } from './engine/discovery.mjs'
 const searchCatalog = catalog()
 import { retrieve } from './engine/links.mjs'
@@ -27,9 +28,9 @@ mkdirSync(dir, { recursive: true })
 const revision = hash(
   [
     'server.mjs',
-    ...['engine', 'web'].flatMap((d) =>
+    ...['engine', 'learning', 'web'].flatMap((d) =>
       readdirSync(d, { recursive: true, withFileTypes: true })
-        .filter((x) => x.isFile())
+        .filter((x) => x.isFile() && !x.name.endsWith('.pyc'))
         .map((x) => join(x.parentPath, x.name)),
     ),
   ]
@@ -48,14 +49,20 @@ function wake() {
       console.error('Queue interrupted')
     } finally {
       awake = false
+      if (!demo) {
+        db.seedLessons()
+        learning.idle()
+      }
     }
   })
 }
 const db = queue(dir, revision, demo),
-  model = assistant(dir)
+  model = assistant(dir),
+  learning = demo ? null : trainer(db, dir, model)
 for (const signal of ['SIGINT', 'SIGTERM'])
   process.once(signal, async () => {
     service.close()
+    await learning?.close()
     await model.close()
     process.exit(0)
   })
@@ -135,6 +142,7 @@ async function api(req, res, url) {
       const paths = [
         'LICENSE',
         'NOTICE',
+        'engine/figure.mjs',
         'engine/record.mjs',
         'engine/assembly.mjs',
         'engine/connections.mjs',
@@ -172,6 +180,7 @@ async function api(req, res, url) {
         firstRun: !demo && process.env.OE_BUNDLE === '1' && !existsSync(join(dir, 'onboarded')),
         policy: db.knowledge.policy(),
         hardware: demo ? null : hardware(),
+        learning: learning?.status(),
         model: demo ? null : model.status(),
       }
     if (!demo && path === '/api/continuity') return db.archive.summary()
@@ -183,6 +192,7 @@ async function api(req, res, url) {
         pkg: pack(r),
         ...(!demo
           ? {
+              lesson: db.lessons.inspect(r.id),
               connections: db.archive.connections(r.id),
               standing: db.archive.status(r.id),
               nearby: db.archive.nearby(r),
@@ -207,13 +217,52 @@ async function api(req, res, url) {
   }
   const buf = Buffer.concat(chunks)
   if (!demo && path === '/api/ocr') return metered(() => ocr(buf))
-  if (!demo && path === '/api/chunk') {
-    model.chunk(Number(url.searchParams.get('offset')), buf)
-    return { ok: true }
-  }
   const body = JSON.parse(buf)
+  if (!demo && path === '/api/learning') {
+    const result = await learning.command(body.action, body.id)
+    wake()
+    return result
+  }
   if (path === '/api/run') {
-    const draft = handles.get(body.draft)
+    learning?.stop()
+    if (body.plan?.method === 'discovery') delete body.plan.suggestions
+    if (body.plan?.method === 'figure') {
+      requireThat(!demo, 'Use local mode for plot checks.')
+      delete body.plan.policy
+      const d = directive({ ...body, plan: { ...body.plan, brief: true } })
+      const limit = Math.min(db.remaining(), d.plan.seconds * 1000) - 1500
+      if (limit > 1000) body.plan.policy = await learning.decide(d.sources[0], limit)
+    }
+    let draft = handles.get(body.draft)
+    if (
+      !demo &&
+      !draft &&
+      body.glimmer === true &&
+      body.plan?.method !== 'figure' &&
+      model.status().installed
+    ) {
+      const d = directive(body)
+      if (
+        d.plan.seconds >= 10 &&
+        db.remaining() >= Math.min(60, d.plan.seconds) * 1000 &&
+        !learning.busy() &&
+        !model.status().busy
+      ) {
+        const t = performance.now()
+        try {
+          const status = learning.status()
+          draft = await model.run('explore', d, {
+            measurement: status.measurement === 'trial',
+            strategy: status.review.choice,
+          })
+          draft.inputHash = hash(JSON.stringify(d))
+        } catch {
+          draft = { unavailable: true, ms: Math.ceil(performance.now() - t) }
+        } finally {
+          db.charge(Math.ceil(performance.now() - t))
+        }
+      } else draft = { unavailable: true }
+    }
     if (draft?.inputHash)
       requireThat(
         draft.inputHash === hash(JSON.stringify(directive(body))),
@@ -228,7 +277,23 @@ async function api(req, res, url) {
       delete body.plan.suggestions
       if (!demo && draft?.suggestions) body.plan.suggestions = draft.suggestions
     }
-    const r = db.create(body, owner, demo ? null : draft)
+    const r = db.create(
+      body,
+      owner,
+      demo
+        ? null
+        : body.plan?.method === 'figure' && body.plan?.policy
+          ? {
+              ms: body.plan.policy.ms,
+              version: body.plan.policy.version,
+              base: body.plan.policy.base,
+              usage: {
+                inputTokens: body.plan.policy.inputTokens,
+                outputTokens: body.plan.policy.outputTokens,
+              },
+            }
+          : draft,
+    )
     handles.delete(body.draft)
     wake()
     return { id: r.id }
@@ -288,11 +353,12 @@ async function api(req, res, url) {
       return { id: imported.id }
     }
     if (path === '/api/model') {
-      if (['install', 'import', 'remove'].includes(body.action)) {
+      requireThat(!learning.busy(), 'Wait for the current local model operation.')
+      if (['install', 'remove'].includes(body.action)) {
         if (body.action === 'remove') await model.run('remove')
         else {
           requireThat(db.remaining() > 0, 'Daily limit reached')
-          metered(() => model.run(body.action)).catch(() => {})
+          model.run(body.action).catch(() => {})
         }
         return { ok: true }
       }
@@ -313,6 +379,10 @@ async function api(req, res, url) {
         response = await model.run(
           critique ? 'critique' : rivals ? 'rivals' : reader ? 'reader' : 'propose',
           input,
+          {
+            measurement: learning.status().measurement === 'trial',
+            strategy: db.lessons.review().choice,
+          },
         )
       } finally {
         db.charge(Math.ceil(performance.now() - start))

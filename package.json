@@ -28,6 +28,7 @@
     "eval:evidence": "node evals/evidence-policy.mjs",
     "eval:procedures": "node evals/procedures.mjs",
     "render:procedures": "node tools/procedure-demo.mjs",
+    "render:learning": "node tools/learning-demo.mjs",
     "render:mission": "node tools/mission-demo.mjs"
   },
   "devDependencies": {

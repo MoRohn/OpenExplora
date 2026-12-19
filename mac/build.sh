@@ -14,17 +14,15 @@ fetch() {
  echo "$3  $1" | shasum -a 256 -c -
 }
 fetch .work/node.tgz https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.gz a729e07b7a04780eaf657544ab0a6d6c25a64a06f835cbc4caf50d9fe4126e14
-fetch .work/llama.tgz https://github.com/ggml-org/llama.cpp/releases/download/b13468/llama-b13468-bin-macos-arm64.tar.gz 933d0ac3a2725b55c5a672f616f2169a35ef071d559323f1de818e7eaeb99b3e
-mkdir -p "$tmp/Contents/MacOS" "$tmp/Contents/Resources/"{.work,llama}
+mkdir -p "$tmp/Contents/MacOS" "$tmp/Contents/Resources/.work"
 dest="$tmp/Contents/Resources"
 tar xzf .work/node.tgz -C "$tmp" --strip-components=1 node-v24.24.0-darwin-arm64/{bin/node,LICENSE}
 mv "$tmp/bin/node" "$dest/node"
 mv "$tmp/LICENSE" "$dest/node-LICENSE"
 rmdir "$tmp/bin"
-tar xzf .work/llama.tgz -C "$dest/llama" --strip-components=1
-find "$dest/llama" -type f -name 'llama-*' ! -name llama-completion ! -name llama-server -delete
 cp .work/oe-kernel "$dest/.work/"
-cp -R web engine server.mjs LICENSE NOTICE "$dest/"
+cp -R web engine learning server.mjs LICENSE NOTICE "$dest/"
+rm -rf "$dest/learning/__pycache__"
 cp mac/Info.plist "$tmp/Contents/"
 swiftc -O mac/Launcher.swift -o "$tmp/Contents/MacOS/OpenExplora"
 swiftc -O mac/Vision.swift -o "$dest/vision"

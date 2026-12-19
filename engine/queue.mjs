@@ -1,3 +1,4 @@
+import { lessons } from './lessons.mjs'
 import { continuity } from './continuity.mjs'
 import { forecastInput } from './predictions.mjs'
 import { memory } from './learning.mjs'
@@ -88,6 +89,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
  CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY, ms REAL);`)
   const get = (id) =>
     JSON.parse(db.prepare('SELECT record FROM runs WHERE id=?').get(id)?.record || 'null')
+  const ledger = lessons(db, dir, isPublic)
   const knowledge = memory(db, get, isPublic)
   const archive = continuity(db, get, { ...policy, off: isPublic })
   const sql = (s) => db.prepare(s)
@@ -168,6 +170,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       archive.bind(r)
       archive.index(r)
       archive.finish(r)
+      ledger?.ingest(r)
       return r
     })
   }
@@ -190,6 +193,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         'Missing or invalid resource usage',
       )
     if (isPublic) {
+      requireThat(
+        d.plan.method !== 'figure' && !d.sources.some((s) => s.kind === 'Plot region'),
+        'Use the private Studio for visual policy trials.',
+      )
       requireThat(
         input.consent === true && d.plan.mode === 'once' && d.plan.max <= 6 && d.plan.seconds <= 60,
         'Confirm public reuse and the demo limits.',
@@ -510,6 +517,18 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   }
   return {
     archive,
+    lessons: ledger,
+    pressure: eligible,
+    seedLessons() {
+      if (!ledger) return
+      for (const { id } of sql(
+        'SELECT id FROM runs LEFT JOIN dispositions ON runs.id=dispositions.run WHERE dispositions.run IS NULL LIMIT 30',
+      ).all()) {
+        try {
+          ledger.ingest(get(id))
+        } catch {}
+      }
+    },
     directiveControl,
     create,
     knowledge,
@@ -548,6 +567,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             for (const s of r.intake ? [r.intake] : r.sources)
               sql('INSERT OR IGNORE INTO denied VALUES(?)').run(s.sha256)
           archive.clearIndex(r.id)
+          ledger?.revoke(r.id, true)
           knowledge.remove(r.id)
           for (const q of [
             'DELETE FROM source_uses WHERE run=?',

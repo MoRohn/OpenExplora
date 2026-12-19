@@ -781,6 +781,24 @@ export function story(s, c = null, canFork = false) {
         ),
       )
       .join('')
+  if (s.type === 'figure') {
+    const raw = atob(s.plane)
+    let path = ''
+    for (let i = 0; i < raw.length; i++) {
+      if (raw.charCodeAt(i) >= 96) continue
+      const start = i
+      while ((i + 1) % 128 && raw.charCodeAt(i + 1) < 96) i++
+      const n = i - start + 1
+      path += 'M' + (start % 128) + ' ' + Math.floor(start / 128) + 'h' + n + 'v1h-' + n + 'Z'
+    }
+    visual =
+      '<svg role="img" aria-label="' +
+      esc(s.caption) +
+      '" viewBox="0 0 128 128" style="display:block;max-width:320px;margin:auto;background:white"><path fill="#063e42" d="' +
+      path +
+      '"/><path d="M64 0V128" stroke="#aaa" stroke-width=".3"/></svg>' +
+      proof('region', 'Inspect this measurement')
+  }
   if (s.decision) {
     const d = s.decision
     if (d.comparison.length) {

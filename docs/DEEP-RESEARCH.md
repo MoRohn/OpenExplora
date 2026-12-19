@@ -68,7 +68,7 @@ The seven include two warranted abstentions. The five transfer cases produced tw
 
 Top-three question-only retrieval covered 5/30 required extracts for FTS5, 9/30 for MiniLM and 9/30 for reciprocal rank fusion. The lexical lead index excludes the daily attachment, while the embedding arm includes it. The production controller opens that attachment separately by identifier. This comparison describes the routes, without isolating a ranker's intrinsic quality. Neither top-three method reached the Juniper register. MiniLM remains an evaluation dependency only.
 
-### Raw model readings
+### Historical raw model readings
 
 The controller above computes the answer directly. The reader trial separately asks a model to interpret evidence, cite required IDs and withhold causation. A supported model reading requires all three. A failure on any single criterion fails the row.
 
@@ -87,7 +87,7 @@ In the [fresh-process comparison](research-cold.json), all 28 SmolLM3 responses 
 
 The first Mac build separately ran the revised fixture with browser requests outside loopback blocked. The optional local reader used 607 input and 22 output tokens, then 641 and 22 on repair. Both attempts inferred a causal rise and failed verification. The two attempts took 13.89 seconds including checkpoint verification and process startup. The checked fallback retained the 4% observed decrease. The benchmark allows one model decision per arm. The product allows one repair, sharing the deadline and a 180-token output ceiling. The initial build started a separate completion process for each call.
 
-The revised Mac build reuses one llama.cpp worker on a private Unix socket. On a repeat of the same fixture, the first response consumed 608 input and 23 output tokens. The repair used 642 and 23. Readiness took 412 ms and 0 ms respectively. The full reading took 2.91 seconds. Both proposed directions still failed validation. The five verified steps again reproduced 34 files. This is a single before-and-after observation with different runtime paths and uncontrolled OS caches. It cannot establish a speed multiplier. The worker unloads after 90 seconds of inactivity or when a periodic check sees less than 512 MiB of free memory. This is a heuristic. Use `OE_TEST_READER=1 npm test` with the local files to exercise reuse and accelerated idle expiry.
+The earlier Mac build reused one llama.cpp worker on a private Unix socket. On a repeat of the same fixture, the first response consumed 608 input and 23 output tokens. The repair used 642 and 23. Readiness took 412 ms and 0 ms respectively. The full reading took 2.91 seconds. Both proposed directions still failed validation. The five verified steps again reproduced 34 files. This is a single before-and-after observation with different runtime paths and uncontrolled OS caches. It cannot establish a speed multiplier. The worker unloads after 90 seconds of inactivity or when a periodic check sees less than 512 MiB of free memory. This is a heuristic. Use `OE_TEST_READER=1 npm test` with the local files to exercise reuse and accelerated idle expiry.
 
 ## Reproduction
 
@@ -99,14 +99,7 @@ npm run eval:deep
 
 The fast evaluator reads the archived model trials. It rebuilds the FTS index, checks the routes on a fresh index and a warm index for 21 samples each, and writes [deep-results.json](deep-results.json). Timings in that file cover in-process selection and arithmetic. They exclude the durable queue, model and browser. For rendered evidence, start a disposable server with `OE_DATA=.work/research-qa npm start`, install development tools per [operations](OPERATIONS.md), then run `npm run render:research` in a second shell. This exercises two linked visits, archive verification, an accepted strategy, transfer and rollback. The script writes captures, a PDF and example exports. Use a disposable archive.
 
-To rerun inference on macOS, place the pinned llama.cpp b13468 binary and libraries under `.work/llama/`. Place the three checkpoints at `.work/mini.gguf`, `.work/smol.gguf` and `.work/olmo.gguf`. See the [inventory](inventory.json) and [Olmo pin](../evals/models.mjs). The harness verifies SHA-256 before loading each file. It uses a short-lived loopback server, one model at a time, and macOS `/usr/bin/time -l`.
-
-```sh
-npm run eval:readers
-OE_UNCONSTRAINED=1 npm run eval:readers -- smol
-OE_COLD=1 npm run eval:readers -- smol
-npm run eval:deep
-```
+The historical GGUF harness is preserved at [07dfd2f](https://github.com/MoRohn/OpenExplora/tree/07dfd2f532edc2506ce88f05efdbcc5aa308e5b7/evals). The current [Glimmer evaluation](LEARNING.md) uses a different tokenizer, serving runtime and generation budget. Use `npm run eval:readers` after local setup. Then `npm run eval:deep` scores the recorded Glimmer attempts against the independent source lists, including missed citations. Use `npm run eval:deep -- --history` to add earlier models to that table.
 
 ## Research basis and open work
 

@@ -1,0 +1,351 @@
+{
+  "spec": {
+    "name": "Muse Glimmer 1.5 30B",
+    "repo": "meta-models/Muse-Glimmer-1.5-30B-ExecuTorch",
+    "revision": "e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9",
+    "variant": "metal-int4-text-vision",
+    "file": "model.pte",
+    "size": 17942371072,
+    "sha256": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+    "files": {
+      "model.pte": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+      "pos_embed.bin": "271ebba764adc9076a3ff1afcf04c8d53aecc38ee7484efaa3f13425f8a7f828"
+    },
+    "runtime": "muse-inference==0.1.0rc6",
+    "reasoning": "low",
+    "context": 16384,
+    "temperature": 0
+  },
+  "trials": [
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "rise",
+            "cause": "unknown",
+            "refs": [
+              3,
+              4,
+              5,
+              7
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 771,
+            "outputTokens": 290
+          }
+        }
+      ],
+      "support": {
+        "action": "B",
+        "first": "B",
+        "helper": "B",
+        "version": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "measurement",
+        "probability": [
+          0,
+          1,
+          0
+        ],
+        "tokens": 178,
+        "inputTokens": 178,
+        "outputTokens": 78,
+        "peak": 384,
+        "prompt": "caad9d03b8b2cdec3cd018f57f889b71b0961a8288607ecba15296ccfccd7cf0"
+      },
+      "ms": 28961
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "fall",
+            "cause": "unknown",
+            "refs": [
+              3,
+              4,
+              7,
+              5,
+              8
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 833,
+            "outputTokens": 158
+          }
+        }
+      ],
+      "support": {
+        "action": "A",
+        "first": "A",
+        "helper": "A",
+        "version": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "measurement",
+        "probability": [
+          1,
+          0,
+          0
+        ],
+        "tokens": 180,
+        "inputTokens": 180,
+        "outputTokens": 91,
+        "peak": 384,
+        "prompt": "f2c14af73422377d3f66e81acb5cb2955ca0164fc88d2b0d79bb09414f5a57b5"
+      },
+      "ms": 16758
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "rise",
+            "cause": "unknown",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 661,
+            "outputTokens": 250
+          }
+        }
+      ],
+      "support": {
+        "action": "B",
+        "first": "B",
+        "helper": "B",
+        "version": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "measurement",
+        "probability": [
+          0,
+          1,
+          0
+        ],
+        "tokens": 178,
+        "inputTokens": 178,
+        "outputTokens": 81,
+        "peak": 384,
+        "prompt": "2ca0a3646a25c58ee050a1b05ed63c4602a2a5d85bb494e51e2292b44c856e0f"
+      },
+      "ms": 17367
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "fall",
+            "cause": "unknown",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 664,
+            "outputTokens": 278
+          }
+        }
+      ],
+      "support": {
+        "action": "A",
+        "first": "A",
+        "helper": "A",
+        "version": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "measurement",
+        "probability": [
+          1,
+          0,
+          0
+        ],
+        "tokens": 178,
+        "inputTokens": 178,
+        "outputTokens": 77,
+        "peak": 384,
+        "prompt": "362cf257f00b323e403a702c0ad58c6430c8836121de557c12947eedffe3e610"
+      },
+      "ms": 16836
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "same",
+            "cause": "unknown",
+            "refs": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 600,
+            "outputTokens": 246
+          }
+        }
+      ],
+      "support": {
+        "action": "C",
+        "first": "C",
+        "helper": "C",
+        "version": "861ddeb9d1de36b2e258f9e21a902b1def40324d9ae60c47b2b24837d248061c",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "measurement",
+        "probability": [
+          0,
+          0,
+          1
+        ],
+        "tokens": 178,
+        "inputTokens": 178,
+        "outputTokens": 66,
+        "peak": 384,
+        "prompt": "8003b00019101cf4561f394b86a1783ce8e6c13a0d33b2c12bd94ceb48336ec6"
+      },
+      "ms": 14566
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "unknown",
+            "cause": "unknown",
+            "refs": [
+              0
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 340,
+            "outputTokens": 148
+          }
+        }
+      ],
+      "ms": 6658
+    },
+    {
+      "action": "reader",
+      "options": {
+        "measurement": true,
+        "coverage": true,
+        "strategy": "coverage"
+      },
+      "output": {
+        "method": "research",
+        "hypothesis": "The local reading agrees with the checked direction and includes the required references.",
+        "challenge": "A source review cannot establish the cause of a change."
+      },
+      "attempts": [
+        {
+          "answer": {
+            "direction": "unknown",
+            "cause": "unknown",
+            "refs": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          "valid": true,
+          "usage": {
+            "reused": true,
+            "inputTokens": 516,
+            "outputTokens": 267
+          }
+        }
+      ],
+      "ms": 12072
+    }
+  ]
+}

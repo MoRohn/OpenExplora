@@ -35,6 +35,50 @@ function project(r) {
   function exhibit(id, name, kind, location, body, scope) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
+  if (p.method === 'figure') {
+    const a = last.artifact
+    result.type = 'figure'
+    result.label =
+      'Visual evidence · ' +
+      (p.policy ? (p.policy.base ? 'Glimmer + pixel check' : 'Model + pixel check') : 'Pixel check')
+    result.plane = r.sources[0].text
+    result.lead = p.policy
+      ? (p.policy.helper
+          ? 'Glimmer first chose ' +
+            { A: 'left', B: 'right', C: 'to request more evidence' }[p.policy.first] +
+            '. ' +
+            (p.policy.first === p.policy.helper
+              ? 'The plot helper agreed. '
+              : 'The plot helper flagged a disagreement. Glimmer reviewed the crop again. ')
+          : '') +
+        'The model proposed ' +
+        { A: 'left', B: 'right', C: 'request more evidence' }[a.proposal] +
+        '. ' +
+        (a.correct ? 'The scan agrees.' : 'The scan overturned the proposal.')
+      : 'Checked both regions using luminance below 96 on a 0–255 scale.'
+    result.caption =
+      'Top row · ' +
+      a.rows.map((x, i) => (i ? 'right ' : 'left ') + (x ?? 'missing')).join(' / ') +
+      '. Row zero is the top.'
+    result.turn = result.caption
+    exhibit(
+      'region',
+      'Source region',
+      '128 × 128 luminance',
+      r.sources[0].locator,
+      result.caption + ' Dark pixels · ' + a.areas.join(' / '),
+      r.sources[0].sha256,
+    )
+    result.decision = {
+      problem: r.problem,
+      comparison: [],
+      limitation:
+        'This measures vertical position only. Crops must exclude labels, grids and unrelated marks.',
+      artifact: { type: 'visual check', ...a },
+      revision: 1,
+    }
+    return result
+  }
   if (p.method === 'procedure') {
     const a = last.artifact.result
     const program = first.compiled
@@ -998,7 +1042,7 @@ function project(r) {
 // A single decision drives the screen, report and portable artifact.
 export function compose(r) {
   const s = project(r)
-  if (!s || !r.problem || s.type === 'procedure') return s
+  if (!s || !r.problem || s.type === 'figure' || s.type === 'procedure') return s
   if (r.assembly?.unit === 'Minutes') {
     for (const k of ['title', 'lead'])
       s[k] = s[k].replace(

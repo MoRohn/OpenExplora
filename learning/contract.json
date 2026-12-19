@@ -1,0 +1,11 @@
+{
+  "version":"glimmer-support/1",
+  "lineage":"original synthetic plots only",
+  "objective":"Select the higher endpoint or request evidence if one is missing or the difference is below four pixels",
+  "actions":["left","right","request"],
+  "reward":"1 for independently confirmed choice, 0 otherwise. One terminal decision. No repeated progress credit.",
+  "splits":{"development":[3100,3200,3300],"qualification":[4100,4200,4300],"transfer":[2901,3001],"final":"independent cases unavailable"},
+  "windows":3,"seeds":[17,41],"trainPerWindow":15,"checkPerWindow":9,"group":12,
+  "minGain":0.1,"allowedRegression":0,"peakBytes":32000000000,"maxSwapGrowthMiB":256,
+  "foregroundSlowdown":0.2,"qualification":"Research candidates only. No automatic promotion without independent final evidence."
+}

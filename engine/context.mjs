@@ -59,4 +59,25 @@ export function validateReading(raw, context) {
     throw Error('Untraceable model output')
   return { direction: x.direction, cause: x.cause, refs: [...new Set(x.refs)] }
 }
-export const readingGrammar = String.raw`root ::= "{\"direction\":\"" ("rise" | "fall" | "same" | "unknown") "\",\"cause\":\"" ("proved" | "unknown") "\",\"refs\":[" ([0-9] ("," [0-9]){0,9})? "]}"`
+
+// Describe the evidence the retrieval tools actually returned. Do not supply
+// an outcome, held-out source labels, or index numbers outside this prompt.
+export function coverageReview(trace, ids) {
+  const groups = {
+    instrument: [trace.route?.site],
+    register: [trace.route?.register],
+    measurements: [trace.route?.table],
+    coverageLink: [trace.crosswalk?.link],
+    coverageAndCorrections: trace.quality,
+  }
+  const map = Object.fromEntries(
+    Object.entries(groups)
+      .map(([key, items]) => [key, items.filter((i) => ids.includes(i))])
+      .filter(([, items]) => items.length),
+  )
+  return (
+    '\nCheck this retrieval map against the extracts: ' +
+    JSON.stringify(map) +
+    '. Cite every document needed to reproduce the chain from instrument through coverage, including earlier editions and conflicting amendments. If a link is missing, answer unknown and cite what you inspected. Use the bracketed source numbers only.'
+  )
+}

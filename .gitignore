@@ -5,3 +5,12 @@ dist/
 .DS_Store
 *.gguf
 *.sqlite*
+
+__pycache__/
+*.pyc
+*.pte
+*.part
+**/private/*/replay.json
+*.safetensors
+!learning/open/plot.safetensors
+!learning/open/measurement.safetensors

@@ -4,37 +4,30 @@ import { spec } from '../engine/model.mjs'
 import { corpus, passages, comparePolicies } from '../engine/retrieval.mjs'
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import assert from 'node:assert/strict'
-const file = process.env.OE_WEIGHTS || '.work/smol.gguf'
-assert.equal(
-  execFileSync('shasum', ['-a', '256', file], { encoding: 'utf8' }).split(' ')[0],
-  spec.sha256,
-)
-const reader = resident(
-  process.env.OE_LLAMA_SERVER || '.work/llama/llama-server',
-  file,
-  process.cwd() + '/.work',
-)
+const reader = resident(process.env.OE_MUSE_HOME || '.data/muse', spec.revision)
 const report = {
   model: spec.file,
   sha256: spec.sha256,
-  seed: 17,
+  temperature: spec.temperature,
   metric: 'Extractive answers, every required passage including the exception and no unrelated IDs',
   results: [],
 }
 try {
-  const grammar = 'root ::= [1-4] ("," [1-4]){0,3}'
   const ask = async (query, lines, ids, usage) =>
-    reader.read(
-      '<|im_start|>system\nSelect all passage IDs needed to answer the topic, including any exceptions. Return only comma-separated numbers. /no_think<|im_end|>\n<|im_start|>user\nTopic: ' +
-        query +
-        '\n' +
-        ids.map((i) => i + 1 + '. ' + lines[i]).join('\n') +
-        '<|im_end|>\n<|im_start|>assistant\n',
-      grammar,
-      55000,
-      usage,
-    )
+    (
+      await reader.read(
+        {
+          text:
+            'Select all passage IDs needed to answer the topic, including any exceptions. Return only comma-separated numbers. Topic: ' +
+            query +
+            '\n' +
+            ids.map((i) => i + 1 + '. ' + lines[i]).join('\n'),
+          limit: 512,
+        },
+        60000,
+        usage,
+      )
+    ).text
   await ask('warmup', ['Test.'], [0], {})
   for (const { policy, tokens, retained } of comparePolicies()) {
     const rows = []
@@ -73,7 +66,7 @@ try {
       rows,
     })
   }
-  writeFileSync('docs/evidence-policy.json', JSON.stringify(report, null, 2) + '\n')
+  writeFileSync('docs/learning/evidence.json', JSON.stringify(report, null, 2) + '\n')
   console.log(report.results.map(({ rows, ...x }) => x))
 } finally {
   await reader.stop()

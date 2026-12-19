@@ -1,0 +1,462 @@
+[
+  {
+    "adaptive": false,
+    "windows": [
+      {
+        "family": "bars",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "04850b8edf602fec69adf343dc44c865fb52d35e99831bea5dcc54950165fed1",
+        "examples": 11,
+        "steps": 6,
+        "parent": null,
+        "acceptedForReplay": true,
+        "replay": "66170415da3269e98dccc9b2c6049d21551974f5b70d80f478fa9659dc8ebca2",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 1,
+        "probes": 1,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 56452,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "blocks",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "8966d23c70a9b1262be37157596ddb0f667091a5e916c39725f3cbcb8ac959e6",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": false,
+        "replay": "618c7b286459b8a026a8f57b338567aa569804a64a477102bad6a01b993c35df",
+        "heldOut": 0,
+        "prior": 1,
+        "retained": 1,
+        "probes": 2,
+        "gain": -1,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            -0.5
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "pins",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "b63083691e5ab08c48064e785a8b32b40c624206393abb57daf56d4421aa95cb",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": true,
+        "replay": "4755ed3be02c0e1c10ac74dd4ce2b77c5c73bb366cde0c2289f3de467e54bbcd",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 2,
+        "probes": 2,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      }
+    ],
+    "transfer": [
+      14,
+      13
+    ],
+    "seconds": 1.15
+  },
+  {
+    "adaptive": true,
+    "windows": [
+      {
+        "family": "bars",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "04850b8edf602fec69adf343dc44c865fb52d35e99831bea5dcc54950165fed1",
+        "examples": 11,
+        "steps": 6,
+        "parent": null,
+        "acceptedForReplay": true,
+        "replay": "66170415da3269e98dccc9b2c6049d21551974f5b70d80f478fa9659dc8ebca2",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 1,
+        "probes": 1,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 56452,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "blocks",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "ffab01ca1daf8c888fec307c2e978b24927516126aefe1c9e2a8c6d4865990bf",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": false,
+        "replay": "d9f8bd22bd9f2a71a4243b5a077bec4b3dcc437ce90d23e781f0cc2158cd26a1",
+        "heldOut": 0,
+        "prior": 1,
+        "retained": 0,
+        "probes": 2,
+        "gain": -2,
+        "predicted": null,
+        "choices": [
+          1.1774100225154747,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            1,
+            -1.0
+          ]
+        ],
+        "controller": "replay errors and reinforce",
+        "peak": 94726,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "pins",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "b63083691e5ab08c48064e785a8b32b40c624206393abb57daf56d4421aa95cb",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": true,
+        "replay": "9d159897f06518fd9a245c14458770373a2edf706629403efae03df1e1b9355d",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 2,
+        "probes": 2,
+        "gain": 0,
+        "predicted": 0.0,
+        "choices": [
+          1.4823038073675112,
+          0.4823038073675112
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            2,
+            0.0
+          ],
+          [
+            1,
+            -1.0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      }
+    ],
+    "transfer": [
+      14,
+      13
+    ],
+    "seconds": 1.141
+  },
+  {
+    "adaptive": false,
+    "windows": [
+      {
+        "family": "bars",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "04850b8edf602fec69adf343dc44c865fb52d35e99831bea5dcc54950165fed1",
+        "examples": 11,
+        "steps": 6,
+        "parent": null,
+        "acceptedForReplay": true,
+        "replay": "66170415da3269e98dccc9b2c6049d21551974f5b70d80f478fa9659dc8ebca2",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 1,
+        "probes": 1,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 56452,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "blocks",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "8966d23c70a9b1262be37157596ddb0f667091a5e916c39725f3cbcb8ac959e6",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": false,
+        "replay": "618c7b286459b8a026a8f57b338567aa569804a64a477102bad6a01b993c35df",
+        "heldOut": 0,
+        "prior": 1,
+        "retained": 1,
+        "probes": 2,
+        "gain": -1,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            -0.5
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "pins",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "b63083691e5ab08c48064e785a8b32b40c624206393abb57daf56d4421aa95cb",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": true,
+        "replay": "4755ed3be02c0e1c10ac74dd4ce2b77c5c73bb366cde0c2289f3de467e54bbcd",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 2,
+        "probes": 2,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      }
+    ],
+    "transfer": [
+      14,
+      13
+    ],
+    "seconds": 1.286
+  },
+  {
+    "adaptive": true,
+    "windows": [
+      {
+        "family": "bars",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "04850b8edf602fec69adf343dc44c865fb52d35e99831bea5dcc54950165fed1",
+        "examples": 11,
+        "steps": 6,
+        "parent": null,
+        "acceptedForReplay": true,
+        "replay": "66170415da3269e98dccc9b2c6049d21551974f5b70d80f478fa9659dc8ebca2",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 1,
+        "probes": 1,
+        "gain": 0,
+        "predicted": null,
+        "choices": [
+          100,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 56452,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "blocks",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "ffab01ca1daf8c888fec307c2e978b24927516126aefe1c9e2a8c6d4865990bf",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": false,
+        "replay": "d9f8bd22bd9f2a71a4243b5a077bec4b3dcc437ce90d23e781f0cc2158cd26a1",
+        "heldOut": 0,
+        "prior": 1,
+        "retained": 0,
+        "probes": 2,
+        "gain": -2,
+        "predicted": null,
+        "choices": [
+          1.1774100225154747,
+          100
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            1,
+            0.0
+          ],
+          [
+            1,
+            -1.0
+          ]
+        ],
+        "controller": "replay errors and reinforce",
+        "peak": 94726,
+        "reason": "Independent release review required"
+      },
+      {
+        "family": "pins",
+        "base": "c44f6c107f40b1b1217e1589aecdfa5c02f4017ee93dc3c05e0737730e022dc4",
+        "role": "plot",
+        "weights": "b63083691e5ab08c48064e785a8b32b40c624206393abb57daf56d4421aa95cb",
+        "examples": 22,
+        "steps": 6,
+        "parent": "8556ab2559634a19bd1d144dc844a0da5a0716a0d671e3b4bb2e36c23a2fe8a8",
+        "acceptedForReplay": true,
+        "replay": "9d159897f06518fd9a245c14458770373a2edf706629403efae03df1e1b9355d",
+        "heldOut": 1,
+        "prior": 1,
+        "retained": 2,
+        "probes": 2,
+        "gain": 0,
+        "predicted": 0.0,
+        "choices": [
+          1.4823038073675112,
+          0.4823038073675112
+        ],
+        "errorsReplayed": 0,
+        "arms": [
+          [
+            2,
+            0.0
+          ],
+          [
+            1,
+            -1.0
+          ]
+        ],
+        "controller": "demonstrate then reinforce",
+        "peak": 90398,
+        "reason": "Independent release review required"
+      }
+    ],
+    "transfer": [
+      14,
+      13
+    ],
+    "seconds": 1.27
+  }
+]

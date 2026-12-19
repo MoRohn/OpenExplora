@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { samples, infer } from '../web/plans.js'
@@ -145,16 +145,17 @@ test('failed public job stays archived, no private labels or owner tokens in pub
   assert.doesNotMatch(JSON.stringify(db.get(r.id)), /owner-token|never-save/)
   db.close()
 })
-test('interrupted model import can resume and rejects bad bytes without deleting records', async (t) => {
-  const dir = temp(t),
-    model = assistant(dir)
-  writeFileSync(join(dir, 'archive.sqlite'), 'untouched')
-  model.chunk(0, Buffer.from('foo'))
+test('partial Glimmer downloads cannot run and removal preserves records', async (t) => {
+  const root = temp(t),
+    dir = join(root, 'local'),
+    model = assistant(dir, join(root, 'muse'))
+  const dest = join(root, 'muse', spec.revision)
+  mkdirSync(dest, { recursive: true })
+  writeFileSync(join(root, 'archive.sqlite'), 'untouched')
+  writeFileSync(join(dest, 'model.pte.part'), 'foo')
   assert.equal(model.status().bytes, 3)
-  assert.throws(() => model.chunk(5, Buffer.of(0)))
-  model.chunk(3, Buffer.of(0))
-  await assert.rejects(model.run('import'), /checksum/i)
-  assert.equal(model.status().installed, false)
+  await assert.rejects(model.run('propose', {}), /install/i)
   await model.run('remove')
   assert.equal(model.status().bytes, 0)
+  assert.equal(readFileSync(join(root, 'archive.sqlite'), 'utf8'), 'untouched')
 })

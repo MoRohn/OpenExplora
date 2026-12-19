@@ -19,6 +19,11 @@ const report = {
   },
   optional: {
     planner: spec,
+    dependencies: readFileSync('learning/requirements.lock', 'utf8')
+      .split('\n')
+      .filter((x) => x.includes('=='))
+      .map((x) => x.split(' ')[0]),
+    adapter: JSON.parse(readFileSync('learning/open/manifest.json')),
     embeddingTrial: {
       source:
         'https://huggingface.co/second-state/All-MiniLM-L6-v2-Embedding-GGUF/tree/544f204f2eaa2d71361ffc74d6df7170285b286a',
@@ -29,11 +34,7 @@ const report = {
     },
     weights: 'Apache-2.0',
     source: 'https://huggingface.co/' + spec.repo + '/tree/' + spec.revision,
-    llamaCpp: {
-      source: 'https://github.com/ggml-org/llama.cpp/tree/b13468',
-      license: 'MIT',
-      macArchiveSHA256: '933d0ac3a2725b55c5a672f616f2169a35ef071d559323f1de818e7eaeb99b3e',
-    },
+    runtime: 'https://pypi.org/project/muse-inference/0.1.0rc6/',
     rattle: {
       source: 'https://github.com/anthropics/rattle',
       revision: '3237c1496bb7566637d2bacf51c67d8c984d4e56',
@@ -53,7 +54,9 @@ const report = {
     [
       'server.mjs',
       'package-lock.json',
-      ...['web', 'engine', 'rattle', 'mac', 'evals'].flatMap(files),
+      ...['web', 'engine', 'rattle', 'mac', 'evals', 'learning']
+        .flatMap(files)
+        .filter((f) => !f.includes('__pycache__') && !f.endsWith('.pyc')),
     ]
       .sort()
       .map((p) => [p, hash(readFileSync(p))]),

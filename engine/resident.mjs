@@ -1,150 +1,95 @@
-// Use a private per-process socket. Do not expose a model port or cache prompts.
+// One supervised, offline process. No externally configurable model endpoint.
 import { spawn } from 'node:child_process'
-import { randomBytes } from 'node:crypto'
-import { request } from 'node:http'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-import { freemem } from 'node:os'
-import { setTimeout as sleep } from 'node:timers/promises'
-import { once } from 'node:events'
-export function resident(bin, model, home, idle = 90000) {
-  let slot = null,
-    timer
-  const available = existsSync(bin) && process.platform !== 'win32'
-  function stop() {
+import { createInterface } from 'node:readline'
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
+export function resident(home, revision, idle = 90000) {
+  const python = join(home, 'env/bin/python')
+  let slot, timer, pending
+  async function stop() {
     clearTimeout(timer)
-    const prior = slot
-    if (!prior) return
+    if (!slot) return
+    const proc = slot
     slot = null
-    prior.child.kill()
-    const force = setTimeout(() => {
-      if (prior.child.exitCode === null && prior.child.signalCode === null)
-        prior.child.kill('SIGKILL')
-    }, 1500)
-    force.unref()
-    return prior.done
-  }
-  function start() {
-    const folder = mkdtempSync('/tmp/openexplora-')
-    const socketPath = folder + '/reader.sock',
-      key = randomBytes(32).toString('hex')
-    const child = spawn(
-      bin,
-      [
-        '--offline',
-        '--host',
-        socketPath,
-        '-m',
-        model,
-        '--no-webui',
-        '--no-slots',
-        '--no-cache-prompt',
-        '--cache-ram',
-        '0',
-        '--chat-template',
-        'chatml',
-        '-np',
-        '1',
-        '-t',
-        '3',
-        '-c',
-        '3072',
-      ],
-      { stdio: 'ignore', env: { LLAMA_API_KEY: key, HOME: home, PATH: '/usr/bin:/bin' } },
-    )
-    const done = once(child, 'close')
-      .catch(() => {})
-      .then(() => {
-        rmSync(folder, { recursive: true, force: true })
-        if (slot?.child === child) slot = null
+    pending?.fail(Error('Glimmer was stopped.'))
+    proc.stdin.end()
+    await new Promise((ok) => {
+      const force = setTimeout(() => {
+        if (proc.pid)
+          try {
+            process.kill(-proc.pid, 'SIGKILL')
+          } catch {}
+      }, 1500)
+      proc.once('close', () => {
+        clearTimeout(force)
+        ok()
       })
-    slot = { child, socketPath, key, done }
-    return slot
-  }
-  function call(worker, path, remaining, data) {
-    return new Promise((resolve, reject) => {
-      const req = request(
-        {
-          path,
-          socketPath: worker.socketPath,
-          method: data ? 'POST' : 'GET',
-          agent: false,
-          signal: AbortSignal.timeout(Math.max(1, Math.floor(remaining))),
-          headers: { Authorization: 'Bearer ' + worker.key, 'Content-Type': 'application/json' },
-        },
-        (res) => {
-          let body = ''
-          res.setEncoding('utf8')
-          res.on('data', (x) => {
-            body += x
-            if (body.length > 65536) res.destroy(Error('Large response'))
-          })
-          res.on('error', reject)
-          res.on('end', () => {
-            try {
-              if (res.statusCode !== 200) throw Error('Reader unavailable')
-              resolve(JSON.parse(body))
-            } catch (e) {
-              reject(e)
-            }
-          })
-        },
-      )
-      req.on('error', reject)
-      req.end(data ? JSON.stringify(data) : undefined)
     })
   }
-  async function read(prompt, grammar, timeout, usage) {
-    clearTimeout(timer)
-    const t = performance.now(),
-      deadline = t + timeout
-    const warm = !!slot
-    const worker = slot || start()
-    try {
-      while (!warm) {
-        if (slot !== worker || performance.now() + 150 >= deadline)
-          throw Error('Local reader did not start.')
-        if (
-          existsSync(worker.socketPath) &&
-          (await call(worker, '/health', Math.min(500, deadline - performance.now())).catch(
-            () => null,
-          ))
-        )
-          break
-        await sleep(80)
-      }
-      if (usage) {
-        usage.reused = warm
-        usage.readyMs = Math.round(performance.now() - t)
-      }
-      const data = await call(worker, '/completion', deadline - performance.now(), {
-        prompt,
-        grammar,
-        temperature: 0,
-        seed: 17,
-        n_predict: grammar ? 90 : 180,
-        cache_prompt: false,
-        stop: ['<|im_end|>'],
-      })
-      if (usage) {
-        usage.inputTokens = data.timings.prompt_n
-        usage.outputTokens = data.timings.predicted_n
-      }
-      if (data.truncated) throw Error('Reader input exceeded the context window.')
-      return data.content
-    } catch (e) {
-      await stop()
-      throw e
-    } finally {
-      if (slot === worker) {
-        const end = Date.now() + idle
-        const poll = () => {
-          if (slot !== worker) return
-          if (Date.now() >= end || freemem() < 512 * 2 ** 20) stop()
-          else timer = setTimeout(poll, Math.min(10000, end - Date.now())).unref()
-        }
-        timer = setTimeout(poll, Math.min(idle, 10000)).unref()
-      }
+  function start() {
+    const child = spawn(python, ['-B', '-u', 'learning/bridge.py', join(home, revision)], {
+      detached: true,
+      stdio: ['pipe', 'pipe', 'ignore'],
+      env: {
+        HOME: process.env.HOME,
+        PATH: '/usr/bin:/bin',
+        HF_HUB_OFFLINE: '1',
+        HF_HUB_DISABLE_TELEMETRY: '1',
+      },
+    })
+    slot = child
+    function lost() {
+      if (slot !== child) return
+      slot = null
+      pending?.fail(Error('Check the Glimmer installation, checksums and available memory.'))
     }
+    child.on('error', lost).on('close', lost)
+    child.stdin.on('error', lost)
+    createInterface({ input: child.stdout }).on('line', (line) => {
+      if (slot !== child || !pending) return
+      try {
+        const reply = JSON.parse(line)
+        if (reply.error) throw Error()
+        pending.done(reply)
+      } catch {
+        pending.fail(Error('Glimmer returned no usable final answer.'))
+      }
+    })
   }
-  return { available, read, stop, pid: () => slot?.child.pid, loaded: () => !!slot }
+  function read(payload, timeout = 60000, usage = {}) {
+    if (pending) throw Error('Glimmer is busy.')
+    clearTimeout(timer)
+    usage.reused = !!slot
+    if (!slot) start()
+    return new Promise((resolve, reject) => {
+      const deadline = setTimeout(() => {
+        pending.fail(Error('Glimmer reached the time limit.'))
+        void stop()
+      }, timeout)
+      function finish(fn, x) {
+        clearTimeout(deadline)
+        pending = null
+        if (slot) timer = setTimeout(stop, idle).unref()
+        fn(x)
+      }
+      pending = {
+        fail: (e) => finish(reject, e),
+        done: (r) => {
+          usage.inputTokens = r.inputTokens
+          usage.outputTokens = r.outputTokens
+          finish(resolve, r)
+        },
+      }
+      slot.stdin.write(JSON.stringify(payload) + '\n')
+    })
+  }
+  return {
+    get available() {
+      return existsSync(python)
+    },
+    read,
+    stop,
+    pid: () => slot?.pid,
+    loaded: () => !!slot,
+  }
 }

@@ -30,7 +30,7 @@ In **Library → Since your last visit**, open the question and expand **History
 
 ## Apple silicon
 
-Install Xcode Command Line Tools, a Rust compiler supporting edition 2024, and `rsvg-convert` from librsvg. For example, with Homebrew available, run `brew install rust librsvg`. Quit an existing OpenExplora before rebuilding. The build downloads pinned Node and llama.cpp archives on first use, verifies them and builds a local ad hoc signed app and `dist/OpenExplora-arm64.zip`. This is a development build without Apple notarization.
+Install Xcode Command Line Tools, a Rust compiler supporting edition 2024, and `rsvg-convert` from librsvg. For example, with Homebrew available, run `brew install rust librsvg`. Quit an existing OpenExplora before rebuilding. The build downloads a pinned Node archive on first use, verifies it and builds a local ad hoc signed app and `dist/OpenExplora-arm64.zip`. This is a development build without Apple notarization.
 
 ```sh
 OE_APP_DIR="$HOME/Applications" npm run mac
@@ -39,7 +39,7 @@ open "$HOME/Applications/OpenExplora.app"
 
 The launcher owns the local service at [127.0.0.1:4333](http://127.0.0.1:4333) and stores data under `~/Library/Application Support/OpenExplora/local`. Closing the browser leaves the app running. Quit the app to stop the service. If the port is occupied, quit the other copy first. Use the app menu to reopen the workspace. On macOS 13 or later, **Open at Login** is opt-in. Approve it in System Settings if prompted. Uncheck it to disable login startup. This setting does not override paused or stopped directives.
 
-The bundled Vision helper provides optional OCR. Source deployments can use Tesseract. For model suggestions in source mode set `OE_LLAMA` to an absolute path to a compatible `llama-completion` executable. The Mac app also bundles a llama.cpp server for model reuse through a private Unix socket. Source builds can set `OE_LLAMA_SERVER` to a compatible binary to enable this path. Prompt caching is disabled. An idle worker exits after 90 seconds. Open **Local only** to install the pinned SmolLM3 checkpoint, resume or import the matching GGUF. Check the [exact bytes and digest](../engine/model.mjs). If verification fails, remove the download and retry. Removing a model leaves the archive intact. A model suggestion needs review. The planner can suggest packing, a numeric comparison or a source review. The menu also permits other methods.
+The bundled Vision helper provides optional OCR. Source deployments can use Tesseract. The local model path uses [Muse Glimmer 1.5](LEARNING.md). Open **Local only → Download or resume**. Install uv first. A source checkout uses `.data/muse` unless you set `OE_MUSE_HOME` to a dedicated installation directory. The Mac app uses `~/Library/Application Support/OpenExplora/muse`. Removal deletes the two pinned weight files and partial downloads in that directory. Existing records, older checkpoints and the Python environment remain. For an offline transfer, copy the two matching files under the [revision](../learning/bases.json) directory and install the pinned Python packages from a local cache. Keep the executable environment under your account’s control.
 
 ## Separate public demo
 
@@ -66,7 +66,7 @@ npm run example
 npm run eval
 ```
 
-The native differential test skips when no binary exists. Restart the server after building. `npm run example` starts two temporary servers and replaces the public and replay fixtures. `npm run eval` replaces the timing measurements. Run them on a clean branch and review generated diffs. For the Mac-only optional model trial, place the pinned GGUF files and llama.cpp runtime at the paths in [the harness](../evals/models.mjs) and run `npm run eval:models`.
+The native differential test skips when no binary exists. Restart the server after building. `npm run example` starts two temporary servers and replaces the public and replay fixtures. `npm run eval` replaces the timing measurements. Run them on a clean branch and review generated diffs. For local text and image tests see [the Mac learning guide](LEARNING.md). Historical GGUF measurements remain available for comparison.
 
 For Rattle use an x86-64 Linux host with AVX2, sufficient memory for the upstream bootstrap, Git, Rustup and Bazel. Read the [pinned upstream instructions](https://github.com/anthropics/rattle/tree/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle) before running the bootstrap. Run `npm run rattle` to build and test both modes, then `OE_KERNEL="$PWD/.work/oe-rattle" npm test`. Only after both succeed use the same environment variable with `npm start`. The Rust build is the measured path on Apple silicon. Rattle compatibility and formal verification remain unconfirmed.
 
@@ -88,7 +88,7 @@ The render tools write to tracked examples and captures. Use only locally genera
 | Check | Current evidence and remaining procedure |
 | --- | --- |
 | Calculations | Test the archived public and local records, run the suite with and without Rust, alter a source or draft, and require verification to fail. The export checks replay three ZIPs, open their reports in offline Chrome contexts and test two local forks. |
-| Target hardware | The development device has 48 GB. On physical 8 GB and 16 GB machines, start a 24-hour queue trial with the same checkpoint. Record latency, memory pressure, swap, disk and throughput. Force interruption, battery changes, sleep and wake. Count missing or duplicated committed work after restart. |
+| Target hardware | The development device has 48 GB. Exercise the deterministic core on 8 and 16 GB machines. Run the Glimmer queue trial on an Apple silicon Mac with sufficient memory for its 17.95 GB export. Record latency, memory pressure, swap, disk and throughput. Force interruption, battery changes, sleep and wake. Count missing or duplicated committed work after restart. |
 | Offline operation | The reports ran in offline browser contexts. Repeat app launch, import, run, fork, export and verification on an isolated Mac with all network interfaces disabled. Have a second operator repeat from a fresh checkout. |
 | Publication | Automated checks exercise isolation, consent, verification, rejected inputs and failure retention. Before hosting, trace requests during the full reviewed-copy flow with canaries in file metadata, private extracts and local prompts. Search all public and downloaded bytes. Test removal and account for every accepted run. |
 | Evaluation | Obtain independent human passage labels and fresh unseen tasks. Freeze acceptance margins and run a paired comparison against one-shot inference, fixed retrieval and equal-cost random selection. Include missed objections, cost and peak system memory. Existing synthetic results cannot justify enabling shorter context. |

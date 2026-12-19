@@ -34,7 +34,7 @@ The [packing audit](../engine/cost.mjs) counts integer lists at 14 and 15 kg, to
 
 ## Why the shorter prompt stayed experimental
 
-Correctness took priority over inference cost. We kept the full baseline despite a cheaper selection recovering all required passages. The Studio checks evidence retention deterministically. A separate [on-device trial](../evals/evidence-policy.mjs) scored all and only required source IDs on the same three synthetic questions with pinned SmolLM3 Q4_K_M, seed 17. [Per-question results](evidence-policy.json) include token counts and sampled server RSS, around 2.18 GiB.
+Correctness took priority over inference cost. We kept the full baseline despite a cheaper selection recovering all required passages. The Studio checks evidence retention deterministically. A historical [on-device trial](evidence-policy.json) scored all and only required source IDs on the same three synthetic questions with pinned SmolLM3 Q4_K_M, seed 17. [Per-question results](evidence-policy.json) include token counts and sampled server RSS, around 2.18 GiB.
 
 | Selection | Whitespace tokens | Required passages | Supported answers | Prompt tokens | Summed request ms |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -42,7 +42,7 @@ Correctness took priority over inference cost. We kept the full baseline despite
 | Two passages | 28 | 5/6 | 1/3 | 172 | 383 |
 | Two plus qualifiers | 33 | 6/6 | 0/3 | 183 | 399 |
 
-Set `OE_WEIGHTS` and `OE_LLAMA_SERVER` to the pinned GGUF and compatible executable, create `.work` and run `npm run eval:evidence` on macOS. These are sequential calls and a small, visible development set. Rerun on unseen material before changing defaults.
+This table records the earlier SmolLM3 trial. Run `npm run eval:evidence` after [setting up Glimmer](LEARNING.md) for the current model. These sequential calls use a small, visible development set. Rerun on unseen material before changing the retention policy.
 
 ## An unfamiliar question
 

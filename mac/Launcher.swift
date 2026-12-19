@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import Foundation
 
 class Launcher: NSObject, NSApplicationDelegate {
@@ -34,6 +35,11 @@ class Launcher: NSObject, NSApplicationDelegate {
             menu.addItem(item)
             let submenu = NSMenu()
             submenu.addItem(withTitle:"Open workspace",action:#selector(openWorkspace),keyEquivalent:"o").target = self
+            if #available(macOS 13.0, *) {
+                let login = submenu.addItem(withTitle:"Open at Login",action:#selector(changeLogin(_:)),keyEquivalent:"")
+                login.target = self
+                login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+            }
             submenu.addItem(withTitle:"Quit OpenExplora",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
             item.submenu = submenu
             NSApp.mainMenu = menu
@@ -45,6 +51,20 @@ class Launcher: NSObject, NSApplicationDelegate {
         alert.messageText = message
         alert.runModal()
         NSApp.terminate(nil)
+    }
+    @available(macOS 13.0, *)
+    @objc func changeLogin(_ sender: NSMenuItem) {
+        let login = SMAppService.mainApp
+        do {
+            if login.status == .enabled { try login.unregister() }
+            else if login.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+            else { try login.register() }
+            sender.state = login.status == .enabled ? .on : .off
+            if login.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        } catch {
+            let alert = NSAlert(error: error)
+            alert.runModal()
+        }
     }
     @objc func openWorkspace() { if let u=url { NSWorkspace.shared.open(u) } }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows:Bool) -> Bool { openWorkspace(); return true }

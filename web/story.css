@@ -946,3 +946,47 @@ dialog.inspection {
     print-color-adjust: exact;
   }
 }
+
+.return-panel {
+  background: #edf4ef;
+  color: #193d3e;
+  border: 1px solid #cbddd3;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin: 12px 0 22px;
+  line-height: 1.5;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.return-panel .entry {
+  width: 100%;
+  text-align: left;
+}
+.return-panel details {
+  margin-top: 10px;
+}
+.return-panel .actions {
+  margin: 12px 0;
+}
+.return-panel p {
+  margin: 5px 0;
+}
+.return-panel small {
+  display: block;
+  color: #425f61;
+}
+.story .origins {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(218px, 100%), 1fr));
+  gap: 12px;
+  margin: 1em 0;
+}
+.story .origins .quote {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .return-panel {
+    display: none;
+  }
+}

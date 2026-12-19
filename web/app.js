@@ -1,3 +1,4 @@
+import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { story, report, bindPlayer, evidence } from './exhibit.js'
@@ -70,7 +71,7 @@ const select = (label, id, value, entries) =>
     )
     .join('') +
   '</select></label>'
-const examples = [...samples, initial, revised, transfer, cadence, discrepancy]
+const examples = [...samples, initial, revised, transfer, cadence, discrepancy, ...stages]
 let searchResults = []
 let toastTimer,
   poll,
@@ -221,7 +222,7 @@ function filePicker(callback, accept = '', multiple = false) {
 async function add(files, replace = -1) {
   for (const file of files) {
     if (replace < 0 && sources.length >= 10) {
-      toast('Ten sources per investigation')
+      toast('Ten sources per Exploration')
       break
     }
     const s = {
@@ -277,6 +278,7 @@ function edit(i) {
           )
         : '') +
       field('Source title', 'label', s.label) +
+      scopeFields(s) +
       field('Page, cell, region or timestamp', 'locator', s.locator) +
       area('Evidence · edit to correct or transcribe', 'extract', s.text, 6) +
       '<div class="actions">' +
@@ -350,7 +352,7 @@ function review() {
     '<span class="tag">' +
     icon(demo ? 'Globe' : 'LockKeyhole') +
     visibility +
-    '</span></div><h1>Review your investigation</h1><div class="card stack">' +
+    '</span></div><h1>Review your Exploration</h1><div class="card stack">' +
     area('Your question', 'directive', question, 2) +
     select(
       'How to test it',
@@ -382,7 +384,7 @@ function review() {
           ['keep', 'Keep exploring'],
         ]) +
         field('Time limit in seconds', 'seconds', plan.seconds, 'number') +
-        '</div><small>One worker. Background work yields on battery and stops at saturation. Add new evidence in a fork.</small>'
+        '</div><small>Run once checks the local archive once. Keep exploring follows compatible local revisions, up to eight results. Idle mode also waits for inactivity. Background work yields on battery.</small>'
       : '<div class="notice">One public run per session · up to 60 seconds. All accepted outcomes enter the archive.</div>') +
     '<div class="spread actions">' +
     (info.model?.installed
@@ -396,7 +398,7 @@ function review() {
           'Sparkles',
         )
       : '<span></span>') +
-    primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start investigation') +
+    primary(demo ? 'preview' : 'run', demo ? 'Preview publication' : 'Start Exploration') +
     '</div></div></div>'
   chips()
   $('#method').onchange = (e) => {
@@ -568,6 +570,133 @@ function visualize(r, steps) {
     )
   return ''
 }
+function timeline(r) {
+  const d = current.standing
+  if (!d || demo) return ''
+  const earlier = d.current && d.current !== r.id
+  const pending = d.state === 'running' || (d.dirty && d.state === 'sleeping')
+  const label = earlier
+    ? 'Earlier result · revision ' + d.view
+    : pending
+      ? 'Awaiting review'
+      : 'Standing question · ' + d.state
+  const controls =
+    d.state === 'stopped'
+      ? ''
+      : (d.state === 'paused'
+          ? !d.current && d.revision
+            ? ''
+            : btn('standing:resume', 'Resume', 'Play')
+          : btn('standing:pause', 'Pause', 'Pause')) + btn('standing:stop', 'Stop', 'Square')
+  const active = d.history.find((x) => x.state === 'running')
+  return (
+    '<section class="return-panel"><div class="spread"><b>' +
+    esc(label) +
+    '</b>' +
+    (earlier
+      ? btn('open:' + d.current, 'Read revision ' + d.revision, 'ArrowRight', 'primary')
+      : active && active.id !== r.id
+        ? btn('open:' + active.id, 'View progress', 'ArrowRight')
+        : '') +
+    '</div>' +
+    '<p>' +
+    esc(d.reason) +
+    '</p><details><summary>History and controls</summary><div class="actions">' +
+    d.history
+      .filter((x) => x.id !== r.id)
+      .map((x) => btn('open:' + x.id, 'Revision ' + x.revision, 'History'))
+      .join('') +
+    controls +
+    '</div><small>Local service online · ' +
+    esc(d.settings.mode) +
+    ' · offline · ' +
+    d.settings.runSeconds +
+    ' seconds per run · ' +
+    d.settings.maxRevisions +
+    ' revisions maximum</small>' +
+    '<p class="sub">' +
+    esc(d.settings.protocol.trigger) +
+    ' · ' +
+    (d.spent / 1000).toFixed(2) +
+    ' s of work</p>' +
+    d.rejected.map((x) => btn('open:' + x.run, esc(x.reason) + ' · excluded', 'History')).join('') +
+    d.events
+      .map(
+        (x) =>
+          '<p class="sub">' + esc(new Date(x.at).toLocaleString()) + ' · ' + esc(x.note) + '</p>',
+      )
+      .join('') +
+    '</details></section>'
+  )
+}
+async function updates() {
+  const node = $('#continuity')
+  if (!node || demo) return
+  const { coverage: c, directives } = await api('continuity')
+  const active = directives.filter((d) => d.state !== 'stopped')
+  const rows = active.map((d) => {
+    const fresh = d.revision > Number(localStorage.getItem('revision-' + d.root) || 0)
+    return btn(
+      'open:' + (d.current || d.root),
+      '<span><b>' +
+        esc(d.question) +
+        '</b><small>' +
+        (fresh ? 'Updated · ' : '') +
+        'Revision ' +
+        d.revision +
+        ' · ' +
+        esc(d.state) +
+        ' · ' +
+        (fresh && d.revision > 1 ? esc(d.decision) + ' ' : '') +
+        esc(d.reason) +
+        '</small></span>',
+      'History',
+      'entry',
+    )
+  })
+  node.innerHTML =
+    '<div class="return-panel"><b>Since your last visit</b>' +
+    (rows.join('') || '<p>No active questions. Choose Keep exploring to follow a question.</p>') +
+    '<small>Local service online · ' +
+    c.indexed +
+    ' of ' +
+    c.total +
+    ' indexed · ' +
+    c.pending +
+    ' pending · ' +
+    c.excluded +
+    ' excluded · ' +
+    c.failed +
+    ' quarantined</small></div>'
+}
+function scopeFields(s) {
+  if (demo || !s.text.includes(',')) return ''
+  const [, role, batch, site, period, namespace, unit, version] = s.locator.split('|')
+  return detail(
+    'Connect records across Explorations',
+    '<p>Use the same collection and key heading for related tables. A newer edition replaces the earlier measurement or condition. A correction changes only named values.</p>' +
+      select('Table role', 'scope-role', role || 'none', [
+        ['none', 'No automatic join'],
+        ['measure', 'Key, group, measurement'],
+        ['condition', 'Key, condition'],
+        ['patch', 'Key, corrected measurement'],
+      ]) +
+      '<div class="grid">' +
+      [
+        ['Batch', batch],
+        ['Facility', site],
+        ['Period', period],
+        ['Key namespace', namespace],
+        ['Measurement heading and unit', unit],
+        ['Edition', version || 1],
+      ]
+        .map(([name, value], i) =>
+          field(name, 'scope-' + i, value || '', i === 5 ? 'number' : 'text'),
+        )
+        .join('') +
+      '</div>',
+  )
+}
 function finished(r, s) {
   main.className = 'reading'
   main.innerHTML =
@@ -580,10 +709,41 @@ function finished(r, s) {
     '</div>' +
     (r.parent
       ? '<div class="row">' +
-        btn('parent', 'Parent investigation', 'GitFork', '') +
+        btn('parent', 'Parent Exploration', 'GitFork', '') +
         '<small id="changes"></small></div>'
       : '') +
+    timeline(r) +
     story(s, current.pkg.challenge, !demo) +
+    (!demo && (r.assembly || r.lineage)
+      ? '<div class="record actions">' +
+        btn('assembly', 'Verify inputs', 'ShieldCheck') +
+        (r.imported
+          ? ''
+          : (
+              s.continuity?.links ||
+              r.lineage.inputs.map((x) => ({ run: x.run, label: x.source.label }))
+            )
+              .filter((x) => x.run !== r.id)
+              .map((x) => btn('open:' + x.run, esc(x.label), 'History'))
+              .join('')) +
+        '</div>'
+      : '') +
+    (!demo && current.nearby?.length
+      ? '<div class="record">' +
+        detail(
+          'Related Explorations · search leads only',
+          current.nearby
+            .map((x) =>
+              btn(
+                'open:' + x.run,
+                esc(x.status) + ' · ' + esc(x.excerpt || x.run.slice(0, 8)),
+                'History',
+              ),
+            )
+            .join(''),
+        ) +
+        '</div>'
+      : '') +
     '<div class="record"><div class="actions">' +
     (s.type === 'discovery' && !demo && s.protocol.contributes && s.passed && !r.imported
       ? btn('qualify-method', 'Test method for reuse', 'FlaskConical') +
@@ -618,7 +778,7 @@ function finished(r, s) {
     btn('outputs', 'Outputs', 'Download') +
     '</div>' +
     detail(
-      'Full investigation record',
+      'Full Exploration record',
       '<div class="timeline">' +
         r.steps
           .map(
@@ -710,7 +870,7 @@ function renderRun() {
       : ''
   main.innerHTML =
     '<div class="stack"><div class="spread">' +
-    btn('new', 'New investigation', 'Plus', '') +
+    btn('new', 'New Exploration', 'Plus', '') +
     '<span class="tag">' +
     visibility +
     ' · ' +
@@ -732,7 +892,7 @@ function renderRun() {
       : '') +
     (r.parent
       ? '<div class="row">' +
-        btn('parent', 'Parent investigation', 'GitFork', '') +
+        btn('parent', 'Parent Exploration', 'GitFork', '') +
         '<small id="changes"></small></div>'
       : '') +
     '<div class="card stack ' +
@@ -780,7 +940,7 @@ function renderRun() {
       : '') +
     '</div></div>' +
     visualize(r, steps) +
-    '<section class="card stack"><h3>Investigation history</h3><div class="timeline">' +
+    '<section class="card stack"><h3>Exploration history</h3><div class="timeline">' +
     steps
       .map(
         (s) =>
@@ -841,7 +1001,13 @@ async function loadRun(id, first = false) {
   const data = await api('runs/' + id)
   if (location.hash.split('/')[1] !== id) return
   document.body.className = ''
-  if (first || data.pkg.sha256 !== current?.pkg.sha256) {
+  if (
+    first ||
+    data.pkg.sha256 !== current?.pkg.sha256 ||
+    JSON.stringify(data.standing) !== JSON.stringify(current?.standing)
+  ) {
+    if (data.standing?.current === id && !document.hidden)
+      localStorage.setItem('revision-' + data.standing.root, data.standing.revision)
     current = data
     renderRun()
     if (first) {
@@ -857,11 +1023,17 @@ async function loadRun(id, first = false) {
   }
   if (['queued', 'waiting'].includes(data.pkg.record.status))
     poll = setTimeout(() => loadRun(id).catch((e) => toast(e.message)), 350)
+  else if (data.standing && data.standing.state !== 'stopped')
+    poll = setTimeout(
+      () => loadRun(id).catch((e) => toast(e.message)),
+      data.standing.state === 'running' ? 600 : 8000,
+    )
 }
 async function library() {
   modal(
     demo ? 'Public archive' : 'Library',
-    '<input id="search" type="search" aria-label="Search investigations" placeholder="Search questions and findings"><div id="entries"></div>' +
+    (demo ? '' : '<div id="continuity"></div>') +
+      '<input id="search" type="search" aria-label="Search Explorations" placeholder="Search questions and findings"><div id="entries"></div>' +
       (!demo ? btn('import', 'Import a package', 'Upload') : ''),
   )
   const refresh = async () => {
@@ -884,8 +1056,9 @@ async function library() {
               'entry',
             ),
           )
-          .join('') || '<p>No matching investigations yet.</p>'
+          .join('') || '<p>No matching Explorations yet.</p>'
   }
+  await updates()
   $('#search').oninput = refresh
   await refresh()
 }
@@ -901,7 +1074,7 @@ async function settings() {
   if (demo)
     return modal(
       'Public demo',
-      '<p>One public investigation per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. For a correction or removal, send the record ID to the host operator.</p>' +
+      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. For a correction or removal, send the record ID to the host operator.</p>' +
         btn('library', 'Public archive', 'Library'),
     )
   const h = info.hardware,
@@ -940,7 +1113,7 @@ async function settings() {
         : '') +
       btn('settings', 'Refresh status', 'RefreshCw') +
       btn('close', 'Continue to workspace', 'ArrowRight', 'primary') +
-      btn('import', 'Import investigation', 'FolderOpen'),
+      btn('import', 'Import Exploration', 'FolderOpen'),
   )
 }
 function go(id) {
@@ -1002,7 +1175,7 @@ async function act(id) {
       modal(
         'Explore the examples',
         '<p class="sub">Open a question and edit the evidence before running it. The packing study uses OpenExplora experiment records. Other cases are illustrative.</p><div>' +
-          [10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
+          [...(demo ? [] : [12, 13, 14]), 10, 11, 7, 8, 9, 3, 4, 6, 5, 1, 0, 2]
             .map((j) => {
               const s = examples[j]
               return btn(
@@ -1037,7 +1210,7 @@ async function act(id) {
           btn('paste', 'Paste text or a public post', 'FileText') +
           (!demo
             ? btn('find', 'Search library or papers', 'Search') +
-              btn('import', 'Import investigation', 'FolderOpen')
+              btn('import', 'Import Exploration', 'FolderOpen')
             : btn('shared', 'Open a reviewed input file', 'Upload')),
       )
       break
@@ -1085,7 +1258,7 @@ async function act(id) {
       break
     }
     case 'select-hit':
-      if (sources.length >= 10) throw Error('Ten sources per investigation')
+      if (sources.length >= 10) throw Error('Ten sources per Exploration')
       sources.push(structuredClone(searchResults[i].source))
       plan = draft = null
       dialog.close()
@@ -1109,6 +1282,15 @@ async function act(id) {
       const s = sources[i]
       s.label = $('#label').value
       s.locator = $('#locator').value
+      if ($('#scope-role')) {
+        const role = $('#scope-role').value
+        if (role !== 'none') {
+          const parts = Array.from({ length: 6 }, (_, j) => $('#scope-' + j).value.trim())
+          if (!parts.every((x) => x && !/[|,]/.test(x)))
+            throw Error('Fill every collection field without commas or pipes.')
+          s.locator = ['OE1', role, ...parts].join('|')
+        } else if (s.locator.startsWith('OE1|')) s.locator = 'Reviewed table'
+      }
       if (s.text !== $('#extract').value) s.kind = 'User edited'
       s.text = $('#extract').value
       s.error = ''
@@ -1252,6 +1434,12 @@ async function act(id) {
       if (!question.trim()) question = 'What do these sources establish?'
       if (sources.some((s) => !s.text.trim())) return edit(sources.findIndex((s) => !s.text.trim()))
       plan ??= infer(question, sources)
+      if (
+        !demo &&
+        question === stages[0].question &&
+        sources[0]?.locator === stages[0].sources[0].locator
+      )
+        plan.mode = 'keep'
       review()
       break
     }
@@ -1381,6 +1569,7 @@ async function act(id) {
       plan = structuredClone(r.plan)
       delete plan.suggestions
       sources = structuredClone(r.sources)
+      if (r.assembly || r.lineage) plan.mode = 'once'
       parent = r.id
       draft = null
       if (action === 'update-record') sources.push(structuredClone(correction))
@@ -1431,6 +1620,22 @@ async function act(id) {
     case 'next':
       replay = replay + 1 === r.steps.length ? -1 : replay + 1
       renderRun()
+      break
+    case 'assembly': {
+      const v = await api('assembly', { id: r.id })
+      toast(
+        'Rebuilt ' +
+          v.rows +
+          ' rows from ' +
+          v.inputs +
+          ' source editions.' +
+          (v.live === null ? ' Embedded evidence only.' : ' Archive references verified.'),
+      )
+      break
+    }
+    case 'standing':
+      await api('directive', { id: r.id, action: x })
+      await loadRun(r.id, true)
       break
     case 'verify': {
       const v = await api('verify', { id: r.id })
@@ -1510,7 +1715,7 @@ async function act(id) {
                     )
                   : '')
             : '') +
-          choice('export', 'Replay record · JSON', 'Reopen this investigation in OpenExplora') +
+          choice('export', 'Replay record · JSON', 'Reopen this Exploration in OpenExplora') +
           '</div><small>Downloads stay on this device. The ZIP and JSON include every submitted extract. Review before sharing.</small>',
       )
       break
@@ -1542,7 +1747,7 @@ async function act(id) {
     }
     case 'actions':
       modal(
-        'Investigation actions',
+        'Exploration actions',
         '<div class="actions">' +
           btn('html', 'Offline report', 'FileText') +
           btn('print', 'Print', 'BookOpen') +
@@ -1622,7 +1827,10 @@ async function act(id) {
                 sources: r.sources.map(({ text, kind, locator }, i) => ({
                   text,
                   kind,
-                  locator,
+                  locator:
+                    r.assembly || r.lineage || locator.startsWith('OE1|')
+                      ? 'Reviewed extract'
+                      : locator,
                   label: 'Source ' + (i + 1),
                 })),
               },

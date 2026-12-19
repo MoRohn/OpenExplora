@@ -28,6 +28,7 @@ jobs:
       - name: Compare discovery controls and audit absolute box counts
         run: |
           npm run eval:discovery
+          npm run eval:continuity
           node evals/box-count.mjs
           git diff --exit-code docs/box-count.json
       - name: Test public archive and local continuation

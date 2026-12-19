@@ -174,27 +174,32 @@ export function infer(q, sources) {
     .split(',')
     .filter(Boolean)
     .map(Number)
-  const method = /^(Cadence |Packing 6)/.test(sources[0]?.text)
-    ? 'discovery'
-    : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
-      ? 'research'
-      : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
-        ? 'transit'
-        : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
-          ? 'matched'
-          : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
-            ? 'packing'
-            : /citation.*(cost|token)|retrieval experiment/.test(q)
-              ? 'retrieval'
-              : sources.some((s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'))
-                ? 'table'
-                : 'evidence'
+  const scoped = sources[0]?.locator?.startsWith('OE1|')
+  const method = scoped
+    ? sources[0].locator.startsWith('OE1|measure|')
+      ? 'table'
+      : 'evidence'
+    : /^(Cadence |Packing 6)/.test(sources[0]?.text)
+      ? 'discovery'
+      : sources.some((s) => /^Dataset,Window,Row,/i.test(s.text))
+        ? 'research'
+        : /^Day,Target %,Comparison %/i.test(sources[0]?.text)
+          ? 'transit'
+          : /,(Time|Depth|Condition)$/i.test(sources[0]?.text?.split('\n')[0])
+            ? 'matched'
+            : /box(es)?\b|packing|heaviest|first.fit|bin.pack/.test(text)
+              ? 'packing'
+              : /citation.*(cost|token)|retrieval experiment/.test(q)
+                ? 'retrieval'
+                : sources.some((s) => s.text.split('\n')[0].includes(',') && s.text.includes('\n'))
+                  ? 'table'
+                  : 'evidence'
   return {
     method,
     ...(method === 'discovery' ? { follow: true } : {}),
     capacity,
     limit,
-    weights,
+    weights: scoped ? [] : weights,
     max: 6,
     group: 2,
     value: 3,

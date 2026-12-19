@@ -60,6 +60,17 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (s.continuity) {
+    const t = s.continuity
+    body.push(
+      '## Revision ' + t.stage,
+      md(t.reason),
+      md(t.claim),
+      md(t.forecast),
+      md(t.method),
+      md(s.turn),
+    )
+  }
   if (s.type === 'discovery') {
     if (s.repeat) body.push(md(s.repeat))
     body.push(
@@ -244,7 +255,11 @@ export function plate({ story: s, challenge: c, sha256 }) {
   text(68, 'OpenExplora', 29, teal, 700)
   text(
     1132,
-    'FIELD NOTES   /   ' + s.type.toUpperCase() + '   /   ' + s.visibility.toUpperCase(),
+    'FIELD NOTES   /   ' +
+      (s.continuity ? 'REVISION ' + s.continuity.stage + '   /   ' : '') +
+      s.type.toUpperCase() +
+      '   /   ' +
+      s.visibility.toUpperCase(),
     18,
     muted,
     700,
@@ -445,6 +460,16 @@ export function documents(pkg) {
           ]),
         ),
       ])
+  }
+  if (r.assembly || r.lineage) {
+    files['assembly.json'] =
+      JSON.stringify(
+        { revision: r.series?.number || 1, inputs: r.assembly || r.lineage },
+        null,
+        2,
+      ) + '\n'
+    if (r.assembly)
+      files['joined.csv'] = table(r.sources[0].text.split('\n').map((row) => row.split(',')))
   }
   if (c?.costs)
     files['box-cost.csv'] = table([

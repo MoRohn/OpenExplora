@@ -846,5 +846,105 @@ export function compose(r) {
       )
     }
   }
+  if (r.assembly) {
+    const a = r.assembly,
+      matched = !!a.conditionEdition
+    const [left, right] = a.labels
+    const evidence = [...a.inputs, ...a.methods]
+    const gaps = matched ? last.artifact.matched : []
+    const different = gaps.some((g) => g.delta > 0) && gaps.some((g) => g.delta < 0)
+    const gap = fmt(Math.abs(a.delta))
+    const pooled =
+      left +
+      ' averaged ' +
+      (a.delta
+        ? gap + ' ' + a.unit + ' ' + (a.delta > 0 ? 'more than ' : 'less than ')
+        : 'the same as ') +
+      right +
+      ' overall.'
+    const verdict = matched
+      ? a.prediction.sign
+        ? gaps.every((g) => g.delta * a.prediction.sign < 0)
+        : gaps.some((g) => g.delta !== 0)
+      : null
+    const stage = r.series?.number || 1
+    result.label = 'Revision ' + stage + ' · ' + (matched ? 'Matched comparison' : 'Open question')
+    result.title = matched
+      ? different
+        ? 'The direction depends on ' + r.sources[0].text.split('\n')[0].split(',')[3] + '.'
+        : last.artifact.reversed
+          ? 'The gap reverses in every category.'
+          : 'The groups do not consistently reverse.'
+      : pooled
+    result.lead = matched
+      ? pooled + ' ' + result.turn
+      : 'Comparable performance is unresolved. Different group mixes could explain this gap. A pooled comparison cannot isolate a cause.'
+    result.caption = matched
+      ? 'Each row compares both groups on the same measure. Select a row to inspect the arithmetic.'
+      : 'Select a bar for its source measurement. A condition is missing for each key.'
+    result.action = matched
+      ? 'Check for corrections or test the pattern in another period with comparable assignments.'
+      : 'Find a condition for each ' +
+        a.scope[5] +
+        ' in ' +
+        a.scope[0] +
+        '. Match exactly once per key.'
+    result.continuity = {
+      stage,
+      reason:
+        r.series?.reason ||
+        (matched
+          ? 'A matching condition was already available. This comparison is retrospective.'
+          : 'First comparison for this Exploration.'),
+      claim: a.prediction.claim + ' Alternative · ' + a.prediction.rival,
+      forecast:
+        verdict === null
+          ? 'Waiting for a complete condition table.'
+          : verdict
+            ? 'The predicted pattern holds in this edition.'
+            : 'The predicted pattern failed in this edition.',
+      method: a.methods.length
+        ? 'Prior reversals suggested checking group mix. The same test is available without them. No measurements crossed domains.'
+        : 'No prior reversal was needed to select this test.',
+      links: evidence.map((x, i) => {
+        const kind = i >= a.inputs.length ? 'Method precedent' : x.source.locator.split('|')[1]
+        const id = 'input-' + i
+        const analogy = a.analogies[i - a.inputs.length]
+        const mapping = analogy
+          ? ' · ' + analogy.roles.map((m) => m.from + ' → ' + (m.to || 'needed')).join(', ')
+          : ''
+        exhibit(
+          id,
+          x.source.label,
+          kind,
+          x.source.locator,
+          x.source.text,
+          'Local source · ' + x.learned + mapping + ' · SHA-256 ' + x.source.sha256,
+        )
+        return { id, kind, label: x.source.label, run: x.run }
+      }),
+    }
+    result.cues = [
+      { title: 'Overall', text: pooled, id: matched ? 'match-0' : 'means', seconds: 6 },
+      { title: 'Test the pattern', text: result.continuity.claim, id: 'assembly', seconds: 7 },
+      {
+        title: matched ? 'After matching' : 'What is missing',
+        text: matched ? result.turn : result.action,
+        id: matched ? 'match-1' : 'input-0',
+        seconds: 10,
+      },
+    ]
+    exhibit(
+      'assembly',
+      'How the table was built',
+      'Input ledger',
+      a.scope.join(' · '),
+      JSON.stringify(a.rows, null, 2),
+      a.transform + ' ' + a.assumption,
+    )
+  }
+  if (r.lineage) {
+    result.label = 'Revision ' + (r.series?.number || 1) + ' · ' + result.label
+  }
   return result
 }

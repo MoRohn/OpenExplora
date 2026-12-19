@@ -12,16 +12,23 @@ The sensitivity comparison reuses observations after the experiment. For example
 
 | File or field | Contents and scope |
 | --- | --- |
-| `record.json` | An `openexplora/1` envelope. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
+| `record.json` | An `openexplora/1` envelope for ordinary runs, or `openexplora/2` for an assembled result. The SHA-256 covers the UTF-8 bytes of the JSON serialization of `record` in stored key order. |
 | `record.sources` | Text, display labels, kind, locator and per-text hashes. No binary originals. A transcription error can survive replay. |
 | `record.steps` | Each observation, its predecessor, next decision, artifact and usage. Timing and environment metadata describe the original execution. Replays check calculations, without requiring identical timing. |
 | `story` | An `exploration/1` projection with evidence IDs, context, scope, visibility, rights notes and any timed cues. |
 | `challenge` | A `sensitivity/1` projection with settings, values, calculations and evidence references, or null when the evidence cannot support a comparison. |
 | `index.html`, `finding.md`, `comparison.svg` | Readable editions. Keep the original files and edit copies. A modified draft will fail the original manifest check. |
 | `timeline.csv`, `sensitivity.csv`, `evidence/` | Decision rows, applicable post-run checks and individual evidence notes. CSV strings that resemble formulas receive a leading apostrophe. The original values remain in JSON. |
+| `assembly.json`, `joined.csv` | Versioned links, source snapshots and the comparison table when applicable. Row numbers include the header as row 1. The original run ID and revision digest identify the predecessor independently of a fork. |
 | `prediction.json` | Discovery only. Local commitments and their digests, including any later revision. Anyone with write access can replace a timestamp. |
 | `detection.csv`, `paired.csv`, `box-cost.csv` | Where applicable, distinct detections versus total hits, paired error counts and the absolute box counts behind a change in the optimum. |
 | `manifest.json`, `verify.mjs` | File hashes and a runnable checker with the required local source. Hashes detect changes relative to the manifest. A party able to replace the entire bundle can replace the hashes too. |
+
+## Replaying a revision
+
+A many-source record retains its own bounded steps. The checker reconstructs the submitted table from its source editions, checks one-to-one keys, independently looks up the original cells and recomputes the group means. It replays the same eight-step maximum as before. The register recipe checks its ordered source snapshots and replays the register calculation.
+
+**Verify inputs** also checks the links against the live local archive for native records. Imported copies can check their embedded data. Offline checks cannot establish whether a different source was omitted, whether a timestamp is authentic or whether a newer edition has since appeared. Check the Library for later revisions. The original export never changes.
 
 ## Reproduce a trusted export
 

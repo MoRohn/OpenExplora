@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-19T01:14:16.961Z",
+  "cpu": "Apple M4 Pro",
+  "ram": 51539607552,
+  "node": "v24.24.0",
+  "modelCalls": 0,
+  "runSeconds": 60,
+  "arms": [
+    {
+      "name": "isolated",
+      "leads": 0,
+      "priorMethods": 0,
+      "actual": [
+        [
+          1
+        ]
+      ],
+      "changes": 0,
+      "missed": 2,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": null,
+      "correctedMs": null,
+      "peakWorkerKiB": 53984,
+      "workerMs": 88,
+      "duplicateEffects": 0
+    },
+    {
+      "name": "lexical",
+      "leads": 10,
+      "priorMethods": 0,
+      "actual": [
+        [
+          1
+        ]
+      ],
+      "changes": 0,
+      "missed": 2,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": null,
+      "correctedMs": null,
+      "peakWorkerKiB": 53920,
+      "workerMs": 96,
+      "duplicateEffects": 0
+    },
+    {
+      "name": "noBackward",
+      "leads": 0,
+      "priorMethods": 0,
+      "actual": [
+        [
+          1
+        ],
+        [
+          1,
+          -2,
+          -2
+        ],
+        [
+          1.75,
+          1,
+          -2
+        ]
+      ],
+      "changes": 2,
+      "missed": 0,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": 224,
+      "correctedMs": 222,
+      "peakWorkerKiB": 53952,
+      "workerMs": 272,
+      "duplicateEffects": 0
+    },
+    {
+      "name": "noWake",
+      "leads": 0,
+      "priorMethods": 2,
+      "actual": [
+        [
+          1
+        ]
+      ],
+      "changes": 0,
+      "missed": 2,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": null,
+      "correctedMs": null,
+      "peakWorkerKiB": 53936,
+      "workerMs": 91,
+      "duplicateEffects": 0
+    },
+    {
+      "name": "noTransfer",
+      "leads": 0,
+      "priorMethods": 0,
+      "actual": [
+        [
+          1
+        ],
+        [
+          1,
+          -2,
+          -2
+        ],
+        [
+          1.75,
+          1,
+          -2
+        ]
+      ],
+      "changes": 2,
+      "missed": 0,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": 208,
+      "correctedMs": 204,
+      "peakWorkerKiB": 54000,
+      "workerMs": 260,
+      "duplicateEffects": 0
+    },
+    {
+      "name": "full",
+      "leads": 0,
+      "priorMethods": 2,
+      "actual": [
+        [
+          1
+        ],
+        [
+          1,
+          -2,
+          -2
+        ],
+        [
+          1.75,
+          1,
+          -2
+        ]
+      ],
+      "changes": 2,
+      "missed": 0,
+      "incorrectLinks": 0,
+      "falseReopenings": 0,
+      "joinMs": 211,
+      "correctedMs": 233,
+      "peakWorkerKiB": 53952,
+      "workerMs": 278,
+      "duplicateEffects": 0
+    }
+  ],
+  "prefix": {
+    "total": 109,
+    "indexed": 109,
+    "failed": 0,
+    "excluded": 0,
+    "pending": 0
+  },
+  "rebuilt": {
+    "total": 118,
+    "indexed": 118,
+    "failed": 0,
+    "excluded": 0,
+    "pending": 0
+  },
+  "real": {
+    "source": "docs/box-count.json",
+    "measure": "Percentage of lists requiring more boxes, equal weight per capacity",
+    "revision": 2,
+    "comparisons": [
+      {
+        "name": "All observations",
+        "stats": [
+          {
+            "group": "6",
+            "rows": [
+              2,
+              3
+            ],
+            "mean": 43.80092500000001
+          },
+          {
+            "group": "7",
+            "rows": [
+              4,
+              5
+            ],
+            "mean": 97.04044
+          }
+        ],
+        "delta": -53.239515
+      },
+      {
+        "name": "14 kg",
+        "stats": [
+          {
+            "group": "6",
+            "rows": [
+              2
+            ],
+            "mean": 45.04505
+          },
+          {
+            "group": "7",
+            "rows": [
+              4
+            ],
+            "mean": 97.30369
+          }
+        ],
+        "delta": -52.25864
+      },
+      {
+        "name": "15 kg",
+        "stats": [
+          {
+            "group": "6",
+            "rows": [
+              3
+            ],
+            "mean": 42.5568
+          },
+          {
+            "group": "7",
+            "rows": [
+              5
+            ],
+            "mean": 96.77719
+          }
+        ],
+        "delta": -54.22039
+      }
+    ]
+  }
+}

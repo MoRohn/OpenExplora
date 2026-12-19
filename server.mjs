@@ -62,6 +62,15 @@ for (const signal of ['SIGINT', 'SIGTERM'])
 const origin = process.env.OE_ORIGIN || 'http://127.0.0.1:' + port
 const handles = new Map()
 let checking = false
+async function metered(action) {
+  requireThat(db.remaining() > 0, 'Daily limit reached')
+  const start = performance.now()
+  try {
+    return await action()
+  } finally {
+    db.charge(Math.ceil(performance.now() - start))
+  }
+}
 async function verify(pkg) {
   requireThat(!checking, 'Verification in progress. Try again.')
   checking = true
@@ -127,6 +136,7 @@ async function api(req, res, url) {
         'LICENSE',
         'NOTICE',
         'engine/record.mjs',
+        'engine/assembly.mjs',
         'engine/observe.mjs',
         'engine/research.mjs',
         'engine/predictions.mjs',
@@ -160,11 +170,17 @@ async function api(req, res, url) {
         hardware: demo ? null : hardware(),
         model: demo ? null : model.status(),
       }
+    if (!demo && path === '/api/continuity') return db.archive.summary()
     if (path === '/api/runs') return db.list(url.searchParams.get('q')?.slice(0, 150))
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
-      requireThat(r, 'Investigation not found.')
-      return { pkg: pack(r), watch: db.knowledge.watch(r.id), canEdit: db.owns(r.id, owner) }
+      requireThat(r, 'Exploration not found.')
+      return {
+        pkg: pack(r),
+        ...(!demo ? { standing: db.archive.status(r.id), nearby: db.archive.nearby(r) } : {}),
+        watch: db.knowledge.watch(r.id),
+        canEdit: db.owns(r.id, owner),
+      }
     }
     throw Error('Unknown request')
   }
@@ -180,7 +196,7 @@ async function api(req, res, url) {
     chunks.push(c)
   }
   const buf = Buffer.concat(chunks)
-  if (!demo && path === '/api/ocr') return ocr(buf)
+  if (!demo && path === '/api/ocr') return metered(() => ocr(buf))
   if (!demo && path === '/api/chunk') {
     model.chunk(Number(url.searchParams.get('offset')), buf)
     return { ok: true }
@@ -196,7 +212,7 @@ async function api(req, res, url) {
     if (body.plan?.method === 'research' && body.plan.lesson)
       requireThat(
         !demo && db.knowledge.policy()?.enabled,
-        'The search rule expired or was rolled back. Reload this investigation.',
+        'The search rule expired or was rolled back. Reload this Exploration.',
       )
     if (body.plan?.method === 'discovery') {
       delete body.plan.suggestions
@@ -214,6 +230,17 @@ async function api(req, res, url) {
   }
   if (path === '/api/verify') return verify(pack(db.get(body.id)))
   if (!demo) {
+    if (path === '/api/directive') {
+      const status = db.directiveControl(body.id, body.action)
+      wake()
+      return status
+    }
+    if (path === '/api/assembly') {
+      const r = db.get(body.id)
+      requireThat(r?.assembly || r?.lineage, 'No derived input to check.')
+      const result = await verify(pack(r))
+      return { ...result.assembly, live: r.imported ? null : db.archive.checkRefs(r) }
+    }
     if (path === '/api/recipe') {
       if (body.action === 'recall') return { recipe: db.knowledge.recall(body.role) }
       if (body.action === 'rollback') {
@@ -233,7 +260,7 @@ async function api(req, res, url) {
         db.charge(Math.ceil(performance.now() - t))
       }
     }
-    if (path === '/api/catalog') return searchCatalog(body.query)
+    if (path === '/api/catalog') return metered(() => searchCatalog(body.query))
     if (path === '/api/related') return db.knowledge.related(String(body.query || '').slice(0, 500))
     if (path === '/api/lesson') {
       if (body.action !== 'rollback') await verify(pack(db.get(body.id)))
@@ -243,7 +270,7 @@ async function api(req, res, url) {
       writeFileSync(join(dir, 'onboarded'), '1')
       return { ok: true }
     }
-    if (path === '/api/link') return retrieve(body.url)
+    if (path === '/api/link') return metered(() => retrieve(body.url))
     if (path === '/api/import') {
       await verify(body)
       const r = body.record
@@ -252,12 +279,17 @@ async function api(req, res, url) {
     }
     if (path === '/api/model') {
       if (['install', 'import', 'remove'].includes(body.action)) {
-        model.run(body.action).catch(() => {})
+        if (body.action === 'remove') await model.run('remove')
+        else {
+          requireThat(db.remaining() > 0, 'Daily limit reached')
+          metered(() => model.run(body.action)).catch(() => {})
+        }
         return { ok: true }
       }
       const rivals = body.action === 'rivals'
       const reader = body.action === 'reader' || rivals
       const input = reader ? directive(body.input) : body.input
+      requireThat(db.remaining() > 0, 'Daily limit reached')
       if (reader)
         requireThat(
           input.plan.method === (rivals ? 'discovery' : 'research') &&
@@ -269,7 +301,7 @@ async function api(req, res, url) {
       try {
         response = await model.run(rivals ? 'rivals' : reader ? 'reader' : 'propose', input)
       } finally {
-        if (reader) db.charge(Math.ceil(performance.now() - start))
+        db.charge(Math.ceil(performance.now() - start))
       }
       if (reader) response.inputHash = hash(JSON.stringify(input))
       const id = randomBytes(16).toString('hex')
@@ -327,8 +359,20 @@ const service = http.createServer(async (req, res) => {
     )
   }
 })
-if (process.argv.includes('--remove')) {
-  db.remove(process.argv.at(-1))
+if (process.argv.includes('--reindex')) {
+  requireThat(!demo, 'Local archive only')
+  db.archive.rebuild()
+  while (await db.backfill()) {}
+  console.log(db.archive.summary().coverage)
+  db.close()
+} else if (process.argv.includes('--remove') || process.argv.includes('--withdraw')) {
+  const withdraw = process.argv.includes('--withdraw')
+  if (withdraw)
+    requireThat(
+      !demo && db.archive.summary().coverage.pending === 0,
+      'Finish local backfill before withdrawal.',
+    )
+  db.remove(process.argv.at(-1), withdraw)
   db.close()
 } else
   service.listen(port, process.env.OE_BIND || '127.0.0.1', () => {

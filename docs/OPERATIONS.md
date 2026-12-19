@@ -8,7 +8,25 @@ The default store is `.data/local`. Set `OE_DATA` to a private directory **outsi
 
 Local plans can use up to ten reviewed extracts of 30,000 characters each. The browser accepts files up to 50 MB. PDF extraction covers at most twelve pages. Office import reads document text, slides or the first worksheet's stored values. Check units, decimals, OCR and omitted material before running. The numeric tests accept simple comma-separated rows. For matched comparisons use ID, group, numeric value and condition. For photometry use consecutive day numbers starting at one, target percent and comparison percent.
 
-Use `PORT` for a different listening port. The archive has a default 900-second UTC daily processing budget, adjustable with `OE_DAILY_SECONDS`. Limits are checked between steps. Low disk space, power and thermal checks can delay work. Idle detection requires macOS. Keep exploring works through the bounded plan until its stopping condition. Add new evidence in a fork. The queue resumes from its last committed observation. A partial step may be repeated.
+Use `PORT` for a different listening port. The archive has a default 900-second UTC daily processing budget, adjustable with `OE_DAILY_SECONDS`. The queue checks the allowance between steps. Low disk space, battery use and limited thermal headroom can delay work.
+
+## Standing questions
+
+| Schedule | What happens locally |
+| --- | --- |
+| Run once | Consult eligible evidence, finish a bounded run and contribute its record. A new source can wake an existing question. |
+| Work while idle | Maintain the question on macOS, wait for AC power and a minute of inactivity, and check again before accepting a step. |
+| Keep exploring | Maintain the question while the service runs. Review eligible local evidence on arrival and rotate through sleeping questions hourly. Background work on the Mac requires AC power and thermal headroom. |
+
+In **Library → Since your last visit**, open the question and expand **History and controls**. Pause is reversible. Stop ends that directive. A completed experiment can belong to a sleeping question. Quit stops the Mac service. During sleep and downtime no work is promised. A restart resumes from the last committed observation. Each question has up to eight accepted revisions with a cumulative worker allowance of eight times the reviewed run limit. A single run still has at most eight steps. Interrupted work can be retried after a 30-second lease, up to three failed or expired attempts per step. A lost attempt is conservatively charged up to ten seconds. These wall-time budgets are admission checks. A step or manual download already in progress can exceed the remaining allowance.
+
+**Connecting a table.** In the source editor, expand **Connect records across Explorations**. Assign a role, batch, facility, period, key namespace, measurement heading including unit, and positive edition. Match these fields and the first column name exactly across tables. Start with one measurement extract. A condition or correction can arrive in a different Exploration. See the [format and safeguards](CONTINUITY.md). No background web retrieval or model is required. Unsupported questions wait for a compatible operator or a user fork.
+
+**Upgrade.** Quit the service and back up the whole store first. Start the new service normally. It adds SQLite tables in place and verifies older records one at a time between jobs. Previous completed repeating runs enter the new scheduler paused. Review before resuming. The Library shows coverage across the entire store, even when it displays only 100 results. Imported packages do not create recurring directives. Damaged records remain in the database for recovery and stay out of the search results.
+
+**Recovery.** With the service stopped, use the same `OE_DATA` parent as before. The default source store needs no environment variable. Rebuild from the original records with `node server.mjs --reindex`. This preserves decisions, attempts and accepted revisions. If the daily allowance runs out, normal startup continues pending verification. Restore a known-good backup into a separate private directory before inspecting quarantined records or reverting the application.
+
+**Removal and withdrawal.** With the service stopped, `node server.mjs --remove RUN_ID` deletes that run and its linked descendants. Explicitly withdrawing local sources with `node server.mjs --withdraw RUN_ID` also removes exact copies and their derivatives, blocks future intake of those exact source texts and pauses affected questions. Finish backfill first. Review the affected scope and back up before either destructive command. Byte-level matching cannot recognize paraphrases or edited copies. Handle backups, shared packages and external copies separately.
 
 ## Apple silicon
 
@@ -19,7 +37,7 @@ OE_APP_DIR="$HOME/Applications" npm run mac
 open "$HOME/Applications/OpenExplora.app"
 ```
 
-The launcher owns the local service at [127.0.0.1:4333](http://127.0.0.1:4333) and stores data under `~/Library/Application Support/OpenExplora/local`. Closing the browser leaves the app running. Quit the app to stop the service. If the port is occupied, quit the other copy first. Use the app menu to reopen the workspace.
+The launcher owns the local service at [127.0.0.1:4333](http://127.0.0.1:4333) and stores data under `~/Library/Application Support/OpenExplora/local`. Closing the browser leaves the app running. Quit the app to stop the service. If the port is occupied, quit the other copy first. Use the app menu to reopen the workspace. On macOS 13 or later, **Open at Login** is opt-in. Approve it in System Settings if prompted. Uncheck it to disable login startup. This setting does not override paused or stopped directives.
 
 The bundled Vision helper provides optional OCR. Source deployments can use Tesseract. For model suggestions in source mode set `OE_LLAMA` to an absolute path to a compatible `llama-completion` executable. The Mac app also bundles a llama.cpp server for model reuse through a private Unix socket. Source builds can set `OE_LLAMA_SERVER` to a compatible binary to enable this path. Prompt caching is disabled. An idle worker exits after 90 seconds. Open **Local only** to install the pinned SmolLM3 checkpoint, resume or import the matching GGUF. Check the [exact bytes and digest](../engine/model.mjs). If verification fails, remove the download and retry. Removing a model leaves the archive intact. A model suggestion needs review. The planner can suggest packing, a numeric comparison or a source review. The menu also permits other methods.
 

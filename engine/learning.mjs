@@ -65,10 +65,16 @@ export function memory(db, get, isPublic) {
   )
   const insert = db.prepare('INSERT INTO snapshots VALUES(?,?,?,?)')
   function index(r) {
-    if (isPublic || !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes)
+    if (
+      isPublic ||
+      r.assembly ||
+      r.lineage ||
+      !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes
+    )
       return
     r.sources.forEach((s, i) => {
-      if (s.kind !== 'Prior computation') insert.run(s.text, r.id, i, s.sha256)
+      if (!['Prior computation', 'Derived table'].includes(s.kind))
+        insert.run(s.text, r.id, i, s.sha256)
     })
     if (r.steps.at(-1)?.done && r.plan.method !== 'discovery')
       insert.run(r.question + '\n' + r.steps.at(-1).observation, r.id, -1, r.id)
@@ -110,7 +116,7 @@ export function memory(db, get, isPublic) {
     const seen = new Set()
     const hits = db
       .prepare(
-        'SELECT run,position,digest FROM snapshots WHERE snapshots MATCH ? ORDER BY rank,rowid DESC LIMIT 60',
+        "SELECT run,position,digest FROM snapshots WHERE snapshots MATCH ? AND EXISTS (SELECT 1 FROM coverage c WHERE c.run=snapshots.run AND c.status='indexed') ORDER BY rank,rowid DESC LIMIT 60",
       )
       .all(query)
     return hits
@@ -123,7 +129,7 @@ export function memory(db, get, isPublic) {
           h.position === -1
             ? {
                 kind: 'Prior computation',
-                label: 'Previous investigation',
+                label: 'Previous Exploration',
                 text: r.question + '\n' + r.steps.at(-1).observation,
                 locator: r.id,
               }
@@ -201,7 +207,7 @@ export function memory(db, get, isPublic) {
     if (!watch) return
     const hit = db
       .prepare(
-        'SELECT run FROM snapshots WHERE snapshots MATCH ? AND rowid>? AND position>=0 AND digest NOT IN (SELECT digest FROM snapshots WHERE run=?) ORDER BY rowid LIMIT 1',
+        "SELECT run FROM snapshots WHERE snapshots MATCH ? AND EXISTS (SELECT 1 FROM coverage c WHERE c.run=snapshots.run AND c.status='indexed') AND rowid>? AND position>=0 AND digest NOT IN (SELECT digest FROM snapshots WHERE run=?) ORDER BY rowid LIMIT 1",
       )
       .get('"' + watch.term + '"', watch.afterRow, watch.id)
     const delay = Math.min(86400000, watch.delay * 2)

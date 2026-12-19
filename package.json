@@ -22,7 +22,8 @@
     "render:research": "node tools/research-demo.mjs",
     "eval:models": "node evals/models.mjs",
     "verify": "node tools/verify.mjs",
-    "eval:discovery": "node evals/discovery.mjs"
+    "eval:discovery": "node evals/discovery.mjs",
+    "eval:continuity": "node evals/continuous.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
@@ -37,5 +38,5 @@
   },
   "license": "Apache-2.0",
   "repository": "https://github.com/MoRohn/OpenExplora.git",
-  "description": "Local-first investigations with evidence you can inspect, replay and verify."
+  "description": "Local-first Explorations with evidence you can inspect, replay and verify."
 }

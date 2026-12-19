@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<h1 align="center">Investigations you can take apart and run again</h1>
+<h1 align="center">Explorations you can revisit, verify and build on</h1>
 
 <p align="center">
   <a href="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml"><img alt="Reproduction checks" src="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml/badge.svg"></a>
@@ -17,13 +17,13 @@ OpenExplora is a local research studio. Bring a question, review the evidence an
 
 A shaded street can look hotter in a survey even when it is cooler in **every** matched comparison. Open the urban climate example to see which visits produce that reversal. Then inspect the sensor rows, change the sample or take the calculation offline.
 
-[Quick start](#quick-start) · [Read a final draft](examples/finding.md) · [See the evidence](docs/EDITORIAL.md) · [Build for Mac](docs/OPERATIONS.md#apple-silicon) · [Contribute](CONTRIBUTING.md)
+[Quick start](#quick-start) · [Follow a changing answer](#follow-a-changing-answer) · [Read a final draft](examples/finding.md) · [See the evidence](docs/EDITORIAL.md) · [Build for Mac](docs/OPERATIONS.md#apple-silicon) · [Contribute](CONTRIBUTING.md)
 
-![OpenExplora studio with a question field and example investigations in astronomy, urban climate and AI research](docs/renders/studio.png)
+![OpenExplora studio with a question field and example Explorations in astronomy, urban climate and AI research](docs/renders/studio.png)
 
 ## Quick start
 
-Use **Node.js 24.14 or later** with built-in SQLite and a current browser. Runtime assets are included. The core tests and investigations run without a package install, account, API key or model.
+Use **Node.js 24.14 or later** with built-in SQLite and a current browser. Runtime assets are included. The core tests and Explorations run without a package install, account, API key or model.
 
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
@@ -31,11 +31,11 @@ cd OpenExplora
 npm start
 ```
 
-Open [127.0.0.1:4331](http://127.0.0.1:4331). Choose **All examples → Packing boxes → Explore**, check the proposed rule and select **Start investigation**.
+Open [127.0.0.1:4331](http://127.0.0.1:4331). Choose **All examples → Packing boxes → Explore**, check the proposed rule and select **Start Exploration**.
 
 1. Follow item **F** between the arrangements. Its weight stays the same, but the second arrangement eliminates an entire box.
 2. Select the proof to inspect the lower bound. **Verify** independently replays the observations. **Replay** shows why the search expanded.
-3. Under **Challenge the finding**, open **10 kg · 2 max**. Choose **Fork with this change** and start the new run. Three boxes now really are necessary. Use **Parent investigation** to return.
+3. Under **Challenge the finding**, open **10 kg · 2 max**. Choose **Fork with this change** and start the new run. Three boxes now really are necessary. Use **Parent Exploration** to return.
 4. Choose **Outputs → Evidence package**. Unzip it and open `index.html` offline. Use **Library → Import a package** with the extracted `record.json` to continue in another installation.
 
 <details>
@@ -46,6 +46,24 @@ Open [127.0.0.1:4331](http://127.0.0.1:4331). Choose **All examples → Packing 
 Every list of one to five whole weights from 1 to 10 kg passed. Four of the 5,005 six-item lists failed. This is a calibration problem with a known class of counterexamples. The two independent searches provide a way to check the scope of the claim.
 
 </details>
+
+## Follow a changing answer
+
+**Is line A slower than line B on comparable jobs?** In a fresh local archive, open **All examples** and start the three **Continuity** Explorations in order. Keep the first on **Keep exploring**. Run the other two separately. Return to **Library → Since your last visit** after each one.
+
+| What arrived | A minus B | What the evidence supports |
+| --- | --- | --- |
+| Line times | +1 minute overall | A averages longer. The jobs may differ. |
+| Workload | −2 minutes for both heavy and light jobs | A averages less time within each load. The pooled comparison reverses. |
+| Timer correction | +1.75 overall, +1 heavy, −2 light | The reversal no longer holds across both loads. |
+
+OpenExplora matches the eight job IDs, checks the arithmetic and links each revision to its inputs. **Verify inputs** checks the assembly. **Replay** follows the calculation. Each earlier answer remains readable. This synthetic example shows how job mix can mislead. It cannot establish what caused the differences.
+
+[Read the corrected report](examples/continuity.html) · [Download the verified package](examples/continuity.zip) · [Inspect the comparison and limits](docs/CONTINUITY.md)
+
+![Revision three with the corrected overall, heavy and light job gaps](docs/renders/continuity-return.png)
+
+**Run once** consults eligible local history and finishes. **Keep exploring** maintains a local question for supported updates. **Work while idle** adds Mac inactivity checks. Automatic follow-up currently handles explicitly scoped measurement tables and linked register corrections. Other methods retain the next proposed test for review. [See scheduling and recovery](docs/OPERATIONS.md#standing-questions).
 
 ## Test a prediction before seeing the result
 
@@ -59,7 +77,7 @@ Try **Discovery · the invisible signal** for a timing problem. Move the reading
 
 In **All examples**, choose **Deep research · first visit**. Three reports repeat the same 20% solar claim. Trace the school log to the meter, open the April correction, then test the revised result. The correction changes which days count. It leaves the cause unresolved.
 
-[Read the investigation](docs/DEEP-RESEARCH.md) · [Open the PDF](docs/renders/juniper.pdf) · [Inspect the rows](examples/juniper.csv) · [Download the package](examples/juniper.zip)
+[Read the Exploration](docs/DEEP-RESEARCH.md) · [Open the PDF](docs/renders/juniper.pdf) · [Inspect the rows](examples/juniper.csv) · [Download the package](examples/juniper.zip)
 
 The local search rule can follow an explicit reference to a separate data-quality bulletin. In the transfer example a shutdown explains a zero that must stay in the calculation. The reversible rule resolved two more cases in a seven-case synthetic evaluation. Neither model by itself satisfied the complete evidence criteria. See [the measurements and limitations](docs/DEEP-RESEARCH.md#what-the-measurements-show).
 
@@ -94,14 +112,15 @@ To check another record, use `npm run verify -- /path/to/record.json`. Use your 
 | --- | --- |
 | [Studio](web/app.js) | Preview extracts, review a typed plan, schedule work and open a result. |
 | [Queue](engine/queue.mjs) | Store observations in SQLite with a full-text index, content hashes, budgets and restart recovery. |
+| [Continuous discovery](engine/continuity.mjs) | Match eligible inputs across the archive, wake affected questions and [verify the assembly](engine/assembly.mjs) before accepting a revision. |
 | [Experiments](engine/observe.mjs) | Select the next bounded step from the previous observation. Methods cover exact packing, numeric and matched comparisons, light curves, passage review, linked register research and a fixed retrieval benchmark. |
 | [Native kernel](rattle/src/main.rs) | Accelerate packing search and evaluation with Rust. A pinned [Rattle build path](tools/rattle.sh) targets compatible Linux hosts. |
 | [Checker](engine/record.mjs) | Replay the record without the model. For packing, a second enumeration and subset dynamic program cross-check the optimizer. |
 | [Editorial layer](web/story.js) | Bind findings to evidence, calculate [sensitivity](engine/challenges.mjs) after the run and derive the [exports](web/outputs.js). |
 
-**Local by default.** Source mode listens on loopback. Selected link retrieval, explicit Crossref searches and optional model downloads require network access. Investigations use reviewed text snapshots. Keep original files separately. Audio and video need a reviewed transcript. Source review uses lexical checks and can miss disagreement or mistake a denial for a conflict.
+**Local by default.** Source mode listens on loopback. Selected link retrieval, explicit Crossref searches and optional model downloads require network access. Explorations use reviewed text snapshots. Keep original files separately. Audio and video need a reviewed transcript. Source review uses lexical checks and can miss disagreement or mistake a denial for a conflict.
 
-**Publication is separate.** A public demo has its own store. Its accepted submissions, including failed runs, are public. Review extracts and rights before publishing anything. A private ZIP includes all submitted extracts and can contain sensitive material. See [operations and privacy](docs/OPERATIONS.md).
+**Publication is separate.** A public demo has its own store. Its accepted submissions, including failed runs, are public. Review extracts and rights before publishing anything. A private ZIP can include complete extracts from earlier Explorations, including method examples. Review every source before sharing. See [operations and privacy](docs/OPERATIONS.md).
 
 ## Measurements and limits
 

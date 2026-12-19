@@ -1,3 +1,4 @@
+import { verifyAssembly } from './assembly.mjs'
 import { contract } from './predictions.mjs'
 import { challenge } from './challenges.mjs'
 import { compose } from '../web/story.js'
@@ -113,7 +114,7 @@ export function directive(d) {
 export const pack = (record) => {
   const story = compose(record)
   return {
-    format: 'openexplora/1',
+    format: record.assembly || record.lineage ? 'openexplora/2' : 'openexplora/1',
     record,
     story,
     challenge: challenge(record, story),
@@ -123,12 +124,50 @@ export const pack = (record) => {
 export function verify(pkg) {
   const r = pkg.record
   requireThat(
-    pkg.format === 'openexplora/1' && hash(JSON.stringify(r)) === pkg.sha256,
+    pkg.format === (r.assembly || r.lineage ? 'openexplora/2' : 'openexplora/1') &&
+      hash(JSON.stringify(r)) === pkg.sha256,
     'Package checksum mismatch',
   )
   const d = directive(r)
   for (const k in d) requireThat(equal(d[k], r[k]), 'Source hash or rules changed')
   requireThat(Array.isArray(r.steps) && r.steps.length <= 8 && /^[a-f0-9-]{36}$/.test(r.id))
+  if (r.series) {
+    const v = r.series
+    requireThat(
+      (r.assembly || r.lineage) &&
+        int(v.number, 8) &&
+        v.number > 1 &&
+        str(v.reason, 2000) &&
+        [v.previous, v.root].every((x) => /^[a-f0-9-]{36}$/.test(x) && x !== r.id) &&
+        (v.number === 2) === (v.previous === v.root) &&
+        /^[a-f0-9]{64}$/.test(v.previousHash),
+      'Invalid revision chain',
+    )
+  }
+  if (r.intake) requireThat(r.assembly && !r.series && !r.imported, 'Unexpected original input')
+  let assembly
+  if (r.assembly) assembly = verifyAssembly(r)
+  if (r.lineage) {
+    const a = r.lineage
+    requireThat(
+      !r.assembly &&
+        !r.series?.earlierInputs &&
+        r.visibility === 'local' &&
+        r.plan.method === 'research' &&
+        a.version === 'register/1' &&
+        a.inputs.length === r.sources.length &&
+        a.inputs.every(
+          (x, i) =>
+            x.access === 'local' &&
+            int(x.position + 1, 10) &&
+            /^[a-f0-9]{64}$/.test(x.record) &&
+            equal(x.source, r.sources[i]) &&
+            /^[a-f0-9-]{36}$/.test(x.run),
+        ),
+      'Invalid register dependencies',
+    )
+    assembly = { verified: true, inputs: a.inputs.length, version: a.version }
+  }
   const prior = []
   for (const s of r.steps) {
     requireThat(!prior.at(-1)?.done)
@@ -158,5 +197,9 @@ export function verify(pkg) {
     requireThat(equal(pkg.story, compose(r)), 'Presentation differs from checked evidence')
   if (pkg.challenge !== undefined)
     requireThat(equal(pkg.challenge, challenge(r, compose(r))), 'Sensitivity analysis differs')
-  return { verified: prior.length, cases: prior.at(-1)?.artifact.count || 0 }
+  return {
+    ...(assembly ? { assembly } : {}),
+    verified: prior.length,
+    cases: prior.at(-1)?.artifact.count || 0,
+  }
 }

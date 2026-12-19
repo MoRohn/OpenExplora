@@ -142,6 +142,43 @@ function score(s) {
 }
 function still(s, i) {
   const cue = s.cues[i]
+  if (s.continuity) {
+    const values =
+      i === 1
+        ? []
+        : i === 2 && s.comparisons
+          ? s.comparisons.slice(1)
+          : s.comparisons?.slice(0, 1) || []
+    return (
+      '<div class="frame" data-slide="' +
+      i +
+      '"><small>OpenExplora · Revision ' +
+      s.continuity.stage +
+      ' · ' +
+      (i + 1) +
+      ' / 3</small><h3>' +
+      esc(cue.title) +
+      '</h3>' +
+      (values.length
+        ? values
+            .map(
+              (row) =>
+                '<div class="spread"><b>' +
+                esc(row.name) +
+                '</b><strong>' +
+                (row.delta > 0 ? '+' : '') +
+                fmt(row.delta) +
+                ' ' +
+                esc(s.unit) +
+                '</strong></div>',
+            )
+            .join('')
+        : '<div class="tag">' + esc(s.continuity.forecast) + '</div>') +
+      '<p>' +
+      proof(cue.id, esc(cue.text)) +
+      '</p></div>'
+    )
+  }
   return (
     '<div class="frame f' +
     i +
@@ -166,7 +203,9 @@ function still(s, i) {
 }
 function player(s) {
   return (
-    '<section id="sequence"><h2>From claim to open question</h2><div class="film">' +
+    '<section id="sequence"><h2>' +
+    (s.continuity ? 'Follow the evidence' : 'From claim to open question') +
+    '</h2><div class="film">' +
     s.cues.map((_, i) => still(s, i)).join('') +
     '</div><div class="actions no-print"><button class="primary" data-show="play">Play explanation</button><button class="outline" data-show="all">All stills</button><div class="row">' +
     s.cues
@@ -740,6 +779,26 @@ export function story(s, c = null, canFork = false) {
         ),
       )
       .join('')
+  if (s.continuity) {
+    const t = s.continuity
+    more =
+      '<h2>What changed</h2><p>' +
+      esc(t.reason) +
+      '</p><p>' +
+      esc(t.claim) +
+      ' <b>' +
+      esc(t.forecast) +
+      '</b></p><p>' +
+      esc(t.method) +
+      '</p><div class="origins">' +
+      t.links
+        .map((x) => proof(x.id, '<small>' + esc(x.kind) + '</small><br>' + esc(x.label), 'quote'))
+        .join('') +
+      '</div><p>' +
+      proof('assembly', 'Inspect the join and row identities') +
+      '</p>' +
+      more
+  }
   return (
     '<article class="story ' +
     s.type +

@@ -1,3 +1,4 @@
+import { continuity } from './continuity.mjs'
 import { forecastInput } from './predictions.mjs'
 import { memory } from './learning.mjs'
 import { kernel, accelerated } from './kernel.mjs'
@@ -7,7 +8,7 @@ import fs from 'node:fs'
 import { execFileSync, spawn } from 'node:child_process'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
-import { directive, hash, requireThat } from './record.mjs'
+import { directive, hash, requireThat, pack } from './record.mjs'
 export function worker(action, data, timeout = 10000) {
   const planner = action === 'forecast'
   return new Promise((resolve, reject) => {
@@ -75,7 +76,9 @@ function pressure(dir, mode) {
   }
   return ''
 }
-export function queue(dir, revision, isPublic = false) {
+export function queue(dir, revision, isPublic = false, policy = {}) {
+  const clock = policy.clock || Date.now
+  const eligible = policy.pressure || ((mode) => pressure(dir, mode))
   const db = new DatabaseSync(join(dir, 'archive.sqlite'))
   db.exec(`PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
  CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY,record TEXT,owner TEXT,updated INTEGER);
@@ -85,13 +88,75 @@ export function queue(dir, revision, isPublic = false) {
   const get = (id) =>
     JSON.parse(db.prepare('SELECT record FROM runs WHERE id=?').get(id)?.record || 'null')
   const knowledge = memory(db, get, isPublic)
-  knowledge.seed()
-  function save(r, owner = '') {
+  const archive = continuity(db, get, { ...policy, off: isPublic })
+  const sql = (s) => db.prepare(s)
+  const tx = (f) => {
+    if (db.isTransaction) return f()
     db.exec('BEGIN IMMEDIATE')
     try {
+      const result = f()
+      db.exec('COMMIT')
+      return result
+    } catch (e) {
+      db.exec('ROLLBACK')
+      throw e
+    }
+  }
+  const spend = (ms) =>
+    sql('INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms').run(
+      new Date(clock()).toISOString().slice(0, 10),
+      ms,
+    )
+  function settle(id, ms, outcome) {
+    if (
+      sql("UPDATE attempts SET ms=?,outcome=? WHERE id=? AND outcome='active'").run(ms, outcome, id)
+        .changes
+    )
+      spend(ms)
+  }
+  function claim(r) {
+    const pos = r.steps.length
+    const latest = get(r.id)
+    if (!latest || latest.steps.length !== pos || !['queued', 'waiting'].includes(latest.status))
+      return
+    const pending = sql("SELECT * FROM attempts WHERE run=? AND step=? AND outcome='active'").get(
+      r.id,
+      pos,
+    )
+    if (pending && pending.until > clock()) return
+    if (pending) {
+      settle(
+        pending.id,
+        Math.max(0, Math.min(10000, clock() - pending.start)),
+        'interrupted · reserved ceiling',
+      )
+      return 'recheck'
+    }
+    if (
+      sql(
+        "SELECT count(*) n FROM attempts WHERE run=? AND step=? AND outcome IN ('failed','expired','interrupted · reserved ceiling')",
+      ).get(r.id, pos).n >= 3
+    ) {
+      r.status = 'stopped'
+      r.reason = 'Attempt limit reached'
+      save(r)
+      return
+    }
+    const id = randomUUID()
+    sql("INSERT INTO attempts VALUES(?,?,?,?,?,0,'active')").run(
+      id,
+      r.id,
+      pos,
+      clock(),
+      clock() + 30000,
+    )
+    return id
+  }
+  function save(r, owner = '') {
+    return tx(() => {
       db.prepare(
         'INSERT INTO runs VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record,updated=excluded.updated',
-      ).run(r.id, JSON.stringify(r), owner, Date.now())
+      ).run(r.id, JSON.stringify(r), owner, clock())
       db.prepare('DELETE FROM library WHERE id=?').run(r.id)
       db.prepare('INSERT INTO library VALUES(?,?,?)').run(
         r.id,
@@ -99,15 +164,21 @@ export function queue(dir, revision, isPublic = false) {
         r.steps.at(-1)?.observation || '',
       )
       if (r.status === 'complete') knowledge.index(r)
-      db.exec('COMMIT')
-    } catch (e) {
-      db.exec('ROLLBACK')
-      throw e
-    }
-    return r
+      archive.bind(r)
+      archive.index(r)
+      archive.finish(r)
+      return r
+    })
   }
   function create(input, owner = '', model = null, history = null) {
     const d = directive(input)
+    if (
+      !isPublic &&
+      archive
+        .originals(history || d)
+        .some((s) => sql('SELECT 1 FROM denied WHERE digest=?').get(s.sha256))
+    )
+      throw Error('This source was withdrawn from the local archive.')
     if (history)
       requireThat(
         history.steps.every(
@@ -130,7 +201,7 @@ export function queue(dir, revision, isPublic = false) {
       )
       requireThat(
         !db.prepare('SELECT 1 FROM runs WHERE owner=?').get(owner),
-        'This session has used its public investigation.',
+        'This session has used its public Exploration.',
       )
       requireThat(
         db.prepare('SELECT count(*) n FROM runs WHERE updated>?').get(Date.now() - 60000).n < 12,
@@ -150,39 +221,48 @@ export function queue(dir, revision, isPublic = false) {
           "SELECT 1 FROM runs WHERE json_extract(record,'$.plan.method')='discovery' AND json_extract(record,'$.steps[0].artifact.design.type')=? AND json_array_length(record,'$.steps')>=3 LIMIT 1",
         )
         .get(d.sources[0].text.startsWith('Packing') ? 'packing' : 'timing')
-    return save(
-      {
-        id: randomUUID(),
-        ...(previous || (history && d.plan.method === 'discovery') ? { repeatStudy: true } : {}),
-        created: new Date().toISOString(),
-        revision,
-        environment: {
-          node: process.version,
-          arch: process.arch,
-          platform: process.platform,
-          kernel,
-        },
-        visibility: isPublic ? 'public' : 'local',
-        parent: linked,
-        ...d,
-        model,
-        imported: history
-          ? {
-              revision: history.revision,
-              sha256: hash(JSON.stringify(history)),
-              observations: history.steps.length,
-            }
-          : null,
-        steps: history?.steps || [],
-        status: history ? (history.status === 'complete' ? 'complete' : 'paused') : 'queued',
+    const r = {
+      id: randomUUID(),
+      ...(previous || (history && d.plan.method === 'discovery') ? { repeatStudy: true } : {}),
+      created: new Date(clock()).toISOString(),
+      revision,
+      environment: {
+        node: process.version,
+        arch: process.arch,
+        platform: process.platform,
+        kernel,
       },
-      owner,
-    )
+      visibility: isPublic ? 'public' : 'local',
+      parent: linked,
+      ...d,
+      model,
+      imported: history
+        ? {
+            revision: history.revision,
+            sha256: hash(JSON.stringify(history)),
+            observations: history.steps.length,
+          }
+        : null,
+      steps: history?.steps || [],
+      status: history ? (history.status === 'complete' ? 'complete' : 'paused') : 'queued',
+    }
+    if (history?.assembly) r.assembly = history.assembly
+    if (history?.series) r.series = history.series
+    if (history?.lineage) r.lineage = history.lineage
+    return tx(() => {
+      archive.initial(r)
+      return save(r, owner)
+    })
   }
   function list(q = '') {
     const sql = `SELECT runs.id,question,summary,json_extract(record,'$.status') status,updated,json_extract(record,'$.parent') parent FROM runs JOIN library ON runs.id=library.id `
     return db
-      .prepare(sql + (q ? 'WHERE library MATCH ? ' : '') + 'ORDER BY updated DESC LIMIT 100')
+      .prepare(
+        sql +
+          "WHERE NOT EXISTS (SELECT 1 FROM coverage WHERE run=runs.id AND status='failed') " +
+          (q ? 'AND library MATCH ? ' : '') +
+          'ORDER BY updated DESC LIMIT 100',
+      )
       .all(...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []))
   }
   const owns = (id, owner) =>
@@ -199,9 +279,64 @@ export function queue(dir, revision, isPublic = false) {
         }[action]?.includes(r.status),
       'This action is unavailable.',
     )
+    if (
+      archive.work(id) &&
+      archive.status(id).state !== { pause: 'paused', resume: 'running', stop: 'stopped' }[action]
+    )
+      archive.control(id, action)
     r.status = { pause: 'paused', resume: 'queued', stop: 'stopped' }[action]
     delete r.reason
     return save(r)
+  }
+  function directiveControl(id, action) {
+    return tx(() => {
+      const active = archive.control(id, action)
+      if (active) {
+        const state = get(active).status
+        if (
+          (action === 'resume' && ['paused', 'failed'].includes(state)) ||
+          (action !== 'resume' && ['queued', 'waiting', 'paused'].includes(state))
+        )
+          control(active, action)
+      }
+      return archive.status(id)
+    })
+  }
+  async function backfill() {
+    if (isPublic || remaining() <= 0 || eligible('once')) return false
+    const id = archive.pending()
+    if (!id) return false
+    const started = performance.now()
+    const original = sql('SELECT record FROM runs WHERE id=?').get(id)?.record
+    try {
+      const r = JSON.parse(original)
+      requireThat(r.id === id)
+      await worker('verify', pack(r))
+      tx(() => {
+        if (sql('SELECT record FROM runs WHERE id=?').get(id)?.record !== original) return
+        archive.index(r, true)
+        if (
+          r.status === 'complete' &&
+          r.plan.mode !== 'once' &&
+          !r.imported &&
+          !archive.work(r.id)
+        ) {
+          archive.bind(r)
+          archive.finish(r)
+          if (archive.work(r.id)) archive.control(r.id, 'pause')
+        }
+        if (r.status === 'complete') knowledge.index(r)
+      })
+    } catch {
+      tx(() => {
+        if (sql('SELECT record FROM runs WHERE id=?').get(id)?.record !== original) return
+        knowledge.remove(id)
+        archive.exclude(id)
+      })
+    } finally {
+      spend(Math.ceil(performance.now() - started))
+    }
+    return true
   }
   let busy = false
   async function tick() {
@@ -210,17 +345,25 @@ export function queue(dir, revision, isPublic = false) {
     try {
       const found = db
         .prepare(
-          "SELECT id FROM runs WHERE json_extract(record,'$.status') ='queued' OR (json_extract(record,'$.status')='waiting' AND updated<?) ORDER BY updated LIMIT 1",
+          "SELECT id FROM runs WHERE (json_extract(record,'$.status') ='queued' OR (json_extract(record,'$.status')='waiting' AND updated<?)) AND NOT EXISTS (SELECT 1 FROM attempts WHERE run=runs.id AND outcome='active' AND until>?) ORDER BY updated LIMIT 1",
         )
-        .get(Date.now() - 15000)
+        .get(clock() - 15000, clock())
       if (!found) {
+        if (!isPublic && !eligible('once') && remaining() > 0) {
+          const started = performance.now()
+          if (await backfill()) return true
+          if (tx(() => archive.schedule(save, eligible))) {
+            spend(Math.ceil(performance.now() - started))
+            return true
+          }
+        }
         if (
           isPublic ||
           !knowledge.due() ||
           pressure(dir, process.platform === 'darwin' ? 'idle' : 'once')
         )
           return
-        const day = new Date().toISOString().slice(0, 10)
+        const day = new Date(clock()).toISOString().slice(0, 10)
         const spent = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
         if (spent < (+process.env.OE_DAILY_SECONDS || 900) * 1000) {
           const t = performance.now()
@@ -232,10 +375,10 @@ export function queue(dir, revision, isPublic = false) {
         return
       }
       const r = get(found.id),
-        day = new Date().toISOString().slice(0, 10)
+        day = new Date(clock()).toISOString().slice(0, 10)
       const elapsed = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
       const reason =
-        pressure(dir, r.plan.mode) ||
+        eligible(r.plan.mode) ||
         (!isPublic && elapsed >= (+process.env.OE_DAILY_SECONDS || 900) * 1000
           ? 'Daily limit reached'
           : '')
@@ -245,21 +388,31 @@ export function queue(dir, revision, isPublic = false) {
         save(r)
         return true
       }
-      const remaining =
-        r.plan.seconds * 1000 - r.steps.reduce((a, s) => a + s.usage.wallMs, r.model?.ms || 0)
-      const budget =
-        r.plan.method === 'discovery'
-          ? Math.min(
-              remaining,
-              isPublic ? Infinity : (+process.env.OE_DAILY_SECONDS || 900) * 1000 - elapsed,
-            )
-          : 10000
-      if (remaining <= 0) {
+      const used = sql('SELECT coalesce(sum(ms),0) ms FROM attempts WHERE run=?').get(r.id).ms
+      const left =
+        r.plan.seconds * 1000 -
+        Math.max(
+          used,
+          r.steps.reduce((a, s) => a + s.usage.wallMs, 0),
+        ) -
+        (r.model?.ms || 0)
+      const directiveInfo = archive.status(r.id)
+      const directiveBudget = directiveInfo
+        ? directiveInfo.settings.totalSeconds * 1000 -
+          sql(
+            'SELECT coalesce(sum(ms),0) ms FROM attempts JOIN work ON attempts.run=work.id WHERE root=?',
+          ).get(directiveInfo.root).ms
+        : Infinity
+      const budget = Math.min(left, directiveBudget, isPublic ? Infinity : remaining())
+      if (budget <= 0) {
         r.status = 'stopped'
         r.reason = 'Time budget reached'
         save(r)
         return true
       }
+      const attempt = tx(() => claim(r))
+      if (attempt === 'recheck') return true
+      if (!attempt) return
       const start = performance.now()
       try {
         const level = kernel && r.plan.method === 'packing' ? await accelerated(r) : null
@@ -275,66 +428,142 @@ export function queue(dir, revision, isPublic = false) {
             : await worker('step', r, budget)
         step.usage.kernel = kernel && r.plan.method === 'packing' ? kernel.name : null
         step.usage.wallMs = Math.round(performance.now() - start)
-        db.prepare(
-          'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
-        ).run(day, step.usage.wallMs)
-        const latest = get(r.id)
-        if (latest.status === 'stopped') return
         r.steps.push(step)
-        delete r.reason
-        r.status = step.done ? 'complete' : latest.status === 'paused' ? 'paused' : 'queued'
-        save(r)
+        if (step.done && (r.assembly || r.lineage)) {
+          r.status = 'complete'
+          if (!r.imported) archive.checkRefs(r)
+          await worker('verify', pack(r), budget - (performance.now() - start))
+          step.usage.wallMs = Math.ceil(performance.now() - start)
+        }
+        tx(() => {
+          const latest = get(r.id)
+          if (
+            sql("SELECT 1 FROM attempts WHERE id=? AND outcome='active' AND until<=?").get(
+              attempt,
+              clock(),
+            )
+          ) {
+            settle(attempt, step.usage.wallMs, 'expired')
+            return
+          }
+          if (
+            !latest ||
+            latest.status === 'stopped' ||
+            latest.status === 'paused' ||
+            latest.steps.length !== r.steps.length - 1 ||
+            !sql("SELECT 1 FROM attempts WHERE id=? AND outcome='active'").get(attempt)
+          ) {
+            settle(attempt, step.usage.wallMs, 'cancelled')
+            return
+          }
+          if (step.done && !r.imported && (r.assembly || r.lineage)) archive.checkRefs(r)
+          const interrupted = eligible(r.plan.mode)
+          if (interrupted) {
+            settle(attempt, Math.ceil(performance.now() - start), 'suspended')
+            latest.status = 'waiting'
+            latest.reason = interrupted
+            save(latest)
+            return
+          }
+          if (archive.stale(r)) {
+            settle(attempt, step.usage.wallMs, 'stale')
+            latest.status = 'stopped'
+            latest.reason = 'Obsolete evidence'
+            save(latest)
+            return
+          }
+          settle(attempt, step.usage.wallMs, 'committed')
+          delete r.reason
+          r.status = step.done ? 'complete' : 'queued'
+          save(r)
+        })
       } catch (e) {
-        const spent = Math.ceil(performance.now() - start)
-        if (get(r.id)?.status === 'stopped') return
-        db.prepare(
-          'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
-        ).run(day, spent)
-        r.status = spent >= remaining ? 'stopped' : 'failed'
-        r.reason =
-          r.status === 'stopped'
-            ? 'Time budget reached'
-            : isPublic
-              ? 'The worker could not finish this test.'
-              : e.message
-        save(r)
+        tx(() => {
+          const spent = Math.ceil(performance.now() - start)
+          if (!sql("SELECT 1 FROM attempts WHERE id=? AND outcome='active'").get(attempt)) return
+          settle(attempt, spent, 'failed')
+          const latest = get(r.id)
+          if (!latest || !['queued', 'waiting'].includes(latest.status)) return
+          latest.status = spent >= left ? 'stopped' : 'failed'
+          latest.reason =
+            latest.status === 'stopped'
+              ? 'Time budget reached'
+              : isPublic
+                ? 'The worker could not finish this test.'
+                : e.message
+          save(latest)
+        })
       }
       return true
     } finally {
       busy = false
     }
   }
+  function remaining() {
+    return Math.max(
+      0,
+      (+process.env.OE_DAILY_SECONDS || 900) * 1000 -
+        (sql('SELECT ms FROM usage WHERE day=?').get(new Date(clock()).toISOString().slice(0, 10))
+          ?.ms || 0),
+    )
+  }
   return {
+    archive,
+    directiveControl,
     create,
     knowledge,
-    remaining() {
-      const day = new Date().toISOString().slice(0, 10)
-      return Math.max(
-        0,
-        (+process.env.OE_DAILY_SECONDS || 900) * 1000 -
-          (db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0),
-      )
-    },
-    charge(ms) {
-      db.prepare(
-        'INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms',
-      ).run(new Date().toISOString().slice(0, 10), ms)
-    },
+    remaining,
+    backfill,
+    charge: spend,
     get,
     control,
     list,
     tick,
     owns,
     close: () => db.close(),
-    remove(id) {
-      const r = get(id)
-      if (!r) return
-      knowledge.remove(id)
-      db.prepare('DELETE FROM library WHERE id=?').run(id)
-      db.prepare('DELETE FROM runs WHERE id=?').run(id)
-      for (const s of r.sources)
-        if (!db.prepare('SELECT 1 FROM runs WHERE instr(record,?) LIMIT 1').get(s.sha256))
-          fs.rmSync(join(dir, s.sha256), { force: true })
+    remove(id, withdraw = false) {
+      return tx(() => {
+        const origin = get(id)
+        if (!origin) return
+        const withdrawn = withdraw
+          ? (origin.intake ? [origin.intake] : origin.sources).map((s) => s.sha256)
+          : []
+        const ids = sql(
+          'WITH RECURSIVE affected(id) AS (VALUES(?) UNION SELECT run FROM source_uses WHERE digest IN (SELECT value FROM json_each(?)) UNION SELECT run FROM dependencies JOIN affected ON source=affected.id UNION SELECT work.id FROM work JOIN affected ON root=affected.id) SELECT id FROM affected',
+        ).all(id, JSON.stringify(withdrawn))
+        const hashes = new Set()
+        for (const row of ids) {
+          const r = get(row.id)
+          if (!r) continue
+          for (const s of [...r.sources, ...(r.intake ? [r.intake] : [])]) hashes.add(s.sha256)
+          const w = archive.work(r.id)
+          if (w && w.root !== r.id) {
+            sql('DELETE FROM decisions WHERE root=?').run(w.root)
+            sql(
+              "UPDATE standing SET state='paused',current=NULL,reason='Input withdrawn. Review needed.' WHERE root=?",
+            ).run(w.root)
+          }
+          if (withdraw && r.id === id)
+            for (const s of r.intake ? [r.intake] : r.sources)
+              sql('INSERT OR IGNORE INTO denied VALUES(?)').run(s.sha256)
+          archive.clearIndex(r.id)
+          knowledge.remove(r.id)
+          for (const q of [
+            'DELETE FROM source_uses WHERE run=?',
+            'DELETE FROM standing WHERE root=?',
+            'DELETE FROM decisions WHERE root=?',
+            'DELETE FROM attempts WHERE run=?',
+            'DELETE FROM work WHERE id=?',
+            'DELETE FROM dependencies WHERE run=?',
+            'DELETE FROM library WHERE id=?',
+            'DELETE FROM runs WHERE id=?',
+          ])
+            sql(q).run(r.id)
+        }
+        for (const hash of hashes)
+          if (!sql('SELECT 1 FROM runs WHERE instr(record,?) LIMIT 1').get(hash))
+            fs.rmSync(join(dir, hash), { force: true })
+      })
     },
   }
 }

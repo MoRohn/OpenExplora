@@ -2,7 +2,7 @@
 
 [First visit](renders/juniper-first.png) · [Return visit](renders/juniper-return.png) · [Phone](renders/juniper-phone.png) · [Printable report](renders/juniper.pdf) · [Final draft](../examples/juniper.md) · [Daily data](../examples/juniper.csv) · [Offline evidence package](../examples/juniper.zip)
 
-**The clip's 20% increase depends on two zero codes.** The revised register identifies both as missing readings. The average across observed days fell 4%. Neither comparison tells us whether the software update changed production. This is an illustrative investigation with synthetic sources. It does not describe a real school.
+**The clip's 20% increase depends on two zero codes.** The revised register identifies both as missing readings. The average across observed days fell 4%. Neither comparison tells us whether the software update changed production. This is an illustrative Exploration with synthetic sources. It does not describe a real school.
 
 | Available rule | Before the update | After the update | Change |
 | --- | --- | --- | --- |
@@ -13,8 +13,8 @@ The first period's **ten-day total remains unknown**. For the windows to tie, th
 
 ## Try both visits
 
-1. Choose **All examples → Deep research · first visit → Explore**. Inspect the submitted documents. Start the investigation and open the source trail.
-2. Choose **Open the April correction**. It creates a separate draft with one new extract. Start the investigation again. Select either striped day to see the original mark and the correction. Open **Parent investigation** to go back. The return visit is also available directly from the examples list.
+1. Choose **All examples → Deep research · first visit → Explore**. Inspect the submitted documents. Start the Exploration and open the source trail.
+2. Choose **Open the April correction**. It creates a separate draft with one new extract. Start the Exploration again. Select either striped day to see the original mark and the correction. Open **Parent Exploration** to go back. The return visit is also available directly from the examples list.
 3. Choose **Test a reusable search rule** locally. Review the six qualification cases and the rejected rule. Select **Try a different site** and keep the coverage option enabled. At Lark, the extra lookup reaches the shutdown bulletin. A real zero stays in the denominator. Three cubic metres per day becomes four, a 33.33% increase. The comparison cannot attribute the change to the valve.
 4. Choose **Roll back policy**. Reopen the Lark question without that search route. The answer stays unresolved because the meaning of the zero is missing. Previously finished records keep their original decisions.
 5. Use **Outputs** for the checked report and its editable editions. Import the extracted JSON to continue locally. The checker in the Juniper ZIP reproduces 34 files. Follow the [trust guidance](RECORDS.md) before executing anything.
@@ -50,7 +50,7 @@ The engine accepts up to 180 rows. Keep the original header intact. Ambiguity, a
 
 **Learning.** A verified coverage correction allows the owner to test the built-in strategy of following an explicit register-to-quality-code reference. The strategy looks up another record only when a linked measurement contains a zero. It never learns that zeros mean missing. The local policy table retains the source run ID, scope, counterexample, qualification record and 30-day expiry. A separate candidate is checked on shutdown, correction, near-ID, missing-link, direct and unrelated controls. The policy cleared 6/6 against 4/6. Removing all zeros failed. Rollback disables subsequent use. No model weights are changed. The candidate is predefined. The qualification outcome determines promotion.
 
-**Maintenance.** Keep exploring registers a local watch for new extracts that mention the dataset. A quiet watch doubles its delay from one minute up to a day. Unchanged hashes are ignored. A new lead appears on reopening the result. It needs review before incorporation. Idle maintenance tests the enabled strategy again once per day. It shares the local daily time allowance. These paths need the service running. The operator removal command clears the indexed run, source files no longer referenced by any run, attached watches and local policy records. It cannot revoke copies held in separate runs, backups or exported archives.
+**Maintenance.** Keep exploring registers a local watch for new extracts that mention the dataset. A quiet watch doubles its delay from one minute up to a day. Unchanged hashes are ignored. An ordinary text match remains a lead for review. A separate, versioned local Correction that names the watched register can now trigger a [checked revision](CONTINUITY.md). Idle maintenance tests the enabled strategy again once per day. It shares the local daily time allowance. These paths need the service running. The operator removal command clears the indexed run, source files no longer referenced by any run, attached watches and local policy records. Use [withdrawal](OPERATIONS.md#standing-questions) for exact local copies. Backups and external exports require separate handling.
 
 ## What the measurements show
 

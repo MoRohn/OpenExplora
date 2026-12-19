@@ -288,7 +288,7 @@ function discoveryTiming(r, event, protocol, design) {
     true,
   )
 }
-export function investigation(r, event, at) {
+export function exploration(r, event, at) {
   const i = r.steps.length
   if (!i) {
     const design = contract(r.sources)

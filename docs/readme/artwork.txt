@@ -1,0 +1,31 @@
+OpenExplora README artwork
+
+openexplora.jpg
+The cover combines the project's inverse wordmark (web/brand/wordmark-inverse.svg)
+and the Covenant’s observatory illustration. The three-line
+motto is set in Georgia with the last line in italic. Rendered at 2000 × 800.
+
+horizon.jpg
+The closing illustration uses the Studio landscape (web/brand/valley.png)
+with the Covenant's opening declaration. Rendered at 2000 × 600.
+The original landscape prompt is in ../art-direction.txt.
+
+field-studies.webp
+Built-in OpenAI ImageGen, encoded as WebP. The artwork illustrates fictional
+studies. The experimental inputs are in web/featured-studies.js.
+
+Use case: illustration-story
+Asset type: one long panoramic editorial engraving for the GitHub introduction to OpenExplora, a scientific exploration notebook. Very wide 3:1 horizontal image. Art only, absolutely no text.
+Primary request: A beautiful hand-colored scientific field guide plate of three examples of how people test ideas. Three separate, isolated, equally weighted spot illustrations, all fully visible on the SAME pale warm ivory paper. No frames, no panels. Each lives entirely in its own third of the image, with clean unmarked breathing room around each. Center at 16%, 50%, 84% across.
+Left: archaeology. One handsome tall slim terracotta Greek shipping amphora with two gracefully curving handles, thin dark painted bands and a subtle geometric pattern. A handful of distinctive broken ceramic shards and a detached rim fragment at its foot.
+Center: spaceflight engineering. A small conical crew reentry capsule with a curved dark tiled ablative heat shield on its broad end. Seen obliquely, banking on a diagonal with a subtle trail of fine copper-colored aerodynamic flow lines sweeping behind it. Warm highlights at the edge of the shield, clearly readable silhouette. Strictly no insignia or lettering.
+Right: marine biology. A pair of delicately engraved juvenile golden rockfish swimming between undulating ribbons of emerald kelp with small round air bladders, three small bubbles.
+Style: exquisite heirloom naturalist's atlas. Masterfully fine dark petrol-teal copperplate linework with crosshatching, stipple, and restrained watercolor washes of deep sea green and apricot-orange. Warm light cream paper. Clean, spare, beautifully precise. Strong silhouettes that will read well when small. Matching line weight and detail across all three. Uninterrupted ivory margins on all sides. No titles, no letters, no numbers, no labels, no logos, no signatures, no borders, no charts, no typography, no shadows on the page, no photorealism.
+
+Observatory illustration for the cover
+Built-in OpenAI ImageGen
+Use case: illustration-story
+Asset type: panoramic full-bleed cover artwork for the OpenExplora Covenant, a public illustrated charter of scientific discovery. Art only. Wide horizontal 2.5:1 landscape.
+Primary request: an exquisite fine-line hand engraved scientific atlas landscape at the boundary of night and dawn. A richly detailed domed astronomical observatory with open slit and telescope on a rugged pine-clad promontory on the RIGHT third, overlooking a glacial alpine lake with a tiny cream sailboat, serrated snow-capped mountains in the distance. A large perfectly round glowing flat apricot-orange sun low over the mountains, offset just LEFT of the observatory at 67% across canvas, with a trail of reflected gold. Above the observatory, restrained precise copper celestial chart arcs, pale dotted orbits, a handful of small fine linked constellation stars, one brilliant four-point star. Awe, curiosity, serene grandeur.
+Composition: ASYMMETRICAL, dramatically right weighted. The left 48 percent must be quiet uninterrupted very DARK midnight petrol teal open sky negative space for overlaying a title later. All bright subjects entirely on RIGHT half. Deep dark teal across entire top edge. Low dark silhouettes of conifers can continue along the very bottom left edge. Make the image exceptionally wide, with observatory and sun clearly framed away from edges.
+Style: masterful vintage intaglio engraving meets limited-color Japanese woodblock landscape, tactile fine crosshatching and stipple, sophisticated flat shapes, meticulously drawn lines of pale sea-glass, ivory and warm copper ink printed on rich dark blue-green paper, mood of an heirloom exploration book. No photorealism, no CGI. No typography, no letters, no numbers, no text, no border, no branding, no layout elements.

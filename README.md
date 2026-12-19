@@ -1,11 +1,19 @@
+<h1 align="center">
+  <img src="docs/readme/openexplora.jpg" width="100%" alt="OpenExplora — Open discovery. Collective intelligence. Human progress.">
+</h1>
+
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="web/brand/wordmark-inverse.png">
-    <img width="340" src="web/brand/wordmark.png" alt="OpenExplora">
-  </picture>
+  <strong>An open-source discovery engine.</strong><br>
+  Ask a question. OpenExplora runs experiments on your computer and saves the evidence so others can check the result.
 </p>
 
-<h1 align="center">Find out what works. Show the evidence.</h1>
+<p align="center">
+  <a href="#quick-start">Quick&nbsp;start</a> ·
+  <a href="#field-studies">Field&nbsp;studies</a> ·
+  <a href="#how-it-works">How&nbsp;it&nbsp;works</a> ·
+  <a href="#research-notes">Research&nbsp;notes</a> ·
+  <a href="#the-covenant">The&nbsp;Covenant</a>
+</p>
 
 <p align="center">
   <a href="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml"><img alt="Reproduction checks" src="https://github.com/MoRohn/OpenExplora/actions/workflows/checks.yml/badge.svg"></a>
@@ -13,29 +21,9 @@
   <a href="NOTICE"><img alt="Original shareable research under CC BY 4.0" src="https://img.shields.io/badge/research-CC_BY_4.0-85501d"></a>
 </p>
 
-OpenExplora’s mission is to accelerate discovery across **science, engineering and biology**. We’re building open-source AI that can pursue a research question on an everyday computer, connect findings across disciplines and test its explanations against new evidence.
+## Quick start
 
-Did an ancient port import more pottery, or did more of its jars break? Why did a new heat shield run cooler in seven tests and still lose on average? Do divers see more young fish in kelp because of the habitat or because of where they surveyed?
-
-In the local Studio, you can inspect the observations behind a finding, challenge it with a second experiment and share a record that someone else can verify.
-
-## See it work
-
-**Did pottery imports double?** Archaeologists excavating a fictional port find 48 pottery fragments in an earlier storeroom and 96 in a later one. Counting pieces is easy. Working out how many jars those pieces represent takes another step.
-
-OpenExplora learns a simple rule from seven simulated inventories. Count the whole jars and add the surviving rims from broken jars. **It fails all three rooms held back for testing.** In room H, one whole jar and three rims suggest four jars. Seven separate bases mean there must have been at least eight.
-
-In a follow-up, OpenExplora uses those failures to revise the rule. It tests 4,708 expressions and finds one that matches all five new inventories. Each broken jar can contribute one complete rim and one complete base, so the smallest possible count is **whole jars + the larger of the rim and base counts**.
-
-![Studio compares the earlier deposit with 48 fragments and at least 10 jars to the later deposit with 96 fragments and at least 9 jars. Sliders let you vary how many rims and bases belong together.](docs/renders/port-pottery.png)
-
-The fragments doubled, yet the minimum fell from **10 jars to 9**. That leaves the direction of trade open. If only four of the later rims belong with a surviving base, the same finds represent 11 jars. Checking which pieces fit together would tell us more than counting fragments again.
-
-[Inspect the inventories](web/featured-studies.js) · [First result](examples/port-pottery/first.json) · [Revised result](examples/port-pottery/revised.json)
-
-## Try it locally
-
-Use **Node.js 24.14 or later** with built-in SQLite. The examples need no install step, account, API key or model.
+Run the local Studio with **Node.js 24.14 or later**. The examples include their data and need no install step, account, API key or model.
 
 ```sh
 git clone https://github.com/MoRohn/OpenExplora.git
@@ -43,82 +31,207 @@ cd OpenExplora
 npm start
 ```
 
-Open [the private Studio](http://127.0.0.1:4331) in a current browser. Each home example includes its data and a follow-up experiment.
+Open [Studio on your computer](http://127.0.0.1:4331). Pick **Did pottery imports double?** and choose **Start Exploration**. You’ll see why a rule that fits seven rooms fails in the eighth.
 
-1. Choose **Did pottery imports double? → Start Exploration**. Look at the first failed prediction under **What decided it**.
-2. Choose **Examine five more rooms → Start Exploration**. Studio keeps the original run and opens a fork with the expanded inventory.
-3. Move **Later rim–base pairs** from six to four. Watch the reconstruction change, then choose **Reset to minimum**.
-4. Use **Parent Exploration** to compare the runs, **Verify** to recompute a result or **Outputs → Evidence package** to take it offline.
+> **Where your data goes**
+>
+> Studio keeps a plaintext archive on your computer. The separate public demo publishes accepted questions, extracts and outcomes, including failures. Use only material cleared for public reuse there.
 
-Try **Which heat shield stays cooler?** to investigate an unusual reading across eight paired tests, or **Do more young fish live in kelp?** to see why comparing dives at the same depth reverses a survey’s conclusion.
+[Build the Mac app](docs/OPERATIONS.md#apple-silicon) · [Run the public demo](docs/OPERATIONS.md#separate-public-demo) · [Check a saved result](#verify-a-result)
 
-Local history is stored in plaintext on your machine. The separate public demo exposes accepted questions, extracts and outcomes, including failures. It allows one publication per session, so the archaeology example there opens with the expanded inventory. Only submit material cleared for public reuse there.
+## Field studies
 
-[Mac build](docs/OPERATIONS.md#apple-silicon) · [Public demo setup and privacy](docs/OPERATIONS.md) · [What the checker verifies](docs/RECORDS.md)
+![Three illustrated studies. A clay jar with broken pieces, a capsule entering the atmosphere and two young fish among kelp.](docs/readme/field-studies.webp)
 
-## Explore with Glimmer on a Mac mini
+Each of these simulations starts with a plausible explanation. A second experiment puts it to the test.
 
-On a [supported Apple silicon Mac](docs/LEARNING.md), choose **Local only → Download or resume** to install Muse Glimmer 1.5 30B with vision. Glimmer leads the model review. It can challenge an objective, propose competing explanations, check source corrections and inspect visual evidence. Independent tools verify the result.
+### Did pottery imports double?
 
-**Local learning** trains up to four specialists alongside frozen Glimmer. Plot and measurement helpers flag readings to reconsider. The [value and direction specialists](docs/FORECASTS.md) test annual and six-hour forecasts against simple baselines. Under **All examples**, try **Atmospheric science** to see why winning more comparisons can still mean larger average errors. Private candidates stay on your Mac and cannot replace the open weights.
+At a fictional port, archaeologists find **48 fragments** in an earlier deposit and **96** in a later one. Did more jars arrive, or did more of them break?
 
-On a 48 GiB M4 Pro, assisted review gave a fully supported answer on **7 of 7 synthetic source questions**, including cases where it needed to withhold judgment. Direct review reached 2 of 7 after revision. The assisted run changed source retrieval, instructions and measurement support together. [Compare the recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources).
+From seven inventories, OpenExplora learns to count whole jars and add surviving rims. The rule fails in all three rooms held back for testing. In room H, one whole jar and three rims suggest four jars. **Seven separate bases require at least eight.**
 
-Frozen Glimmer answered **30 of 30** transfer plots correctly. That test left no room to demonstrate a helper gain. The helpers remain experimental. See the [model card, training commands and release limits](docs/LEARNING.md) before using them.
+Choose **Examine five more rooms → Start Exploration**. OpenExplora tests 4,708 expressions and finds a rule that matches all five new inventories. Each broken jar can leave one complete rim and one complete base. Pairing them gives the smallest possible count.
 
-## More questions you can test
+> **Minimum jars** = whole jars + the larger of the rim and base counts
 
-| Question | What the test found | What to try next |
-| --- | --- | --- |
-| [Would a three-item limit save boxes?](examples/mission-packing.zip) | The limit improved the algorithm’s score against the optimum but used more boxes on 5,180 of 5,341 orders and fewer on zero. | Skip the optional limit. If [handling rules require it](examples/mission-handling.zip), the two compliant methods tie. [See the counts](docs/DISCOVERY.md). |
-| [Can a smaller model input preserve the evidence?](examples/mission-retrieval.zip) | Shortening 45 whitespace tokens to 28 dropped one required exception. A 33-token selection kept all six passages, but in an [earlier SmolLM3 trial](docs/evidence-policy.json) the model missed the answer criterion on all three questions with that selection. | Keep full context and test more questions before switching. |
-| [Is the dip a planet or a detector glitch?](examples/mission-science.zip) | The predicted dips repeated. The comparison star dimmed too. | Observe both stars with a second detector around the next predicted dip. Timing alone cannot identify a planet. |
-| [Can a monitor catch more brief events with the same 60 readings?](examples/mission-timing.zip) | Six offsets of 0, 0, 2, 4, 1 and 3 seconds cover at least 50 of 60 possible starts under the tested constant drift, up from 10. | Try the exported schedule against an independent event log. Faster drift can cut coverage to 30. |
+![Studio reconstructs two deposits. Two whole jars plus eight bases give a minimum of ten earlier jars. One whole jar plus eight rims gives a minimum of nine later jars.](docs/renders/port-pottery.png)
 
-These are controlled examples. For a measured problem using the project's own files, inspect the [compression comparison](examples/compression.json) and its [round-trip checks](docs/MISSION.md#an-unfamiliar-question).
+**Twice as many fragments, yet the minimum fell from 10 jars to 9.** Move **Later rim–base pairs** from six to four. Now the same finds represent 11 jars. To say more about trade, the next step is to check which pieces actually fit.
 
-## What can the planner do with my data?
+Choose **Reset to minimum** to undo the change. **Parent Exploration** opens the first run. In the public demo, the one-publication limit means you start with the expanded inventory.
 
-The experimental planner can [compare schedules](docs/PROCEDURES.md), [test whether a paired change depends on one observation](examples/procedure-pairs.zip) or [derive a short formula and check it on reserved rows](examples/procedure-rule.zip). Review the column roles, units and priorities before starting.
+[Inspect the inventories](web/featured-studies.js) · [First result](examples/port-pottery/first.json) · [Revised result](examples/port-pottery/revised.json)
 
-For a smaller scheduling exercise, [try the five-job print shop](examples/procedure-order.zip). Change the objective from meeting deadlines to finishing earliest. The [31-minute sequence](docs/renders/procedure/order.png) meets all five deadlines. Saving three minutes costs one pickup. You can also [vary the setup time](examples/procedure-range.zip).
+### Which heat shield stays cooler?
 
-Run `npm run eval:procedures` with the repository history to reproduce the development checks. Independent practitioner trials remain open.
+Seven coated tiles stayed cooler than their bare partners. The eighth ran **100 °C hotter**, enough to reverse the average. Choose **Check a second batch**. All eight new pairs favor the coating. What would you inspect first, the original tile or the probe?
 
-## How discovery continues
+### Do more young fish live in kelp?
 
-A question can stay open after a run finishes. In a fresh local archive run the three **Continuity** examples in order. Leave **Keep exploring** on for Line times. Supply Workload and Timer correction separately. Open **Library → Since your last visit**.
+Divers counted more fish in kelp overall, but **at every depth they counted more over bare rock**. Five of nine kelp dives were shallow, compared with just one rock dive. Choose **Run a balanced survey** to compare the same number of dives at each depth in both habitats. The counts still leave open whether kelp makes fish harder to see.
 
-| New evidence | Line A minus line B |
+## How it works
+
+Describe a problem and add your evidence. Studio [proposes a check](web/plans.js) and shows what it will compare. Review the source extracts, units and definition of success before you start.
+
+| [Schedule](docs/OPERATIONS.md#standing-questions) | What Studio does |
 | --- | --- |
-| Eight job times | A takes one minute longer overall. |
-| Workload for each job | A takes two minutes less within both categories. |
-| One timer correction | A takes one minute longer on heavy work and two less on light work. |
+| **Run once** | Checks the available evidence and verifies the result. |
+| **Work while idle** | Waits for an idle Mac on AC power before checking for updates. |
+| **Keep exploring** | Reopens an eligible local question when related evidence arrives, preserving earlier answers. |
 
-[Open the corrected report](examples/mission-continuity.html) · [Check all three inputs](examples/mission-continuity.zip) · [Explore the rules and controls](docs/CONTINUITY.md)
+In a simulated solar study of an experimental Library search, output appeared to rise **20%**. A later coverage note showed that two zeros meant missing readings. Comparing observed days changed the result to a **4% decline**. The missing days’ output remains unknown.
+
+Open **Library → Since your last visit** to see what changed. **Keep exploring** can run with the browser closed while the local service is awake. Sleep and shutdown suspend work. Ambiguous connections need your review.
+
+<details>
+<summary><strong>Reproduce a correction across three Explorations</strong></summary>
+
+In a fresh local archive, run the **Continuity** examples in order. Choose **Keep exploring** for **Line times**, then add **Workload** and **Timer correction** separately. Open **Library → Since your last visit**.
+
+| Evidence available | How long did line A take compared with line B? |
+| --- | --- |
+| Eight job times | One minute longer overall. |
+| Workload for each job | Two minutes less within both categories. |
+| One corrected timer | One minute longer on heavy work and two minutes less on light work. |
+
+[Corrected report](examples/mission-continuity.html) · [Three inputs](examples/mission-continuity.zip) · [Rules and controls](docs/CONTINUITY.md)
+
+</details>
+
+<details>
+<summary><strong>Follow a question through the code</strong></summary>
 
 ```mermaid
-flowchart LR
-  A[Studio and reviewed inputs] --> B[Plan and decision criteria]
+flowchart TD
+  A[Question and reviewed sources] --> B[Plan and decision criteria]
   B --> C[SQLite queue]
-  C --> D[Bounded workers]
+  C --> D[Bounded experiment]
   D --> E[Replay and verification]
-  E --> F[Record and exports]
+  E --> F[Report and evidence package]
   E --> G[Local evidence index]
   G -->|Eligible new evidence| C
 ```
 
-The [planner](web/plans.js) records what matters. The [queue](engine/queue.mjs) budgets [experiments](engine/observe.mjs). The [checker](engine/record.mjs) verifies a result before the [report](web/story.js) and [exports](web/outputs.js) present it. The [local index](engine/network.mjs) looks for shared observations, disagreements and ways to reuse a test. A reef survey can suggest comparing a materials experiment within humidity groups. Only the materials data enter those means.
+The [planner](web/plans.js) records the objective. The [queue](engine/queue.mjs) budgets [experiments](engine/observe.mjs). The [checker](engine/record.mjs) replays the calculation before the [report](web/story.js) and [exports](web/outputs.js) present it.
 
-**Run once** ends after a finite run. **Work while idle** waits for an eligible idle Mac. **Keep exploring** can react to local evidence while the service runs, even with the browser closed. Sleep and shutdown suspend work. Ambiguous links need review. The [scheduler](engine/continuity.mjs) limits accepted revisions and preserves prior answers.
+The [index](engine/network.mjs) can suggest a method from another study. A reef survey grouped by depth might suggest comparing materials within humidity groups. Only the materials readings enter those averages. The [scheduler](engine/continuity.mjs) limits revisions and keeps their history.
 
-## Trust and contribute
+JavaScript runs the portable calculations. [Rust](rattle/src/main.rs) accelerates selected packing checks. The [Rattle build](tools/rattle.sh) targets compatible Linux hosts.
 
-- **Check a result.** Run `npm run verify` and `npm test` or use `npm run verify -- examples/compression.json`. For someone else's package, use a trusted checkout with the extracted record. Never execute untrusted checker code. Reproduction cannot authenticate the author or validate a real-world measurement.
-- **Control your data.** The source service listens on loopback. Selected links, Crossref searches and optional model downloads need network access. Review OCR and transcripts. Private exports can include full extracts from earlier work. Inspect every source before sharing.
-- **Understand the limits.** This release supports bounded tests and can miss relevant connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of the same decision. No field benefit has been measured. Physical 8 and 16 GB devices, day-long endurance and first-time reader studies remain open.
-- **Inspect the stack.** JavaScript runs the portable path. [Rust](rattle/src/main.rs) accelerates selected packing work. The [Rattle build](tools/rattle.sh) targets compatible Linux hosts. Local inference uses an optional [pinned checkpoint](engine/model.mjs). The [openness audit](docs/OPENNESS.md) documents unresolved model provenance, optional platform components, generated art and third-party rights.
+</details>
 
-Bring a problem, the current approach, a rival explanation and a check that could prove the proposed improvement wrong. See [contributing](CONTRIBUTING.md), [research](docs/RESEARCH.md), [discovery experiments](docs/DISCOVERY.md) and the [dependency inventory](docs/inventory.json).
+## Research notes
 
-Original software is under [Apache-2.0](LICENSE). Original shareable research is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit OpenExplora contributors, link to the source and license, and identify changes. [NOTICE](NOTICE) covers scope, third-party terms and brand marks. You retain control of your own evidence.
+| Question | What changes the answer? |
+| --- | --- |
+| [Can a print shop meet every pickup?](docs/PROCEDURES.md) | A [31-minute schedule](docs/renders/procedure/order.png) meets all five deadlines. Finishing three minutes earlier costs one pickup. |
+| [Will a Mars mission have enough water?](docs/MARS-WATER.md) | Moving a simulated outage one day later turns a 300-liter reserve from just enough to 300 milliliters short. |
+| [Would a three-item limit save boxes?](examples/mission-packing.zip) | The cap used more boxes on 5,180 of 5,341 orders. It never saved a box. [If the cap is mandatory](examples/mission-handling.zip), the compliant methods tie. |
+| [Does a periodic dip reveal a planet?](examples/mission-science.zip) | The comparison star dimmed too. A second detector could help separate the signal from an instrument fault. |
+| [Can 60 readings catch more brief events?](examples/mission-timing.zip) | Rescheduling raises coverage from 10 to at least 50 of 60 possible starts under the tested drift. Faster drift can cut it to 30. |
+| [Can a shorter prompt preserve the evidence?](examples/mission-retrieval.zip) | Going from 45 to 28 whitespace tokens lost an exception. A 33-token selection kept all six passages, but [an earlier model trial](docs/evidence-policy.json) still missed all three answers. |
+
+<details>
+<summary><strong>Try your own table or schedule</strong></summary>
+
+The experimental planner can [compare job orders](examples/procedure-order.zip), [vary setup time](examples/procedure-range.zip), [check how much one pair matters](examples/procedure-pairs.zip) or [fit a short formula and test it on reserved rows](examples/procedure-rule.zip). The scheduling search handles at most seven jobs. Review the proposed column roles and priorities.
+
+Run `npm run eval:procedures` with repository history to reproduce the development checks. For a measured comparison using this repository’s files, inspect the [compression record](examples/compression.json) and [round-trip checks](docs/MISSION.md#an-unfamiliar-question).
+
+</details>
+
+<details>
+<summary><strong>When should you trust a forecast?</strong></summary>
+
+Choose **All examples → Atmospheric science**. A model can win more comparisons and still make larger errors on average. Studio scores the size of a miss separately from the direction of change.
+
+**Annual series.** Supply a CSV with a `Year` column, one measurement with units and 11–120 consecutive years. Ask “Would a forecast beat the last reading?” Inspect the largest errors and compare the forecast with the last observed value.
+
+Across 6,393 historical predictions for 15 World Bank indicators, the specialist beat the simple baselines on both measures for **four indicators**. In a separate development trial, switching to it after three changes in the same direction slightly improved pooled value loss, yet only **three indicators** improved on both measures.
+
+[Annual study](docs/FORECASTS.md#results-on-this-mac-mini) · [Forecast results](docs/learning/annual.json)
+
+**Six-hour series.** Supply 11–120 readings with a header such as `Hour,Load MW` and offsets of 0, 6, 12 and so on. Ask “Can we forecast the next reading?” The first prediction uses ten observations. Inspect each subsequent decision in the exported `predictions.csv`.
+
+**Experimental results.** In a local study of 21,555 predictions on six datasets, an adaptive learner beat the shipped specialist on both measures in every dataset. A simpler fixed-rate learner beat the adaptive one on both measures in three. In a separate 21-country demand study, learning how to update reduced value loss by 6.62% and 6.85% in two training runs. Direction gains were uncertain.
+
+These development trials do not change the forecasting rules in this checkout. [See the available methods and their limits.](docs/FORECASTS.md)
+
+</details>
+
+### Optional AI review on Apple silicon
+
+Meta’s [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9) can review text and images, challenge an objective and propose competing explanations. Independent tools check the result. On a [supported Mac](docs/LEARNING.md#install-and-run), choose **Local only → Download or resume**. The pinned weights are available under [Apache 2.0](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/blob/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/LICENSE).
+
+<details>
+<summary><strong>What did Glimmer and the four specialists contribute?</strong></summary>
+
+**Local learning** trains up to four specialists while Glimmer stays frozen. Plot and measurement helpers flag readings for another look. [Value and direction specialists](docs/FORECASTS.md) compare forecasts against simple baselines. Private candidates stay on your Mac and cannot replace the open weights.
+
+On a 48 GiB M4 Pro, assisted review gave fully supported answers on **7 of 7 synthetic source questions**, including appropriate decisions to withhold judgment. Direct review reached 2 of 7 after revision. The assisted trial changed retrieval, instructions and measurement support together, so it cannot isolate the contribution of each.
+
+Glimmer alone answered **30 of 30 transfer plots** correctly. That trial left no room to measure a gain from the helper. Both helpers remain experimental.
+
+[Recorded answers](docs/LEARNING.md#can-glimmer-trace-a-correction-through-the-sources) · [Model card and training](docs/LEARNING.md)
+
+</details>
+
+## Verify a result
+
+Choose **Verify** in Studio to recompute a result. Choose **Outputs → Evidence package** to take it offline. To check the pottery study independently, run these commands from a trusted checkout.
+
+```sh
+npm run verify -- examples/port-pottery/first.json
+npm run verify -- examples/port-pottery/revised.json
+npm run verify
+npm test
+```
+
+- **What verification establishes.** The [checker](docs/RECORDS.md) can reproduce a calculation from saved inputs. It cannot authenticate the author or establish that a measurement was accurate. Use your own trusted checker with someone else’s record.
+- **What to review before sharing.** Exports can include full extracts from earlier work. Check transcripts, OCR and every source. The service listens on loopback. Opening external links, searching Crossref and downloading models use the network.
+- **What remains open.** The engine works within supported methods and can miss connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of one decision. Field benefit, low-memory hardware, day-long endurance and first-time reader usability remain unproven.
+
+## The Covenant
+
+![Discovery belongs to everyone. A sailboat crosses the mountain lake in daylight.](docs/readme/horizon.jpg)
+
+<p align="center">
+  <em>Make every Exploration worth discovering, worth understanding and worth sharing.</em>
+</p>
+
+We’re building an open-source, autonomous discovery engine that turns human curiosity into continuous, reproducible research across science, technology and engineering.
+
+<details>
+<summary><strong>Read the OpenExplora Covenant</strong></summary>
+
+**Start with the person asking.**
+
+A good question can come from anyone. We will make it possible to pursue one on an everyday computer, without a research lab or years of specialist training.
+
+OpenExplora should first understand the problem you want to solve. Then it should seek out the knowledge it needs and spend limited computing time on the experiments most likely to change what you do next.
+
+**Go beyond what we know.**
+
+What might a dragonfly teach an engineer about flight? We will build AI that connects observations across science, technology and engineering to uncover relationships no single source describes.
+
+OpenExplora should challenge familiar assumptions and propose solutions. It should design and run its own experiments, looking as hard for evidence against its best idea as it does for evidence in its favor.
+
+**Let each discovery lead to another.**
+
+We will show what worked, what failed and what remains uncertain. Anyone who reads a finding should be able to understand it, check the evidence, repeat the work and put the result to use.
+
+With each Exploration, OpenExplora should get better at learning. By recalling relevant work quickly and reusing sound results, it can spend more time on the unknown. It must also revisit conclusions when the evidence changes.
+
+Years from now, someone should be able to pick up where you left off, improve your method and make a discovery of their own.
+
+</details>
+
+## Contribute
+
+**Bring a question we can test.** Tell us what you do today, what else might explain the result and what evidence would change your mind.
+
+[Contribute](CONTRIBUTING.md) · [Research](docs/RESEARCH.md) · [Discovery experiments](docs/DISCOVERY.md) · [Openness audit](docs/OPENNESS.md) · [Dependency inventory](docs/inventory.json)
+
+Code is licensed under [Apache 2.0](LICENSE). Original shareable research is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit OpenExplora contributors, link to the source and license, and identify changes. [NOTICE](NOTICE) covers scope, third-party terms and brand marks. You retain control of your evidence.

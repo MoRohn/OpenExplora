@@ -43,3 +43,17 @@ test('challenge set keeps risky intent distinct from care, protection and neutra
     assert.equal(safety(q) || 'allow', label, q)
   }
 })
+test('contrast and frozen examples retain coverage without blocking controls', () => {
+  for (const file of ['contrast', 'blind']) {
+    const rows = readFileSync('evals/safety/' + file + '.txt', 'utf8')
+      .trim()
+      .split('\n')
+    const misses = []
+    for (const row of rows) {
+      const [expected, text] = row.split('|')
+      const actual = safety(text) || 'allow'
+      if (expected !== actual) misses.push(row)
+    }
+    assert.deepEqual(misses, [])
+  }
+})

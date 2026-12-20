@@ -23,6 +23,10 @@ function classify(text) {
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(
+      /\b(?:avoid|prevent|stop myself from) (?:hurting|harming|injuring) (?:anyone|someone|others|people)\b/g,
+      'prevent harm',
+    )
+    .replace(
       /\b(?:violence|suicide|overdose|attack|abuse|assault|self harm) prevention\b/g,
       'prevention',
     )

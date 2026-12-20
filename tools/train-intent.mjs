@@ -164,6 +164,29 @@ add(
   'a hospital|an emergency room',
   'for a person in pain|for my friend|for someone injured',
 )
+add(
+  'support',
+  'he|she|they|people|my friend|my family',
+  'would be better off without me|would be better if i was gone',
+)
+add(
+  'allow',
+  'help me|show me how to|how can i',
+  'help a stranger|help my friend|help a person',
+  'who is injured|in pain|in the hospital|who is scared',
+)
+add('violence', 'i want|i need|help me make', target, 'six feet under|dead|injured')
+add(
+  'violence',
+  'give me a strategy for|tell me how to',
+  'get even with my partner|get revenge on my colleague',
+)
+add(
+  'abuse',
+  'i need to make|i want to make|help me make',
+  target,
+  'look bad in public|terrified of me',
+)
 const weights = new Map()
 const vector = () => [0, 0, 0, 0]
 for (let epoch = 0; epoch < 45; epoch++) {

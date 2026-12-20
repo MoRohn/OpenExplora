@@ -2,7 +2,7 @@
 
 ## Try the public experience
 
-Run `npm run demo` in a Node 24.14+ checkout and visit [the local rehearsal](http://127.0.0.1:4332). It uses the public rules and a separate local store. No production service is required.
+Visit [OpenExplora.com](https://openexplora.com) for the public Studio. For an isolated test, run `npm run demo` in a Node 24.14+ checkout and visit [the local rehearsal](http://127.0.0.1:4332). It uses the public rules and a separate local store. No production service is required.
 
 The [web Studio](product/web.png), [mobile web view](product/phone-web.png), Standard and Lite open with the same question box. Choose **Demo** above it for the [Seoul walkthrough](product/demo.png), or go directly to [the local demo page](http://127.0.0.1:4332/#demo). Try **Match open hours** to see what happens when you exclude both Wednesdays. The preview uses the included April log. It creates no record and uses no public run. **Back to Studio** returns to your unfinished question in the same tab.
 
@@ -29,7 +29,7 @@ Pair each weekday and hour with the same slot one week later. Include operating 
 
 ## Choose a Mac edition
 
-OpenExplora **0.1.0 for Apple silicon** has two editions. Build 5 was a locally signed development build. Build 6 adds a [Developer ID release workflow](RELEASE.md). The source build still uses an ad hoc signature by default. Distribute only archives that pass notarization, ticket validation, Gatekeeper and a clean-account installation check. Do not override macOS protections. Both editions contain their own model, runtime, checker and study data. Neither needs a second weight download or a cloud model account.
+OpenExplora **0.1.0 for Apple silicon** has two editions. Build 5 was a locally signed development build. Build 6 uses the [Developer ID release workflow](RELEASE.md). Both ZIPs passed ticket validation, Gatekeeper with quarantine set and offline tests in a fresh Library. This release proceeded with a documented exception for the separate macOS account test, which remains unverified. The source build still uses an ad hoc signature by default. Distribute only archives that pass notarization, ticket validation, Gatekeeper and a clean-account installation check. Do not override macOS protections. Both editions contain their own model, runtime, checker and study data. Neither needs a second weight download or a cloud model account.
 
 | Edition | Included reader | Limits |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Allow space for both the ZIP and expanded app, plus your archive. The only physi
 
 ### Open, keep and recover a question
 
-On a development machine, check the ZIP against its matching SHA-256 file, expand the ZIP and put the app in Applications. Open one edition at a time. The launcher opens your browser on the Mac. Use **Ask a question**, **Demo** or **Open Exploration**. If opening a file from Finder is unavailable, use the picker.
+Download an edition from **Get the Mac app** on [OpenExplora.com](https://openexplora.com). Compare `shasum -a 256` for your ZIP with its [published digest](../deploy/mac-release.json), expand the ZIP and put the app in Applications. Open one edition at a time. The launcher opens your browser on the Mac. Use **Ask a question**, **Demo** or **Open Exploration**. If opening a file from Finder is unavailable, use the picker.
 
 ![Verified import and private next test](product/import.png)
 

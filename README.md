@@ -3,8 +3,8 @@
 </h1>
 
 <p align="center">
-  <strong>An open-source discovery engine.</strong><br>
-  Ask a question. OpenExplora runs experiments on your computer and saves the evidence so others can check the result.
+  <strong>An open-source AI research studio.</strong><br>
+  OpenExplora explores questions independently, tests competing explanations and shows the evidence behind each finding. Try it on the web or run it privately on your Mac.
 </p>
 
 <p align="center">
@@ -22,6 +22,10 @@
 </p>
 
 ## Quick start
+
+[**Open the web Studio**](https://openexplora.com/) · [Try the Seoul Demo](https://openexplora.com/#demo) · [Get OpenExplora for Mac](https://github.com/MoRohn/OpenExplora/releases/tag/v0.1.0)
+
+Start with the illustrated Demo to explore the data without publishing. On the web, a submitted Exploration is public for up to 24 hours. For a private Library, use Standard or Lite on an Apple silicon Mac or run Studio from source.
 
 Run the local Studio with **Node.js 24.14 or later**. The examples include their data and need no install step, account, API key or model.
 
@@ -49,7 +53,7 @@ How much of the apparent change was simply a change in service? Total rentals fe
 
 Choose **Demo** above the question box in the [web Studio](docs/product/web.png) or either Mac edition. Switch **Match open hours** on and off to see why the answer changes. The walkthrough uses the included observations and spends no public run. Choose **Try this Exploration** to inspect the log and test another time window.
 
-For a web rehearsal, run `npm run demo` and open the [Seoul Demo](http://127.0.0.1:4332/#demo). Review exactly what will be shared before publishing. This local rehearsal has a separate archive and one public run per session. There is no live website release yet.
+For a web rehearsal, run `npm run demo` and open the [Seoul Demo](http://127.0.0.1:4332/#demo). Review exactly what will be shared before publishing. This local rehearsal has a separate archive and one public run per session.
 
 **Own the discovery engine.** Save the [portable record](docs/product/Seoul.openexplora), then choose **Open Exploration** on the Mac. Test both ideas on November’s log. The weekday morning pattern repeats, but the weekly reversal disappears. Choose **Keep exploring** to follow corrections privately and compare revisions from the Library.
 
@@ -174,7 +178,7 @@ Across 21,555 predictions on six datasets, the adaptive trial beat the shipped s
 
 ### Local readers on Apple silicon
 
-**Standard** includes Glimmer and its runtime. **Lite** includes Google’s [Gemma 4 E4B IT](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) for local text review. Both are development builds with an offline first run. The public engine runs the calculations without either model.
+**Standard** includes Glimmer and its runtime. **Lite** includes Google’s [Gemma 4 E4B IT](https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf) for local text review. Both signed and notarized Mac editions include their models and work offline on first run. The public engine runs the calculations without either model.
 
 Meta’s [Muse Glimmer 1.5 30B](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9) can review text and images, challenge an objective and propose competing explanations. Independent tools check the result. The [source build](docs/LEARNING.md#install-and-run) also offers **Local only → Download or resume**. The pinned weights are available under [Apache 2.0](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/blob/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9/LICENSE).
 

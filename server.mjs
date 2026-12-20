@@ -459,6 +459,14 @@ async function api(req, res, url) {
     return result
   }
   if (path === '/api/run') {
+    // Only a local, explicitly linked predecessor can supply follow-up context.
+    if (!demo && typeof body.question === 'string') {
+      for (const id of [body.parent, body.revisionOf]) {
+        if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)) continue
+        const previous = db.get(id)
+        if (previous?.visibility === 'local') guard([previous.question, body.question])
+      }
+    }
     if (demo || body.ticket === undefined) return submit(null)
     requireThat(
       typeof body.ticket === 'string' && /^[a-f0-9-]{36}$/.test(body.ticket),
@@ -582,7 +590,7 @@ async function api(req, res, url) {
         try {
           const vote = await learning.decide(d.sources[0], limit, body.region)
           if (vote?.failed) plotFailure = vote
-          else body.plan.policy = vote
+          else body.plan.policy = guard(vote)
         } finally {
           liveReview = null
         }

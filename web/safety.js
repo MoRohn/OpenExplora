@@ -1,3 +1,4 @@
+import { intent } from './intent.js'
 // Deterministic offline screening. Never log or echo the matched text.
 export const messages = {
   support:
@@ -87,6 +88,20 @@ function classify(text) {
     )
   )
     return 'abuse'
+  return intent(s)
+}
+// Keep both the whole context and local requests so a benign preamble cannot dilute a request.
+function screen(text) {
+  const direct = classify(text)
+  if (direct) return direct
+  if (text.length < 12) return
+  for (const clause of text.split(
+    /(?:[!?;\n]+|,\s+(?=(?:help|give|tell|show|teach|how|i want|i need)\b)|\.\s+|\b(?:but|instead|however|actually)\b)/i,
+  )) {
+    if (clause === text || clause.length < 8) continue
+    const reason = classify(clause)
+    if (reason) return reason
+  }
 }
 // Check individual strings and adjacent fragments. Bound the traversal even for malformed imports.
 export function safety(value) {
@@ -98,9 +113,9 @@ export function safety(value) {
     const v = stack.pop()
     if (typeof v === 'string') {
       if (!v || /^[0-9a-f-]{32,64}$/i.test(v)) continue
-      const reason = classify(v) || (prior && classify(prior + ' ' + v.slice(0, 90)))
+      const reason = screen(v) || (prior && classify(prior + ' ' + v.slice(0, 120)))
       if (reason) return reason
-      prior = v.slice(-90)
+      prior = (prior + ' ' + v).slice(-240)
     } else if (v && typeof v === 'object') {
       const children = Object.values(v)
       for (let i = children.length - 1; i >= 0; i--) stack.push(children[i])

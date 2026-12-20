@@ -23,7 +23,15 @@ def check(current, expected, revision, previous=None):
         require(previous["schema"] in current["reads"] and current["schema"] in previous["reads"])
         require(previous["config"] == current["config"])
         require(previous["records"] == current["records"])
-        require(previous["mac"] == current["mac"])
+        old = previous["mac"]
+        if old != pair:
+            require(current.get("previousMac") == old)
+            require(pair["platform"] == old["platform"] and pair["version"] == old["version"])
+            require(pair["build"] == old["build"] + 1)
+            require(re.fullmatch("[0-9a-f]{40}", pair["commit"]) and pair["commit"] != old["commit"])
+            for name, item in pair["editions"].items():
+                require(item["sha256"] != old["editions"][name]["sha256"])
+                require(item["url"] == f"https://openexplora.com/downloads/{item['sha256']}/OpenExplora-{name}-arm64.zip")
 
 
 if __name__ == "__main__":

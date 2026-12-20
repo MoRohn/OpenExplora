@@ -24,6 +24,7 @@ const manifest = {
   config: 1,
   records: [1, 2, 3, 4, 5],
   mac: JSON.parse(read('deploy/mac-release.json')),
+  previousMac: JSON.parse(read('deploy/previous-mac.json')),
   models: { public: null, standard: glimmer.sha256, lite: liteSpec.sha256 },
   policy: { arrivalPerMinute: 12, pending: 4, perSession: 1, review: 'review-spans/1' },
   node: process.version,

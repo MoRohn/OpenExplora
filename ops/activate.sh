@@ -21,7 +21,13 @@ python3 -B compatibility.py "$target" "$actual"
 test "$(df --output=avail -B1 / | tail -1)" -gt 1500000000
 test "$(awk '/MemAvailable/{print $2}' /proc/meminfo)" -gt 150000
 # This file is written by the operator, never by a visitor or the site image.
-set -a; source "$base/.env";set +a
+envfile="$base/.env"
+if test -s "$base/$target.env"; then
+  test -n "$actual" && test "$actual" != empty
+  envfile="$base/$target.env"
+fi
+loadenv(){ set -a; source "$1"; set +a; }
+loadenv "$envfile"
 mountpoint -q "$OE_VOLUME"
 test "$(findmnt -n -o TARGET -T "$OE_DOWNLOAD_DIR")" = "$OE_VOLUME"
 test "$(findmnt -n -o SOURCE -M "$OE_VOLUME")" = "$(readlink -f "$OE_DEVICE")"
@@ -47,7 +53,7 @@ if ! test -d "$asset"; then
   chmod -R a+rX,go-w "$asset.next-$$"
   mv -T "$asset.next-$$" "$asset"
 fi
-compose(){ docker compose --env-file "$base/.env" -p openexplora -f compose.launch.yaml -f compose.downloads.yaml -f compose.assets.yaml "$@"; }
+compose(){ docker compose --env-file "$envfile" -p openexplora -f compose.launch.yaml -f compose.downloads.yaml -f compose.assets.yaml "$@"; }
 compose config --quiet
 switch_link(){ ln -s "releases/$1" "$base/new-$$"; mv -Tf "$base/new-$$" "$base/current"; }
 journal(){ printf '%s %s %s %s\n' "$(date -u +%FT%TZ)" "$actual" "$target" "$1" >>"$base/history"; }
@@ -70,6 +76,8 @@ rollback(){
  journal failed
  if test "$actual" != empty; then
   cd "$base/releases/$actual"
+  envfile="$base/.env"
+  loadenv "$envfile"
   export OE_RELEASE_IMAGE="openexplora:site-$actual"
   compose up -d --wait --wait-timeout 90
   compose kill -s SIGHUP explorer
@@ -94,4 +102,8 @@ compose exec -T -e EXPECTED_REVISION="$(cat REVISION)" explorer node --input-typ
 ready
 switch_link "$target"
 journal active
+if test "$envfile" != "$base/.env"; then
+  cp "$base/.env" "$base/$actual.env.backup"
+  mv -T "$envfile" "$base/.env"
+fi
 trap - ERR HUP INT TERM

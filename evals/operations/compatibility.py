@@ -24,3 +24,29 @@ for field, value in [('config', 2), ('reads', [2]), ('schema', 2), ('records', [
         continue
     raise Exception('Bad release accepted: '+field)
 print('Compatible pair accepted and seven incompatible variants rejected')
+
+old = deepcopy(record)
+old['mac'].update(platform='darwin-arm64', build=6, commit='c'*40)
+new = deepcopy(old)
+new['previousMac'] = deepcopy(old['mac'])
+new['mac'].update(build=7, commit='d'*40)
+for name, item in new['mac']['editions'].items():
+    item['sha256'] = ('4' if name == 'Lite' else '5')*64
+    item['url'] = f"https://openexplora.com/downloads/{item['sha256']}/OpenExplora-{name}-arm64.zip"
+check(new, new['commit'], new['revision'], old)
+for field in ['pin', 'mixed', 'url', 'downgrade']:
+    bad = deepcopy(new)
+    if field == 'pin':
+        bad['previousMac']['build'] = 5
+    elif field == 'mixed':
+        bad['mac']['editions']['Standard'] = old['mac']['editions']['Standard']
+    elif field == 'url':
+        bad['mac']['editions']['Lite']['url'] = 'https://example.org/'
+    else:
+        bad['mac']['build'] = 5
+    try:
+        check(bad, new['commit'], new['revision'], old)
+    except ValueError:
+        continue
+    raise Exception('Bad Mac transition accepted: '+field)
+print('Pinned Mac pair transition passed')

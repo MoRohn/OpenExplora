@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "build": 6,
+  "platform": "darwin-arm64",
+  "commit": "7b830a28e34342332afddb4555e3829ad4bb6051",
+  "format": "openexplora-mac/1",
+  "editions": {
+    "Standard": {
+      "accepted": true,
+      "sha256": "1ace216f5271311ab8c178a42f15047a67453706bec95d052ad3b626637c6a44",
+      "bytes": 18391368664,
+      "url": "https://openexplora.com/downloads/1ace216f5271311ab8c178a42f15047a67453706bec95d052ad3b626637c6a44/OpenExplora-Standard-arm64.zip"
+    },
+    "Lite": {
+      "accepted": true,
+      "sha256": "c6a2513cc355749442a756283fbd19bed0c4424a3acd72b3dc52765937c61c28",
+      "bytes": 5302187554,
+      "url": "https://openexplora.com/downloads/c6a2513cc355749442a756283fbd19bed0c4424a3acd72b3dc52765937c61c28/OpenExplora-Lite-arm64.zip"
+    }
+  }
+}

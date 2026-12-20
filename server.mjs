@@ -1052,6 +1052,8 @@ const service = http.createServer(async (req, res) => {
     }
     if (versioned && !name.endsWith('.html'))
       res.setHeader('Cache-Control', 'public, max-age=86400, immutable')
+    else if (demo && /^\/(brand|covenant|vendor)\/[^/]+\.(svg|webp|png|woff2)$/.test(name))
+      res.setHeader('Cache-Control', 'public, max-age=3600')
     const stream = createReadStream(webRoot + name)
     stream.on('error', () => res.destroy())
     res.on('close', () => stream.destroy())

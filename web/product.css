@@ -40,7 +40,7 @@ body.world {
       rgba(254, 249, 235, 0.62) 32%,
       transparent 65%
     ),
-    url(/brand/han-river.png) 63% 60% / cover no-repeat;
+    url(brand/han-river.webp) 63% 60% / cover no-repeat;
 }
 .han > div {
   max-width: 565px;
@@ -389,7 +389,7 @@ main.field-review {
         #fbf8ef calc(100% - max(225px, 55vw)),
         transparent calc(100% - max(158px, 40vw))
       ),
-      url(/brand/han-river.png) 77% bottom/auto max(262px, 66vw) no-repeat;
+      url(brand/han-river.webp) 77% bottom/auto max(262px, 66vw) no-repeat;
   }
   .han > div {
     max-width: none;

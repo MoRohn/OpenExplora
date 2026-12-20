@@ -98,7 +98,20 @@ for (const web of [true, false]) {
           throw Error('startup failed')
         }),
       ])
-      const cookie = (await fetch(origin + '/api/info')).headers.get('set-cookie').split(';')[0]
+      const info = await fetch(origin + '/api/info')
+      assert.equal(info.headers.get('cache-control'), 'no-store')
+      const cookie = info.headers.get('set-cookie').split(';')[0]
+      const { revision } = await info.json()
+      if (web) {
+        for (const [path, limit] of [['valley', 260000], ['han-river', 410000]]) {
+          const asset = await fetch(origin + '/assets/' + revision + '/brand/' + path + '.webp')
+          assert.equal(asset.headers.get('content-type'), 'image/webp')
+          assert.match(asset.headers.get('cache-control'), /immutable/)
+          assert.ok((await asset.arrayBuffer()).byteLength < limit)
+        }
+        const mark = await fetch(origin + '/brand/wordmark.svg')
+        assert.match(mark.headers.get('cache-control'), /public, max-age=3600/)
+      }
       const request = (path, body) =>
         fetch(origin + '/api/' + path, {
           method: 'POST',

@@ -553,7 +553,7 @@
       ]
     },
     "server.mjs": {
-      "digest": "684c18f0378a58839d9e434b8f042bea127d04b4bb4c8c36fde565d61fb9d2ea",
+      "digest": "fdd02bb7412e14d23d331880ee95b8c64e904b43b098af14fbdb4c07aaa4c9c7",
       "groups": [
         "code"
       ]
@@ -727,7 +727,7 @@
       ]
     },
     "web/covenant/index.html": {
-      "digest": "72f83e398497d3f476c2420f18b9c617f548e97d48020a639f7c20421365e055",
+      "digest": "43e48f9e462b54f01c2bfe4a4726e6c57a2283da9877487bc6ff8866784fa53f",
       "groups": [
         "code"
       ]
@@ -805,7 +805,7 @@
       ]
     },
     "web/index.html": {
-      "digest": "db7500d0b5bd128bb053ba2fc65c9478b84905db272ed8e37b0af25a7fb2fb12",
+      "digest": "315de16b63b8a4ed45c53fc7feae665657532ca276565d348c5f9d9d4eae5d88",
       "groups": [
         "code"
       ]
@@ -837,7 +837,7 @@
       ]
     },
     "web/product.css": {
-      "digest": "56497f82cacc16434c94eda485e569d53dad0853a275def60184d78f0a861b79",
+      "digest": "8c4a639b63db0ee58122f1813282a1c53dd3ce2dc18f0665133b815bd5a387dd",
       "groups": [
         "code"
       ]
@@ -887,7 +887,7 @@
       ]
     },
     "web/style.css": {
-      "digest": "b55be1c30823e766fadce62a3381c52b34a608b1f11e7290a8b43ec41f749ff9",
+      "digest": "e1f6565e9fe9a0b929f70c171491b27cf18736c196e6dafdb95ba290d2c89f4a",
       "groups": [
         "code"
       ]
@@ -987,6 +987,18 @@
         "code"
       ],
       "digest": "a678172de3eb8832bc482e46d89cb92f64147c8661ccb745a86ab53b5a3b31da"
+    },
+    "web/brand/valley.webp": {
+      "digest": "a1ad79d5cd0f0d2eb81cb9c3f6a5b6c57c7983d9ced4b247a9a9f2386f4fc2cc",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/brand/han-river.webp": {
+      "digest": "41aab84f5e93ef4250bab4e7c83997a689e88f599be59ea8f43638619ac68e9e",
+      "groups": [
+        "art"
+      ]
     }
   }
 }

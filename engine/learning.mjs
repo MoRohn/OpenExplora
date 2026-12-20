@@ -1,3 +1,4 @@
+import { safety } from '../web/safety.js'
 import { editions } from './editions.mjs'
 import { library } from './library.mjs'
 import { createHash } from 'node:crypto'
@@ -72,6 +73,7 @@ export function memory(db, get, isPublic) {
     if (
       isPublic ||
       !db.prepare('INSERT OR IGNORE INTO indexed_runs VALUES(?)').run(r.id).changes ||
+      safety(r) ||
       r.assembly ||
       r.lineage ||
       r.imported ||

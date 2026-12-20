@@ -1,3 +1,4 @@
+import { safety } from '../web/safety.js'
 import { checkpoint, parseSeries } from './outlook.mjs'
 import { execFileSync } from 'node:child_process'
 import { spawn } from 'node:child_process'
@@ -296,7 +297,7 @@ export function trainer(db, dir, reader) {
       for (const ref of JSON.parse(w.inputs)) {
         const r = db.get(ref.run)
         if (
-          !r ||
+          !r || safety(r) ||
           r.status !== 'complete' ||
           r.imported ||
           ledger.inspect(ref.run)?.state !== 'reserved'

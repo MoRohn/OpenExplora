@@ -1,3 +1,4 @@
+import { guard, safety } from '../web/safety.js'
 import { lookupTerms } from './library.mjs'
 // The private index and trial prefixes never form part of a portable record.
 import { createHash } from 'node:crypto'
@@ -117,6 +118,7 @@ export function archiveSearch(db, get, ledger) {
     erase(r.id)
     sql('INSERT INTO memory_docs VALUES(?,?)').run(r.id, stamp)
     if (
+      safety(r) ||
       r.visibility !== 'local' ||
       r.imported ||
       r.parent ||
@@ -629,7 +631,7 @@ export function archiveSearch(db, get, ledger) {
     if (!row) return
     try {
       if (digest([layout, row.inputs]) !== row.key) throw Error('Invalid manifest')
-      return { ...row, data: study(JSON.parse(row.inputs).map((id) => resolve(id).source)) }
+      return { ...row, data: guard(study(JSON.parse(row.inputs).map((id) => resolve(id).source))) }
     } catch {
       sql('DELETE FROM memory_builds WHERE key=?').run(row.key)
     }

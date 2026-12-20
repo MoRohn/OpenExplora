@@ -1,3 +1,4 @@
+import { safety } from '../web/safety.js'
 import { inquiryLedger, identity } from './inquiry-ledger.mjs'
 // Private, local ledger. It never feeds the redistributable training command.
 import { policyLedger } from './research-policy.mjs'
@@ -98,6 +99,7 @@ export function lessons(db, dir, off) {
   }
   function ingest(r) {
     if (r.visibility !== 'local') return
+    if (safety(r)) return revoke(r.id)
     const series = r.plan.method === 'outlook' ? parseSeries(r.sources) : null
     const family = series ? (series.step === 6 ? 'sensor' : 'annual') : r.plan.method
     const values = r.steps[0]?.artifact?.groups

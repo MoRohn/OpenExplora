@@ -1,3 +1,4 @@
+import { guard, safety } from './web/safety.js'
 import { serving } from './engine/serving.mjs'
 import { allowance } from './engine/governor.mjs'
 import { matchesRegion } from './engine/figure.mjs'
@@ -338,7 +339,7 @@ async function api(req, res, url) {
         model: demo ? null : model.status(),
       }
     if (!demo && path === '/api/continuity') return db.archive.summary()
-    if (path === '/api/runs') return db.list(url.searchParams.get('q')?.slice(0, 150))
+    if (path === '/api/runs') return db.list(url.searchParams.get('q')?.slice(0, 150)).filter(item => !safety(item))
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
       requireThat(r, 'Exploration not found.')
@@ -374,7 +375,7 @@ async function api(req, res, url) {
   }
   const buf = Buffer.concat(chunks)
   if (!demo && path === '/api/ocr') return metered(() => ocr(buf), 'ocr')
-  const body = JSON.parse(buf)
+  const body = guard(JSON.parse(buf))
   if (demo && path === '/api/report') {
     if (db.report(body.id)) notify('report', body.id)
     return { reported: true }
@@ -655,6 +656,7 @@ async function api(req, res, url) {
         }
       } else draft = unavailable(learning.busy() || active.status().busy ? 'busy' : 'budget')
     }
+    guard(draft)
     if (draft?.proposalHash)
       requireThat(
         draft.proposalHash === hash(JSON.stringify([body.question, body.sources])),
@@ -741,7 +743,7 @@ async function api(req, res, url) {
         db.knowledge.remember(body.id, null)
         return { ok: true }
       }
-      const run = db.get(body.id)
+      const run = guard(db.get(body.id))
       requireThat(
         run && !run.imported && run.plan.method === 'discovery' && db.remaining() >= 10000,
         'Choose a local discovery with time left for qualification.',
@@ -758,7 +760,7 @@ async function api(req, res, url) {
     if (path === '/api/catalog') return metered(() => searchCatalog(body.query), 'catalog')
     if (path === '/api/related') return db.knowledge.related(String(body.query || '').slice(0, 500))
     if (path === '/api/lesson') {
-      if (body.action !== 'rollback') await verify(pack(db.get(body.id)))
+      if (body.action !== 'rollback') await verify(pack(guard(db.get(body.id))))
       previews.clear()
       return db.knowledge.learn(body.id, body.action)
     }
@@ -913,6 +915,7 @@ async function api(req, res, url) {
       } finally {
         settleActivity()
       }
+      guard(response)
       if (reader) response.inputHash = hash(JSON.stringify(input))
       else
         response.proposalHash = hash(
@@ -1008,7 +1011,8 @@ const service = http.createServer(async (req, res) => {
     }
     if (url.pathname.startsWith('/api/')) {
       res.setHeader('Content-Type', 'application/json')
-      res.end(JSON.stringify(await api(req, res, url)))
+      const result = await api(req, res, url)
+      res.end(JSON.stringify(url.pathname === '/api/checker' ? result : guard(result)))
       return
     }
     if (url.pathname === '/covenant') {
@@ -1053,6 +1057,11 @@ const service = http.createServer(async (req, res) => {
     res.on('close', () => stream.destroy())
     stream.pipe(res)
   } catch (e) {
+    if (e.safety) {
+      res.writeHead(422, {'Content-Type':'application/json','Cache-Control':'no-store'})
+      res.end(JSON.stringify({error:e.message, safety:e.safety}))
+      return
+    }
     const busy = e.message === 'The demo is busy. Try later.'
     if (busy) res.setHeader('Retry-After', '60')
     res.writeHead(busy ? 503 : 400, {

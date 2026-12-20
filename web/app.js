@@ -1,3 +1,4 @@
+import { safety, messages } from './safety.js'
 import { learningScores, assemblyReceipt, caseUnit, verificationReceipt } from './metrics.js'
 import { fieldDesk, studySource, studyQuestion } from './field-desk.js'
 import { roleOf, traceOf } from './provenance.js'
@@ -225,6 +226,10 @@ function toast(s) {
     el.textContent = ''
   }, 5200)
 }
+function safetyNotice(kind) {
+  modal(kind==='support'?'Support is available':'Exploration paused',
+    '<p role="alert">'+esc(messages[kind])+'</p><p>Try a question about prevention or getting support. Avoid sharing personal details.</p>')
+}
 async function api(path, body) {
   const res = await fetch(
     '/api/' + path,
@@ -239,6 +244,7 @@ async function api(path, body) {
   const data = await res.json()
   if (res.status === 503 && res.headers.has('Retry-After'))
     throw Error('The public queue is full. Keep this preview open and try again in one minute.')
+  if (data.safety && Object.hasOwn(messages,data.safety)) safetyNotice(data.safety)
   if (!res.ok) throw Error(data.error)
   return data
 }
@@ -290,7 +296,7 @@ function modal(title, content) {
   if (!dialog.open) dialog.showModal()
   else dialog.querySelector('[data-do=close]').focus({ preventScroll: true })
 }
-const desk = fieldDesk({ btn, primary, esc, detail, json, area, demo, info, readerState })
+const desk = fieldDesk({ btn, primary, esc, detail, json, area, demo, info, readerState, icon })
 let publication = null
 function preview(data) {
   if (data.plan.method === 'evidence' && !data.sources.length)
@@ -2476,7 +2482,7 @@ async function act(id) {
       $('#question').scrollIntoView({ block: 'center' })
       break
     case 'mac':
-      modal('OpenExplora for Mac', desk.mac())
+      modal('<img class="mac-mark" src="/brand/orbit.svg" alt="">OpenExplora for Mac', desk.mac())
       break
     case 'demo-compare': {
       const toggle = $('[data-do=demo-compare]')
@@ -3186,6 +3192,8 @@ async function act(id) {
       break
     }
     case 'explore': {
+      const issue = safety({question,sources})
+      if(issue)return safetyNotice(issue)
       if (!demo) {
         info = await api('info')
         syncWordmark()
@@ -3239,6 +3247,8 @@ async function act(id) {
       if (!$('#directive').value.trim())
         return invalid($('#directive'), 'Enter a question to start exploring.')
       const input = payload()
+      const issue=safety(input)
+      if(issue)return safetyNotice(issue)
       if (demo) return preview(input)
 
       const glimmer = readerState().ready && plan.method !== 'figure'

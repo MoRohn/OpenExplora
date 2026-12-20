@@ -1,3 +1,4 @@
+import { guard, safety } from '../web/safety.js'
 import { lanes } from './lanes.mjs'
 import { allowance } from './governor.mjs'
 import { compileStudy } from './study.mjs'
@@ -285,6 +286,12 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         r.question,
         r.steps.at(-1)?.observation || '',
       )
+      if (safety(r)) {
+        knowledge.remove(r.id)
+        retrieval?.remove(r.id)
+        ledger?.revoke(r.id)
+        return r
+      }
       if (r.status === 'complete') knowledge.index(r)
       if (r.status !== 'complete') knowledge.dated?.track(r)
       archive.bind(r)
@@ -302,6 +309,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     })
   }
   function create(input, owner = '', model = null, history = null, review = null, request = null) {
+    guard([input,model,history,review])
     const d = directive(history ? input : { ...input, plan: { ...input.plan, brief: true } })
     if (
       !isPublic &&
@@ -468,6 +476,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       if (review) retrieval.bind(r.id, review)
       else retrieval?.admit(r)
       archive.initial(r)
+      guard(r)
       r.accepted = accepted(r)
       return save(r, owner)
     })
@@ -534,6 +543,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     try {
       const r = JSON.parse(original)
       requireThat(r.id === id)
+      guard(r)
       await worker('verify', pack(r))
       tx(() => {
         if (sql('SELECT record FROM runs WHERE id=?').get(id)?.record !== original) return
@@ -603,6 +613,12 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       }
       const r = get(found.id),
         day = new Date(clock()).toISOString().slice(0, 10)
+      if (safety(r)) {
+        pool?.stop(r.id)
+        sql("UPDATE runs SET record=json_set(record,'$.status','stopped','$.reason','Safety review required') WHERE id=?").run(r.id)
+        ledger?.revoke(r.id)
+        return true
+      }
       const elapsed = db.prepare('SELECT ms FROM usage WHERE day=?').get(day)?.ms || 0
       if (
         r.imported ||
@@ -693,6 +709,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             : pool
               ? await pool.run(r, workBudget)
               : await worker('step', r, workBudget, controller.signal)
+        guard(step)
         metrics.steps++
         metrics.workerMs += Math.round(performance.now() - start)
         metrics.highKiB = Math.max(metrics.highKiB, step.usage?.peakKiB || 0)
@@ -723,6 +740,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             r.model.verificationMs = Math.ceil(performance.now() - verification)
           step.usage.wallMs = Math.ceil(performance.now() - start)
         }
+        if (step.done) guard(pack(r))
         const committing = performance.now()
         tx(() => {
           const latest = get(r.id)
@@ -793,7 +811,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             }
           }
           latest.status = timedOut ? 'stopped' : 'failed'
-          latest.reason =
+          latest.reason = e.safety ? 'Stopped for safety review.' :
             latest.status === 'stopped'
               ? 'Time budget reached'
               : isPublic

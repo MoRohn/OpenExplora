@@ -18,7 +18,18 @@ const windows = [
   ['morning', '7–9 am'],
   ['evening', '5–7 pm'],
 ]
-export function fieldDesk({ btn, primary, esc, detail, json, area, demo, info, readerState }) {
+export function fieldDesk({
+  btn,
+  primary,
+  esc,
+  detail,
+  json,
+  area,
+  demo,
+  info,
+  readerState,
+  icon = () => '',
+}) {
   const options = (name, label, values, current) =>
     '<fieldset class="slices"><legend>' +
     label +
@@ -220,44 +231,49 @@ export function fieldDesk({ btn, primary, esc, detail, json, area, demo, info, r
   }
   function mac() {
     const a = info.artifact
-    const editions = (info.editions || [])
-      .map(
-        (e) =>
-          '<div class="download-choice"><b>OpenExplora ' +
+    const editions = info.editions || []
+    if (!editions.length) {
+      return a
+        ? '<p>Development build · Apple distribution checks pending.</p><a class="primary" href="/OpenExplora-arm64.zip" download>Download development ZIP</a>' +
+            detail('SHA-256', '<pre>' + esc(a.sha256) + '</pre>')
+        : '<p>Mac downloads are being prepared. You can keep exploring here.</p>'
+    }
+    const choices = editions
+      .map((e) => {
+        const standard = e.title === 'Standard'
+        return (
+          '<section class="download-choice"><h3>' +
           esc(e.title) +
-          '</b><p>' +
-          esc(
-            e.title === 'Standard'
-              ? 'Glimmer 1.5 · Text and images · 24 GiB or more · macOS 26.2+'
-              : 'Gemma 4 E4B · Text only · macOS 26+ · Testing on lower-memory Macs is ongoing',
-          ) +
-          '</p><a class="primary" href="' +
+          '</h3><p>' +
+          (standard
+            ? 'For in-depth research with Glimmer.'
+            : 'A smaller download with Gemma 4 E4B.') +
+          '</p><small>' +
+          (standard ? 'macOS 26.2+ · 24 GB memory or more' : 'macOS 26 or later') +
+          '</small><a class="primary" href="' +
           esc(e.path) +
-          '" download>Download ' +
+          '" download>' +
+          icon('Download') +
+          'Download ' +
           esc(e.title) +
-          ' · ' +
+          '<span>' +
           (e.bytes / 1e9).toFixed(2) +
-          ' GB</a>' +
-          detail('SHA-256', '<pre>' + esc(e.sha256) + '</pre>') +
-          '</div>',
-      )
+          ' GB</span></a></section>'
+        )
+      })
+      .join('')
+    const checks = editions
+      .map((e) => '<b>' + esc(e.title) + '</b><pre>' + esc(e.sha256) + '</pre>')
       .join('')
     return (
-      '<p>Apple silicon Mac mini or MacBook. The core engine and the November log are included. Standard includes Glimmer for text and image review. Lite includes Gemma 4 E4B for text. Core checks work offline in both editions.</p>' +
-      (editions
-        ? (info.editions.every((e) => e.release)
-            ? '<p>Version 0.1.0 · Signed by Blerbz LLC and notarized by Apple. Allow space for both the ZIP and the expanded app. Unzip it, then drag OpenExplora to Applications.</p>'
-            : '<p>Version 0.1.0 · Development builds. Apple distribution checks pending.</p>') +
-          editions
-        : a
-          ? '<p>Local development build ' +
-            esc(a.version) +
-            ' · ' +
-            (a.bytes / 1e6).toFixed(1) +
-            ' MB · Core tools and model setup only. Apple distribution checks pending.</p><a class="primary" href="/OpenExplora-arm64.zip" download>Download development ZIP</a>' +
-            detail('SHA-256', '<pre>' + esc(a.sha256) + '</pre>')
-          : '<p>The Mac download is in preparation. Save your Exploration now and open it after installation.</p>') +
-      '<p>After installation, choose Open Exploration and select your .openexplora file. The local checker verifies every step before you decide whether to continue.</p>'
+      '<div class="mac-picker"><p>For Macs with Apple silicon. Both editions work offline.</p><div class="mac-options">' +
+      choices +
+      '</div><p>Open the ZIP, then drag OpenExplora into Applications.</p>' +
+      (editions.every((e) => e.release)
+        ? '<small>Signed by Blerbz LLC · Notarized by Apple</small>'
+        : '<small>Development builds. Apple distribution checks pending.</small>') +
+      detail('Verify downloads', checks) +
+      '</div>'
     )
   }
   function trail(r, s, c) {

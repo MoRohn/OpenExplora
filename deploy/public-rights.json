@@ -180,7 +180,7 @@
       ]
     },
     "engine/archive-search.mjs": {
-      "digest": "a567a8935262619ef8fa8d35ab710a3f2aeb027d6a7a9a4106a14bf8a4cbfb17",
+      "digest": "d0fc3862e4be03746ffabe1fdd2315fbe4ae096f56b4248950418fc065637705",
       "groups": [
         "code"
       ]
@@ -342,13 +342,13 @@
       ]
     },
     "engine/learning.mjs": {
-      "digest": "83ac3a62ad91d2b7dc124d703c28418ebdd7ec2d02016a4c7ce3c0887e91a945",
+      "digest": "c7d419daa2af1e1c45e0b616fa1e0942fc68bc71f50249a1b73ef57eeb229190",
       "groups": [
         "code"
       ]
     },
     "engine/lessons.mjs": {
-      "digest": "123fe52f7752e0c077e1c804cfd1e52d0ec21094a03c3a3a5adce43dd15258eb",
+      "digest": "003bcc084cd5e7144bc6ace5ea950c8d79c87186058c34d50548ea0d2f01de9b",
       "groups": [
         "code"
       ]
@@ -450,7 +450,7 @@
       ]
     },
     "engine/queue.mjs": {
-      "digest": "9a2e1e429dc372c721d928a1e4c9bf0984e386dd3f7cc2bd5b3e70b0d57cfd27",
+      "digest": "04fa1e88dad2b6d6d3b6673067a5c1b02e7bffe638001581bc44651118de62e0",
       "groups": [
         "code"
       ]
@@ -511,7 +511,7 @@
       ]
     },
     "engine/training.mjs": {
-      "digest": "736f931f0b14780354781cca57ecc92cfe71355b60d07e67629fa69584dea832",
+      "digest": "3e13ee8ecd97d6adc1da40d95af1729c1192e88c63f840f943008d8e137a4695",
       "groups": [
         "code"
       ]
@@ -553,7 +553,7 @@
       ]
     },
     "server.mjs": {
-      "digest": "32db6c91740a741d3184dbc180e1f41df33c69d71ef33b53f6d02d2fb0ff68c3",
+      "digest": "684c18f0378a58839d9e434b8f042bea127d04b4bb4c8c36fde565d61fb9d2ea",
       "groups": [
         "code"
       ]
@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "d9e5e01c20c3c7d914aa65be201a5c5e172924a542005a0297879f0ea9cd2251",
+      "digest": "8969fe59baac419e7dadd2300ac3143659f13555004e8e7f57219db144d6794b",
       "groups": [
         "code",
         "fixtures"
@@ -783,7 +783,7 @@
       ]
     },
     "web/field-desk.js": {
-      "digest": "ab28223f7818743876c24efb1a790185e1b9ca014fa8222b47a56b09eacb9db0",
+      "digest": "bd6e0435661ddb97784a974fc3fbae85e96fc8b8e337630341c3f3d47c259569",
       "groups": [
         "code",
         "seoul"
@@ -837,7 +837,7 @@
       ]
     },
     "web/product.css": {
-      "digest": "5659db1f30561603c0f27ca27b9465d15703290539553c04aa3493ed1180fb70",
+      "digest": "56497f82cacc16434c94eda485e569d53dad0853a275def60184d78f0a861b79",
       "groups": [
         "code"
       ]
@@ -981,6 +981,12 @@
         "code"
       ],
       "digest": "a14c3e5559f92d56f9b84664d0d324cfb82330e637faa09c3aee76e07210cad0"
+    },
+    "web/safety.js": {
+      "groups": [
+        "code"
+      ],
+      "digest": "a678172de3eb8832bc482e46d89cb92f64147c8661ccb745a86ab53b5a3b31da"
     }
   }
 }

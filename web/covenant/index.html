@@ -52,12 +52,16 @@
     </header>
     <main>
       <div class="cover">
-        <img
-          fetchpriority="high" src="observatory.webp"
-          width="1983"
-          height="793"
-          alt="An observatory above a mountain lake, with a lone sailboat beneath the constellations."
-        />
+        <picture
+          ><source media="screen and (max-width: 760px)" srcset="cover-small.webp" />
+          <source media="screen" srcset="cover-screen.webp" />
+          <img
+            fetchpriority="high"
+            src="observatory.webp"
+            width="1983"
+            height="793"
+            alt="An observatory above a mountain lake, with a lone sailboat beneath the constellations."
+        /></picture>
         <div class="title">
           <h1><em>The</em> OpenExplora <span>Covenant</span></h1>
           <div class="star" aria-hidden="true">✦</div>
@@ -74,7 +78,14 @@
       </div>
 
       <section id="access">
-        <img loading="lazy" decoding="async" src="plates.webp" alt="Poppies and a pencil resting on a field notebook." />
+        <picture
+          ><source media="screen" srcset="plates-screen.webp" />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="plates.webp"
+            alt="Poppies and a pencil resting on a field notebook."
+        /></picture>
         <div>
           <h2>Start with the person asking.</h2>
           <p>
@@ -90,7 +101,14 @@
       </section>
 
       <section id="discovery">
-        <img loading="lazy" decoding="async" src="plates.webp" alt="Geometric construction lines trace the wings of a dragonfly." />
+        <picture
+          ><source media="screen" srcset="plates-screen.webp" />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="plates.webp"
+            alt="Geometric construction lines trace the wings of a dragonfly."
+        /></picture>
         <div>
           <h2>Go beyond what we know.</h2>
           <p>
@@ -107,10 +125,14 @@
       </section>
 
       <section id="continuity">
-        <img
-          loading="lazy" decoding="async" src="plates.webp"
-          alt="A pine spreads its branches above an equally intricate network of roots."
-        />
+        <picture
+          ><source media="screen" srcset="plates-screen.webp" />
+          <img
+            loading="lazy"
+            decoding="async"
+            src="plates.webp"
+            alt="A pine spreads its branches above an equally intricate network of roots."
+        /></picture>
         <div>
           <h2>Let each discovery lead to another.</h2>
           <p>

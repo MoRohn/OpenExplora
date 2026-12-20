@@ -721,13 +721,13 @@
       ]
     },
     "web/covenant/covenant.css": {
-      "digest": "415cbf0360370875ed8555e528f062044a99029e90636bff1b2f357b77c0dadf",
+      "digest": "f162e1497ec102e08db6cd64ab16853552adb6280ba7032856ab74620e4e3cdc",
       "groups": [
         "code"
       ]
     },
     "web/covenant/index.html": {
-      "digest": "43e48f9e462b54f01c2bfe4a4726e6c57a2283da9877487bc6ff8866784fa53f",
+      "digest": "8762442a3cead0b437063b0b1a1828c85dfcfd5bffc4d2dbf0764c8bbae2cdce",
       "groups": [
         "code"
       ]
@@ -996,6 +996,24 @@
     },
     "web/brand/han-river.webp": {
       "digest": "41aab84f5e93ef4250bab4e7c83997a689e88f599be59ea8f43638619ac68e9e",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/covenant/cover-small.webp": {
+      "digest": "ab3a85e88c83e8c0734706fd9a8914fa2fcc43fc623ace7b9ef6de59dc85ac34",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/covenant/cover-screen.webp": {
+      "digest": "f0771d4e1f05f3f50d5cea563332f35ffc25a5216960438ba550344bb9b79bcb",
+      "groups": [
+        "art"
+      ]
+    },
+    "web/covenant/plates-screen.webp": {
+      "digest": "54a208a3a93a776b1f796c9b8b132edf0b81b81d751e60d58bb24b9f405aeca4",
       "groups": [
         "art"
       ]

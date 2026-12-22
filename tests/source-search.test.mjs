@@ -468,3 +468,76 @@ test('evidence-free recovery verifies and replays on public and private queues w
     assert.equal(verify(pkg).verified, 1)
   }
 })
+
+test('fallback searches connect the subject and outcome, even with singular noun forms', async () => {
+  const results = [
+    [
+      'Seasonal pollinators',
+      'Researchers surveyed bees at sites with lower summer temperatures. The population increased 40% in those areas.',
+    ],
+    [
+      'Urban trees and wind damage',
+      'Storms damaged urban trees during the summer. Residents reported that 50% of trees were affected in one district.',
+    ],
+    [
+      'Urban tree cover',
+      'Summer travel increased by 50% across the country. Street tree cover was associated with a lower afternoon temperature on comparable urban blocks.',
+    ],
+  ]
+  const queries = []
+  const data = await findSources(
+    'Do urban trees lower summer temperatures?',
+    'deep',
+    signal,
+    (url) => {
+      if (url.hostname !== 'www.ebi.ac.uk') return new Response(null, { status: 429 })
+      queries.push(url.searchParams.get('query'))
+      return Response.json({
+        resultList: {
+          result: results.map(([title, abstractText], i) => ({
+            pmcid: 'PMC' + i,
+            title,
+            abstractText,
+            authorString: 'Author',
+            license: 'cc by',
+          })),
+        },
+      })
+    },
+  )
+  assert.deepEqual(
+    data.sources.map((s) => s.label),
+    ['Urban tree cover'],
+  )
+  assert(
+    queries.some((q) => q.includes('TITLE_ABS:"tree"') && q.includes('TITLE_ABS:"temperature"')),
+  )
+  const brief = researchBrief({
+    plan: { search: data.query, depth: 'deep' },
+    sources: data.sources,
+  })
+  assert.match(brief.findings[0].text, /Street tree cover/)
+  assert.doesNotMatch(briefHTML(brief), /50%/)
+})
+
+test('a study about health effects of clean heating cannot establish energy affordability or capacity', async () => {
+  const result = await findSources(question, 'focused', signal, (url) =>
+    url.hostname === 'www.ebi.ac.uk'
+      ? Response.json({
+          resultList: {
+            result: [
+              {
+                pmcid: 'PMC123',
+                authorString: 'Author',
+                license: 'cc by',
+                title: 'Clean energy and cognition',
+                abstractText:
+                  'The study assessed clean energy adoption in rural households. We observed improved cognitive scores among residents using clean heating.',
+              },
+            ],
+          },
+        })
+      : new Response(null, { status: 429 }),
+  )
+  assert.deepEqual(result.sources, [])
+})

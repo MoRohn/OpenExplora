@@ -31,6 +31,27 @@ const generation =
   /\b(electricity|grid|power|storage|renewables?|solar|wind|photovoltaics?|hydropower|generation|nuclear|energy sources|energy transition)\b/i
 const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limitless)\b/i
 
+// When a question names an intervention and an outcome, keep them together
+// through query broadening and passage ranking.
+const singular = (term) => term.replace(/([a-z]{3,}[^siu])s$/, '$1')
+function relationship(terms) {
+  const at = terms.findLastIndex((term) =>
+    /^(?:affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
+      term,
+    ),
+  )
+  if (at < 1 || at >= terms.length - 1) return
+  const outcomes = terms
+    .slice(at + 1)
+    .filter(
+      (t) =>
+        !/^(?:summer|winter|spring|autumn|average|annual|daily|overall|total|long|short|term|more|less|than)$/.test(
+          t,
+        ),
+    )
+  return [terms[at - 1], ...(outcomes.length ? outcomes : terms.slice(at + 1))]
+}
+
 // For recovery, try short concept pairs from several parts of the question.
 // Never promote a result that lacks a matching passage in the original terms.
 function alternatives(terms) {
@@ -41,7 +62,11 @@ function alternatives(terms) {
       ),
   )
   const subject = content.length ? content : terms
+  const pair = relationship(terms)
   const pairs = [
+    ...(pair
+      ? [[terms[0], ...pair], [terms[0], ...pair.map(singular)], pair, pair.map(singular)]
+      : []),
     subject.slice(-2),
     subject.slice(0, 2),
     subject.slice(-3),
@@ -131,7 +156,16 @@ export function researchPlan(query, depth) {
     questions[10] = ['Check transmission costs', 'renewable power transmission costs']
     questions[12] = ['Check the cost of reliable supply', 'low carbon electricity firm capacity']
   }
-  const broaden = alternatives(terms)
+  const broaden = encyclopedia.length
+    ? [
+        'renewable electricity cost',
+        'renewable energy technical potential',
+        'electricity generation costs storage',
+        'renewable electricity demand',
+        'renewable energy emissions',
+        ...alternatives(terms),
+      ]
+    : alternatives(terms)
   return questions.slice(0, depth === 'focused' ? 8 : 16).map(([task, phrase], i) => ({
     task,
     phrase,
@@ -143,19 +177,23 @@ export function researchPlan(query, depth) {
 }
 
 const overlap = (terms, text) => {
-  const tokens = new Set(words(text))
-  return terms.filter((t) => tokens.has(t))
+  const tokens = new Set(words(text).map(singular))
+  return terms.filter((t) => tokens.has(singular(t)))
 }
 const segments = new Intl.Segmenter('en', { granularity: 'sentence' })
 function passages(source, terms) {
   const query = terms.join(' ')
   const power = powerQuestion(query)
+  const pair = relationship(terms)
   return Array.from(segments.segment(source.text), ({ segment }) => segment.trim())
     .filter((text) => text.length >= 36 && text.length <= 440 && /[.!?][”"’)]?$/.test(text))
     .map((text) => {
       const hits = overlap(terms, text)
       const score =
         Math.min(hits.length, 3) * 2 +
+        (pair && hits.includes(pair[0]) && pair.slice(1).some((term) => hits.includes(term))
+          ? 14
+          : 0) +
         (power && delivered.test(text) && priceRate.test(text) ? 12 : 0) +
         (power && /emissions?/i.test(text) && measured.test(text) ? 8 : 0) +
         (power && potential.test(text) && quantity.test(text) ? 14 : 0) +
@@ -187,9 +225,25 @@ function candidate(source, terms) {
   const hits = overlap(terms, source.text)
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
+  const pair = relationship(terms)
+  if (pair && (!coverage.has(pair[0]) || !pair.slice(1).some((term) => coverage.has(term)))) return
   const power = powerQuestion(terms.join(' '))
   const encyclopedia = source.kind === 'Encyclopedia introduction'
   const direct = generation.test(source.label) || /clean energy/i.test(source.label)
+  if (
+    !encyclopedia &&
+    power &&
+    (absolute.test(terms.join(' ')) || cost.test(terms.join(' '))) &&
+    ![
+      electricity,
+      price,
+      balancing,
+      potential,
+      quantity,
+      /\b(?:capacity|power supply|energy supply)\b/i,
+    ].some((pattern) => pattern.test(source.text))
+  )
+    return
   // A passing mention in an unrelated introduction can outweigh a short
   // definition. Require a title match or a direct connection to the subject.
   if (
@@ -445,8 +499,10 @@ export async function investigate(
 export function researchBrief({ plan, sources }) {
   if (!plan.search || !sources.length) return
   const terms = words(plan.search)
+  const pair = relationship(terms)
   const candidates = sources
     .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
+    .filter((row) => !pair || pair.some((term) => row.hits.includes(term)))
     .filter(
       (row) =>
         row.hits.length ||

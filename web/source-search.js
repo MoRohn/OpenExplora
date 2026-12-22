@@ -136,7 +136,10 @@ export async function europe(request, query, signal) {
     request,
     'https://www.ebi.ac.uk/europepmc/webservices/rest/search',
     {
-      query: 'TITLE_ABS:"' + query + '" AND OPEN_ACCESS:y AND (LICENSE:"cc by" OR LICENSE:"cc0")',
+      query:
+        tokens(query)
+          .map((word) => 'TITLE_ABS:"' + word + '"')
+          .join(' AND ') + ' AND OPEN_ACCESS:y AND (LICENSE:"cc by" OR LICENSE:"cc0")',
       format: 'json',
       resultType: 'core',
       pageSize: '8',

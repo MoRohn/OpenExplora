@@ -27,7 +27,8 @@ async function readJSON(request, endpoint, params, signal) {
     referrerPolicy: 'no-referrer',
     cache: 'no-store',
   })
-  if (!response.ok || !response.body) throw Error('Search unavailable')
+  if (!response.ok || !response.body)
+    throw Object.assign(Error('Search unavailable'), { status: response.status })
   const reader = response.body.getReader(),
     decoder = new TextDecoder()
   let size = 0,

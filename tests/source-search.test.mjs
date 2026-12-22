@@ -299,3 +299,29 @@ test('ordinary questions retain their own terms, reported effects and conflictin
   assert.match(brief.takeaway, /\[1\].*\[2\]/)
   assert.doesNotMatch(briefHTML(brief), /energy|electricity/)
 })
+
+test('the Web review switches providers after a rate limit without repeating throttled requests', async () => {
+  for (const throttled of ['api.openalex.org', 'en.wikipedia.org']) {
+    const calls = [],
+      progress = []
+    const r = await investigate(question, 'focused', signal, (state) => progress.push(state), {
+      wait: async () => {},
+      request: (url) => {
+        const provider = url.hostname
+        calls.push(provider)
+        const count = calls.filter((x) => x === provider).length
+        return provider === throttled && (provider !== 'api.openalex.org' || count === 2)
+          ? new Response(null, { status: 429 })
+          : mock(url)
+      },
+    })
+    assert.equal(
+      calls.filter((x) => x === throttled).length,
+      throttled === 'api.openalex.org' ? 2 : 1,
+    )
+    assert.equal(calls.filter((x) => x !== throttled).length, 8)
+    assert.equal(r.failed, 1)
+    assert.equal(progress.at(-1).paused.length, 1)
+    assert(r.sources.length > 0)
+  }
+})

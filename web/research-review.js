@@ -221,6 +221,8 @@ export async function investigate(
   let checked = 0,
     failed = 0,
     sources = []
+  const limited = new Set()
+  const paused = () => [...limited].map((lookup) => (lookup === papers ? 'OpenAlex' : 'Wikipedia'))
   let lastRequest = -Infinity
   for (const [i, step] of plan.entries()) {
     signal.throwIfAborted()
@@ -235,20 +237,35 @@ export async function investigate(
       checked,
       matched: pool.length,
       failed,
+      paused: paused(),
     }
     update(status)
-    const responses = await Promise.allSettled(
-      (step.wiki ? [papers, articles] : [papers]).map((lookup) =>
-        lookup(request, step.phrase, AbortSignal.any([signal, AbortSignal.timeout(9000)])),
-      ),
+    // Once a provider throttles this review, stop calling it. Repeat the
+    // missed query on the other provider only if it wasn't already consulted.
+    const providers = (step.wiki || limited.has(papers) ? [papers, articles] : [papers]).filter(
+      (lookup) => !limited.has(lookup),
     )
-    signal.throwIfAborted()
-    for (const response of responses) {
-      if (response.status === 'rejected') {
+    const lookup = async (provider) => {
+      try {
+        return await provider(
+          request,
+          step.phrase,
+          AbortSignal.any([signal, AbortSignal.timeout(9000)]),
+        )
+      } catch (error) {
+        signal.throwIfAborted()
         failed++
-        continue
+        if (error.status === 429) limited.add(provider)
       }
-      for (const source of response.value) {
+    }
+    const rows = await Promise.all(providers.map(lookup))
+    signal.throwIfAborted()
+    if (!rows[0] && !providers.includes(articles) && !limited.has(articles))
+      rows.push(await lookup(articles))
+    signal.throwIfAborted()
+    for (const result of rows) {
+      if (!result) continue
+      for (const source of result) {
         if (!source) continue
         checked++
         const keys = [
@@ -266,10 +283,18 @@ export async function investigate(
       }
     }
     sources = shortlist(pool, terms, depth === 'focused' ? 6 : 10)
-    update({ ...status, checked, matched: pool.length, failed, done: true, top: sources[0]?.label })
-    if (i === 0 && failed === responses.length) break
+    update({
+      ...status,
+      checked,
+      matched: pool.length,
+      failed,
+      paused: paused(),
+      done: true,
+      top: sources[0]?.label,
+    })
+    if (limited.size === 2 || (i === 0 && !rows.some(Boolean))) break
   }
-  return { query, sources, unavailable: failed > 0, checked, failed }
+  return { query, sources, unavailable: failed > 0, checked, failed, paused: paused() }
 }
 
 // Derive the same brief before publication and on reopening the saved extracts.

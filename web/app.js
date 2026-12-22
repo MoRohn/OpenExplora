@@ -338,7 +338,7 @@ async function collectSources(input) {
       progress.querySelector('[role=timer]').textContent =
         Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
     }, 500)
-  const update = ({ round, total, task, phrase, checked, matched, done, top, failed }) => {
+  const update = ({ round, total, task, phrase, checked, matched, done, top, failed, paused }) => {
     const bar = progress.querySelector('progress')
     bar.max = total
     bar.value = round - Number(!done)
@@ -350,7 +350,11 @@ async function collectSources(input) {
       ' records screened · ' +
       matched +
       ' distinct matches' +
-      (failed ? ' · ' + failed + ' requests unavailable' : '')
+      (paused.length
+        ? ' · ' + paused.join(' and ') + ' rate limit reached'
+        : failed
+          ? ' · Some requests failed'
+          : '')
     if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
   }
   try {
@@ -444,7 +448,13 @@ function preview(data, search) {
           ' records screened · ' +
           data.sources.length +
           ' selected' +
-          (search.failed ? ' · ' + search.failed + ' provider requests failed' : '') +
+          (search.paused.length
+            ? ' · ' +
+              esc(search.paused.join(' and ')) +
+              ' limited the search. Coverage may be incomplete.'
+            : search.failed
+              ? ' · Some requests failed'
+              : '') +
           '</p>' +
           briefHTML(researchBrief(data))
         : '') +

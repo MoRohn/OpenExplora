@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "ab7d1e1eb9688ebd468f11b4bbac010e9bef558f853bc93cce1960e346e2b8ee",
+      "digest": "b4ad3f3e24d144e81ea1c1970acaba4dc7907f68420dc565595945454e3e02ae",
       "groups": [
         "code",
         "fixtures"
@@ -1040,13 +1040,13 @@
       "groups": [
         "code"
       ],
-      "digest": "6dd13698a1a130693a977f7b0844c6436057805cab19956070547b5ec2ce6eb3"
+      "digest": "296c013aacc78dbcf3c3a7c09451d49da1b698af7ac93a05a469d5c5824ef53e"
     },
     "web/research-review.js": {
       "groups": [
         "code"
       ],
-      "digest": "f62e03237ecc66090efb6d5e3e1cca443fd4531258a32785c03f8565cf7e5a39"
+      "digest": "a88d5d8d70ffc52b5e07761ee22ae1d97d740a9233bf14473f45f988e8ddab8b"
     }
   }
 }

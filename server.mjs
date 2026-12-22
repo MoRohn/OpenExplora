@@ -310,6 +310,7 @@ async function api(req, res, url) {
         'web/outputs.js',
         'web/provenance.js',
         'web/exhibit.js',
+        'web/research-report.js',
         'web/style.css',
         'web/story.css',
       ]

@@ -1,3 +1,4 @@
+import { displayStory } from './research-report.js'
 import { roleOf } from './provenance.js'
 // One signed scale for screen, print and the editable figure.
 const clean = (x) =>
@@ -60,8 +61,15 @@ export function sensitivity(c, canFork = false) {
    )}</div><small>These checks reuse the recorded evidence. Open any row to follow the calculation.</small></section>`
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
-  const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
-  if (s.brief) {
+  const body = ['# ' + md(s.title), ...(s.title === s.question ? [] : [md(s.question)]), md(s.lead)]
+  if (s.brief && !s.brief.outline) {
+    body.push(
+      ...s.brief.paragraphs.map(md),
+      '## Coverage',
+      ...s.brief.coverage.map((x) =>
+        md(x.label + ' · ' + x.refs.length + ' of ' + s.brief.sources.length + ' extracts'),
+      ),
+    )
     for (const f of s.brief.findings)
       body.push(
         '## ' + md(f.label),
@@ -69,6 +77,14 @@ export function draft({ record: r, story: s, challenge: c, sha256 }) {
         md('[' + (f.index + 1) + '] ' + f.source.label + ' · ' + f.source.locator),
       )
     if (s.brief.comparison) body.push(md(s.brief.comparison))
+    body.push(
+      '## What still needs checking',
+      ...s.brief.checks.map(md),
+      '## Sources',
+      ...s.brief.sources.map((item, i) =>
+        md('[' + (i + 1) + '] ' + item.label + ' · ' + item.locator),
+      ),
+    )
   }
   if (r.study)
     body.push(
@@ -312,6 +328,26 @@ export function plate({ story: s, challenge: c, sha256 }) {
   wrap(s.title, 48, 700)
   y += 3
   wrap(s.lead, 25, 400, muted)
+  if (s.brief && !s.brief.outline) {
+    y += 32
+    wrap('Extracts mentioning each topic', 26, 700, teal)
+    for (const { label, refs } of s.brief.coverage) {
+      y += 44
+      text(68, label, 23, ink, 600, 'start', 290)
+      parts.push(
+        '<rect x="380" y="' +
+          (y - 20) +
+          '" width="600" height="20" fill="#e2ebe5"/><rect x="380" y="' +
+          (y - 20) +
+          '" width="' +
+          (600 * refs.length) / s.brief.sources.length +
+          '" height="20" fill="#087267"/>',
+      )
+      text(1132, refs.length + ' / ' + s.brief.sources.length, 22, ink, 600, 'end')
+    }
+    y += 60
+    for (const paragraph of s.brief.paragraphs) wrap(paragraph, 22)
+  }
   if (s.decision) {
     y += 20
     for (const [label, value] of s.decision.comparison) wrap(label + ' · ' + value, 22, 600, teal)
@@ -429,6 +465,7 @@ export function plate({ story: s, challenge: c, sha256 }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 ${h}" width="1200" height="${h}" font-family="Arial, sans-serif" role="img" aria-labelledby="title description"><title id="title">${escape(s.title)}</title><desc id="description">${escape(s.lead + ' ' + (c?.summary || '') + ' ' + s.action)}</desc><rect width="1200" height="${h}" fill="#faf9f2"/>${parts.join('\n')}</svg>`
 }
 export function documents(pkg) {
+  pkg = { ...pkg, story: displayStory(pkg.record, pkg.story) }
   const { record: r, challenge: c, story: s } = pkg
   const files = {
     'finding.md': draft(pkg),

@@ -42,9 +42,15 @@ The browser sends search terms to OpenAlex and English Wikipedia. If those searc
 | Quick check | About 2½ minutes | 8 | 6 |
 | Deep dive | About 5 minutes | 16 | 10 |
 
-Expand **Review all search terms** to inspect the proposed searches. Keep the tab open. The [review](../web/research-review.js) starts a different lookup every 20 seconds. Slow or background tabs can take longer. The timer shows elapsed time and the bar counts completed rounds. The screen also shows the current query, records screened, distinct matches and any failed requests. The browser ranks complete sentences and flags measurements, possible exceptions and projections. Check the passages against the linked originals. The brief is an extractive reading aid. The public worker stays offline and checks the saved evidence after you approve publication.
+Expand **Review all search terms** to inspect the proposed searches. Keep the tab open. The [review](../web/research-review.js) starts a different lookup every 20 seconds. Slow or background tabs can take longer. The timer shows elapsed time and the bar counts completed rounds. The screen also shows the current query, records screened, distinct matches and any failed requests. The browser ranks complete sentences and flags measurements, possible exceptions and projections. Check the passages against the linked originals. The report draws on the saved extracts. A proposed comparison or scenario still needs an independent check. The public worker stays offline and checks the saved evidence after you approve publication.
 
 Web and Mac use the same search and recovery logic. Both platforms use [research abstracts](../web/source-search.js) marked CC BY or CC0 on OpenAlex or Europe PMC and versioned Wikipedia introductions. They filter duplicates and preserve attribution.
+
+### Read and save the report
+
+Quick check and Deep dive open with an answer, a coverage chart, cited findings and the checks most likely to change the result. Deep dive looks for additional scenarios and exceptions. Coverage counts how many extracts mention each topic. An extract can appear in several rows. These counts give no measure of consensus. When a single passage gives two labeled values with matching units, the report can plot them on one scale. Other figures stay with their study and source number. If no evidence is available, the report shows a proposed research plan and leaves the answer open.
+
+On the web, choose **Save report without publishing** in the preview to keep an HTML copy. To publish, review the extracts and confirm separately. In completed Explorations on the web or Mac, choose **Save report** for offline HTML or **Print or save PDF** for the print layout. **Outputs** includes an editable SVG, a Markdown draft and an evidence package with the original record and a replay checker. Reopening an earlier source search builds the report from its saved extracts without performing another search.
 
 The Deep Research index ranks the saved text. The review identifies relevant passages, missing terms and potential unit differences. Text matches alone cannot establish a claim. Verification replays the saved extracts without contacting either provider. It cannot authenticate a publisher or verify the completeness of a live search.
 

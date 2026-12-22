@@ -541,3 +541,125 @@ test('a study about health effects of clean heating cannot establish energy affo
   )
   assert.deepEqual(result.sources, [])
 })
+
+import { displayStory } from '../web/research-report.js'
+import { renderReport } from '../web/exhibit.js'
+import { documents } from '../web/outputs.js'
+const sampleReport = (text, depth = 'focused') =>
+  researchBrief({
+    question: 'Does shade reduce water consumption?',
+    sources: [
+      { kind: 'Research abstract', label: 'Water consumption', locator: 'openalex.org/W999', text },
+    ],
+    plan: { search: 'shade reduce water consumption', depth },
+  })
+test('a report draws a same-unit change only when one passage supplies both endpoints', () => {
+  for (const depth of ['focused', 'deep']) {
+    const brief = sampleReport(
+      'Water consumption in the shade decreased from 50% to 30% of the annual allocation.',
+      depth,
+    )
+    assert.deepEqual(
+      brief.measurements.rows.map((x) => x.amount),
+      [50, 30],
+    )
+    const html = briefHTML(brief)
+    assert.match(html, /Reported change/)
+    assert.match(html, /width="144.00"/)
+    assert.match(html, /Answer in brief/)
+    assert.match(html, /What still needs checking/)
+    assert.match(html, /Sources and method/)
+    assert.match(html, depth === 'deep' ? /Deep dive/ : /Quick check/)
+    assert.deepEqual(brief.coverage.find((r) => r.label === 'shade').refs, [1])
+  }
+  for (const text of [
+    'Water consumption in shade fell from 30% to 10 kg, according to the summary.',
+    'In the shade consumption fell from -10% to 5% over a week.',
+    'Water consumption in the shade ranged from 10% to 50% of the annual allocation.',
+    'Water consumption in shade varied by region. There was no reliable measurement.',
+  ])
+    assert.equal(sampleReport(text).measurements.rows, undefined)
+})
+test('cost comparisons retain the locations, units and assumptions of the simulation', () => {
+  const brief = researchBrief({
+    question,
+    plan: { depth: 'deep', search: terms },
+    sources: [
+      {
+        label: 'Microgrid model',
+        locator: 'openalex.org/W71',
+        text: 'Simulation results show a levelized cost of electricity of USD 0.145 per kilowatt-hour for North and USD 0.059 per kilowatt-hour for South.',
+      },
+      {
+        label: 'Grid storage',
+        locator: 'openalex.org/W72',
+        text: 'The storage system could reduce emissions if costs fall below US$5 kWh -1 and fuel prices rise by 30%.',
+      },
+    ],
+  })
+  assert.deepEqual(
+    brief.measurements.rows.map((x) => x.name),
+    ['North', 'South'],
+  )
+  assert.equal(brief.measurements.projected, true)
+  assert.match(briefHTML(brief), /Projected comparison/)
+  assert.doesNotMatch(briefHTML(brief), /<b>5 kWh<\/b>/)
+})
+test('report exports preserve the checked record and escape source and question markup', () => {
+  const r = {
+    question: 'What is <script>shade</script>?',
+    plan: { method: 'evidence', search: 'shade', depth: 'focused' },
+    steps: [],
+    sources: [
+      {
+        label: '<img onerror=alert(1)>',
+        kind: 'Research abstract',
+        locator: 'javascript:evil',
+        text: 'Shade is an area where a surface receives less direct light than nearby surfaces.',
+      },
+    ],
+  }
+  const story = {
+    type: 'review',
+    visibility: 'private',
+    cues: [],
+    title: 'Source review',
+    exhibits: [],
+    question: r.question,
+  }
+  const pkg = { record: r, story, challenge: null, sha256: 'a'.repeat(64) }
+  const before = structuredClone(pkg)
+  const enriched = displayStory(r, story)
+  const html = renderReport(story, r, null, null, '', '')
+  assert.match(html, /research-brief/)
+  assert.match(html, /report-bar/)
+  assert.doesNotMatch(html, /<script>|<img|javascript:evil/)
+  assert.equal(enriched.brief.findings[0].text, r.sources[0].text)
+  const outputs = documents(pkg)
+  assert.match(outputs['finding.md'], /## Coverage/)
+  assert.match(outputs['comparison.svg'], /Extracts mentioning each topic/)
+  assert.deepEqual(pkg, before)
+})
+
+test('the answer synthesizes consistent and conflicting observations without turning association into causation', () => {
+  const review = (other) =>
+    researchBrief({
+      plan: { search: 'urban trees lower summer temperatures', depth: 'deep' },
+      sources: [
+        'In shaded neighborhoods, urban trees were associated with lower summer temperatures.',
+        other,
+      ].map((text, i) => ({ label: 'Site ' + i, locator: 'openalex.org/W' + i, text })),
+    })
+  const agree = review(
+    'We found urban trees were associated with lower temperatures on comparable blocks.',
+  )
+  assert.match(agree.answer, /link urban trees with lower summer temperatures/)
+  const disagree = review(
+    'We found urban trees were associated with higher summer temperatures in the coastal sample.',
+  )
+  assert.match(disagree.answer, /different directions/)
+  const nullResult = review(
+    'However, researchers found no significant difference in summer temperatures at night.',
+  )
+  assert.match(nullResult.answer, /mixed/)
+})

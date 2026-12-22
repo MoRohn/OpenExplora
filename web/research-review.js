@@ -1,56 +1,28 @@
 import { papers, articles, europe, usable, searchTerms, sourceURL } from './source-search.js'
 import { safety } from './safety.js'
 
-const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
-const measured =
-  /\d(?:[.,]\d+)?\s*(?:%|°|per\b|million|billion|times|fold|[kmgpt]?(?:wh?|g|m|l|hz)\b|hours?|days?|years?|usd)|[$€£]\s*\d/i
-const outcome =
-  /\b(found|show(?:ed|s|n)?|observed|measured|estimated?|result(?:ed|s)?|increase[ds]?|decrease[ds]?|higher|lower|reduc\w+|improve\w*|compared|demonstrat\w+|associated|conclude\w*|achieve[ds]?)\b/i
-const caveat =
-  /\b(however|but|unless|only if|limited|limitations?|cannot|uncertain\w*|constraints?|barriers?|trade.offs?|no significant|did not|depends? on|sensitive to|remains? unclear|in contrast|challenges?)\b/i
-const scenario =
-  /\b(projected|projections?|simulated|scenarios?|modeled|modelled|simulation|could|would|predicted|potentially)\b/i
-const cost = /\b(costs?|prices?|afford\w*|cheap\w*|expensive|budget|lcoe|usd)\b/i
-const scale =
-  /\b(supply|capacity|potential|demand|resource[s]?|reliab\w+|scal\w+|storage|limits?|availability)\b/i
-const environment = /\b(emissions?|carbon|co2|greenhouse|pollution|environmental|life.cycle)\b/i
-
-const price = /\b(costs?|prices?|cheaper|expensive|lcoe|usd|eur)\b|[$€£]/i
-const quantity = /\d\s*[kmgpt]?wh\b/i
-const priceRate = /(?:[0-9]|usd|eur|[$€£]).{0,24}(?:per|\/)\s*[km]wh\b/i
-const delivered =
-  /\b(lcoe|leveli[sz]ed|system cost[s]?|cost of electricity|electricity price[s]?)\b/i
-const emissions = /\b(emissions?|carbon footprint|greenhouse|co2|pollution)\b/i
-const potential = /\b(technical|economic|feasible) potential[s]?\b/i
-const balancing =
-  /\b(storage|intermittenc\w*|shortfall|scarcity|variability|transmission|reliability|backup)\b/i
-const electricity = /\b(electricity|grid|wind|photovoltaic|solar|renewables?|generation)\b/i
-const powerQuestion = (q) =>
-  /\benergy\b/i.test(q) && /\b(clean|renewable|carbon|electricity|power)\b/i.test(q)
-const generation =
-  /\b(electricity|grid|power|storage|renewables?|solar|wind|photovoltaics?|hydropower|generation|nuclear|energy sources|energy transition)\b/i
-const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limitless)\b/i
-
-// When a question names an intervention and an outcome, keep them together
-// through query broadening and passage ranking.
-const singular = (term) => term.replace(/([a-z]{3,}[^siu])s$/, '$1')
-function relationship(terms) {
-  const at = terms.findLastIndex((term) =>
-    /^(?:affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
-      term,
-    ),
-  )
-  if (at < 1 || at >= terms.length - 1) return
-  const outcomes = terms
-    .slice(at + 1)
-    .filter(
-      (t) =>
-        !/^(?:summer|winter|spring|autumn|average|annual|daily|overall|total|long|short|term|more|less|than)$/.test(
-          t,
-        ),
-    )
-  return [terms[at - 1], ...(outcomes.length ? outcomes : terms.slice(at + 1))]
-}
+import {
+  words,
+  measured,
+  caveat,
+  cost,
+  environment,
+  price,
+  quantity,
+  priceRate,
+  delivered,
+  potential,
+  balancing,
+  electricity,
+  powerQuestion,
+  generation,
+  absolute,
+  singular,
+  relationship,
+  overlap,
+  passages,
+} from './research-report.js'
+export { researchBrief } from './research-report.js'
 
 // For recovery, try short concept pairs from several parts of the question.
 // Never promote a result that lacks a matching passage in the original terms.
@@ -174,49 +146,6 @@ export function researchPlan(query, depth) {
     at: i * 20000,
     wiki: i === 0 || i === 3 || i === 8,
   }))
-}
-
-const overlap = (terms, text) => {
-  const tokens = new Set(words(text).map(singular))
-  return terms.filter((t) => tokens.has(singular(t)))
-}
-const segments = new Intl.Segmenter('en', { granularity: 'sentence' })
-function passages(source, terms) {
-  const query = terms.join(' ')
-  const power = powerQuestion(query)
-  const pair = relationship(terms)
-  return Array.from(segments.segment(source.text), ({ segment }) => segment.trim())
-    .filter((text) => text.length >= 36 && text.length <= 440 && /[.!?][”"’)]?$/.test(text))
-    .map((text) => {
-      const hits = overlap(terms, text)
-      const score =
-        Math.min(hits.length, 3) * 2 +
-        (pair && hits.includes(pair[0]) && pair.slice(1).some((term) => hits.includes(term))
-          ? 14
-          : 0) +
-        (power && delivered.test(text) && priceRate.test(text) ? 12 : 0) +
-        (power && /emissions?/i.test(text) && measured.test(text) ? 8 : 0) +
-        (power && potential.test(text) && quantity.test(text) ? 14 : 0) +
-        (power && balancing.test(text) && quantity.test(text) ? 10 : 0) +
-        (power && priceRate.test(text) && price.test(text) ? 12 : 0) +
-        (power && environment.test(text) && measured.test(text) ? 5 : 0) +
-        (measured.test(text) ? 6 : 0) +
-        (outcome.test(text) ? 4 : 0) +
-        (caveat.test(text) ? 2 : 0) +
-        (cost.test(query) && price.test(text) ? 4 : 0) -
-        (/^(?:furthermore|moreover|in addition|therefore|secondly|it |these |this |they |such )/i.test(
-          text,
-        )
-          ? 3
-          : 0) -
-        (/^(?:in this|this (?:study|paper|article|review) (?:aims|examines|explores|discusses)|the aim)/i.test(
-          text,
-        )
-          ? 6
-          : 0)
-      return { text, score, hits }
-    })
-    .sort((a, b) => b.score - a.score)
 }
 
 // Rank evidence, not just titles. Retain original sentences (including qualifiers).
@@ -492,223 +421,4 @@ export async function investigate(
     cache.set(query, { at: now(), sources: structuredClone(sources) })
   }
   return { query, sources, reused, unavailable: failed > 0, checked, failed, paused: paused() }
-}
-
-// Derive the same brief before publication and on reopening the saved extracts.
-// The portable record stays compatible with readers that predate this Web view.
-export function researchBrief({ plan, sources }) {
-  if (!plan.search || !sources.length) return
-  const terms = words(plan.search)
-  const pair = relationship(terms)
-  const candidates = sources
-    .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
-    .filter((row) => !pair || pair.some((term) => row.hits.includes(term)))
-    .filter(
-      (row) =>
-        row.hits.length ||
-        (powerQuestion(plan.search)
-          ? generation.test(row.text) ||
-            price.test(row.text) ||
-            potential.test(row.text) ||
-            balancing.test(row.text)
-          : overlap(terms, row.source.label).length >= Math.min(terms.length, 2)),
-    )
-    .sort((a, b) => b.score - a.score)
-  const findings = []
-  const add = (label, match) => {
-    const best = candidates.find(
-      (c) => match(c) && !findings.some((f) => f.index === c.index || f.text === c.text),
-    )
-    if (best) {
-      const setting = Array.from(segments.segment(best.source.text), (s) => s.segment.trim()).find(
-        (t) =>
-          t !== best.text &&
-          t.length < 300 &&
-          /\b(case study|study area|simulated|using data from|sample of|data collected|survey of|participants|over a period)\b/i.test(
-            t,
-          ) &&
-          /[.!?]$/.test(t),
-      )
-      findings.push({ ...best, label, setting, projected: scenario.test(best.text) })
-    }
-    return best
-  }
-  const economic = cost.test(plan.search)
-  const unbounded = absolute.test(plan.search)
-  const green = /\b(clean|renewable|sustainable|emissions?|carbon)\b/i.test(plan.search)
-  const power = powerQuestion(plan.search)
-  const resource =
-    power && add('Resource potential', (c) => potential.test(c.text) && quantity.test(c.text))
-  const unitCost =
-    power &&
-    economic &&
-    add(
-      'Electricity cost per unit',
-      (c) => delivered.test(c.text) && priceRate.test(c.text) && /\d/.test(c.text),
-    )
-  const storage =
-    power &&
-    add(
-      'Reliability and storage',
-      (c) => balancing.test(c.text) && quantity.test(c.text) && !priceRate.test(c.text),
-    )
-  const costBasis =
-    power &&
-    economic &&
-    !unitCost &&
-    add(
-      'What the cost includes',
-      (c) =>
-        price.test(c.source.label) &&
-        /\b(wholesale costs include|costs? of electricity|levelized cost|electricity prices are|operating costs)\b/i.test(
-          c.text,
-        ),
-    )
-  const constraint =
-    power &&
-    !storage &&
-    add(
-      'Supply and demand',
-      (c) =>
-        c.source.kind === 'Encyclopedia introduction' &&
-        balancing.test(c.text) &&
-        /\b(demand|supply|generation|variability|intermittent|shortage)\b/i.test(c.text),
-    )
-  const primary =
-    resource ||
-    unitCost ||
-    storage ||
-    costBasis ||
-    constraint ||
-    add('Key finding', (c) => c.hits.length && (outcome.test(c.text) || measured.test(c.text))) ||
-    add('Context', (c) => c.hits.length)
-  if (!primary) return
-  if (economic && !unitCost && !costBasis)
-    add(
-      'Reported costs',
-      (c) => price.test(c.text) && measured.test(c.text) && (!power || delivered.test(c.text)),
-    )
-  if (unbounded && !resource && !storage)
-    add('Scale and availability', (c) => scale.test(c.text) && measured.test(c.text))
-  if (green) {
-    const impact = add(
-      'Environmental impact',
-      (c) => emissions.test(c.text) && measured.test(c.text) && (!power || generation.test(c.text)),
-    )
-    if (power && !impact) add('Emissions', (c) => emissions.test(c.text) && generation.test(c.text))
-  }
-  add(
-    'Limits and exceptions',
-    (c) =>
-      caveat.test(c.text) &&
-      !/^however,? this/i.test(c.text) &&
-      (!power || balancing.test(c.text) || price.test(c.text)),
-  )
-  if (plan.depth === 'deep') {
-    if (economic)
-      add(
-        'Cost under different assumptions',
-        (c) => price.test(c.text) && measured.test(c.text) && (!power || delivered.test(c.text)),
-      )
-    add('Assumptions and scenarios', (c) => scenario.test(c.text) && measured.test(c.text))
-    add('A second perspective', (c) => caveat.test(c.text))
-  }
-  const target = plan.depth === 'deep' ? 7 : 4
-  while (
-    findings.length < target &&
-    add('Additional evidence', (c) => c.hits.length && outcome.test(c.text))
-  ) {}
-  const cite = (f) => '[' + (f.index + 1) + ']'
-  const takeaways = []
-  if (unbounded)
-    takeaways.push(
-      power && /\b(unlimited|infinite|limitless)\b/i.test(plan.search)
-        ? 'These estimates do not establish an unlimited supply of clean energy.'
-        : 'These findings cannot establish that the claim holds in every case.',
-    )
-  if (resource && storage)
-    takeaways.push(
-      'Resource potential ' +
-        cite(resource) +
-        ' and the ability to deliver electricity when demand peaks ' +
-        cite(storage) +
-        ' are separate tests. A large resource estimate alone cannot guarantee reliable supply.',
-    )
-  if (unitCost)
-    takeaways.push(
-      'The cost estimate in ' +
-        cite(unitCost) +
-        ' applies to the system studied. Affordability elsewhere depends on which storage, delivery and backup costs it includes.',
-    )
-  if (power && economic && !unitCost) {
-    takeaways.push(
-      (costBasis ? 'The cost discussion ' + cite(costBasis) + ' provides context. ' : '') +
-        'The selected passages lack a comparable electricity cost per kWh or MWh, so affordability remains unresolved.',
-    )
-  }
-  if (constraint && !storage)
-    takeaways.push(
-      'To assess reliability, test the supply constraints in ' +
-        cite(constraint) +
-        ' against hourly demand.',
-    )
-  if (!takeaways.length) {
-    const boundary = findings.find((f) => f.label === 'Limits and exceptions')
-    if (primary.label === 'Context')
-      takeaways.push(
-        'The sources give background, but the selected passages leave the question open.',
-      )
-    else if (boundary)
-      takeaways.push(
-        'Read the finding in ' +
-          cite(primary) +
-          ' alongside the qualification in ' +
-          cite(boundary) +
-          '. The studies may cover different conditions.',
-      )
-  }
-  const dimensions = [
-    [price, 'cost'],
-    [scale, 'capacity and availability'],
-    [environment, 'environmental impact'],
-    [/\b(risk|adverse|harm|safety|hazard)\w*\b/i, 'risk'],
-    [/\b(efficien\w+|performance|accuracy)\b/i, 'performance'],
-    [/\b(time|duration|years?|months?|long.term)\b/i, 'time frame'],
-  ]
-    .map(([pattern, label]) => ({
-      label,
-      refs: findings.filter((f) => pattern.test(f.text)).map((f) => f.index + 1),
-    }))
-    .filter((x) => x.refs.length >= 2)
-    .slice(0, 1)
-  const comparison = dimensions
-    .map(
-      (d) =>
-        'Sources ' +
-        new Intl.ListFormat('en').format(d.refs.map((i) => '[' + i + ']')) +
-        ' discuss ' +
-        d.label +
-        '. Compare their assumptions before combining estimates.',
-    )
-    .join(' ')
-  const gaps = []
-  if (unbounded && power)
-    gaps.push(
-      'Specify a region and yearly demand, then test hourly supply through the worst low-output period.',
-    )
-  if (economic)
-    gaps.push(
-      'Compare the full cost per unit against the same alternative, in the same year and currency.',
-    )
-  if (green)
-    gaps.push(
-      'Check whether the estimates include production, operation and disposal under the same assumptions.',
-    )
-  if (!gaps.length)
-    gaps.push(
-      /\b(why|caus\w+|effect\w*|impact\w*)\b/.test(plan.search)
-        ? 'Compare groups with the same starting conditions. Check whether another change could explain the result.'
-        : 'Check whether the sources use the same definitions, population and time period before applying the findings to your question.',
-    )
-  return { findings, takeaway: takeaways.join(' '), comparison, action: gaps.join(' ') }
 }

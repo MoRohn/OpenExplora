@@ -553,7 +553,7 @@
       ]
     },
     "server.mjs": {
-      "digest": "a4bce43b1f87f6ce2be8269908f67a00d9a39d1c7ad108ac1c63bcec48568029",
+      "digest": "e4340d5c62e23602ad61a61d7d7e3673f2d284f3637634bf997d6e914e499fb9",
       "groups": [
         "code"
       ]
@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "db4d5c5868dfba59bbc1c77460ea8a5668c298624c11fa578dbc39a57cf6c5fb",
+      "digest": "e58ee612519669a04038613ad5da86a22e11c77458a4cb9074ecaa710f75d57c",
       "groups": [
         "code",
         "fixtures"
@@ -770,7 +770,7 @@
       ]
     },
     "web/exhibit.js": {
-      "digest": "334a98faa0d2890efd90a6cfec21ca40ac9d42af5380f4b5e2274f05ecce9e91",
+      "digest": "e421eb1f5e536d3c31d1dabc86ee770498c8bcbc8795d11933fcace3ec6c5dda",
       "groups": [
         "code"
       ]
@@ -823,7 +823,7 @@
       ]
     },
     "web/outputs.js": {
-      "digest": "513c1068c522b448c6c4ad76f8a10264f6870fcc1bdc390300a4bba95b57d16c",
+      "digest": "b9b40c238a63dec7b459754b0400e604d6357a41ffca2c9360584ad3c9e5acd7",
       "groups": [
         "code"
       ]
@@ -863,7 +863,7 @@
       ]
     },
     "web/story.css": {
-      "digest": "02168d50bb41820222059dd8761d47e6ba6c3b3c92b71e7071cc535bef065c53",
+      "digest": "417d042db14e1eb14f470e9d4890e07a8f877c525ded315599e8fe29f1341f77",
       "groups": [
         "code"
       ]
@@ -1046,7 +1046,13 @@
       "groups": [
         "code"
       ],
-      "digest": "e7d1e4edc1bc72758a7d2ef449cfb17d1cda7082bba39baae713c7545fac4cc1"
+      "digest": "07d377c689e6035ad29e9a251581518f056e7d21174b62400f3063996ae2cef6"
+    },
+    "web/research-report.js": {
+      "groups": [
+        "code"
+      ],
+      "digest": "c101104018c6a1e8bb77adaefd9b9be449c55bbd697dcd68f61ba678172cd580"
     }
   }
 }

@@ -1,3 +1,4 @@
+import { displayStory } from './research-report.js'
 import { safety, messages } from './safety.js'
 import { investigate, researchBrief, researchPlan } from './research-review.js'
 import { searchTerms, sourceURL } from './source-search.js'
@@ -11,7 +12,15 @@ import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
-import { briefHTML, studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
+import {
+  previewReport,
+  briefHTML,
+  studyPanel,
+  story,
+  report,
+  bindPlayer,
+  evidence,
+} from './exhibit.js'
 import paths from './vendor/icons.js'
 import { researchOutline, samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
 import { extract } from './intake.js'
@@ -455,6 +464,7 @@ function preview(data, search) {
               ? ' · Some requests failed'
               : '') +
           '</p>' +
+          btn('save-preview', 'Save report without publishing', 'Download') +
           briefHTML(researchBrief(data))
         : '') +
       '<div class="public-summary"><strong>' +
@@ -1745,26 +1755,16 @@ function editionPanel(data, request, open = false) {
   )
 }
 
-function displayStory(r, s) {
-  if (!r.plan.search || s.type !== 'review') return s
-  const brief = researchBrief(r)
-  return brief
-    ? {
-        ...s,
-        label: 'Deep research · ' + (r.plan.depth === 'focused' ? 'Quick check' : 'Deep dive'),
-        title: 'What the evidence shows',
-        lead: brief.takeaway,
-        action: brief.action,
-        brief,
-      }
-    : s
-}
 function finished(r, s) {
+  const research = Boolean(r.plan.search || s.outline)
   main.className = 'reading'
   main.innerHTML =
     '<div class="spread">' +
     btn('new', 'New', 'Plus', '') +
     '<div class="row">' +
+    (research
+      ? btn('html', 'Save report', 'FileText') + btn('print', 'Print or save PDF', 'BookOpen')
+      : '') +
     btn('outputs', 'Outputs', 'Download', 'primary') +
     btn('actions', 'Actions', 'Menu') +
     '</div>' +
@@ -1774,11 +1774,12 @@ function finished(r, s) {
         btn('parent', 'Parent Exploration', 'GitFork', '') +
         '<small id="changes"></small></div>'
       : '') +
+    (research ? story(displayStory(r, s), current.pkg.challenge, !demo) : '') +
     (s.type === 'coverage' ? desk.trail(r, s, current) : timeline(r)) +
     editionPanel(current.dated, { id: r.id }) +
     (current.recall ? archiveCard(current.recall) : '') +
     sourceReview(r) +
-    story(displayStory(r, s), current.pkg.challenge, !demo) +
+    (research ? '' : story(s, current.pkg.challenge, !demo)) +
     (s.type === 'coverage'
       ? desk.challenge(s.decision.artifact) + desk.keep(r, current) + timeline(r)
       : '') +
@@ -2772,6 +2773,12 @@ async function act(id) {
     case 'cancel-field':
       await api('model', { action: 'cancel', ticket: x })
       break
+    case 'save-preview':
+      if (publication && dialog.open && $('#publication-notice')) {
+        const brief = researchBrief(publication)
+        if (brief) download('OpenExplora-research.html', await previewReport(brief))
+      }
+      break
     case 'publish-confirm': {
       if (!$('#consent')?.checked || !publication)
         return invalid($('#consent'), 'Confirm this material can be published or keep editing.')
@@ -3719,7 +3726,8 @@ async function act(id) {
       )
       break
     case 'outputs': {
-      const { story: s, challenge: c } = current.pkg
+      const { challenge: c } = current.pkg
+      const s = displayStory(r, current.pkg.story)
       const choice = (id, title, description) =>
         '<button class="publication" data-do="' +
         id +

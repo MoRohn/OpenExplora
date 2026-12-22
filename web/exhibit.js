@@ -1,3 +1,4 @@
+import { displayStory } from './research-report.js'
 import { roleOf } from './provenance.js'
 import { sensitivity } from './outputs.js'
 const esc = (x) =>
@@ -719,48 +720,201 @@ function cityEvidence(s) {
     '</p>'
   )
 }
+// The mountain illustration is decorative. Only the plots below encode data.
+const ridge =
+  '<svg class="ridge" aria-hidden="true" viewBox="0 0 340 170" preserveAspectRatio="xMaxYMax meet"><circle cx="222" cy="89" r="59" fill="#ffc479"/><path fill="#ffdc9f" d="M109 57l66-4 111 5zm89 28 96-5 45 5z"/><path fill="#89bfaf" d="M0 161l94-60 41 16 55-47 31 37 44-29 75 53v39H0Z"/><path fill="#fff3cc" d="m145 108 45-38 31 37-27-15-5 7-5-10z"/><path fill="#427f76" d="M0 170l113-41 39 11 56-23 38 10 94-70v113Z"/><path fill="#143f40" d="M48 170l118-15 60-18 27 3 87-39v69Z"/><path stroke="#143f40" stroke-width="2" fill="none" d="M240 49q7 0 9 5 2-5 9-5m-40 16q5 0 7 4 3-4 8-4"/></svg>'
+
+function bars(rows, max) {
+  return rows
+    .map(
+      ({ name, amount, description }) =>
+        '<div class="report-bar"><span>' +
+        esc(name) +
+        '</span><svg viewBox="0 0 240 14" preserveAspectRatio="none" aria-hidden="true"><rect width="240" height="14" rx="3" fill="#e2ebe5"/><rect width="' +
+        ((240 * amount) / max).toFixed(2) +
+        '" height="14" rx="3" fill="#087267"/></svg><b>' +
+        esc(description) +
+        '</b></div>',
+    )
+    .join('')
+}
+function measurements(chart) {
+  if (chart.rows) {
+    return (
+      '<figure class="report-measures"><h3>' +
+      (chart.projected ? 'Projected ' : 'Reported ') +
+      (chart.change ? 'change' : 'comparison') +
+      ' [' +
+      (chart.index + 1) +
+      ']</h3>' +
+      bars(
+        chart.rows.map((row) => ({
+          name: row.name,
+          amount: row.amount,
+          description: row.label,
+        })),
+        Math.max(...chart.rows.map((r) => r.amount)),
+      ) +
+      '<figcaption>' +
+      esc(chart.text) +
+      '</figcaption></figure>'
+    )
+  }
+  if (!chart.figures.length) return ''
+  return (
+    '<figure class="report-measures"><h3>Figures in context</h3><div class="report-numbers">' +
+    chart.figures
+      .map(
+        (f) =>
+          '<div><b>' +
+          esc(f.number) +
+          '</b><small>' +
+          esc(f.label) +
+          (f.projected ? ' · Scenario' : '') +
+          ' [' +
+          (f.index + 1) +
+          ']</small></div>',
+      )
+      .join('') +
+    '</div><figcaption>Each value belongs to its own study. Read the matching passage below for the conditions and units.</figcaption></figure>'
+  )
+}
+function sourceLink(source, index) {
+  const ref = source.locator.split(' · ')[0]
+  const link =
+    /^(?:openalex\.org\/W\d+|europepmc\.org\/articles\/PMC\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
+      ref,
+    )
+  const credit = '[' + (index + 1) + '] ' + esc(source.label)
+  return link
+    ? '<a rel="noopener noreferrer" target="_blank" href="https://' +
+        esc(ref) +
+        '">' +
+        credit +
+        ' ↗</a>'
+    : credit
+}
+function planPage(brief, heading) {
+  return (
+    '<section class="research-brief" aria-label="Research plan"><div class="report-cover">' +
+    ridge +
+    '<div class="report-kicker">OpenExplora · Research plan</div><' +
+    heading +
+    '>' +
+    esc(brief.question) +
+    '</' +
+    heading +
+    '><div class="report-mode">No verified extracts</div></div>' +
+    '<section class="report-evidence"><h2>How to investigate this question</h2><p class="research-answer">' +
+    esc(brief.outline.test) +
+    '</p><p>The search returned no usable evidence. The question remains open. This is a proposed investigation.</p>' +
+    '<figure class="report-measures"><h3>Proposed comparison</h3><div class="report-flow"><b>Baseline</b><span aria-hidden="true">→</span><b>Matched observations</b><span aria-hidden="true">→</span><b>Independent check</b></div><figcaption>Use the same definition, time window and unit for each observation. Keep missing values separate from measured zeros.</figcaption></figure>' +
+    '<h2>Evidence to collect</h2><ol><li>Identify a dated primary observation. Record the source, method, population and measurement unit.</li><li>Find a second account with an independent origin. Check whether both accounts use the same baseline.</li><li>Look for an exception. Keep a separate record of observations that contradict the proposed explanation.</li></ol></section>' +
+    '<section class="report-checks"><h2>What could change the answer?</h2><p>' +
+    esc(brief.outline.challenge) +
+    '</p></section>' +
+    '<section class="report-references"><h2>When to draw a conclusion</h2><p>Check how much the result changes if you remove the strongest observation. If the conclusion reverses, report both outcomes and identify the missing evidence before generalizing.</p></section></section>'
+  )
+}
 export function briefHTML(brief, preview = true) {
   if (!brief) return ''
-  const { findings, comparison, action } = brief
+  if (brief.outline) return planPage(brief, preview ? 'h3' : 'h1')
+  const { findings, comparison, answer, paragraphs, coverage, sources, abstracts, checks } = brief
+  const total = sources.length
+  const heading = preview ? 'h3' : 'h1'
+  const count = total + (total === 1 ? ' source' : ' sources')
+  const mode = brief.depth === 'deep' ? 'Deep dive' : 'Quick check'
+  const rows = coverage.map((c) => ({
+    name: c.label,
+    amount: c.refs.length,
+    description: c.refs.length + ' / ' + total,
+  }))
   return (
-    '<section class="research-brief">' +
-    (preview ? '<h3>What the evidence shows</h3>' : '') +
-    (brief.takeaway ? '<p class="research-answer">' + esc(brief.takeaway) + '</p>' : '') +
+    '<section class="research-brief" aria-label="Research report"><div class="report-cover">' +
+    ridge +
+    '<div class="report-kicker">OpenExplora · Research report</div><' +
+    heading +
+    '>' +
+    esc(brief.question) +
+    '</' +
+    heading +
+    '><div class="report-mode">' +
+    mode +
+    ' · ' +
+    count +
+    '</div></div>' +
+    '<div class="report-grid"><section class="report-conclusion"><h2>Answer in brief</h2><p class="research-answer">' +
+    esc(answer) +
+    '</p>' +
+    paragraphs.map((t) => '<p>' + esc(t) + '</p>').join('') +
+    '</section>' +
+    '<figure class="report-coverage"><h3>What the sources cover</h3>' +
+    bars(rows, total) +
+    '<figcaption>Extracts mentioning each topic, out of ' +
+    total +
+    '. Topics can overlap. Source counts alone cannot show agreement.</figcaption>' +
+    '<div class="report-strip" aria-hidden="true">' +
+    sources
+      .map(
+        (s) =>
+          '<i class="' + (s.kind === 'Research abstract' ? 'abstract' : 'reference') + '"></i>',
+      )
+      .join('') +
+    '</div><small>' +
+    abstracts +
+    ' research ' +
+    (abstracts === 1 ? 'abstract' : 'abstracts') +
+    ' · ' +
+    (total - abstracts) +
+    ' other ' +
+    (total - abstracts === 1 ? 'source' : 'sources') +
+    '</small></figure></div>' +
+    measurements(brief.measurements) +
+    '<section class="report-evidence"><h2>What the evidence shows</h2>' +
+    (comparison ? '<p>' + esc(comparison) + '</p>' : '') +
     findings
-      .map(({ index, label, text, source, projected, setting }) => {
-        const ref = source.locator.split(' · ')[0]
-        const link =
-          /^(?:openalex\.org\/W\d+|europepmc\.org\/articles\/PMC\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
-            ref,
-          )
-        const credit = '[' + (index + 1) + '] ' + esc(source.label)
-        return (
-          '<div><strong>' +
+      .map(
+        ({ index, label, text, source, projected, setting }) =>
+          '<section class="report-finding"><div><strong>' +
           esc(label) +
-          (projected ? ' · Scenario or projection' : '') +
-          '</strong><blockquote>“' +
+          '</strong>' +
+          (projected ? '<small>Scenario or projection</small>' : '') +
+          '</div><div><blockquote>“' +
           esc(text) +
           '”</blockquote>' +
           (setting
             ? '<details><summary>Study context</summary><p>“' + esc(setting) + '”</p></details>'
             : '') +
-          (link
-            ? '<a rel="noopener noreferrer" target="_blank" href="https://' +
-              esc(ref) +
-              '">' +
-              credit +
-              ' ↗</a>'
-            : credit) +
-          '</div>'
-        )
-      })
+          sourceLink(source, index) +
+          '</div></section>',
+      )
       .join('') +
-    (comparison ? '<p>' + esc(comparison) + '</p>' : '') +
-    (preview ? '<h3>What still needs checking</h3><p>' + esc(action) + '</p>' : '') +
-    '</section>'
+    '</section>' +
+    '<section class="report-checks"><h2>What still needs checking</h2><ol>' +
+    checks.map((t) => '<li>' + esc(t) + '</li>').join('') +
+    '</ol></section>' +
+    '<section class="report-references"><h2>Sources and method</h2><p>This report draws on ' +
+    count +
+    '. The search ranks relevant passages, removes repeated extracts and keeps the original wording of findings. The selection may omit conflicting results. Verification checks the saved record. See the original studies for full methods and limitations.</p>' +
+    '<ul>' +
+    sources.map((s, i) => '<li>' + sourceLink(s, i) + '</li>').join('') +
+    '</ul></section></section>'
   )
 }
 export function story(s, c = null, canFork = false) {
+  if (s.brief)
+    return (
+      '<article class="story review">' +
+      briefHTML(s.brief, false) +
+      '<div class="no-print report-links">' +
+      s.exhibits
+        .slice(0, 3)
+        .map((e) => proof(e.id, 'Inspect ' + esc(e.name)))
+        .join(' · ') +
+      '</div>' +
+      sensitivity(c, canFork) +
+      '</article>'
+    )
   const pack = s.type === 'packing',
     solar = s.type === 'solar',
     bench = s.type === 'retrieval'
@@ -799,7 +953,9 @@ export function story(s, c = null, canFork = false) {
     esc(s.title) +
     '</h1>' +
     quote +
-    (s.brief ? briefHTML(s.brief, false) : '<p>' + esc(s.lead) + '</p>') +
+    '<p>' +
+    esc(s.lead) +
+    '</p>' +
     (s.decision ? '<p class="boundary">' + esc(s.decision.limitation) + '</p>' : '') +
     '</div>'
   let visual = '',
@@ -1402,21 +1558,37 @@ export function story(s, c = null, canFork = false) {
     '</p></div></article>'
   )
 }
+async function reportAsset(path) {
+  const response = await fetch(new URL(path, import.meta.url))
+  if (!response.ok) throw Error('Missing report asset ' + path)
+  return response.text()
+}
+const portableCSS = (styles) =>
+  styles.replace(/@font-face\s*\{[^}]+\}/g, '').replace(/url\([^)]+\)/g, 'none')
+async function reportStyles() {
+  return (await Promise.all(['./style.css', './story.css'].map(reportAsset))).join('\n')
+}
+export async function previewReport(brief) {
+  return (
+    '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+    esc(brief.question) +
+    '</title><style>' +
+    portableCSS(await reportStyles()) +
+    '</style><main class="reading"><article class="story review">' +
+    briefHTML(brief, false) +
+    '</article></main></html>'
+  )
+}
 export async function report(s, r, one = null, c = null) {
-  async function asset(path) {
-    const response = await fetch(path)
-    if (!response.ok) throw Error('Missing report asset ' + path)
-    return response.text()
-  }
-  const [base, storyCss, image] = await Promise.all([
-    asset('/style.css'),
-    asset('/story.css'),
-    s.cues.length ? asset('/brand/roof.svg') : '',
+  const [styles, image] = await Promise.all([
+    reportStyles(),
+    s.cues.length ? reportAsset('./brand/roof.svg') : '',
   ])
-  return renderReport(s, r, one, c, base + '\n' + storyCss, image)
+  return renderReport(s, r, one, c, styles, image)
 }
 export function renderReport(s, r, one, c, styles, image) {
-  const css = styles.replace(/@font-face\s*\{[^}]+\}/g, '').replace(/url\([^)]+\)/g, 'none')
+  s = displayStory(r, s)
+  const css = portableCSS(styles)
   const trail =
     '<section class="prose"><h2>Decision trail</h2><ol>' +
     r.steps.map((t) => '<li><b>' + esc(t.observation) + '</b> ' + esc(t.next) + '</li>').join('') +

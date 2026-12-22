@@ -729,9 +729,10 @@ export function briefHTML(brief, preview = true) {
     findings
       .map(({ index, label, text, source, projected, setting }) => {
         const ref = source.locator.split(' · ')[0]
-        const link = /^(?:openalex\.org\/W\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
-          ref,
-        )
+        const link =
+          /^(?:openalex\.org\/W\d+|europepmc\.org\/articles\/PMC\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
+            ref,
+          )
         const credit = '[' + (index + 1) + '] ' + esc(source.label)
         return (
           '<div><strong>' +
@@ -1391,9 +1392,13 @@ export function story(s, c = null, canFork = false) {
       : '') +
     sensitivity(c, canFork) +
     '<h2>' +
-    (s.decision ? 'How it was tested' : 'Next test') +
+    (s.outline ? 'Evidence to collect' : s.decision ? 'How it was tested' : 'Next test') +
     '</h2><p>' +
-    esc(s.decision?.problem.check || s.action) +
+    esc(
+      s.outline
+        ? 'Look for dated observations, a baseline and a second independent account. Record how each measurement was made.'
+        : s.decision?.problem.check || s.action,
+    ) +
     '</p></div></article>'
   )
 }

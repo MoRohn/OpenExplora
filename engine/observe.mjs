@@ -1,3 +1,4 @@
+import { researchOutline } from '../web/plans.js'
 import { classify } from './classifier.mjs'
 import { coverage } from './coverage.mjs'
 import { register } from './register.mjs'
@@ -222,6 +223,10 @@ export function observe(run, precomputed, at) {
       { overlap },
       true,
     )
+  }
+  if (p.recovery === 'outline/1') {
+    const outline = researchOutline(run.question)
+    return event(outline.title, outline.challenge, { outline }, true)
   }
   if (p.search === null)
     return event(

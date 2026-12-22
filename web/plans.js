@@ -611,3 +611,65 @@ export function infer(q, sources) {
     seconds: 60,
   }
 }
+
+// An explicitly versioned, evidence-free plan. Never promote search guesses
+// to citations or imply that a source confirmed a result.
+export function researchOutline(question) {
+  const q = question
+    .trim()
+    .replace(/\s+/g, ' ')
+    .replace(/[?!.]+$/, '')
+  const subject = q
+    .replace(
+      /^(?:how (?:do|does|can|could|will)|what (?:is|are|was|were)|why (?:do|does|did)|can|could|does|do|will|should)\s+/i,
+      '',
+    )
+    .slice(0, 170)
+  const compare = q.match(
+    /(?:compare\s+|between\s+)?(.{1,75}?)\s+(?:vs\.?|versus|compared (?:to|with)|rather than)\s+(.{1,75})$/i,
+  )
+  const effect = subject.match(
+    /^(.{1,80}?)\s+(?:affects?|change[sd]?|influence[sd]?|increase[sd]?|decrease[sd]?|lower[sd]?|raise[sd]?|reduce[sd]?|improve[sd]?|causes?)\s+(.{1,80})$/i,
+  )
+  let test =
+    'Define one observable outcome for “' +
+    subject +
+    '”. Specify where and when to measure it, then find a baseline from the same setting.'
+  let challenge =
+    'Look for a case where the expected pattern is absent. Check how the outcome was measured before comparing the two cases.'
+  if (compare) {
+    test =
+      'Compare “' +
+      compare[1] +
+      '” and “' +
+      compare[2] +
+      '” against the same goal. Use the same time period, units and population.'
+    challenge =
+      'Change the most uncertain assumption and check whether the preferred option changes.'
+  } else if (effect) {
+    test =
+      'Track “' +
+      effect[2] +
+      '” with and without “' +
+      effect[1] +
+      '”. Compare the change from the same starting point in each group.'
+    challenge =
+      'Check whether the difference began before the proposed cause. Repeat with comparable groups and rule out changes in measurement.'
+  } else if (
+    /\b(energy|electricity)\b/i.test(q) &&
+    /\b(clean|affordable|renewable|unlimited)\b/i.test(q)
+  ) {
+    test =
+      'Set an hourly electricity demand target for one region. Compare available generation with demand after storage losses, including the longest supply gap.'
+    challenge =
+      'Compare delivered cost per MWh and life-cycle emissions at the same reliability. Repeat for a low-output year and include transmission and backup costs.'
+  } else if (/\b(when|history|origin|first|earliest)\b/i.test(q)) {
+    test =
+      'Build a timeline for “' +
+      subject +
+      '”. Separate the date of the event from the dates of publication and later retellings.'
+    challenge =
+      'Trace the earliest account back to a dated primary record. Look for independent records that would move the date or challenge the attribution.'
+  }
+  return { title: 'How to investigate this question', test, challenge }
+}

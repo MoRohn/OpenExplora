@@ -4,10 +4,12 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { routePlan, withDirection } from '../web/guide.js'
-import { findSources, searchTerms, sourceURL } from '../web/source-search.js'
+import { searchTerms, sourceURL } from '../web/source-search.js'
 import { queue } from '../engine/queue.mjs'
 import { pack, verify } from '../engine/record.mjs'
 
+const findSources = (question, depth, signal, request) =>
+  investigate(question, depth, signal, () => {}, { request, wait: async () => {} })
 const question = 'Can we achieve virtually unlimited, physically, affordable clean energy?'
 const terms = 'unlimited affordable clean energy'
 const signal = new AbortController().signal
@@ -64,26 +66,27 @@ test('a question alone yields ranked, distinct, inspectable extracts with bounde
     return mock(url)
   })
   assert.deepEqual(
-    requests.map(([url]) => url.hostname),
+    requests.slice(0, 2).map(([url]) => url.hostname),
     ['api.openalex.org', 'en.wikipedia.org'],
   )
   for (const [url, options] of requests) {
-    assert.equal(url.searchParams.get('search') || url.searchParams.get('gsrsearch'), terms)
+    const query = url.searchParams.get('search') || url.searchParams.get('gsrsearch')
+    assert(researchPlan(terms, 'focused').some((s) => [s.phrase, s.articleQuery].includes(query)))
     assert.equal(options.credentials, 'omit')
     assert.equal(options.redirect, 'error')
     assert.equal(options.referrerPolicy, 'no-referrer')
   }
-  assert.equal(result.sources.length, 3)
+  assert.equal(result.sources.length, 6)
   assert.equal(result.sources[0].text, abstract)
   assert.equal(sourceURL(result.sources[0].locator), work.id)
   assert.match(sourceURL(result.sources[1].locator), /oldid=100$/)
   assert.equal(sourceURL('openalex.org/W123@example.org'), undefined)
-  assert.equal((await findSources(question, 'deep', signal, mock)).sources.length, 6)
+  assert.equal((await findSources(question, 'deep', signal, mock)).sources.length, 7)
 })
 test('filter malformed, restricted, irrelevant and duplicate results, retry broad terms and tolerate one provider failing', async () => {
   const calls = []
   const result = await findSources(question, 'deep', signal, (url) => {
-    if (url.hostname === 'en.wikipedia.org') return Response.json({}, { status: 503 })
+    if (url.hostname !== 'api.openalex.org') return Response.json({}, { status: 503 })
     calls.push(url.searchParams.get('search'))
     return Response.json({
       results:
@@ -96,7 +99,7 @@ test('filter malformed, restricted, irrelevant and duplicate results, retry broa
           : [work, work],
     })
   })
-  assert.deepEqual(calls, [terms, 'affordable clean energy'])
+  assert.deepEqual(calls.slice(0, 2), [terms, 'affordable clean energy review'])
   assert(result.unavailable)
   assert.equal(result.sources.length, 1)
   const down = await findSources(question, 'deep', signal, () => {
@@ -209,15 +212,16 @@ test('Web research schedules distinct lookups through the last round and checks 
 })
 test('failed searches stop promptly, cancellation prevents follow-ups and unsafe input stays local', async () => {
   const c = new AbortController()
-  const wait = async () => {
-    throw Error('Unnecessary delay')
-  }
+  const waits = []
+  const wait = async (ms) => waits.push(ms)
   const request = () => {
     throw Error('offline')
   }
   const down = await investigate(question, 'deep', signal, () => {}, { request, wait })
   assert.equal(down.unavailable, true)
   assert.equal(down.sources.length, 0)
+  assert.equal(waits.length, 1)
+  assert(waits[0] <= 2000)
   assert(
     (
       await investigate('user@example.org', 'deep', signal, assert.fail, {
@@ -308,6 +312,7 @@ test('the Web review switches providers after a rate limit without repeating thr
       wait: async () => {},
       request: (url) => {
         const provider = url.hostname
+        if (provider === 'www.ebi.ac.uk') return Response.json({ resultList: { result: [] } })
         calls.push(provider)
         const count = calls.filter((x) => x === provider).length
         return provider === throttled && (provider !== 'api.openalex.org' || count === 2)
@@ -332,6 +337,7 @@ test('fallback rejects incidental monetary figures and identifies missing cost e
     wait: async () => {},
     request: async (url) => {
       if (url.hostname === 'api.openalex.org') return new Response(null, { status: 429 })
+      if (url.hostname === 'www.ebi.ac.uk') return Response.json({ resultList: { result: [] } })
       const q = url.searchParams.get('gsrsearch')
       requested.push(q)
       const pages = [
@@ -365,4 +371,100 @@ test('fallback rejects incidental monetary figures and identifies missing cost e
   const brief = researchBrief({ plan: { search: terms, depth: 'focused' }, sources: data.sources })
   assert.match(brief.takeaway, /affordability remains unresolved/)
   assert.doesNotMatch(briefHTML(brief), /740|tax bill|drug prices/)
+})
+
+test('Deep dive recovers from primary outages and only reuses exact, recent tab matches', async () => {
+  const cache = new Map()
+  let time = 0,
+    attempts = 0
+  const wait = async () => {}
+  const opts = { cache, wait, now: () => time }
+  const offline = () => {
+    throw Error('disconnected')
+  }
+  const paper = {
+    pmcid: 'PMC1234',
+    title: 'Urban tree cover and heat',
+    abstractText:
+      'The temperature of urban blocks varies with tree canopy. A comparison found lower temperatures on shaded streets during summer.',
+    authorString: 'A Researcher',
+    license: 'cc by',
+  }
+  const q = 'Do urban trees lower summer temperatures?'
+  const result = await investigate(q, 'deep', signal, () => {}, {
+    ...opts,
+    request: async (url, options) => {
+      if (url.hostname !== 'www.ebi.ac.uk') return new Response(null, { status: 503 })
+      assert.equal(options.credentials, 'omit')
+      assert.equal(options.redirect, 'error')
+      attempts++
+      return Response.json({
+        resultList: {
+          result: [
+            paper,
+            { ...paper, license: 'cc by-nc', pmcid: 'PMC9999' },
+            { ...paper, pmcid: 'bad' },
+          ],
+        },
+      })
+    },
+  })
+  assert(attempts > 0)
+  assert.equal(result.sources.length, 1)
+  assert.equal(sourceURL(result.sources[0].locator), 'https://europepmc.org/articles/PMC1234')
+  assert(!sourceURL('europepmc.org/articles/PMC1234?other'))
+  const repeat = async (question) =>
+    investigate(question, 'deep', signal, () => {}, { ...opts, request: offline })
+  const recovered = await repeat(q)
+  assert.equal(recovered.reused, true)
+  assert.deepEqual(recovered.sources, result.sources)
+  assert.equal((await repeat('Where do migrating birds stop?')).sources.length, 0)
+  time = 1800001
+  assert.equal((await repeat(q)).sources.length, 0)
+})
+
+test('a transient first-round outage does not terminate Deep dive', async () => {
+  let round = 0
+  const result = await investigate(
+    question,
+    'deep',
+    signal,
+    (s) => {
+      round = s.round
+    },
+    {
+      wait: async () => {},
+      request: (url) => (round === 1 ? new Response(null, { status: 503 }) : mock(url)),
+    },
+  )
+  assert.equal(round, 16)
+  assert(result.sources.length >= 2)
+})
+test('evidence-free recovery verifies and replays on public and private queues without invented findings', async (t) => {
+  for (const demo of [true, false]) {
+    const dir = mkdtempSync(join(tmpdir(), 'oe-recovery-'))
+    const db = queue(dir, 'test', demo)
+    t.after(() => {
+      db.close()
+      rmSync(dir, { recursive: true, force: true })
+    })
+    const q = 'Do urban trees lower summer temperatures?'
+    const plan = {
+      ...withDirection(routePlan(q, []), 'deep', demo),
+      search: null,
+      recovery: 'outline/1',
+    }
+    const r = db.create(
+      { question: q, sources: [], plan, consent: true, ticket: crypto.randomUUID() },
+      'visitor',
+    )
+    while (await db.tick()) {}
+    const pkg = pack(db.get(r.id))
+    assert.equal(pkg.record.status, 'complete')
+    assert.equal(pkg.record.sources.length, 0)
+    assert.match(pkg.story.title, /investigate/)
+    assert.match(pkg.story.lead, /summer temperatures/)
+    assert.match(pkg.story.lead, /urban trees/)
+    assert.equal(verify(pkg).verified, 1)
+  }
 })

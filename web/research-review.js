@@ -1,4 +1,4 @@
-import { papers, articles, usable, searchTerms, sourceURL } from './source-search.js'
+import { papers, articles, europe, usable, searchTerms, sourceURL } from './source-search.js'
 import { safety } from './safety.js'
 
 const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
@@ -30,6 +30,26 @@ const powerQuestion = (q) =>
 const generation =
   /\b(electricity|grid|power|storage|renewables?|solar|wind|photovoltaics?|hydropower|generation|nuclear|energy sources|energy transition)\b/i
 const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limitless)\b/i
+
+// For recovery, try short concept pairs from several parts of the question.
+// Never promote a result that lacks a matching passage in the original terms.
+function alternatives(terms) {
+  const content = terms.filter(
+    (t) =>
+      !/^(?:research|question|normal|study|explain|impact|affects?|effects?|influence|between|relationship|please|about|better|most|common|new|recent|best|difference|help|understand|affecting)$/i.test(
+        t,
+      ),
+  )
+  const subject = content.length ? content : terms
+  const pairs = [
+    subject.slice(-2),
+    subject.slice(0, 2),
+    subject.slice(-3),
+    [subject[0], subject.at(-1)],
+    subject.slice(1, 3),
+  ]
+  return [...new Set(pairs.map((a) => [...new Set(a)].join(' ')).filter(Boolean))]
+}
 
 // Every outgoing phrase is determined before the first request. Never turn retrieved
 // text, user files or a URL embedded in an abstract into a follow-up query.
@@ -111,10 +131,12 @@ export function researchPlan(query, depth) {
     questions[10] = ['Check transmission costs', 'renewable power transmission costs']
     questions[12] = ['Check the cost of reliable supply', 'low carbon electricity firm capacity']
   }
+  const broaden = alternatives(terms)
   return questions.slice(0, depth === 'focused' ? 8 : 16).map(([task, phrase], i) => ({
     task,
     phrase,
-    articleQuery: encyclopedia[i] || phrase,
+    articleQuery: encyclopedia[i] || (i > 0 && i <= broaden.length ? broaden[i - 1] : phrase),
+    alternative: broaden[i % broaden.length],
     at: i * 20000,
     wiki: i === 0 || i === 3 || i === 8,
   }))
@@ -170,7 +192,13 @@ function candidate(source, terms) {
   const direct = generation.test(source.label) || /clean energy/i.test(source.label)
   // A passing mention in an unrelated introduction can outweigh a short
   // definition. Require a title match or a direct connection to the subject.
-  if (encyclopedia && !title.length && !(power && direct)) return
+  if (
+    encyclopedia &&
+    !title.length &&
+    !(power && direct) &&
+    hits.length < Math.min(3, terms.length)
+  )
+    return
   if (
     encyclopedia &&
     power &&
@@ -183,7 +211,15 @@ function candidate(source, terms) {
     power &&
     electricity.test(source.text) &&
     (direct || /renewable|low.carbon|clean energy/i.test(source.label))
-  if (!hits.length || (coverage.size < Math.min(2, terms.length) && !related)) return
+  const specific = title.some(
+    (t) =>
+      t.length >= 7 &&
+      hits.includes(t) &&
+      !/^(research|question|relationship|between|effects|different|important|possible|information|common|current|history)$/.test(
+        t,
+      ),
+  )
+  if (!hits.length || (coverage.size < Math.min(2, terms.length) && !related && !specific)) return
   const details = passages(source, terms)
   const best = details.find((row) => row.hits.length || (power && generation.test(row.text)))
   if (!best) return
@@ -261,13 +297,17 @@ export async function investigate(
   depth,
   signal,
   update,
-  { request = fetch, now = () => performance.now(), wait = pause } = {},
+  { request = fetch, now = () => performance.now(), wait = pause, cache } = {},
 ) {
   const query = searchTerms(question)
-  if (!query || safety(question)) return { sources: [], skipped: true }
+  if (!query || safety(question)) return { sources: [], paused: [], checked: 0, skipped: true }
   const plan = researchPlan(query, depth)
-  if (plan.some((step) => safety(step.phrase) || safety(step.articleQuery)))
-    return { sources: [], skipped: true }
+  if (
+    plan.some(
+      (step) => safety(step.phrase) || safety(step.articleQuery) || safety(step.alternative),
+    )
+  )
+    return { sources: [], paused: [], checked: 0, skipped: true }
   const start = now(),
     terms = words(query),
     seen = new Set(),
@@ -276,11 +316,43 @@ export async function investigate(
     failed = 0,
     sources = []
   const limited = new Set()
-  const paused = () => [...limited].map((lookup) => (lookup === papers ? 'OpenAlex' : 'Wikipedia'))
-  let lastRequest = -Infinity
+
+  let lastRequest = -Infinity,
+    consecutiveOutages = 0
+  const tried = new Set()
+  if (cache)
+    for (const [key, entry] of cache) if (now() - entry.at >= 30 * 60 * 1000) cache.delete(key)
+  const stored = cache?.get(query)
+  const reusable = stored && now() - stored.at < 30 * 60 * 1000 ? stored.sources : []
+  const names = new Map([
+    [papers, 'OpenAlex'],
+    [articles, 'Wikipedia'],
+    [europe, 'Europe PMC'],
+  ])
+  const paused = () => [...limited].map((lookup) => names.get(lookup))
+  const accept = (rows) => {
+    for (const source of rows) {
+      if (!source) continue
+      checked++
+      const keys = [
+        sourceURL(source.locator),
+        words(source.label).join(' '),
+        words(source.text).join(' '),
+      ]
+      const doi = source.locator.match(/ · DOI (\S+)/)?.[1]
+      if (doi) keys.push(doi.toLowerCase())
+      if (!keys[0] || keys.some((k) => seen.has(k))) continue
+      const item = candidate(source, terms)
+      if (!item) continue
+      keys.forEach((k) => seen.add(k))
+      pool.push(item)
+    }
+  }
   for (const [i, step] of plan.entries()) {
     signal.throwIfAborted()
-    const delay = Math.max(start + step.at, lastRequest + 2000) - now()
+    const delay =
+      (consecutiveOutages ? lastRequest + 2000 : Math.max(start + step.at, lastRequest + 2000)) -
+      now()
     if (delay > 0) await wait(delay, signal)
     signal.throwIfAborted()
     lastRequest = now()
@@ -294,49 +366,55 @@ export async function investigate(
       failed,
       paused: paused(),
     }
+    if (consecutiveOutages) status.task = 'Reconnect and try broader terms'
+    else if (i && !pool.length) status.task = 'Broaden the search'
     update(status)
-    // Once a provider throttles this review, stop calling it. Repeat the
-    // missed query on the other provider only if it wasn't already consulted.
-    const providers = (step.wiki || limited.has(papers) ? [papers, articles] : [papers]).filter(
-      (lookup) => !limited.has(lookup),
-    )
-    const lookup = async (provider) => {
+    const lookup = async (provider, phrase) => {
+      if (limited.has(provider)) return
       try {
-        return await provider(
-          request,
-          provider === articles ? step.articleQuery : step.phrase,
-          AbortSignal.any([signal, AbortSignal.timeout(9000)]),
-        )
+        return await provider(request, phrase, AbortSignal.any([signal, AbortSignal.timeout(9000)]))
       } catch (error) {
         signal.throwIfAborted()
         failed++
         if (error.status === 429) limited.add(provider)
       }
     }
-    const rows = await Promise.all(providers.map(lookup))
+    const before = pool.length
+    const providers = (
+      step.wiki || limited.has(papers) || !before ? [papers, articles] : [papers]
+    ).filter((x) => !limited.has(x))
+    const rows = await Promise.all(
+      providers.map((provider) =>
+        lookup(provider, provider === articles ? step.articleQuery : step.phrase),
+      ),
+    )
     signal.throwIfAborted()
-    if (!rows[0] && !providers.includes(articles) && !limited.has(articles))
-      rows.push(await lookup(articles))
-    signal.throwIfAborted()
-    for (const result of rows) {
-      if (!result) continue
-      for (const source of result) {
-        if (!source) continue
-        checked++
-        const keys = [
-          sourceURL(source.locator),
-          words(source.label).join(' '),
-          words(source.text).join(' '),
-        ]
-        const doi = source.locator.match(/ · DOI (\S+)/)?.[1]
-        if (doi) keys.push(doi.toLowerCase())
-        if (keys.some((k) => seen.has(k))) continue
-        const item = candidate(source, terms)
-        if (!item) continue
-        keys.forEach((k) => seen.add(k))
-        pool.push(item)
+    for (const result of rows) if (result) accept(result)
+    if (!rows[0] && !providers.includes(articles) && !limited.has(articles)) {
+      const fallback = await lookup(articles, step.articleQuery)
+      signal.throwIfAborted()
+      if (fallback) {
+        rows.push(fallback)
+        accept(fallback)
       }
     }
+    // An empty result and a transient failure both warrant an independent
+    // lookup. Never retry a throttled service in the same Exploration.
+    if (
+      !limited.has(europe) &&
+      (!pool.length || limited.has(papers) || !rows.some(Boolean)) &&
+      (!tried.has(step.alternative) || consecutiveOutages)
+    ) {
+      update({ ...status, task: 'Check open research in Europe PMC', phrase: step.alternative })
+      const extra = await lookup(europe, step.alternative)
+      signal.throwIfAborted()
+      if (extra) {
+        tried.add(step.alternative)
+        rows.push(extra)
+        accept(extra)
+      }
+    }
+    consecutiveOutages = rows.some(Boolean) ? 0 : consecutiveOutages + 1
     sources = shortlist(pool, terms, depth === 'focused' ? 6 : 10)
     update({
       ...status,
@@ -347,9 +425,19 @@ export async function investigate(
       done: true,
       top: sources[0]?.label,
     })
-    if (limited.size === 2 || (i === 0 && !rows.some(Boolean))) break
+    if (limited.size === 3 || (!sources.length && consecutiveOutages >= 2)) break
   }
-  return { query, sources, unavailable: failed > 0, checked, failed, paused: paused() }
+  // Keep only screened public material in this tab, never uploads or private runs.
+  const reused = !sources.length && reusable.length > 0
+  if (reused) {
+    accept(reusable)
+    sources = shortlist(pool, terms, depth === 'focused' ? 6 : 10)
+  } else if (sources.length && cache) {
+    cache.delete(query)
+    if (cache.size >= 3) cache.delete(cache.keys().next().value)
+    cache.set(query, { at: now(), sources: structuredClone(sources) })
+  }
+  return { query, sources, reused, unavailable: failed > 0, checked, failed, paused: paused() }
 }
 
 // Derive the same brief before publication and on reopening the saved extracts.

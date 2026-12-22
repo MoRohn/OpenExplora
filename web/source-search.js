@@ -1,5 +1,5 @@
 // Discovery happens in the foreground, before consent and the immutable run.
-// Only the terms displayed on the review screen go to these two fixed endpoints.
+// Only the terms displayed on the review screen go to the disclosed catalogues.
 import { safety } from './safety.js'
 
 const restricted =
@@ -129,10 +129,59 @@ export async function articles(request, query, signal) {
   return (data.query?.pages || []).sort((a, b) => a.index - b.index).map(article)
 }
 
+// Europe PMC is a fallback for open abstracts. Request only reusable licenses,
+// then check each item again before showing its text or keeping its identifier.
+export async function europe(request, query, signal) {
+  const data = await readJSON(
+    request,
+    'https://www.ebi.ac.uk/europepmc/webservices/rest/search',
+    {
+      query: 'TITLE_ABS:"' + query + '" AND OPEN_ACCESS:y AND (LICENSE:"cc by" OR LICENSE:"cc0")',
+      format: 'json',
+      resultType: 'core',
+      pageSize: '8',
+    },
+    signal,
+  )
+  if (!Array.isArray(data.resultList?.result)) throw Error('Invalid catalogue response')
+  return data.resultList.result.flatMap((item) => {
+    if (
+      !/^PMC\d+$/.test(item?.pmcid) ||
+      !['cc by', 'cc0'].includes(item.license) ||
+      !clean(item.title) ||
+      !clean(item.authorString) ||
+      !clean(item.abstractText)
+    )
+      return []
+    const doi = /^10\.\d{4,9}\/[\w.()/:;-]{1,100}$/i.test(item.doi) ? ' · DOI ' + item.doi : ''
+    return [
+      {
+        label: clean(item.title).slice(0, 180),
+        kind: 'Research abstract',
+        locator:
+          'europepmc.org/articles/' +
+          item.pmcid +
+          doi +
+          ' · ' +
+          clean(item.authorString).slice(0, 90) +
+          (/^\d{4}$/.test(item.pubYear) ? ' (' + item.pubYear + ')' : '') +
+          ' · ' +
+          item.license.toUpperCase() +
+          ' · excerpt',
+        text: clean(item.abstractText.replace(/<[^>]{1,250}>/g, ' ')).slice(0, 3500),
+      },
+    ]
+  })
+}
+
 // Never turn arbitrary submitted locators into external links.
 export function sourceURL(locator) {
   const ref = locator.split(' · ')[0]
-  if (/^(?:openalex\.org\/W\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(ref))
+  if (
+    /^(?:openalex\.org\/W\d+|europepmc\.org\/articles\/PMC\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
+      ref,
+    )
+  )
     return 'https://' + ref
 }
 
@@ -145,57 +194,4 @@ export function usable(s) {
       JSON.stringify(s),
     )
   )
-}
-
-export async function findSources(question, depth, signal, request = fetch) {
-  const query = searchTerms(question)
-  if (!query || safety(question)) return { sources: [], skipped: true }
-  const terms = query.split(' ')
-  const limit = depth === 'focused' ? 3 : 6
-  const results = await Promise.allSettled(
-    [papers, articles].map(async (lookup) => {
-      const deadline = AbortSignal.any([signal, AbortSignal.timeout(9000)])
-      const rank = (rows) =>
-        rows
-          .flatMap((s) => {
-            if (!usable(s)) return []
-            const title = new Set(tokens(s.label)),
-              body = new Set(tokens(s.text))
-            const matches = terms.filter((t) => title.has(t) || body.has(t))
-            if (
-              !matches.some((t) => body.has(t)) ||
-              matches.length < Math.min(terms.length, 2) ||
-              safety(s)
-            )
-              return []
-            return [
-              { source: s, score: matches.length * 2 + matches.filter((t) => title.has(t)).length },
-            ]
-          })
-          .sort((a, b) => b.score - a.score)
-      const best = rank(await lookup(request, query, deadline))
-      // A long natural-language query can be too restrictive. Keep checking
-      // candidates against the complete set of terms even on a broader search.
-      if (best.length || terms.length < 4) return best
-      return rank(await lookup(request, terms.slice(-3).join(' '), deadline))
-    }),
-  )
-  signal.throwIfAborted()
-  const sources = [],
-    seen = new Set()
-  // Interleave the two ranked lists so a single catalog cannot crowd out the other.
-  for (let i = 0; i < 10; i++)
-    for (const result of results) {
-      const item = result.value?.[i]?.source
-      if (!item || sources.length === limit) continue
-      const keys = [
-        item.locator.split(' · ')[0],
-        tokens(item.label).join(' '),
-        tokens(item.text).join(' '),
-      ]
-      if (keys.some((k) => seen.has(k))) continue
-      keys.forEach((k) => seen.add(k))
-      sources.push(item)
-    }
-  return { sources, query, unavailable: results.some((r) => r.status === 'rejected') }
 }

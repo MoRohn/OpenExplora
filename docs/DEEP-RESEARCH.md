@@ -35,16 +35,16 @@ The [trace](deep-results.json) includes corpus digests, indexed queries, selecte
 
 Enter a question such as “Can we achieve virtually unlimited, physically, affordable clean energy?” and choose **Explore**. Attachments are optional. For open questions, Studio shows the suggested search terms before contacting anyone. Choose **Search and preview** in public mode or **Search and start** locally. Use **Preview without search** or **Start offline** to skip external discovery. Questions with attached evidence and self-contained experiments use their existing checks.
 
-The browser sends search terms to OpenAlex and English Wikipedia. Each service sees the network request. Check the terms for private details before searching. Each request has a nine-second deadline. If both services fail, retry or continue with an open question. Cancelling a search leaves the public run unused.
+The browser sends search terms to OpenAlex and English Wikipedia. If those searches fail, are rate limited or return no relevant passages, it can also search Europe PMC for reusable abstracts. Each service sees its search terms and the network request. Check the terms for private details before searching. Each request has a nine-second deadline. If the first round fails, Studio tries shorter queries and an independent catalog. It keeps partial results, stops contacting rate-limited providers and can recover previously screened extracts from the same tab for identical terms for up to 30 minutes. If it cannot recover any, it prepares a research plan without claiming a factual answer. Cancelling a search leaves the public run unused.
 
-| Web mode | Search time | Rounds | Maximum extracts |
+| Mode | Search time | Rounds | Maximum extracts |
 | --- | --- | --- | --- |
 | Quick check | About 2½ minutes | 8 | 6 |
 | Deep dive | About 5 minutes | 16 | 10 |
 
-On the web, expand **Review all search terms** to inspect the proposed searches. Keep the tab open. The [review](../web/research-review.js) starts a different lookup every 20 seconds. Slow or background tabs can take longer. The timer shows elapsed time and the bar counts completed rounds. The screen also shows the current query, records screened, distinct matches and any failed requests. The browser ranks complete sentences and flags measurements, possible exceptions and projections. Check the passages against the linked originals. The brief is an extractive reading aid. The public worker stays offline and checks the saved evidence after you approve publication.
+Expand **Review all search terms** to inspect the proposed searches. Keep the tab open. The [review](../web/research-review.js) starts a different lookup every 20 seconds. Slow or background tabs can take longer. The timer shows elapsed time and the bar counts completed rounds. The screen also shows the current query, records screened, distinct matches and any failed requests. The browser ranks complete sentences and flags measurements, possible exceptions and projections. Check the passages against the linked originals. The brief is an extractive reading aid. The public worker stays offline and checks the saved evidence after you approve publication.
 
-Mac build 9 uses a shorter search with up to three extracts for Quick check and six for Deep dive. When a longer query returns no usable matches, the browser can try its last three terms. Both platforms use [research abstracts](../web/source-search.js) marked CC BY or CC0 at the primary location and versioned Wikipedia introductions. They filter duplicates and preserve attribution.
+Web and Mac use the same search and recovery logic. Both platforms use [research abstracts](../web/source-search.js) marked CC BY or CC0 on OpenAlex or Europe PMC and versioned Wikipedia introductions. They filter duplicates and preserve attribution.
 
 The Deep Research index ranks the saved text. The review identifies relevant passages, missing terms and potential unit differences. Text matches alone cannot establish a claim. Verification replays the saved extracts without contacting either provider. It cannot authenticate a publisher or verify the completeness of a live search.
 

@@ -1288,6 +1288,12 @@ function project(r) {
         'Compare against all labeled targets before accepting a lower cost.',
       ),
     )
+  } else if (p.recovery === 'outline/1') {
+    result.outline = true
+    result.label = 'Research plan · no verified extracts'
+    result.lead = first.outline.test
+    result.action = first.outline.challenge
+    result.turn = 'No source-backed conclusion is available.'
   } else if (first.refs) {
     result.title = last.artifact.dispute
       ? 'The accounts disagree. The question is open.'
@@ -1664,7 +1670,10 @@ export function compose(r) {
     limitation =
       'Group differences describe these observations. Unmeasured conditions could still explain the gap.'
   else if (s.type === 'research') limitation = s.analysis.reason || s.action
-  else if (s.type === 'review') limitation = 'A source statement alone cannot establish the claim.'
+  else if (s.type === 'review')
+    limitation = r.plan.recovery
+      ? 'This plan proposes a test. No evidence was available to verify an answer.'
+      : 'A source statement alone cannot establish the claim.'
   if (r.lineage?.version === 'connection/1') {
     s.bridge = r.lineage.report
     if (s.type === 'review') {

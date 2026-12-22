@@ -951,7 +951,7 @@ const types = {
 const service = http.createServer(async (req, res) => {
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; connect-src 'self' https://api.openalex.org/works https://en.wikipedia.org/w/api.php; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+    "default-src 'self'; connect-src 'self' https://api.openalex.org/works https://en.wikipedia.org/w/api.php https://www.ebi.ac.uk/europepmc/webservices/rest/search; img-src 'self' blob: data:; media-src blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
   )
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'no-referrer')

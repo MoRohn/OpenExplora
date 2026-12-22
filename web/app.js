@@ -1,6 +1,6 @@
 import { safety, messages } from './safety.js'
 import { investigate, researchBrief, researchPlan } from './research-review.js'
-import { findSources, searchTerms, sourceURL } from './source-search.js'
+import { searchTerms, sourceURL } from './source-search.js'
 import { learningScores, assemblyReceipt, caseUnit, verificationReceipt } from './metrics.js'
 import { fieldDesk, studySource, studyQuestion } from './field-desk.js'
 import { roleOf, traceOf } from './provenance.js'
@@ -13,7 +13,7 @@ import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
 import { briefHTML, studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
-import { samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
+import { researchOutline, samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
 import { extract } from './intake.js'
 const $ = (q) => document.querySelector(q),
   main = $('main'),
@@ -307,37 +307,35 @@ let publication = null
 function lookupTerms(q, p, inputs) {
   return !archiveReview && p.method === 'evidence' && !inputs.length ? searchTerms(q) : ''
 }
+const searchCache = new Map()
 async function collectSources(input) {
   const controller = new AbortController()
   const cancel = () => controller.abort()
   const quick = input.plan.depth === 'focused'
   const start = performance.now()
   modal(
-    demo ? (quick ? 'Quick check' : 'Deep dive') : 'Finding sources',
-    demo
-      ? '<section class="research-progress" id="search-progress">' +
-          '<div class="research-clock"><strong role="timer">0:00</strong> elapsed · ' +
-          (quick ? 'about 2½ minutes' : 'about 5 minutes') +
-          '</div>' +
-          '<progress aria-label="Searches completed" value="0" max="1"></progress>' +
-          '<p role="status"></p><p class="research-query"></p>' +
-          '<p class="research-count"></p><p class="research-top"></p>' +
-          '<small>Keep this tab open. You can review the findings before you publish.</small></section>' +
-          btn('close', 'Cancel search')
-      : '<p id="search-progress" role="status">Searching OpenAlex and Wikipedia for “' +
-          esc(searchTerms(input.question)) +
-          '”…</p>' +
-          btn('close', 'Cancel search'),
+    quick ? 'Quick check' : 'Deep dive',
+    '<section class="research-progress" id="search-progress">' +
+      '<div class="research-clock"><strong role="timer">0:00</strong> elapsed · ' +
+      (quick ? 'about 2½ minutes' : 'about 5 minutes') +
+      '</div>' +
+      '<progress aria-label="Searches completed" value="0" max="1"></progress>' +
+      '<p role="status"></p><p class="research-query"></p>' +
+      '<p class="research-count"></p><p class="research-top"></p>' +
+      '<small>Keep this tab open. ' +
+      (demo
+        ? 'Review the findings before you publish.'
+        : 'Your results will stay in your Library.') +
+      '</small></section>' +
+      btn('close', 'Cancel search'),
   )
   const progress = $('#search-progress')
   dialog.addEventListener('close', cancel)
-  const timer =
-    demo &&
-    setInterval(() => {
-      const seconds = Math.floor((performance.now() - start) / 1000)
-      progress.querySelector('[role=timer]').textContent =
-        Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
-    }, 500)
+  const timer = setInterval(() => {
+    const seconds = Math.floor((performance.now() - start) / 1000)
+    progress.querySelector('[role=timer]').textContent =
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+  }, 500)
   const update = ({ round, total, task, phrase, checked, matched, done, top, failed, paused }) => {
     const bar = progress.querySelector('progress')
     bar.max = total
@@ -358,25 +356,13 @@ async function collectSources(input) {
     if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
   }
   try {
-    const found = demo
-      ? await investigate(input.question, input.plan.depth, controller.signal, update)
-      : await findSources(input.question, input.plan.depth, controller.signal)
-    if (!dialog.open || !progress.isConnected) return
-    if (!found.sources.length) {
-      const action = demo ? 'preview' : 'run'
-      modal(
-        found.unavailable ? 'Search interrupted' : 'No matching extracts',
-        '<p>No usable passages came back. ' +
-          (demo ? 'Your public run is unused. ' : '') +
-          'Try again, edit the question or continue with an open question.</p>' +
-          primary(action, 'Try again') +
-          btn('close', 'Edit question') +
-          btn(action + ':offline', demo ? 'Preview question only' : 'Continue offline'),
-      )
-      return
-    }
+    const found = await investigate(input.question, input.plan.depth, controller.signal, update, {
+      cache: searchCache,
+    })
+    if (!dialog.open || !progress.isConnected || controller.signal.aborted) return
     input.sources = found.sources
-    input.plan.search = found.query
+    input.plan.search = found.sources.length ? found.query : null
+    if (!found.sources.length) input.plan.recovery = 'outline/1'
     if (!demo) input.intakeMs = found.sources.map(() => null)
     return found
   } catch (error) {
@@ -395,6 +381,18 @@ function originalLink(locator) {
     : ''
 }
 function previewSources(data) {
+  if (data.plan.recovery) {
+    const outline = researchOutline(data.question)
+    return (
+      '<h3>' +
+      esc(outline.title) +
+      '</h3><p>No verified extracts were available. This is a proposed test.</p><p>' +
+      esc(outline.test) +
+      '</p><p>' +
+      esc(outline.challenge) +
+      '</p>'
+    )
+  }
   if (!data.plan.search)
     return (
       '<p>' +
@@ -448,6 +446,7 @@ function preview(data, search) {
           ' records screened · ' +
           data.sources.length +
           ' selected' +
+          (search.reused ? ' · Reused public extracts found earlier in this tab.' : '') +
           (search.paused.length
             ? ' · ' +
               esc(search.paused.join(' and ')) +
@@ -1154,13 +1153,14 @@ function review() {
         : demo
           ? 'Preview publication'
           : 'Start Exploration') + icon('ArrowRight')
-    const research = demo && terms
+    const research = !!terms
     document.querySelectorAll('.direction-copy span').forEach((node, i) => {
-      node.textContent = research
-        ? i === 0
-          ? 'About 2½ min · Compare findings from up to 6 sources.'
-          : 'About 5 min · Examine trade-offs and limitations across up to 10 sources.'
-        : directions[i][2]
+      node.textContent =
+        research && i < 2
+          ? i === 0
+            ? 'About 2½ min · Compare findings from up to 6 sources.'
+            : 'About 5 min · Examine trade-offs and limitations across up to 10 sources.'
+          : directions[i][2]
     })
     $('#scope-budget').textContent =
       problemFor(question, plan, sources).check +
@@ -1187,26 +1187,29 @@ function review() {
     $('#review-goals').innerHTML = terms
       ? '<p class="notice">Deep Research will search for “' +
         esc(terms) +
-        '” on OpenAlex and Wikipedia. ' +
-        (demo
-          ? 'Follow-up searches combine parts of these terms with other keywords. You can review the findings before publishing.</p>' +
-            detail(
-              'Review all search terms',
-              '<ol>' +
-                researchPlan(terms, plan.depth)
-                  .map(
-                    (step) =>
-                      '<li>' +
-                      esc(step.phrase) +
-                      (step.articleQuery !== step.phrase
-                        ? '<br><small>Wikipedia · ' + esc(step.articleQuery) + '</small>'
-                        : '') +
-                      '</li>',
-                  )
-                  .join('') +
-                '</ol>',
-            )
-          : 'The results stay in your Library.</p>')
+        '” on OpenAlex and Wikipedia. If needed, Europe PMC receives shorter terms. ' +
+        (demo ? 'Review the findings before publishing.' : 'Results stay in your Library.') +
+        '</p>' +
+        detail(
+          'Review all search terms',
+          '<p>Searches may use shorter combinations and related research terms. If services are unavailable, this tab may reuse public extracts for these terms for up to 30 minutes.</p><ol>' +
+            researchPlan(terms, plan.depth)
+              .map(
+                (step) =>
+                  '<li>' +
+                  esc(step.phrase) +
+                  (step.articleQuery !== step.phrase
+                    ? '<br><small>Wikipedia · ' + esc(step.articleQuery) + '</small>'
+                    : '') +
+                  '</li>',
+              )
+              .join('') +
+            '</ol><p>Europe PMC · ' +
+            [...new Set(researchPlan(terms, plan.depth).map((step) => step.alternative))]
+              .map(esc)
+              .join(' · ') +
+            '</p>',
+        )
       : goalOptions()
     if (question && !terms && !sources.length && plan.method === 'evidence')
       $('#route-tip').textContent =
@@ -1743,7 +1746,7 @@ function editionPanel(data, request, open = false) {
 }
 
 function displayStory(r, s) {
-  if (!demo || !r.plan.search || s.type !== 'review') return s
+  if (!r.plan.search || s.type !== 'review') return s
   const brief = researchBrief(r)
   return brief
     ? {
@@ -3457,6 +3460,7 @@ async function act(id) {
       if (x !== 'offline' && lookupTerms(input.question, input.plan, input.sources)) {
         search = await collectSources(input)
         if (!search) return
+        if (!demo && search.reused) toast('Using earlier public extracts from this tab.')
         const blocked = safety(input)
         if (blocked) return safetyNotice(blocked)
       }
@@ -3633,6 +3637,7 @@ async function act(id) {
       plan = structuredClone(r.plan)
       delete plan.suggestions
       delete plan.search
+      delete plan.recovery
       sources = structuredClone(r.sources)
       if (r.assembly || r.lineage) plan.mode = 'once'
       parent = r.id

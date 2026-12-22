@@ -199,6 +199,31 @@ for (const [key, engine, width, depth] of matrix) {
       assert(!run.requests.includes('/api/run'))
       await p.unroute(providers)
       await click('back')
+      const outage = /^https:\/\/(api\.openalex\.org|en\.wikipedia\.org|www\.ebi\.ac\.uk)\//
+      const attempts = []
+      await p.route(outage, (route) => {
+        attempts.push(new URL(route.request().url()).hostname)
+        return route.abort('internetdisconnected')
+      })
+      await p.fill('#question', 'Do urban trees lower summer temperatures?')
+      await click('explore')
+      await p.locator('[name=depth][value=deep]').press('Space')
+      await click('preview')
+      await p.waitForSelector('#search-progress progress[value="1"]')
+      await p.clock.fastForward(2200)
+      await p.waitForSelector('#consent')
+      assert.equal(attempts.length, 6)
+      assert.equal(new Set(attempts).size, 3)
+      assert.match(
+        await p.locator('.public-summary').innerText(),
+        /Track .*summer temperatures.*urban trees/,
+      )
+      assert.equal(await p.locator('#consent').isChecked(), false)
+      assert(!run.requests.includes('/api/run'))
+      await scan('automatic recovery')
+      await p.keyboard.press('Escape')
+      await p.unroute(outage)
+      await click('back')
       await p.fill('#question', '')
     }
     await click('all')

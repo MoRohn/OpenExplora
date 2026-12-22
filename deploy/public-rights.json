@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "b4ad3f3e24d144e81ea1c1970acaba4dc7907f68420dc565595945454e3e02ae",
+      "digest": "5427cf779a9e39edd171e4ddc0e0a860e3dfe974320cc9693b5756d230ba3dc2",
       "groups": [
         "code",
         "fixtures"
@@ -1046,7 +1046,7 @@
       "groups": [
         "code"
       ],
-      "digest": "a88d5d8d70ffc52b5e07761ee22ae1d97d740a9233bf14473f45f988e8ddab8b"
+      "digest": "108771c41901aba96531ab64f37f6afc45c180e7d4be2581fd92c07f3b63bd06"
     }
   }
 }

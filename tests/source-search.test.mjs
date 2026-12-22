@@ -325,3 +325,44 @@ test('the Web review switches providers after a rate limit without repeating thr
     assert(r.sources.length > 0)
   }
 })
+
+test('fallback rejects incidental monetary figures and identifies missing cost evidence', async () => {
+  const requested = []
+  const data = await investigate(question, 'focused', signal, () => {}, {
+    wait: async () => {},
+    request: async (url) => {
+      if (url.hostname === 'api.openalex.org') return new Response(null, { status: 429 })
+      const q = url.searchParams.get('gsrsearch')
+      requested.push(q)
+      const pages = [
+        {
+          title: 'A tax bill',
+          lastrevid: 810,
+          extract:
+            'The bill directs $740 billion in government spending and reduces drug prices. It mentions affordable clean energy in an appendix.',
+        },
+        {
+          title: 'Cost of electricity by source',
+          lastrevid: 811,
+          extract:
+            'Wholesale costs include equipment, operations and transmission. These costs per unit of energy can affect the final price of electricity.',
+        },
+        {
+          title: 'Grid energy storage',
+          lastrevid: 812,
+          extract:
+            'Clean energy supply depends on how much grid storage is available when electricity demand reaches its peak.',
+        },
+      ]
+      return Response.json({ query: { pages } })
+    },
+  })
+  assert.deepEqual(
+    requested,
+    researchPlan(terms, 'focused').map((s) => s.articleQuery),
+  )
+  assert.equal(data.sources.length, 2)
+  const brief = researchBrief({ plan: { search: terms, depth: 'focused' }, sources: data.sources })
+  assert.match(brief.takeaway, /affordability remains unresolved/)
+  assert.doesNotMatch(briefHTML(brief), /740|tax bill|drug prices/)
+})

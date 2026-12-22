@@ -9,7 +9,7 @@ const outcome =
 const caveat =
   /\b(however|but|unless|only if|limited|limitations?|cannot|uncertain\w*|constraints?|barriers?|trade.offs?|no significant|did not|depends? on|sensitive to|remains? unclear|in contrast|challenges?)\b/i
 const scenario =
-  /\b(projected|simulated|scenarios?|modeled|modelled|simulation|could|would|predicted|projections?|potentially)\b/i
+  /\b(projected|projections?|simulated|scenarios?|modeled|modelled|simulation|could|would|predicted|potentially)\b/i
 const cost = /\b(costs?|prices?|afford\w*|cheap\w*|expensive|budget|lcoe|usd)\b/i
 const scale =
   /\b(supply|capacity|potential|demand|resource[s]?|reliab\w+|scal\w+|storage|limits?|availability)\b/i
@@ -27,6 +27,8 @@ const balancing =
 const electricity = /\b(electricity|grid|wind|photovoltaic|solar|renewables?|generation)\b/i
 const powerQuestion = (q) =>
   /\benergy\b/i.test(q) && /\b(clean|renewable|carbon|electricity|power)\b/i.test(q)
+const generation =
+  /\b(electricity|grid|power|storage|renewables?|solar|wind|photovoltaics?|hydropower|generation|nuclear|energy sources|energy transition)\b/i
 const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limitless)\b/i
 
 // Every outgoing phrase is determined before the first request. Never turn retrieved
@@ -72,7 +74,27 @@ export function researchPlan(query, depth) {
   ]
   // Broad clean-energy searches often retrieve development goals. Pair these
   // with direct measures of resource potential, delivered cost and variability.
+  let encyclopedia = []
   if (powerQuestion(query) && (economic || extent)) {
+    // Use shorter, subject-oriented searches for encyclopedia introductions.
+    encyclopedia = [
+      query,
+      'renewable electricity',
+      'renewable energy potential',
+      'cost of electricity by source',
+      'grid energy storage',
+      'variable renewable energy',
+      'levelized cost of electricity',
+      'life cycle greenhouse gas emissions of energy sources',
+      '100% renewable energy',
+      'demand response',
+      'electricity transmission',
+      'capacity factor',
+      'low carbon electricity',
+      'seasonal energy storage',
+      'energy return on investment',
+      'renewable energy commercialization',
+    ]
     questions[2] = [
       'Estimate resource potential',
       'renewable energy technical potential electricity demand',
@@ -92,6 +114,7 @@ export function researchPlan(query, depth) {
   return questions.slice(0, depth === 'focused' ? 8 : 16).map(([task, phrase], i) => ({
     task,
     phrase,
+    articleQuery: encyclopedia[i] || phrase,
     at: i * 20000,
     wiki: i === 0 || i === 3 || i === 8,
   }))
@@ -143,18 +166,39 @@ function candidate(source, terms) {
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
   const power = powerQuestion(terms.join(' '))
+  const encyclopedia = source.kind === 'Encyclopedia introduction'
+  const direct = generation.test(source.label) || /clean energy/i.test(source.label)
+  // A passing mention in an unrelated introduction can outweigh a short
+  // definition. Require a title match or a direct connection to the subject.
+  if (encyclopedia && !title.length && !(power && direct)) return
+  if (
+    encyclopedia &&
+    power &&
+    (absolute.test(terms.join(' ')) || cost.test(terms.join(' '))) &&
+    !direct &&
+    !balancing.test(source.label)
+  )
+    return
   const related =
     power &&
     electricity.test(source.text) &&
-    /renewable|low.carbon|clean energy/i.test(source.label)
+    (direct || /renewable|low.carbon|clean energy/i.test(source.label))
   if (!hits.length || (coverage.size < Math.min(2, terms.length) && !related)) return
-  const best = passages(source, terms)[0]
+  const details = passages(source, terms)
+  const best = details.find((row) => row.hits.length || (power && generation.test(row.text)))
   if (!best) return
   const year = Number(source.locator.match(/\((\d{4})\)/)?.[1])
   const score =
     best.score +
     Math.min(3, coverage.size) +
     Math.min(2, title.length) +
+    (power &&
+    encyclopedia &&
+    /^(cost of electricity|levelized cost|electricity pricing|grid energy storage|variable renewable energy|low.carbon electricity|life.cycle greenhouse)/i.test(
+      source.label,
+    )
+      ? 7
+      : 0) +
     (power && potential.test(source.label) ? 8 : 0) +
     (power && balancing.test(source.label) ? 3 : 0) +
     (source.kind === 'Research abstract' ? 4 : 0) +
@@ -162,9 +206,18 @@ function candidate(source, terms) {
   const aspects = []
   if (power) {
     if (potential.test(source.text) && quantity.test(source.text)) aspects.push('scale')
-    if (priceRate.test(source.text) && price.test(source.text)) aspects.push('price')
-    if (balancing.test(source.text) && quantity.test(source.text)) aspects.push('balance')
-    if (environment.test(source.label) && measured.test(source.text)) aspects.push('emissions')
+    if (
+      (!encyclopedia && priceRate.test(source.text) && delivered.test(source.text)) ||
+      (encyclopedia && price.test(source.label))
+    )
+      aspects.push('price')
+    if (
+      (balancing.test(source.text) && quantity.test(source.text)) ||
+      (encyclopedia && balancing.test(source.label))
+    )
+      aspects.push('balance')
+    if (environment.test(source.label) && (encyclopedia || measured.test(source.text)))
+      aspects.push('emissions')
   }
   return { source, score, coverage, aspects, limitation: caveat.test(source.text) }
 }
@@ -213,7 +266,8 @@ export async function investigate(
   const query = searchTerms(question)
   if (!query || safety(question)) return { sources: [], skipped: true }
   const plan = researchPlan(query, depth)
-  if (plan.some((step) => safety(step.phrase))) return { sources: [], skipped: true }
+  if (plan.some((step) => safety(step.phrase) || safety(step.articleQuery)))
+    return { sources: [], skipped: true }
   const start = now(),
     terms = words(query),
     seen = new Set(),
@@ -232,6 +286,7 @@ export async function investigate(
     lastRequest = now()
     const status = {
       ...step,
+      phrase: limited.has(papers) ? step.articleQuery : step.phrase,
       round: i + 1,
       total: plan.length,
       checked,
@@ -249,7 +304,7 @@ export async function investigate(
       try {
         return await provider(
           request,
-          step.phrase,
+          provider === articles ? step.articleQuery : step.phrase,
           AbortSignal.any([signal, AbortSignal.timeout(9000)]),
         )
       } catch (error) {
@@ -304,6 +359,16 @@ export function researchBrief({ plan, sources }) {
   const terms = words(plan.search)
   const candidates = sources
     .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
+    .filter(
+      (row) =>
+        row.hits.length ||
+        (powerQuestion(plan.search)
+          ? generation.test(row.text) ||
+            price.test(row.text) ||
+            potential.test(row.text) ||
+            balancing.test(row.text)
+          : overlap(terms, row.source.label).length >= Math.min(terms.length, 2)),
+    )
     .sort((a, b) => b.score - a.score)
   const findings = []
   const add = (label, match) => {
@@ -343,18 +408,51 @@ export function researchBrief({ plan, sources }) {
       'Reliability and storage',
       (c) => balancing.test(c.text) && quantity.test(c.text) && !priceRate.test(c.text),
     )
+  const costBasis =
+    power &&
+    economic &&
+    !unitCost &&
+    add(
+      'What the cost includes',
+      (c) =>
+        price.test(c.source.label) &&
+        /\b(wholesale costs include|costs? of electricity|levelized cost|electricity prices are|operating costs)\b/i.test(
+          c.text,
+        ),
+    )
+  const constraint =
+    power &&
+    !storage &&
+    add(
+      'Supply and demand',
+      (c) =>
+        c.source.kind === 'Encyclopedia introduction' &&
+        balancing.test(c.text) &&
+        /\b(demand|supply|generation|variability|intermittent|shortage)\b/i.test(c.text),
+    )
   const primary =
     resource ||
     unitCost ||
     storage ||
+    costBasis ||
+    constraint ||
     add('Key finding', (c) => c.hits.length && (outcome.test(c.text) || measured.test(c.text))) ||
     add('Context', (c) => c.hits.length)
   if (!primary) return
-  if (economic && !unitCost)
-    add('Reported costs', (c) => price.test(c.text) && measured.test(c.text))
-  if (unbounded && !resource)
+  if (economic && !unitCost && !costBasis)
+    add(
+      'Reported costs',
+      (c) => price.test(c.text) && measured.test(c.text) && (!power || delivered.test(c.text)),
+    )
+  if (unbounded && !resource && !storage)
     add('Scale and availability', (c) => scale.test(c.text) && measured.test(c.text))
-  if (green) add('Environmental impact', (c) => emissions.test(c.text) && measured.test(c.text))
+  if (green) {
+    const impact = add(
+      'Environmental impact',
+      (c) => emissions.test(c.text) && measured.test(c.text) && (!power || generation.test(c.text)),
+    )
+    if (power && !impact) add('Emissions', (c) => emissions.test(c.text) && generation.test(c.text))
+  }
   add(
     'Limits and exceptions',
     (c) =>
@@ -364,7 +462,10 @@ export function researchBrief({ plan, sources }) {
   )
   if (plan.depth === 'deep') {
     if (economic)
-      add('Cost under different assumptions', (c) => price.test(c.text) && measured.test(c.text))
+      add(
+        'Cost under different assumptions',
+        (c) => price.test(c.text) && measured.test(c.text) && (!power || delivered.test(c.text)),
+      )
     add('Assumptions and scenarios', (c) => scenario.test(c.text) && measured.test(c.text))
     add('A second perspective', (c) => caveat.test(c.text))
   }
@@ -394,6 +495,18 @@ export function researchBrief({ plan, sources }) {
       'The cost estimate in ' +
         cite(unitCost) +
         ' applies to the system studied. Affordability elsewhere depends on which storage, delivery and backup costs it includes.',
+    )
+  if (power && economic && !unitCost) {
+    takeaways.push(
+      (costBasis ? 'The cost discussion ' + cite(costBasis) + ' provides context. ' : '') +
+        'The selected passages lack a comparable electricity cost per kWh or MWh, so affordability remains unresolved.',
+    )
+  }
+  if (constraint && !storage)
+    takeaways.push(
+      'To assess reliability, test the supply constraints in ' +
+        cite(constraint) +
+        ' against hourly demand.',
     )
   if (!takeaways.length) {
     const boundary = findings.find((f) => f.label === 'Limits and exceptions')

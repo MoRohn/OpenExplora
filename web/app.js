@@ -1194,7 +1194,15 @@ function review() {
               'Review all search terms',
               '<ol>' +
                 researchPlan(terms, plan.depth)
-                  .map((step) => '<li>' + esc(step.phrase) + '</li>')
+                  .map(
+                    (step) =>
+                      '<li>' +
+                      esc(step.phrase) +
+                      (step.articleQuery !== step.phrase
+                        ? '<br><small>Wikipedia · ' + esc(step.articleQuery) + '</small>'
+                        : '') +
+                      '</li>',
+                  )
                   .join('') +
                 '</ol>',
             )

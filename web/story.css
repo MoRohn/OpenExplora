@@ -1153,3 +1153,19 @@ dialog.inspection {
     max-height: none;
   }
 }
+
+/* The search window tracks completed lookups independently of elapsed time. */
+.research-progress, .research-brief { overflow-wrap:anywhere; min-width:0 }
+.research-clock {color:var(--muted);font-size:15px}
+.research-clock strong {display:block;font:680 52px/1.12 Orbit,sans-serif;font-variant-numeric:tabular-nums;color:var(--teal);letter-spacing:-.04em}
+.research-progress progress {display:block; width:100%;height:12px;accent-color:var(--teal);margin:17px 0}
+.research-progress p {margin:6px 0}
+.research-progress [role=status] {font-weight:750}
+.research-query {font-style:italic}
+.research-stats, .research-count {font-size:14px;color:var(--teal);font-weight:700}
+.research-progress .research-top:not(:empty) {margin:16px 0;padding:12px 15px;background:#f1f6ef;border-left:3px solid var(--teal);font-size:15px}
+.research-brief {max-width:70ch;text-align:left;margin-inline:auto;font-size:16px}
+.research-brief > div {border-top:1px solid var(--line);padding:16px 0}
+.research-brief strong {font:740 15px/1.4 Studio,sans-serif;color:var(--teal)}
+.research-brief blockquote {margin:6px 0;font:450 17px/1.55 DM,sans-serif}
+.research-brief a {color:var(--teal);font-size:14px;text-decoration:underline;text-underline-offset:3px}

@@ -61,6 +61,15 @@ export function sensitivity(c, canFork = false) {
 }
 export function draft({ record: r, story: s, challenge: c, sha256 }) {
   const body = ['# ' + md(s.title), md(s.question), md(s.lead)]
+  if (s.brief) {
+    for (const f of s.brief.findings)
+      body.push(
+        '## ' + md(f.label),
+        '> ' + md(f.text),
+        md('[' + (f.index + 1) + '] ' + f.source.label + ' · ' + f.source.locator),
+      )
+    if (s.brief.comparison) body.push(md(s.brief.comparison))
+  }
   if (r.study)
     body.push(
       '## What could change this result?',

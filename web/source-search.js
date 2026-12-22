@@ -91,7 +91,7 @@ function article(page) {
   }
 }
 
-async function papers(request, query, signal) {
+export async function papers(request, query, signal) {
   const data = await readJSON(
     request,
     'https://api.openalex.org/works',
@@ -105,7 +105,7 @@ async function papers(request, query, signal) {
   )
   return data.results.map(paper)
 }
-async function articles(request, query, signal) {
+export async function articles(request, query, signal) {
   const data = await readJSON(
     request,
     'https://en.wikipedia.org/w/api.php',
@@ -135,6 +135,17 @@ export function sourceURL(locator) {
     return 'https://' + ref
 }
 
+export function usable(s) {
+  return !(
+    !s ||
+    s.text.length < 90 ||
+    s.locator.length > 300 ||
+    /https?:\/\/|@|(?:password|secret|token|api.?key)\s*[:=]|sk-[\w-]{12,}|BEGIN .*PRIVATE KEY/i.test(
+      JSON.stringify(s),
+    )
+  )
+}
+
 export async function findSources(question, depth, signal, request = fetch) {
   const query = searchTerms(question)
   if (!query || safety(question)) return { sources: [], skipped: true }
@@ -146,15 +157,7 @@ export async function findSources(question, depth, signal, request = fetch) {
       const rank = (rows) =>
         rows
           .flatMap((s) => {
-            if (
-              !s ||
-              s.text.length < 90 ||
-              s.locator.length > 300 ||
-              /https?:\/\/|@|(?:password|secret|token|api.?key)\s*[:=]|sk-[\w-]{12,}|BEGIN .*PRIVATE KEY/i.test(
-                JSON.stringify(s),
-              )
-            )
-              return []
+            if (!usable(s)) return []
             const title = new Set(tokens(s.label)),
               body = new Set(tokens(s.text))
             const matches = terms.filter((t) => title.has(t) || body.has(t))

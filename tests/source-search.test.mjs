@@ -164,3 +164,138 @@ test('public approval binds the exact research snapshots and replay needs no net
   assert.match(pending.story.title, /remains open/)
   assert.equal(verify(pending).verified, 1)
 })
+
+import { investigate, researchBrief, researchPlan } from '../web/research-review.js'
+import { briefHTML } from '../web/exhibit.js'
+test('Web research schedules distinct lookups through the last round and checks exact sources', async () => {
+  for (const [depth, seconds, rounds, max] of [
+    ['focused', 140, 8, 6],
+    ['deep', 300, 16, 10],
+  ]) {
+    let clock = 0
+    const queries = [],
+      done = []
+    const result = await investigate(
+      question,
+      depth,
+      signal,
+      (x) => {
+        if (x.done) done.push(x)
+      },
+      {
+        now: () => clock,
+        wait: async (ms) => {
+          clock += ms
+        },
+        request: (url) => {
+          if (url.hostname === 'api.openalex.org') queries.push(url.searchParams.get('search'))
+          return mock(url)
+        },
+      },
+    )
+    assert.deepEqual(
+      queries,
+      researchPlan(terms, depth).map((x) => x.phrase),
+    )
+    assert.equal(new Set(queries).size, rounds)
+    assert.equal(clock, seconds * 1000)
+    assert.equal(done.length, rounds)
+    assert.equal(result.sources.length, Math.min(max, 7))
+    assert.equal(new Set(result.sources.map((s) => s.locator)).size, result.sources.length)
+    assert(!result.sources.some((s) => s.label === 'Wrong topic'))
+    const brief = researchBrief({ plan: { search: terms, depth }, sources: result.sources })
+    for (const f of brief.findings) assert(result.sources[f.index].text.includes(f.text))
+  }
+})
+test('failed searches stop promptly, cancellation prevents follow-ups and unsafe input stays local', async () => {
+  const c = new AbortController()
+  const wait = async () => {
+    throw Error('Unnecessary delay')
+  }
+  const request = () => {
+    throw Error('offline')
+  }
+  const down = await investigate(question, 'deep', signal, () => {}, { request, wait })
+  assert.equal(down.unavailable, true)
+  assert.equal(down.sources.length, 0)
+  assert(
+    (
+      await investigate('user@example.org', 'deep', signal, assert.fail, {
+        request: assert.fail,
+        wait,
+      })
+    ).skipped,
+  )
+  let calls = 0
+  await assert.rejects(
+    investigate(question, 'focused', c.signal, () => {}, {
+      wait: async () => c.abort(),
+      request: (url) => {
+        calls++
+        return mock(url)
+      },
+    }),
+    { name: 'AbortError' },
+  )
+  assert.equal(calls, 2)
+})
+test('the brief preserves numbers and counterevidence and escapes untrusted text and links', () => {
+  const sources = [
+    {
+      label: '<img src=x>',
+      locator: 'javascript:bad',
+      text: 'The measured clean energy cost fell by 22% over three years compared with the baseline.',
+    },
+    {
+      label: 'Constraints',
+      locator: 'openalex.org/W432',
+      text: 'However, clean energy costs depend on storage availability and seasonal demand.',
+    },
+  ]
+  const review = researchBrief({ plan: { search: terms, depth: 'focused' }, sources })
+  assert.equal(review.findings[0].text, sources[0].text)
+  assert.equal(review.findings[1].text, sources[1].text)
+  assert.match(briefHTML(review), /https:\/\/openalex.org\/W432/)
+  assert.doesNotMatch(briefHTML(review), /<img|javascript:/)
+})
+
+test('the web brief distinguishes prices, resource estimates, reliability and background', () => {
+  const sources = [
+    'A survey of research describes the economic dimensions of affordable and clean energy.',
+    'Technical potential for clean energy was estimated at 14 PWh annually in the scenario.',
+    'In this scenario the levelised cost of electricity could reach 45 EUR per MWh.',
+    'The grid requires storage of 25 GWh during shortages in winter.',
+    'However, land costs are excluded from the estimate for new capacity.',
+  ].map((text, index) => ({ label: 'Study ' + index, locator: 'openalex.org/W' + index, text }))
+  const brief = researchBrief({ plan: { search: terms, depth: 'deep' }, sources })
+  const selected = brief.findings
+  assert.equal(selected.find((f) => f.label === 'Resource potential').index, 1)
+  assert.equal(selected.find((f) => f.label === 'Electricity cost per unit').index, 2)
+  assert.equal(selected.find((f) => f.label === 'Reliability and storage').index, 3)
+  assert.match(brief.takeaway, /\[2\].*\[4\]/)
+  assert(!selected.some((f) => f.index === 0))
+  assert(selected.find((f) => f.index === 2).projected)
+})
+
+test('ordinary questions retain their own terms, reported effects and conflicting results', () => {
+  const query = searchTerms('Do urban trees lower summer temperatures in cities?')
+  const plan = researchPlan(query, 'deep')
+  assert(plan.every((s) => !s.phrase.includes('electricity')))
+  const sources = [
+    {
+      label: 'District A',
+      locator: 'openalex.org/W520',
+      text: 'Summer temperatures fell by 12% in the blocks with urban trees.',
+    },
+    {
+      label: 'District B',
+      locator: 'openalex.org/W521',
+      text: 'However, researchers found no significant difference in summer temperatures at night.',
+    },
+  ]
+  const brief = researchBrief({ plan: { search: query, depth: 'focused' }, sources })
+  assert.equal(brief.findings[0].text, sources[0].text)
+  assert.equal(brief.findings[1].label, 'Limits and exceptions')
+  assert.match(brief.takeaway, /\[1\].*\[2\]/)
+  assert.doesNotMatch(briefHTML(brief), /energy|electricity/)
+})

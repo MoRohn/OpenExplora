@@ -37,7 +37,7 @@ npm start
 
 Open [Studio on your computer](http://127.0.0.1:4331). Pick **Did pottery imports double?** and choose **Start Exploration**. You’ll see why a rule that fits seven rooms fails in the eighth.
 
-You can also [start with a question alone](docs/DEEP-RESEARCH.md#start-with-a-question). For an open question, review the suggested search terms and choose **Search and start** locally or **Search and preview** in public mode. OpenAlex and Wikipedia receive those terms. Choose the offline option to keep them on your device.
+You can also [start with a question alone](docs/DEEP-RESEARCH.md#start-with-a-question). For an open question, review the suggested search terms and choose **Search and start** locally or **Search and preview** in public mode. OpenAlex and Wikipedia receive those terms. Choose the offline option to keep them on your device. On the web, allow about 2½ minutes for Quick check and five minutes for Deep dive. Follow the elapsed timer, then review the findings and their sources before deciding whether to publish.
 
 > **Where your data goes**
 >

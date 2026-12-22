@@ -719,6 +719,46 @@ function cityEvidence(s) {
     '</p>'
   )
 }
+export function briefHTML(brief, preview = true) {
+  if (!brief) return ''
+  const { findings, comparison, action } = brief
+  return (
+    '<section class="research-brief">' +
+    (preview ? '<h3>What the evidence shows</h3>' : '') +
+    (brief.takeaway ? '<p class="research-answer">' + esc(brief.takeaway) + '</p>' : '') +
+    findings
+      .map(({ index, label, text, source, projected, setting }) => {
+        const ref = source.locator.split(' · ')[0]
+        const link = /^(?:openalex\.org\/W\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(
+          ref,
+        )
+        const credit = '[' + (index + 1) + '] ' + esc(source.label)
+        return (
+          '<div><strong>' +
+          esc(label) +
+          (projected ? ' · Scenario or projection' : '') +
+          '</strong><blockquote>“' +
+          esc(text) +
+          '”</blockquote>' +
+          (setting
+            ? '<details><summary>Study context</summary><p>“' + esc(setting) + '”</p></details>'
+            : '') +
+          (link
+            ? '<a rel="noopener noreferrer" target="_blank" href="https://' +
+              esc(ref) +
+              '">' +
+              credit +
+              ' ↗</a>'
+            : credit) +
+          '</div>'
+        )
+      })
+      .join('') +
+    (comparison ? '<p>' + esc(comparison) + '</p>' : '') +
+    (preview ? '<h3>What still needs checking</h3><p>' + esc(action) + '</p>' : '') +
+    '</section>'
+  )
+}
 export function story(s, c = null, canFork = false) {
   const pack = s.type === 'packing',
     solar = s.type === 'solar',
@@ -758,9 +798,7 @@ export function story(s, c = null, canFork = false) {
     esc(s.title) +
     '</h1>' +
     quote +
-    '<p>' +
-    esc(s.lead) +
-    '</p>' +
+    (s.brief ? briefHTML(s.brief, false) : '<p>' + esc(s.lead) + '</p>') +
     (s.decision ? '<p class="boundary">' + esc(s.decision.limitation) + '</p>' : '') +
     '</div>'
   let visual = '',

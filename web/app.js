@@ -1,4 +1,5 @@
 import { safety, messages } from './safety.js'
+import { investigate, researchBrief, researchPlan } from './research-review.js'
 import { findSources, searchTerms, sourceURL } from './source-search.js'
 import { learningScores, assemblyReceipt, caseUnit, verificationReceipt } from './metrics.js'
 import { fieldDesk, studySource, studyQuestion } from './field-desk.js'
@@ -10,7 +11,7 @@ import { fieldStudies } from './field-studies.js'
 import { stages } from './continuous-fixtures.js'
 import { cadence, discrepancy } from './discovery-fixtures.js'
 import { initial, revised, transfer, correction } from './research-fixtures.js'
-import { studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
+import { briefHTML, studyPanel, story, report, bindPlayer, evidence } from './exhibit.js'
 import paths from './vendor/icons.js'
 import { samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
 import { extract } from './intake.js'
@@ -228,8 +229,12 @@ function toast(s) {
   }, 5200)
 }
 function safetyNotice(kind) {
-  modal(kind==='support'?'Support is available':'Exploration paused',
-    '<p role="alert">'+esc(messages[kind])+'</p><p>Try a question about prevention or getting support. Avoid sharing personal details.</p>')
+  modal(
+    kind === 'support' ? 'Support is available' : 'Exploration paused',
+    '<p role="alert">' +
+      esc(messages[kind]) +
+      '</p><p>Try a question about prevention or getting support. Avoid sharing personal details.</p>',
+  )
 }
 async function api(path, body) {
   const res = await fetch(
@@ -245,7 +250,7 @@ async function api(path, body) {
   const data = await res.json()
   if (res.status === 503 && res.headers.has('Retry-After'))
     throw Error('The public queue is full. Keep this preview open and try again in one minute.')
-  if (data.safety && Object.hasOwn(messages,data.safety)) safetyNotice(data.safety)
+  if (data.safety && Object.hasOwn(messages, data.safety)) safetyNotice(data.safety)
   if (!res.ok) throw Error(data.error)
   return data
 }
@@ -305,17 +310,53 @@ function lookupTerms(q, p, inputs) {
 async function collectSources(input) {
   const controller = new AbortController()
   const cancel = () => controller.abort()
+  const quick = input.plan.depth === 'focused'
+  const start = performance.now()
   modal(
-    'Finding sources',
-    '<p id="search-progress" role="status">Searching OpenAlex and Wikipedia for “' +
-      esc(searchTerms(input.question)) +
-      '”…</p>' +
-      btn('close', 'Cancel search'),
+    demo ? (quick ? 'Quick check' : 'Deep dive') : 'Finding sources',
+    demo
+      ? '<section class="research-progress" id="search-progress">' +
+          '<div class="research-clock"><strong role="timer">0:00</strong> elapsed · ' +
+          (quick ? 'about 2½ minutes' : 'about 5 minutes') +
+          '</div>' +
+          '<progress aria-label="Searches completed" value="0" max="1"></progress>' +
+          '<p role="status"></p><p class="research-query"></p>' +
+          '<p class="research-count"></p><p class="research-top"></p>' +
+          '<small>Keep this tab open. You can review the findings before you publish.</small></section>' +
+          btn('close', 'Cancel search')
+      : '<p id="search-progress" role="status">Searching OpenAlex and Wikipedia for “' +
+          esc(searchTerms(input.question)) +
+          '”…</p>' +
+          btn('close', 'Cancel search'),
   )
   const progress = $('#search-progress')
   dialog.addEventListener('close', cancel)
+  const timer =
+    demo &&
+    setInterval(() => {
+      const seconds = Math.floor((performance.now() - start) / 1000)
+      progress.querySelector('[role=timer]').textContent =
+        Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+    }, 500)
+  const update = ({ round, total, task, phrase, checked, matched, done, top, failed }) => {
+    const bar = progress.querySelector('progress')
+    bar.max = total
+    bar.value = round - Number(!done)
+    progress.querySelector('[role=status]').textContent =
+      'Round ' + round + ' of ' + total + ' · ' + task
+    progress.querySelector('.research-query').textContent = '“' + phrase + '”'
+    progress.querySelector('.research-count').textContent =
+      checked +
+      ' records screened · ' +
+      matched +
+      ' distinct matches' +
+      (failed ? ' · ' + failed + ' requests unavailable' : '')
+    if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
+  }
   try {
-    const found = await findSources(input.question, input.plan.depth, controller.signal)
+    const found = demo
+      ? await investigate(input.question, input.plan.depth, controller.signal, update)
+      : await findSources(input.question, input.plan.depth, controller.signal)
     if (!dialog.open || !progress.isConnected) return
     if (!found.sources.length) {
       const action = demo ? 'preview' : 'run'
@@ -333,10 +374,11 @@ async function collectSources(input) {
     input.sources = found.sources
     input.plan.search = found.query
     if (!demo) input.intakeMs = found.sources.map(() => null)
-    return true
+    return found
   } catch (error) {
     if (!controller.signal.aborted) throw error
   } finally {
+    clearInterval(timer)
     dialog.removeEventListener('close', cancel)
   }
 }
@@ -382,7 +424,7 @@ function previewSources(data) {
     '<p>Check the extracts and their reuse terms before publishing.</p>'
   )
 }
-function preview(data) {
+function preview(data, search) {
   if (data.plan.method === 'figure' || data.plan.study)
     throw Error('This method needs the private Studio. Your public run is unused.')
   const body = { ...data, consent: true, ticket: crypto.randomUUID() }
@@ -396,6 +438,16 @@ function preview(data) {
   modal(
     'Publication preview',
     '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. The archive removes them after 24 hours. Saved copies may remain. This is your one public run.</p>' +
+      (search
+        ? '<p class="research-stats">' +
+          esc(search.checked) +
+          ' records screened · ' +
+          data.sources.length +
+          ' selected' +
+          (search.failed ? ' · ' + search.failed + ' provider requests failed' : '') +
+          '</p>' +
+          briefHTML(researchBrief(data))
+        : '') +
       '<div class="public-summary"><strong>' +
       esc(data.question) +
       '</strong>' +
@@ -1092,15 +1144,24 @@ function review() {
         : demo
           ? 'Preview publication'
           : 'Start Exploration') + icon('ArrowRight')
+    const research = demo && terms
+    document.querySelectorAll('.direction-copy span').forEach((node, i) => {
+      node.textContent = research
+        ? i === 0
+          ? 'About 2½ min · Compare findings from up to 6 sources.'
+          : 'About 5 min · Examine trade-offs and limitations across up to 10 sources.'
+        : directions[i][2]
+    })
     $('#scope-budget').textContent =
       problemFor(question, plan, sources).check +
       ' ' +
       (demo ? 'Public once approved. ' : 'Private on this Mac. ') +
-      plan.seconds +
-      ' seconds per result. ' +
+      (research
+        ? 'Research first, then allow up to ' + plan.seconds + ' seconds for verification. '
+        : plan.seconds + ' seconds per result. ') +
       (plan.mode === 'once' ? 'One result. ' : 'Up to eight results while the app is open. ') +
       (terms
-        ? 'Search once before the run. Checks and replays use saved extracts offline.'
+        ? 'Checks and replays use saved extracts offline.'
         : 'Only reviewed evidence. Stop on failure, cancellation or budget. No automatic web requests.')
     const changed = archiveReview && question !== archiveReview.question
     $('#route-tip').textContent = !question
@@ -1116,11 +1177,18 @@ function review() {
     $('#review-goals').innerHTML = terms
       ? '<p class="notice">Deep Research will search for “' +
         esc(terms) +
-        '” on OpenAlex and Wikipedia. Both services receive these terms. ' +
+        '” on OpenAlex and Wikipedia. ' +
         (demo
-          ? 'You’ll review the extracts before publication.'
-          : 'The results stay in your Library.') +
-        '</p>'
+          ? 'Follow-up searches combine parts of these terms with other keywords. You can review the findings before publishing.</p>' +
+            detail(
+              'Review all search terms',
+              '<ol>' +
+                researchPlan(terms, plan.depth)
+                  .map((step) => '<li>' + esc(step.phrase) + '</li>')
+                  .join('') +
+                '</ol>',
+            )
+          : 'The results stay in your Library.</p>')
       : goalOptions()
     if (question && !terms && !sources.length && plan.method === 'evidence')
       $('#route-tip').textContent =
@@ -1656,6 +1724,20 @@ function editionPanel(data, request, open = false) {
   )
 }
 
+function displayStory(r, s) {
+  if (!demo || !r.plan.search || s.type !== 'review') return s
+  const brief = researchBrief(r)
+  return brief
+    ? {
+        ...s,
+        label: 'Deep research · ' + (r.plan.depth === 'focused' ? 'Quick check' : 'Deep dive'),
+        title: 'What the evidence shows',
+        lead: brief.takeaway,
+        action: brief.action,
+        brief,
+      }
+    : s
+}
 function finished(r, s) {
   main.className = 'reading'
   main.innerHTML =
@@ -1675,7 +1757,7 @@ function finished(r, s) {
     editionPanel(current.dated, { id: r.id }) +
     (current.recall ? archiveCard(current.recall) : '') +
     sourceReview(r) +
-    story(s, current.pkg.challenge, !demo) +
+    story(displayStory(r, s), current.pkg.challenge, !demo) +
     (s.type === 'coverage'
       ? desk.challenge(s.decision.artifact) + desk.keep(r, current) + timeline(r)
       : '') +
@@ -3300,8 +3382,8 @@ async function act(id) {
       break
     }
     case 'explore': {
-      const issue = safety({question,sources})
-      if(issue)return safetyNotice(issue)
+      const issue = safety({ question, sources })
+      if (issue) return safetyNotice(issue)
       if (!demo) {
         info = await api('info')
         syncWordmark()
@@ -3353,13 +3435,15 @@ async function act(id) {
       const input = payload()
       const issue = safety(input)
       if (issue) return safetyNotice(issue)
+      let search
       if (x !== 'offline' && lookupTerms(input.question, input.plan, input.sources)) {
-        if (!(await collectSources(input))) return
+        search = await collectSources(input)
+        if (!search) return
         const blocked = safety(input)
         if (blocked) return safetyNotice(blocked)
       }
       if (input.plan.method === 'evidence' && !input.sources.length) input.plan.search = null
-      if (demo) return preview(input)
+      if (demo) return preview(input, search)
       dialog.close()
 
       const glimmer = readerState().ready && plan.method !== 'figure'
@@ -3724,7 +3808,10 @@ async function act(id) {
         trials: 'sensitivity.csv',
         figure: 'comparison.svg',
       }[action]
-      download(r.id + '-' + file, documents(current.pkg)[file])
+      download(
+        r.id + '-' + file,
+        documents({ ...current.pkg, story: displayStory(r, current.pkg.story) })[file],
+      )
       break
     }
     case 'actions':
@@ -3754,7 +3841,7 @@ async function act(id) {
       break
     case 'piece':
     case 'html': {
-      const s = current.pkg.story
+      const s = displayStory(r, current.pkg.story)
       download(
         r.id + (x ? '-' + x : '') + '.html',
         await report(s, r, x ? s.exhibits.find((e) => e.id === x) : null, current.pkg.challenge),

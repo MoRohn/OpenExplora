@@ -444,43 +444,53 @@ function chartFor(findings) {
   return { figures: figures.slice(0, 3) }
 }
 
-// Quote the shortest self-contained evidence for general questions. For
-// comparisons use only changes tied to the named outcome in that passage.
-// Only compare directions if both concepts occur in the same finding, in the
-// expected order. Reject negation, predictions and ambiguous directional cues.
-function direction(f, pair) {
+// A finding may describe how the outcome affects the subject. Only summarize
+// direction when the entire named subject precedes an explicit relation and
+// the outcome immediately follows it. Otherwise keep the author's wording.
+function direction(f, subject, target) {
   if (
-    !pair ||
     f.projected ||
-    /\b(?:not|no|never|without|may|might|uncertain|whether|lack\w*)\b/i.test(f.text)
-  )
-    return
-  const tokens = words(f.text).map(singular)
-  const start = tokens.indexOf(singular(pair[0]))
-  if (start < 0) return
-  const end = tokens.findIndex((t, i) => i > start && pair.slice(1).some((o) => singular(o) === t))
-  if (end < 0 || end - start > 13) return
-  const link = tokens.slice(start + 1, end).join(' ')
-  if (
-    !/^(?:(?:were|are|was|is|have been|had been) )?(?:(?:associated|linked|correlated) with |led to |resulted in )?(?:(?:significantly|substantially|slightly) )?(?:lower|higher|reduced?|increased?|decreased?|raised?|less|more|greater)(?: [\p{L}\d]+){0,3}$/u.test(
-      link,
+    /\b(?:not|no|never|without|may|might|uncertain|whether|lack\w*|however|but|except|unless|if|neither|unlikely)\b/i.test(
+      f.text,
     )
   )
     return
-  const lower = /\b(?:lower|reduc(?:e|ed|tion)|decreas(?:e|ed)|less|decline)\b/.test(link)
-  const higher = /\b(?:higher|raised?|increas(?:e|ed)|greater|more)\b/.test(link)
-  if (lower !== higher) return lower ? 'lower' : 'higher'
+  const text = words(f.text.replace(/^(?:In|Across|Among|During) [\p{L} -]{1,50},\s+/iu, '')).join(
+    ' ',
+  )
+  const start = text.indexOf(subject + ' ')
+  if (
+    start < 0 ||
+    !/^(?:(?:we|researchers|the authors) found (?:that )?|(?:the )?(?:study|results) (?:showed|found) (?:that )?)?$/.test(
+      text.slice(0, start),
+    )
+  )
+    return
+  const after = text.slice(start + subject.length + 1)
+  const relation = after.match(
+    /^(?:(?:were|are|was|is|have been|had been) (?:associated|linked|correlated) with |led to |resulted in )?(?:significantly |substantially |slightly )?(lower|higher|reduced?|increased?|decreased?|raised?|less|greater) (.+)$/,
+  )
+  if (!relation) return
+  const [, verb, object] = relation
+  const matches =
+    object === target ||
+    (object.startsWith(target + ' ') &&
+      /^(?:in|on|at|during|among|by|than|compared|across|for|under|over)\b/.test(
+        object.slice(target.length + 1),
+      ))
+  if (!matches) return
+  return /^(?:lower|reduce|decrease|less)/.test(verb) ? 'lower' : 'higher'
 }
 function relationshipAnswer(findings, pair, query) {
   if (!pair) return
-  const rows = findings
-    .map((f) => ({ ref: '[' + (f.index + 1) + ']', trend: direction(f, pair) }))
-    .filter((f) => f.trend)
-  if (!rows.length) return
   const parts = query.split(
     /\s+(?:affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent)s?\s+/i,
   )
   if (parts.length !== 2) return
+  const rows = findings
+    .map((f) => ({ ref: '[' + (f.index + 1) + ']', trend: direction(f, parts[0], parts[1]) }))
+    .filter((f) => f.trend)
+  if (!rows.length) return
   const refs = rows.map((r) => r.ref).join(', ')
   if (rows.some((r) => r.trend !== rows[0].trend))
     return (

@@ -663,3 +663,26 @@ test('the answer synthesizes consistent and conflicting observations without tur
   )
   assert.match(nullResult.answer, /mixed/)
 })
+
+test('reverse effects, subject modifiers and negations cannot set a directional answer', () => {
+  for (const text of [
+    'Suburban trees were more sensitive to spring temperature, while high temperatures affected urban trees.',
+    'Researchers found fewer urban trees were associated with higher summer temperatures.',
+    'Urban trees may be more vulnerable to high temperatures on summer days.',
+    'Urban trees were not associated with higher summer temperatures in the comparison.',
+    'Urban trees were associated with higher survival rates under high summer temperatures.',
+  ]) {
+    const brief = researchBrief({
+      plan: { search: 'urban trees lower summer temperatures', depth: 'deep' },
+      sources: [
+        {
+          label: 'Cooling',
+          locator: 'openalex.org/W100',
+          text: 'Field measurements showed urban trees provided shade in summer and changed surface temperatures.',
+        },
+        { label: 'Other outcomes', locator: 'openalex.org/W200', text },
+      ],
+    })
+    assert.doesNotMatch(brief.answer, /findings link|different directions/)
+  }
+})

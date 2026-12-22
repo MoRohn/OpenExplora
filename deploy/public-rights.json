@@ -234,7 +234,7 @@
       ]
     },
     "engine/continuity.mjs": {
-      "digest": "d277244a1360709a42402ea49dcf6f2d6a9e948c0374c0900e76714fdbeba5bc",
+      "digest": "71dbba420a88be83ed01d3e5821385f24350ec7571e0d523f5c5e8e2d7f4308e",
       "groups": [
         "code"
       ]
@@ -402,7 +402,7 @@
       ]
     },
     "engine/observe.mjs": {
-      "digest": "e1ef6fa6edbf52ca16a510b9ca639bb94585593cc97ba5ece2043ffe48efe9d7",
+      "digest": "c1777fe4a780165e53d9f476cfc93ffa51851257002736f1191178b8a20b3ee6",
       "groups": [
         "code"
       ]
@@ -450,7 +450,7 @@
       ]
     },
     "engine/queue.mjs": {
-      "digest": "04fa1e88dad2b6d6d3b6673067a5c1b02e7bffe638001581bc44651118de62e0",
+      "digest": "2eaf23e6bf012a49f460b88bbb5a298d2afd350ad7294621855ceb4a4a65897b",
       "groups": [
         "code"
       ]
@@ -462,7 +462,7 @@
       ]
     },
     "engine/record.mjs": {
-      "digest": "35ef7a78f1acb004612142f34eb17a93da5ec3abd5ddda07e0551e690ccb7e4c",
+      "digest": "2bf31664172d01e518bbf6270fc371b9bb17e9db79fb2a85de70b687756e74cb",
       "groups": [
         "code"
       ]
@@ -553,7 +553,7 @@
       ]
     },
     "server.mjs": {
-      "digest": "8a53b0bc48545984fa05c2878ccc2b506bd051de6d801978f9beafe6212ca4a5",
+      "digest": "79b95e644fd35b72752a3578ead1f0143f5e17bde63bc0cac593c1c072d254a2",
       "groups": [
         "code"
       ]
@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "8969fe59baac419e7dadd2300ac3143659f13555004e8e7f57219db144d6794b",
+      "digest": "1dec4cb5f8ed998d75f321ebffff00951f24842cc51c5d9a5fc5f2947c006bf8",
       "groups": [
         "code",
         "fixtures"
@@ -799,7 +799,7 @@
       ]
     },
     "web/guide.js": {
-      "digest": "30143fbc3404a34b6676ebb4820982d19602cfe0c78be37ee25d58cac633a533",
+      "digest": "5fc90e49a50ee87c8731116e9397356681a20586b463d6e376dc3249d195855c",
       "groups": [
         "code"
       ]
@@ -869,7 +869,7 @@
       ]
     },
     "web/story.js": {
-      "digest": "13abaf44468d04219c814a46539e7621d3db334a25d3ccf61a337eadee93acb6",
+      "digest": "cd351208ae436c737f26b53938ad47f975b8515cd32110372bd71dbbcacad798",
       "groups": [
         "code"
       ]
@@ -1035,6 +1035,12 @@
         "code"
       ],
       "digest": "8cc3da9a22bc6d8eb0cdcbd4b1878f8c423b766173ede1e770d6cd94c0375229"
+    },
+    "web/source-search.js": {
+      "groups": [
+        "code"
+      ],
+      "digest": "d8b5a2caea8ed6655d0f8d2fee194ea3a18160d60936081986b8f61345e071d7"
     }
   }
 }

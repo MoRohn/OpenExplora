@@ -31,9 +31,19 @@ The first period's **ten-day total remains unknown**. For the windows to tie, th
 
 The [trace](deep-results.json) includes corpus digests, indexed queries, selected IDs, resource measurements, failures and policy qualification. IDs are zero-based source positions in the [synthetic snapshots](../web/research-fixtures.js) and [test cases](../evals/research-set.mjs). Daily row numbers are one-based within each window. The [full package](../examples/juniper.zip) includes step dependencies, predictions, source hashes, decisions, measured worker time and the remaining search budget.
 
+## Start with a question
+
+Enter a question such as “Can we achieve virtually unlimited, physically, affordable clean energy?” and choose **Explore**. Attachments are optional. For open questions, Studio shows the suggested search terms before contacting anyone. Choose **Search and preview** in public mode or **Search and start** locally. Use **Preview without search** or **Start offline** to skip external discovery. Questions with attached evidence and self-contained experiments use their existing checks.
+
+The browser sends the displayed terms to OpenAlex and English Wikipedia. Each service sees the network request. When a longer query returns no usable matches, the browser can try its last three terms. The search excludes some obvious private identifiers. Review the terms yourself before searching. Each provider has a nine-second deadline. A failed search can be retried or cancelled without using the public run.
+
+Quick check selects up to three extracts and Deep dive up to six. The [search code](../web/source-search.js) collects abstracts marked CC BY or CC0 at the primary location and versioned Wikipedia introductions. It ranks matches, removes duplicates and preserves attribution. In public mode, expand each title and check the extracts and their reuse terms before approving publication. The public worker remains isolated from the internet.
+
+The Deep Research index ranks the saved text. The review identifies relevant passages, missing terms and potential unit differences. Text matches alone cannot establish a claim. Verification replays the saved extracts without contacting either provider. It cannot authenticate a publisher or verify the completeness of a live search.
+
 ## Use your own material
 
-Choose **Deep research** in the review screen. This version checks a narrow kind of multi-document measurement claim. It also surfaces related extracts and counterclaims when it cannot compute an answer. The measured path uses a deliberately constrained English record format. Provide separate extracts for each link. Use a unique site name, uppercase instrument and register IDs, and ordered window codes.
+For a measurement like the Juniper example, Studio recognizes the register and checks a narrow kind of multi-document measurement claim. It also surfaces related extracts and counterclaims when it cannot compute an answer. The measured path uses a deliberately constrained English record format. Provide separate extracts for each link. Use a unique site name, uppercase instrument and register IDs, and ordered window codes.
 
 | Required role | Example content |
 | --- | --- |

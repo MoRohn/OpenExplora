@@ -142,6 +142,51 @@ for (const [key, engine, width, depth] of matrix) {
       await p.emulateMedia({ forcedColors: 'active' })
       await scan('high contrast')
       await p.emulateMedia({ forcedColors: 'none' })
+      // Exercise the question-only preview without sending queries off device.
+      const providers = /^https:\/\/(api\.openalex\.org\/works|en\.wikipedia\.org\/w\/api\.php)\?/
+      const queries = []
+      await p.route(providers, (route) => {
+        const url = new URL(route.request().url())
+        queries.push(url.searchParams.get('search') || url.searchParams.get('gsrsearch'))
+        return route.fulfill({
+          headers: { 'Access-Control-Allow-Origin': '*' },
+          json:
+            url.hostname === 'api.openalex.org'
+              ? { results: [] }
+              : {
+                  query: {
+                    pages: [
+                      {
+                        title: 'Energy storage',
+                        lastrevid: 123,
+                        extract:
+                          'Clean energy storage costs depend on the duration of storage and how frequently the system is used.',
+                      },
+                    ],
+                  },
+                },
+        })
+      })
+      await p.fill(
+        '#question',
+        'Can we achieve virtually unlimited, physically, affordable clean energy?',
+      )
+      await click('explore')
+      await p.locator('[name=depth][value=focused]').press('Space')
+      await scan('question alone')
+      assert.equal(queries.length, 0)
+      await click('preview')
+      await p.waitForSelector('#consent')
+      assert(queries.includes('unlimited affordable clean energy'))
+      assert.equal(await p.locator('#consent').isChecked(), false)
+      await click(p.locator('.public-summary summary'))
+      assert.match(await p.locator('.public-summary').innerText(), /storage costs/)
+      await scan('retrieved extracts')
+      await p.keyboard.press('Escape')
+      assert(!run.requests.includes('/api/run'))
+      await p.unroute(providers)
+      await click('back')
+      await p.fill('#question', '')
     }
     await click('all')
     await p.locator('.example-browser').evaluate((el) => (el.scrollTop = el.scrollHeight))

@@ -206,6 +206,14 @@ export function directive(d) {
   }
   requireThat(method !== 'handling' || plan.brief, 'Review the handling constraint.')
   if (method === 'research') plan.lesson = p.lesson === true
+  if (method === 'evidence' && p.search !== undefined) {
+    requireThat(
+      (p.search === null && !snapshots.length) ||
+        (str(p.search, 140) && /^[\p{L}\p{N} ]+$/u.test(p.search) && p.search.trim()),
+      'Check the research terms.',
+    )
+    plan.search = p.search
+  }
   if (method === 'discovery') {
     const design = contract(snapshots)
     if (design.type === 'packing' && p.follow === true) plan.follow = true
@@ -297,11 +305,13 @@ export function directive(d) {
       'Group means differ',
       'Report means and check ranges. No causal claim',
     ],
-    evidence: [
-      'Accounts agree',
-      'A denial or incompatible units',
-      'Inspect up to 20 distinct passages',
-    ],
+    evidence: plan.search
+      ? [
+          'Search terms occur in the retrieved passages',
+          'Missing terms, repeated passages or incompatible units limit the comparison',
+          'Rank and inspect up to 20 distinct passages without inferring a verdict from term overlap',
+        ]
+      : ['Accounts agree', 'A denial or incompatible units', 'Inspect up to 20 distinct passages'],
     retrieval: [
       'All passages',
       'Shorter selection loses an exception',

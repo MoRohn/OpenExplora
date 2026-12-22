@@ -1,4 +1,5 @@
 import { safety, messages } from './safety.js'
+import { findSources, searchTerms, sourceURL } from './source-search.js'
 import { learningScores, assemblyReceipt, caseUnit, verificationReceipt } from './metrics.js'
 import { fieldDesk, studySource, studyQuestion } from './field-desk.js'
 import { roleOf, traceOf } from './provenance.js'
@@ -298,11 +299,90 @@ function modal(title, content) {
 }
 const desk = fieldDesk({ btn, primary, esc, detail, json, area, demo, info, readerState, icon })
 let publication = null
-function preview(data) {
-  if (data.plan.method === 'evidence' && !data.sources.length)
-    throw Error(
-      'Add a source to check this question, or choose a field study. Your public run is unused.',
+function lookupTerms(q, p, inputs) {
+  return !archiveReview && p.method === 'evidence' && !inputs.length ? searchTerms(q) : ''
+}
+async function collectSources(input) {
+  const controller = new AbortController()
+  const cancel = () => controller.abort()
+  modal(
+    'Finding sources',
+    '<p id="search-progress" role="status">Searching OpenAlex and Wikipedia for “' +
+      esc(searchTerms(input.question)) +
+      '”…</p>' +
+      btn('close', 'Cancel search'),
+  )
+  const progress = $('#search-progress')
+  dialog.addEventListener('close', cancel)
+  try {
+    const found = await findSources(input.question, input.plan.depth, controller.signal)
+    if (!dialog.open || !progress.isConnected) return
+    if (!found.sources.length) {
+      const action = demo ? 'preview' : 'run'
+      modal(
+        found.unavailable ? 'Search interrupted' : 'No matching extracts',
+        '<p>No usable passages came back. ' +
+          (demo ? 'Your public run is unused. ' : '') +
+          'Try again, edit the question or continue with an open question.</p>' +
+          primary(action, 'Try again') +
+          btn('close', 'Edit question') +
+          btn(action + ':offline', demo ? 'Preview question only' : 'Continue offline'),
+      )
+      return
+    }
+    input.sources = found.sources
+    input.plan.search = found.query
+    if (!demo) input.intakeMs = found.sources.map(() => null)
+    return true
+  } catch (error) {
+    if (!controller.signal.aborted) throw error
+  } finally {
+    dialog.removeEventListener('close', cancel)
+  }
+}
+function originalLink(locator) {
+  const href = sourceURL(locator)
+  return href
+    ? '<a href="' +
+        esc(href) +
+        '" target="_blank" rel="noopener noreferrer">Open original record ↗</a>'
+    : ''
+}
+function previewSources(data) {
+  if (!data.plan.search)
+    return (
+      '<p>' +
+      (data.sources.length
+        ? esc(data.sources.map((s) => s.label).join(' · '))
+        : data.plan.method === 'evidence'
+          ? 'Question only. Without a search, this will stay open.'
+          : 'No attached sources') +
+      '</p>'
     )
+  return (
+    '<p>Deep research · ' +
+    data.sources.length +
+    (data.sources.length === 1 ? ' source' : ' sources') +
+    '</p>' +
+    data.sources
+      .map((s) =>
+        detail(
+          esc(s.label),
+          '<small>' +
+            esc(s.kind) +
+            ' · ' +
+            esc(s.locator) +
+            '</small><p>' +
+            esc(s.text) +
+            '</p>' +
+            originalLink(s.locator),
+        ),
+      )
+      .join('') +
+    '<p>Check the extracts and their reuse terms before publishing.</p>'
+  )
+}
+function preview(data) {
   if (data.plan.method === 'figure' || data.plan.study)
     throw Error('This method needs the private Studio. Your public run is unused.')
   const body = { ...data, consent: true, ticket: crypto.randomUUID() }
@@ -318,11 +398,9 @@ function preview(data) {
     '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. The archive removes them after 24 hours. Saved copies may remain. This is your one public run.</p>' +
       '<div class="public-summary"><strong>' +
       esc(data.question) +
-      '</strong><p>' +
-      (data.sources.length
-        ? esc(data.sources.map((s) => s.label).join(' · '))
-        : 'No attached sources') +
-      '</p></div>' +
+      '</strong>' +
+      previewSources(data) +
+      '</div>' +
       coverageWarnings(sources) +
       detail('Exact outgoing material', json(publication)) +
       '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and want to publish it.</label>' +
@@ -1004,6 +1082,16 @@ function review() {
     input.style.height = Math.ceil(input.scrollHeight + 2) + 'px'
   }
   const describe = () => {
+    const terms = lookupTerms(question, plan, sources)
+    const start = $('.review-footer .primary')
+    start.innerHTML =
+      (terms
+        ? demo
+          ? 'Search and preview'
+          : 'Search and start'
+        : demo
+          ? 'Preview publication'
+          : 'Start Exploration') + icon('ArrowRight')
     $('#scope-budget').textContent =
       problemFor(question, plan, sources).check +
       ' ' +
@@ -1011,7 +1099,9 @@ function review() {
       plan.seconds +
       ' seconds per result. ' +
       (plan.mode === 'once' ? 'One result. ' : 'Up to eight results while the app is open. ') +
-      'Only reviewed evidence. Stop on failure, cancellation or budget. No automatic web requests.'
+      (terms
+        ? 'Search once before the run. Checks and replays use saved extracts offline.'
+        : 'Only reviewed evidence. Stop on failure, cancellation or budget. No automatic web requests.')
     const changed = archiveReview && question !== archiveReview.question
     $('#route-tip').textContent = !question
       ? 'Add a question so I can choose what to check.'
@@ -1023,7 +1113,18 @@ function review() {
             : plan.recheck && problemFor(question, plan, sources).proposal?.goal === 'estimate'
               ? ' With four or more pairs, I’ll also test every two-pair omission.'
               : '')
-    $('#review-goals').innerHTML = goalOptions()
+    $('#review-goals').innerHTML = terms
+      ? '<p class="notice">Deep Research will search for “' +
+        esc(terms) +
+        '” on OpenAlex and Wikipedia. Both services receive these terms. ' +
+        (demo
+          ? 'You’ll review the extracts before publication.'
+          : 'The results stay in your Library.') +
+        '</p>'
+      : goalOptions()
+    if (question && !terms && !sources.length && plan.method === 'evidence')
+      $('#route-tip').textContent =
+        'No public search terms selected. You can continue offline or edit the question to use general terms without private details or links.'
     $('#review-visual').innerHTML =
       plan.method === 'figure' && sources[0]?.kind === 'Plot region'
         ? plotPreview(sources[0]) +
@@ -1034,6 +1135,12 @@ function review() {
         : ''
     const { name, ready, lite } = readerState()
     $('#review-assist').innerHTML =
+      (terms
+        ? btn(
+            (demo ? 'preview' : 'run') + ':offline',
+            demo ? 'Preview without search' : 'Start offline',
+          )
+        : '') +
       (!demo && ready && plan.method !== 'figure'
         ? '<span class="quiet-check">' + icon('Sparkles') + name + ' · Local review</span>'
         : '<span class="quiet-check">' +
@@ -1781,6 +1888,7 @@ function inspect(id) {
   modal(
     'Evidence',
     evidence(e, s) +
+      (current.pkg.record.plan.search ? originalLink(e.location) : '') +
       btn('piece:' + id, 'Download with context', 'Download') +
       btn('permalink:' + id, 'Copy evidence link', 'Link'),
   )
@@ -3232,24 +3340,27 @@ async function act(id) {
       review()
       break
     }
-    case 'preview':
-      if (!$('#directive').value.trim())
-        return invalid($('#directive'), 'Enter a question to start exploring.')
-      preview(payload())
-      break
     case 'cancel-review':
       await api('model', {
         action: 'cancel',
         ticket: document.querySelector('#cancel-review').dataset.ticket,
       })
       break
+    case 'preview':
     case 'run': {
       if (!$('#directive').value.trim())
         return invalid($('#directive'), 'Enter a question to start exploring.')
       const input = payload()
-      const issue=safety(input)
-      if(issue)return safetyNotice(issue)
+      const issue = safety(input)
+      if (issue) return safetyNotice(issue)
+      if (x !== 'offline' && lookupTerms(input.question, input.plan, input.sources)) {
+        if (!(await collectSources(input))) return
+        const blocked = safety(input)
+        if (blocked) return safetyNotice(blocked)
+      }
+      if (input.plan.method === 'evidence' && !input.sources.length) input.plan.search = null
       if (demo) return preview(input)
+      dialog.close()
 
       const glimmer = readerState().ready && plan.method !== 'figure'
       const fingerprint = JSON.stringify([
@@ -3419,6 +3530,7 @@ async function act(id) {
       question = r.question
       plan = structuredClone(r.plan)
       delete plan.suggestions
+      delete plan.search
       sources = structuredClone(r.sources)
       if (r.assembly || r.lineage) plan.mode = 'once'
       parent = r.id

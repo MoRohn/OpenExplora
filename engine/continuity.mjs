@@ -649,7 +649,12 @@ export function continuity(
       imported: null,
       status: 'queued',
       steps: [],
-      ...directive({ ...base, plan: { ...base.plan, method: p.method }, sources: p.sources }),
+      // A local revision checks its new evidence without inheriting the original web query.
+      ...directive({
+        ...base,
+        plan: { ...base.plan, method: p.method, search: undefined },
+        sources: p.sources,
+      }),
       series: {
         number: d.revision + 1,
         root: d.root,

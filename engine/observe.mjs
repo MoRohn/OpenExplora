@@ -6,7 +6,7 @@ import { outlook } from './outlook.mjs'
 import { figure } from './figure.mjs'
 import { procedure } from './procedure.mjs'
 import { exploration } from './trials.mjs'
-import { research } from './research.mjs'
+import { discover, research } from './research.mjs'
 import { transit, stratify } from './field.mjs'
 import { search } from './packing.mjs'
 import { checkLevel } from './check.mjs'
@@ -33,6 +33,28 @@ function citations(run) {
       seen.set(key, ref)
       lines.push(ref)
     }
+  }
+  if (run.plan.search) {
+    // Rank the frozen extracts with the Deep Research index. Give each source
+    // a passage before showing another passage from the same document.
+    const trace = discover(run.plan.search, run.sources)
+    const terms = run.plan.search.split(' ')
+    const score = (ref) => {
+      const words = new Set(ref.text.toLowerCase().match(/[\p{L}\p{N}]+/gu))
+      return terms.filter((w) => words.has(w)).length
+    }
+    const order = new Set([...trace.ranked, ...run.sources.keys()])
+    const ranked = lines
+      .map((ref) => ({ ref, score: score(ref) }))
+      .filter((item) => item.score)
+      .sort((a, b) => b.score - a.score)
+    const refs = new Set()
+    for (const index of order) {
+      const best = ranked.find(({ ref }) => ref.source === index + 1)
+      if (best) refs.add(best.ref)
+    }
+    for (const { ref } of ranked) refs.add(ref)
+    return [...refs].slice(0, 20)
   }
   const words = run.question.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []
   const rank = (s) => words.reduce((a, w) => a + Number(s.text.toLowerCase().includes(w)), 0)
@@ -201,7 +223,21 @@ export function observe(run, precomputed, at) {
       true,
     )
   }
-  const refs = citations(run)
+  if (p.search === null)
+    return event(
+      'This question remains open.',
+      'No external search ran. Define a measurable outcome and compare it against a baseline or try Deep Research online.',
+      {},
+      true,
+    )
+  const refs = p.search && i ? steps[0].artifact.refs : citations(run)
+  if (p.search && !refs.length)
+    return event(
+      'No usable passages matched “' + p.search + '”.',
+      'Try a broader search or narrow the question to a measurable outcome.',
+      {},
+      true,
+    )
   if (!refs.length)
     return event(
       'There is no source to check yet.',
@@ -223,6 +259,24 @@ export function observe(run, precomputed, at) {
       ),
     ),
   ]
+  if (p.search) {
+    const terms = p.search.split(' ')
+    const covered = new Set(
+      refs.flatMap((ref) => ref.text.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []),
+    )
+    const missing = terms.filter((w) => !covered.has(w))
+    const qualified = refs.filter(negative).map((ref) => ref.source)
+    return event(
+      (missing.length
+        ? 'The selected passages don’t mention “' + missing.join('”, “') + '”. '
+        : 'The selected passages mention all the search terms. ') +
+        (units.length > 1 ? 'Check the units before comparing measurements. ' : '') +
+        'These extracts alone cannot settle the question.',
+      'Check the quoted passages in context and compare the original studies before drawing a conclusion.',
+      { units, missing, qualified },
+      true,
+    )
+  }
   const dispute = refs.some(negative) && refs.some((r) => !negative(r))
   return event(
     (units.length > 1

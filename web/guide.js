@@ -75,6 +75,8 @@ function inspectColumns(q, sources) {
 const checkAccounts = /\b(disagree|contradict|testimony|credible|conflict)\w*\b/i
 export function routePlan(q, sources) {
   const plan = infer(q, sources)
+  // Without rows a procedure has no inputs. Research the question instead.
+  if (!sources.length && plan.method === 'procedure') plan.method = 'evidence'
   if (!sources[0]?.locator?.startsWith('OE1|') && plan.method === 'table' && checkAccounts.test(q))
     plan.method = 'evidence'
   // A word in a document alone cannot redirect a question into a packing simulation.
@@ -163,7 +165,7 @@ export function guidance(q, p, sources) {
       ? 'I’ll compare placements that respect the three-item limit.'
       : 'I’ll check whether the three-item limit actually saves boxes.'
   if (method === 'evidence' && !sources.length)
-    return 'I’ll identify what evidence would help answer this question. You can also add sources first.'
+    return 'I’ll look for relevant sources and compare the passages that address your question. Adding your own sources is optional.'
   if (method === 'evidence' && sources[0]?.locator?.startsWith('OE1|'))
     return 'I’ll check this record for evidence that could change a related answer.'
   if (method === 'evidence' && checkAccounts.test(q))

@@ -310,7 +310,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   }
   function create(input, owner = '', model = null, history = null, review = null, request = null) {
     guard([input,model,history,review])
-    const d = directive(history ? input : { ...input, plan: { ...input.plan, brief: true } })
+    // A question can stand alone. Preserve older plans verbatim during replay.
+    const plan = { ...input.plan, brief: true }
+    if (plan.method === 'evidence' && !input.sources?.length) plan.search = null
+    const d = directive(history ? input : { ...input, plan })
     if (
       !isPublic &&
       archive
@@ -356,10 +359,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         ),
         'Remove links, identifiers and secrets. Use local mode for restricted data.',
       )
-      requireThat(
-        d.plan.method !== 'evidence' || d.sources.some((s) => s.text.trim()),
-        'Add reviewed evidence before publishing.',
-      )
+      if (d.plan.method === 'evidence')
+        requireThat(d.sources.every((s) => s.text.trim()), 'Remove empty extracts before publishing.')
       requireThat(!input.ticket || /^[a-f0-9-]{36}$/.test(input.ticket), 'Bad request ticket.')
       const seen = sql('SELECT * FROM receipts WHERE owner=?').get(owner)
       if (

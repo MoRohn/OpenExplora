@@ -37,6 +37,8 @@ npm start
 
 Open [Studio on your computer](http://127.0.0.1:4331). Pick **Did pottery imports double?** and choose **Start Exploration**. You’ll see why a rule that fits seven rooms fails in the eighth.
 
+You can also [start with a question alone](docs/DEEP-RESEARCH.md#start-with-a-question). For an open question, review the suggested search terms and choose **Search and start** locally or **Search and preview** in public mode. OpenAlex and Wikipedia receive those terms. Choose the offline option to keep them on your device.
+
 > **Where your data goes**
 >
 > Studio keeps a plaintext archive on your computer. The separate public demo publishes accepted questions, extracts and outcomes, including failures. Use only material cleared for public reuse there.
@@ -207,7 +209,7 @@ npm test
 ```
 
 - **What verification establishes.** The [checker](docs/RECORDS.md) can reproduce a calculation from saved inputs. It cannot authenticate the author or establish that a measurement was accurate. Use your own trusted checker with someone else’s record.
-- **What to review before sharing.** Exports can include full extracts from earlier work. Check transcripts, OCR and every source. The service listens on loopback. Opening external links, searching Crossref and downloading models use the network.
+- **What to review before sharing.** Exports can include full extracts from earlier work. Check transcripts, OCR and every source. The service listens on loopback. Searching OpenAlex, Wikipedia or Crossref, opening external links and downloading models use the network.
 - **What remains open.** The engine works within supported methods and can miss connections. On a 48 GiB M4 Pro it reached a checked action on five of six [development questions](docs/MISSION.md), including two versions of one decision. Field benefit, low-memory hardware and day-long endurance remain unproven. See the [first-use checks](docs/ACCESSIBILITY.md).
 
 ## The Covenant

@@ -1294,6 +1294,12 @@ function project(r) {
       : 'The evidence is still incomplete.'
     result.lead = last.observation
     result.turn = r.steps[0].observation
+    if (p.search) {
+      const count = new Set(first.refs.map((ref) => ref.source)).size
+      result.label = 'Deep research · source review'
+      result.title = count + (count === 1 ? ' source' : ' sources') + ' to review'
+      result.lead = last.observation
+    }
     const reading = r.model?.reading
     if (reading && !reading.unknown) {
       const source = r.sources[reading.source]

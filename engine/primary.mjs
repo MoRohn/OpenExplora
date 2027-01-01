@@ -58,14 +58,16 @@ function reader(request, signal, stats) {
       await r.body?.cancel()
       throw Object.assign(Error('Publisher unavailable (' + r.status + ')'), { status: r.status })
     }
-    const limit = line
-      ? 165_000_000
-      : range
-        ? 24_000_000
-        : url.startsWith('https://ourworldindata.org/') ||
-            url.startsWith('https://api.ourworldindata.org/')
-          ? 5_000_000
-          : 2_000_000
+    const limit = url.startsWith('https://files.ember-energy.org/')
+      ? 22_000_000
+      : line
+        ? 165_000_000
+        : range
+          ? 24_000_000
+          : url.startsWith('https://ourworldindata.org/') ||
+              url.startsWith('https://api.ourworldindata.org/')
+            ? 5_000_000
+            : 2_000_000
     const blocks = []
     const decoder = new TextDecoder()
     let n = 0,
@@ -78,7 +80,7 @@ function reader(request, signal, stats) {
         const rows = (tail + decoder.decode(chunk, { stream: true })).split('\n')
         tail = rows.pop()
         check(tail.length < 10000)
-        for (const row of rows) if (row.includes(',990PF,')) line(row.trim())
+        for (const row of rows) line(row.trim())
       } else blocks.push(chunk)
     }
     if (line) {
@@ -120,7 +122,7 @@ async function returns(p, io) {
     await io.scan(
       'https://apps.irs.gov/pub/epostcard/990/xml/' + (year + 1) + '/index_' + (year + 1) + '.csv',
       (row) => {
-        if (!row.includes(',' + year + '12,')) return
+        if (!row.includes(',990PF,') || !row.includes(',' + year + '12,')) return
         const match =
           /^\d*,EFILE,(\d{9}),\d{6},\d{4},(.+),990PF,\d+,(\d{18}),(\d{4}_TEOS_XML_\d\d[A-Za-z])$/.exec(
             row,

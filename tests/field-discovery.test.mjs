@@ -310,3 +310,60 @@ test('a broken transcription schema does not erase complete utility coverage', a
   })
   assert.match(measure(q, sources).notes.join(' '), /no usable secondary table/i)
 })
+
+test('look through a moved producer file and expose differences even when both catalog formats agree', async () => {
+  const base = 'https://files.ember-energy.org/public-downloads/'
+  const initial = base + 'yearly_full_release_long_format.csv'
+  const latest = base + 'generation/outputs/release_generation_yearly_global.csv'
+  const moved = 'notice,new_url\n"New release, moved",'
+  for (const opt of ['different', 'same', 'untrusted', 'duplicate', 'wrongUnit', 'unavailable']) {
+    const opts = series()
+    const fetched = []
+    const { sources } = await primary(annual, {
+      request: async (url, o) => {
+        fetched.push(url)
+        if (url === initial)
+          return new Response(
+            moved + (opt === 'untrusted' ? latest.replace('.org/', '.org.example/') : latest),
+          )
+        if (url === latest)
+          return opt === 'unavailable'
+            ? new Response('', { status: 503 })
+            : new Response(
+                'Area,ISO 3 code,Year,Area type,Electricity source,Harvest (' +
+                  (opt === 'wrongUnit' ? 'kg' : 'tonnes') +
+                  ')\n' +
+                  'Italy,ITA,2000,Country or economy,Pear,11\nItaly,ITA,2008,Country or economy,Pear,' +
+                  (opt === 'different' ? 9 : 14) +
+                  '\nPortugal,PRT,2000,Country or economy,Pear,23\nPortugal,PRT,2008,Country or economy,Pear,22\n' +
+                  (opt === 'duplicate' ? 'Italy,ITA,2000,Country or economy,Pear,12\n' : ''),
+              )
+        const res = await opts.request(url, o)
+        if (url.endsWith('/14.metadata.json')) {
+          const meta = await res.json()
+          meta.origins = [
+            { producer: 'Ember', urlDownload: initial, license: { name: 'CC BY 4.0' } },
+          ]
+          return Response.json({ ...meta, shortName: 'pear_harvest__tonnes', shortUnit: 'tonnes' })
+        }
+        return res
+      },
+    })
+    const result = measure(annual, sources)
+    assert.ok(!fetched.some((u) => u.includes('org.example')))
+    if (opt === 'different' || opt === 'same') {
+      assert.equal(sources.length, 3)
+      assert.equal(recordURL(sources[2].locator), latest)
+      if (opt === 'different') {
+        assert.match(result.answer, /differ/i)
+        assert.match(result.evidence.join(' '), /Italy.*-2.*tonnes/)
+        assert.match(result.notes.join(' '), /direction/i)
+      } else assert.match(result.notes.join(' '), /producer.*agree/i)
+      sources[2].text = sources[2].text.replace('ITA', 'CHE')
+      assert.throws(() => measure(annual, sources))
+    } else {
+      assert.equal(sources.length, 2)
+      assert.match(result.notes.join(' '), /producer.*unchecked/i)
+    }
+  }
+})

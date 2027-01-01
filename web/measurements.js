@@ -323,9 +323,25 @@ export function chartCountries(p, title, entities) {
     return
   return countries.sort((a, b) => rest.indexOf(a.tokens[0]) - rest.indexOf(b.tokens[0]))
 }
+export function producerKey(category, label, unit) {
+  const suffix = ' (' + unit + ')'
+  if (!label.endsWith(suffix)) return
+  const metric = label.slice(0, -suffix.length).toLowerCase()
+  const name = category.toLowerCase()
+  return (
+    (name.endsWith(' ' + metric) || name === metric ? name : name + ' ' + metric).replaceAll(
+      ' ',
+      '_',
+    ) +
+    '__' +
+    unit.toLowerCase()
+  )
+}
 function chartComparison(p, sources) {
   requireData(
-    p.kind === 'Annual indicator' && sources.length === 2 && sources[1].kind === 'Source trail',
+    p.kind === 'Annual indicator' &&
+      [2, 3].includes(sources.length) &&
+      sources[1].kind === 'Source trail',
   )
   const rows = JSON.parse(sources[0].text),
     trail = JSON.parse(sources[1].text)
@@ -407,9 +423,76 @@ function chartComparison(p, sources) {
         amount +
         '.',
     )
+  let verification =
+    'The producer file remains unchecked. Check the upstream release before using exact figures.'
+  let caveat = ''
+  if (sources[2]) {
+    const original = sources[2]
+    requireData(
+      original.kind === 'Producer series' &&
+        producer.split(', ').includes('Ember') &&
+        recordURL(original.locator)?.startsWith('https://files.ember-energy.org/'),
+    )
+    const data = JSON.parse(original.text)
+    requireData(Array.isArray(data) && data.length === rows.length)
+    let differences = 0,
+      reversed = false
+    for (const [i, r] of data.entries()) {
+      const [name, code, year, x, y] = rows[i]
+      requireData(
+        Array.isArray(r) &&
+          r.length === 8 &&
+          r[0] === name &&
+          r[1] === code &&
+          r[2] === year &&
+          numeric([r[3]]) &&
+          r.slice(4).every((f) => typeof f === 'string' && f.length > 0 && f.length <= 120),
+      )
+      requireData(
+        r[6] === data[0][6] && r[7] === data[0][7] && producerKey(r[4], r[5], r[7]) === r[6],
+      )
+      if ((x ?? y) !== r[3]) differences++
+      if (i % 2) {
+        const a = data[i - 1][3],
+          b = r[3]
+        reversed ||= Math.sign(b - a) !== Math.sign(changes[(i - 1) / 2])
+        evidence.push(
+          'Ember · ' +
+            name +
+            ' ' +
+            show(a) +
+            ' → ' +
+            show(b) +
+            ' ' +
+            unit +
+            ' (' +
+            signed(b - a) +
+            ' ' +
+            amount +
+            ').',
+        )
+      }
+    }
+    if (differences) {
+      caveat = ' Catalog and producer values differ.'
+      verification =
+        'Ember differs at ' +
+        differences +
+        ' of ' +
+        rows.length +
+        ' endpoints. ' +
+        (reversed
+          ? 'The direction of at least one change differs.'
+          : 'The direction of each change agrees.') +
+        ' Check release dates, definitions and rounding. The headline uses the catalog values.'
+    } else
+      verification =
+        'The producer file and catalog agree at every endpoint. They share an underlying source.'
+  }
   return {
-    answer: title + ' · ' + p.years.join('–') + ' changes. ' + levels.join(', ') + '.',
+    answer: title + ' · ' + p.years.join('–') + ' changes. ' + levels.join(', ') + '.' + caveat,
     notes: [
+      verification,
       'The World Bank lookup did not produce a usable match. This comparison uses Our World in Data. Source attribution · ' +
         producer +
         ' · ' +
@@ -1035,6 +1118,12 @@ export function measure(query, sources) {
 // as live records. Never follow an arbitrary URL supplied by a source.
 export function recordURL(locator) {
   const ref = locator.split(' · ')[0]
+  if (
+    /^files\.ember-energy\.org\/public-downloads\/(?:yearly_full_release_long_format|generation\/outputs\/release_generation_yearly_global)\.csv$/.test(
+      ref,
+    )
+  )
+    return 'https://' + ref
   if (
     /^(?:ourworldindata\.org\/grapher\/[a-z0-9-]{2,110}\.(?:csv|metadata\.json)|api\.ourworldindata\.org\/v1\/indicators\/\d{1,16}\.(?:metadata|data)\.json)$/.test(
       ref,

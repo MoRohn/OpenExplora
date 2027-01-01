@@ -2,7 +2,7 @@
 // the index, never the user's names or question. Metadata, not the slug,
 // decides whether the data can answer the question.
 import { table } from './field-data.mjs'
-import { chartTerms, chartCountries } from '../web/measurements.js'
+import { chartTerms, chartCountries, producerKey, recordURL } from '../web/measurements.js'
 
 const base = 'https://ourworldindata.org/grapher/'
 function requireField(ok) {
@@ -86,6 +86,75 @@ async function optional(io, url) {
     throw e
   }
 }
+// An index export can lag its producer. Use only declared, reusable files
+// with known schemas. A migration notice can nominate one validated release.
+async function producerFile(io, meta, keys, source) {
+  const { shortName, shortUnit } = meta
+  if (!shortName || !shortUnit) return
+  const origin = meta.origins.find(
+    (o) =>
+      o.producer === 'Ember' &&
+      o.license?.name === 'CC BY 4.0' &&
+      o.urlDownload ===
+        'https://files.ember-energy.org/public-downloads/yearly_full_release_long_format.csv',
+  )
+  if (!origin) return
+  const initial = origin.urlDownload
+  let url = initial
+  // Preselect only potential rows from this line-oriented feed. Parse and
+  // verify every selected field below. Refuse multiline format changes.
+  async function readFile() {
+    const lines = []
+    const codes = [...new Set(keys.map(([c]) => c.code))]
+    let size = 0
+    await io.scan(url, (line) => {
+      requireField(line.length < 10000 && (line.match(/"/g)?.length || 0) % 2 === 0)
+      if (!line) return
+      if (lines.length < 2 || codes.some((c) => line.includes(c))) {
+        size += line.length
+        requireField(size < 1000000)
+        lines.push(line)
+      }
+    })
+    return table(lines.join('\n'))
+  }
+  let data = await readFile()
+  if (data.header.join(',') === 'notice,new_url') {
+    const [change, ...extra] = data.records
+    url = change?.new_url
+    requireField(
+      !extra.length &&
+        url?.startsWith('https://files.ember-energy.org/') &&
+        recordURL(url.slice(8)) === url &&
+        url !== initial,
+    )
+    data = await readFile()
+  }
+  const cols = ['Area', 'ISO 3 code', 'Year', 'Area type', 'Electricity source']
+  requireField(cols.every((k) => data.header.includes(k)))
+  const labels = data.header.filter((k) => k.endsWith(' (' + shortUnit + ')'))
+  const rows = Array(keys.length).fill(null)
+  for (const r of data.records) {
+    if (r['Area type'] !== 'Country or economy') continue
+    const i = keys.findIndex(([c, y]) => r['ISO 3 code'] === c.code && r.Year === String(y))
+    if (i < 0) continue
+    const category = r['Electricity source']
+    for (const label of labels) {
+      if (producerKey(category, label, shortUnit) !== shortName) continue
+      const [c, y] = keys[i]
+      requireField(rows[i] === null && c.name === r.Area)
+      rows[i] = [c.name, c.code, y, parseValue(r[label]), category, label, shortName, shortUnit]
+    }
+  }
+  requireField(rows.every(Boolean))
+  return source(
+    { kind: 'Producer series' },
+    'Ember · yearly release · CC BY 4.0',
+    url,
+    rows,
+    'Country, code, year, value, source, field, variable and unit',
+  )
+}
 export async function discover(p, io, source) {
   const paths = rank(p, await io.text('https://ourworldindata.org/sitemap.xml'))
   const matches = new Map()
@@ -116,6 +185,7 @@ export async function discover(p, io, source) {
     if (
       meta.id !== id ||
       meta.unit !== unit ||
+      (column.shortUnit && meta.shortUnit !== column.shortUnit) ||
       meta.name !== name ||
       meta.nonRedistributable !== false
     )
@@ -140,6 +210,7 @@ export async function discover(p, io, source) {
       unit,
       id,
       display: meta.display?.name,
+      origin: { shortUnit: meta.shortUnit, shortName: meta.shortName, origins: meta.origins },
       title,
       titleShort,
       name,
@@ -151,7 +222,20 @@ export async function discover(p, io, source) {
   }
   requireField(matches.size === 1)
   const [
-    { root, unit, id, display, title, titleShort, name, endpoint, countries, producers, citation },
+    {
+      root,
+      unit,
+      id,
+      display,
+      origin,
+      title,
+      titleShort,
+      name,
+      endpoint,
+      countries,
+      producers,
+      citation,
+    },
   ] = matches.values()
   const keys = countries.flatMap((c) => p.years.map((y) => [c, y]))
   const csvURL = root + '.csv',
@@ -174,6 +258,14 @@ export async function discover(p, io, source) {
       ...(right ? [jsonURL.slice(8)] : []),
     ],
   ]
+  let original
+  try {
+    original = await producerFile(io, origin, keys, source)
+  } catch (e) {
+    if (e.name === 'AbortError') throw e
+    // An inaccessible or incompatible file cannot verify this catalog.
+    // The report explicitly marks the producer release unchecked.
+  }
   return [
     source(
       { kind: 'Chart series' },
@@ -189,5 +281,6 @@ export async function discover(p, io, source) {
       info,
       'Our World in Data · variable, unit, ID, producers, attribution and source files',
     ),
+    ...(original ? [original] : []),
   ]
 }

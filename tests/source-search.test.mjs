@@ -1043,3 +1043,38 @@ test('nearby figures from a different treatment cannot replace the intervention'
   assert.doesNotMatch(r.answer, /6.3/)
   assert.deepEqual(r.measurements.figures, [])
 })
+test('dated recovery keeps discriminating concepts from the middle of the question', () => {
+  for (const [question, keep] of [
+    [
+      'In Germany from December 1 to 26, 2026, how did the average hourly share of demand met by wind and solar compare in the ten busiest hours and all other hours?',
+      /wind solar/,
+    ],
+    [
+      'How many days on average did small open AI models take to match leading models released in the first half of 2024 versus the first half of 2025?',
+      /ai models/,
+    ],
+    [
+      'Did real weekly pay and employees’ share of US domestic income move in the same direction from 1996 to 2026?',
+      /domestic income/,
+    ],
+    [
+      'How did indoor noise from trains and heavy vehicles compare during the first and second halves of 2019?',
+      /heavy vehicles/,
+    ],
+  ]) {
+    const p = researchPlan(searchTerms(question), 'deep')
+    assert.ok(
+      p.slice(1).some((s) => keep.test(s.articleQuery)),
+      question,
+    )
+    assert.ok(
+      p.some((s) => keep.test(s.alternative)),
+      question,
+    )
+    for (const s of p.slice(1))
+      assert.doesNotMatch(
+        s.articleQuery,
+        /hours all|same direction|half versus|all other|released half/,
+      )
+  }
+})

@@ -27,9 +27,31 @@ import {
 } from './research-report.js'
 export { researchBrief } from './research-report.js'
 
+// Keep the reviewed full query intact. For dated comparisons use
+// overlapping concept windows so that time and comparison words can't
+// crowd out the measures between them.
+function datedConcepts(terms) {
+  if (!terms.some((t) => /^(?:19|20)\d{2}$/.test(t))) return null
+  const topics = terms.filter(
+    (t) =>
+      t.length > 1 &&
+      !/^(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|much|many|other|all|same|different|from|through|between|before|after|during|over|across|versus|change[ds]?|compare[ds]?|average|more|less|than|first|last|second|half|halves|take|move|direction|periods?|years?|months?|days?|hours?|daily|hourly|weekly|annual|monthly|january|february|march|april|may|june|july|august|september|october|november|december)$/.test(
+        t,
+      ),
+  )
+  return topics.length >= 2 ? topics : null
+}
+
 // For recovery, try short concept pairs from several parts of the question.
 // Never promote a result that lacks a matching passage in the original terms.
 function alternatives(terms) {
+  const concepts = datedConcepts(terms)
+  if (concepts) {
+    const windows = [concepts.slice(-4), concepts.slice(0, 3)]
+    for (let i = 2; i < concepts.length - 1; i += 2) windows.push(concepts.slice(i, i + 3))
+    windows.push([concepts[0], ...concepts.slice(-2)], concepts.slice(-2))
+    return [...new Set(windows.map((row) => [...new Set(row)].join(' ')))]
+  }
   const content = terms.filter(
     (t) =>
       !/^(?:research|question|normal|study|explain|impact|affects?|effects?|influence|between|relationship|please|about|better|most|common|new|recent|best|difference|help|understand|affecting)$/i.test(
@@ -45,11 +67,7 @@ function alternatives(terms) {
   )
   const subject = concrete.length ? concrete : terms
   const pair = relationship(terms)
-  const undated = subject.filter((t) => !/^\d+$/.test(t) && t.length > 1)
   const pairs = [
-    ...(terms.some((t) => /^(19|20)\d{2}$/.test(t))
-      ? [undated.slice(-4), undated.slice(-3), [...anchors(terms), ...undated.slice(-2)]]
-      : []),
     ...(pair
       ? [
           [anchors(terms)[0] || terms[0], ...pair],
@@ -72,6 +90,9 @@ function alternatives(terms) {
 export function researchPlan(query, depth) {
   const terms = query.split(' ').filter((t) => !/^(?:much|many)$/.test(t))
   if (!terms.length) terms.push(query)
+  const original = terms.slice()
+  const concepts = datedConcepts(terms)
+  if (concepts) terms.splice(0, terms.length, ...concepts)
   const topic =
     terms.length > 4
       ? [...terms.slice(0, 2), ...terms.slice(-2)].join(' ')
@@ -173,9 +194,9 @@ export function researchPlan(query, depth) {
         'electricity generation costs storage',
         'renewable electricity demand',
         'renewable energy emissions',
-        ...alternatives(terms),
+        ...alternatives(original),
       ]
-    : alternatives(terms)
+    : alternatives(original)
   return questions.slice(0, depth === 'focused' ? 8 : 16).map(([task, phrase], i) => ({
     task,
     phrase,
@@ -193,6 +214,7 @@ function candidate(source, terms) {
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
   const pair = relationship(terms)
+  const focus = datedConcepts(terms) || terms
   if (pair) {
     const subject = terms.slice(0, terms.indexOf(pair[0]) + 1)
     if (
@@ -203,7 +225,7 @@ function candidate(source, terms) {
       return
   }
   const power = powerQuestion(terms.join(' '))
-  if (!pair && !power && terms.length >= 4 && !anchors(terms).every((t) => coverage.has(t))) return
+  if (!pair && !power && terms.length >= 4 && !anchors(focus).every((t) => coverage.has(t))) return
   const encyclopedia = source.kind === 'Encyclopedia introduction'
   const direct = generation.test(source.label) || /clean energy/i.test(source.label)
   if (
@@ -341,13 +363,8 @@ export async function investigate(
   const start = now(),
     terms = words(query),
     { years, names } = datedScope(question, terms),
-    measures = terms.filter(
-      (t) =>
-        t.length > 1 &&
-        !names.includes(t) &&
-        !/^(?:\d+|average|much|many|less|more|first|last|second|other|all|between|during|compare[ds]?|change[ds]?|daily|hourly|weekly|annual|monthly|versus|same|different|period|year|day|month|half|halves|take|direction)$/.test(
-          t,
-        ),
+    measures = (datedConcepts(terms) || terms).filter(
+      (t) => !names.includes(t) && !/^\d+$/.test(t),
     ),
     seen = new Set(),
     pool = []

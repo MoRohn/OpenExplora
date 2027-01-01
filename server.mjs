@@ -1,3 +1,5 @@
+import { searchTerms } from './web/source-search.js'
+import { measurements } from './engine/primary-service.mjs'
 import { guard, safety } from './web/safety.js'
 import { serving } from './engine/serving.mjs'
 import { allowance } from './engine/governor.mjs'
@@ -311,6 +313,7 @@ async function api(req, res, url) {
         'web/provenance.js',
         'web/exhibit.js',
         'web/research-report.js',
+        'web/measurements.js',
         'web/style.css',
         'web/story.css',
       ]
@@ -387,6 +390,18 @@ async function api(req, res, url) {
   const buf = Buffer.concat(chunks)
   if (!demo && path === '/api/ocr') return metered(() => ocr(buf), 'ocr')
   const body = guard(JSON.parse(buf))
+  if (path === '/api/measurements') {
+    requireThat(
+      buf.length <= 1024 && Object.keys(body).length === 1,
+      'Check the measurement terms.',
+    )
+    try {
+      return await measurements(body.query)
+    } catch {
+      res.statusCode = 503
+      return { error: 'No verified measurements available.' }
+    }
+  }
   if (demo && path === '/api/activity') {
     requireThat(
       ['carry', 'portable', 'replay', 'outputs'].includes(body.action) && db.activity(body.id),
@@ -477,6 +492,11 @@ async function api(req, res, url) {
     return result
   }
   if (path === '/api/run') {
+    if (body.plan?.observations)
+      requireThat(
+        typeof body.question === 'string' && body.plan.search === searchTerms(body.question),
+        'Review the original measurement terms.',
+      )
     if (demo)
       requireThat(
         body.retention === 'inactive-90d',

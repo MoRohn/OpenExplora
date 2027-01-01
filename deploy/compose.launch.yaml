@@ -1,4 +1,4 @@
-# Only the existing TLS proxy joins this internal network. No public worker ports.
+# The archive stays internal. Only the stateless catalog has a feed network. No public worker ports.
 services:
   explorer:
     image: ${OE_RELEASE_IMAGE:?Supply the locally verified OpenExplora image tag}
@@ -10,6 +10,7 @@ services:
       OE_ORIGIN: https://openexplora.com
       OE_WORKERS: "1"
       OE_REUSE: "${OE_REUSE:-1}"
+      OE_PRIMARY_SERVICE: "1"
       OE_CANARY: "1"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4332/healthz').then(async r=>{if(!r.ok||(await r.json()).status!=='ready')process.exit(1)}).catch(()=>process.exit(1))"]
@@ -35,7 +36,29 @@ services:
     networks:
       private:
         aliases: [openexplora-public]
+  catalog:
+    image: ${OE_RELEASE_IMAGE:?Supply the locally verified OpenExplora image tag}
+    pull_policy: never
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["node", "--max-old-space-size=96", "engine/primary-service.mjs"]
+    read_only: true
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.6
+    pids_limit: 32
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [private, feeds]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4333/').then(r=>{if(r.status!==404)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      start_period: 15s
+      start_interval: 3s
+      timeout: 5s
+      retries: 3
 networks:
+  feeds: {}
   private:
     internal: true
 volumes:

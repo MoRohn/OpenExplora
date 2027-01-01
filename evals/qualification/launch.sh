@@ -44,6 +44,10 @@ docker run -i --platform linux/amd64 --rm --network none "$caddy" caddy validate
 compose up -d --wait --wait-timeout 75
 test "$(docker network inspect "${project}_private" --format '{{.Internal}}')" = true
 test -z "$(docker port "$(compose ps -q explorer)")"
+test -z "$(docker port "$(compose ps -q catalog)")"
+test "$(docker inspect -f '{{len .Mounts}}' "$(compose ps -q catalog)")" = 0
+test "$(docker inspect -f '{{len .NetworkSettings.Networks}}' "$(compose ps -q explorer)")" = 1
+compose exec -T explorer node -e 'fetch("http://catalog:4333/",{method:"POST",body:"https://example.org/"}).then(r=>{if(r.status!==503)process.exit(1)})'
 {
   printf '{\n skip_install_trust\n auto_https disable_redirects\n}\n'
   sed '/openexplora\.com {$/a\

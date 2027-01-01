@@ -10,6 +10,12 @@ Local plans can use up to ten reviewed extracts of 30,000 characters each. The b
 
 Use `PORT` for a different listening port. The archive has a default 900-second UTC daily processing budget, adjustable with `OE_DAILY_SECONDS`. The queue checks the allowance between steps. Low disk space, battery use and limited thermal headroom can delay work.
 
+## Pre-publication data lookups
+
+Deep dive can request a compatible table at the same-origin `POST /api/measurements` endpoint. Production runs the stateless `catalog` service from the same verified image. It shares only the internal network with the archive and has a separate outbound network, no published port, no volume, no operator credentials and a 256 MiB limit. The archive has only the internal network. Local source builds perform the approved lookup in the same server. Execution and replay workers have no network permission.
+
+Only reviewed terms are accepted. Requests use fixed HTTPS origins and validated paths, reject redirects and stop at 82 requests, 650 MB of decoded data or three minutes per lookup. The largest jobs stream IRS indexes and read individual ZIP ranges. The service accepts up to three concurrent jobs, 12 starts per minute and one new filing scan per three minutes. Identical lookups share work. A five-minute memory cache holds up to eight extracted public datasets keyed by a digest. The catalog stores no drafts or source archives. A canceled preview cannot publish anything. An already started shared lookup can finish within its limits. These lookups cannot create records or waive publication limits.
+
 ## Standing questions
 
 Studio infers the check from the question and source structure. Editing either refreshes the explanation. If two different priorities would change the answer, choose which matters most. You can change the direction without changing the evidence.

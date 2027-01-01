@@ -65,7 +65,9 @@ export function draft({ record: r, story: s, challenge: c, sha256 }) {
   if (s.brief && !s.brief.outline) {
     body.push(
       ...s.brief.paragraphs.map(md),
-      '## Coverage',
+      ...(s.brief.observations
+        ? ['## Observations', ...s.brief.observations.map(md)]
+        : ['## Coverage']),
       ...s.brief.coverage.map((x) =>
         md(x.label + ' · ' + x.refs.length + ' of ' + s.brief.sources.length + ' extracts'),
       ),

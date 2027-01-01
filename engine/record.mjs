@@ -1,3 +1,4 @@
+import { measure } from '../web/measurements.js'
 import { splitTables } from './classifier.mjs'
 import { compileStudy } from './study.mjs'
 import { checkedReading, supportsReading } from './observation-claim.mjs'
@@ -213,6 +214,18 @@ export function directive(d) {
       'Check the research terms.',
     )
     plan.search = p.search
+    if (p.observations !== undefined) {
+      requireThat(
+        p.observations === 'series/1' &&
+          plan.depth === 'deep' &&
+          plan.search &&
+          snapshots.length &&
+          !p.recovery,
+        'Invalid measurement plan.',
+      )
+      plan.observations = p.observations
+      measure(plan.search, snapshots)
+    }
     if (p.recovery !== undefined) {
       requireThat(
         p.recovery === 'outline/1' && p.search === null && !snapshots.length,
@@ -312,23 +325,29 @@ export function directive(d) {
       'Group means differ',
       'Report means and check ranges. No causal claim',
     ],
-    evidence: plan.recovery
+    evidence: plan.observations
       ? [
-          'Define a testable outcome',
-          'Identify a competing explanation',
-          'Do not infer a factual answer without evidence',
+          'Match the requested fields, periods and populations',
+          'A missing period, conflicting source or different comparison could change the result',
+          'Recompute the comparison from saved rows. Check provenance against publisher records separately',
         ]
-      : plan.search
+      : plan.recovery
         ? [
-            'Search terms occur in the retrieved passages',
-            'Missing terms, repeated passages or incompatible units limit the comparison',
-            'Rank and inspect up to 20 distinct passages without inferring a verdict from term overlap',
+            'Define a testable outcome',
+            'Identify a competing explanation',
+            'Do not infer a factual answer without evidence',
           ]
-        : [
-            'Accounts agree',
-            'A denial or incompatible units',
-            'Inspect up to 20 distinct passages',
-          ],
+        : plan.search
+          ? [
+              'Search terms occur in the retrieved passages',
+              'Missing terms, repeated passages or incompatible units limit the comparison',
+              'Rank and inspect up to 20 distinct passages without inferring a verdict from term overlap',
+            ]
+          : [
+              'Accounts agree',
+              'A denial or incompatible units',
+              'Inspect up to 20 distinct passages',
+            ],
     retrieval: [
       'All passages',
       'Shorter selection loses an exception',

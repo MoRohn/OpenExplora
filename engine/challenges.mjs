@@ -7,7 +7,7 @@ import { score } from './retrieval.mjs'
 const fmt = (n) => String(+n.toFixed(3))
 const sign = (n) => (n > 0 ? '+' + fmt(n) : fmt(n))
 export function challenge(r, s) {
-  if (!s || s.type === 'classifier') return null
+  if (!s || s.type === 'classifier' || r.plan.observations === 'series/1') return null
   const rows = []
   let costs
   let question = '',

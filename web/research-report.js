@@ -1,3 +1,4 @@
+import { measuredBrief } from './measurements.js'
 // Offline analysis shared by preview, saved results and the portable checker.
 // All charts and claims derive from the retained passages. Never change the signed record.
 import { researchOutline } from './plans.js'
@@ -286,6 +287,7 @@ function passages(source, terms) {
 // Derive the same brief before publication and on reopening the saved extracts.
 // The portable record stays compatible with readers that predate this Web view.
 export function researchBrief({ plan, sources, question }) {
+  if (plan.observations === 'series/1') return measuredBrief({ question, plan, sources })
   if (plan.recovery === 'outline/1' && !sources.length) {
     const outline = researchOutline(question)
     const { years } = datedScope(question, [])

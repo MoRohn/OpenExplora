@@ -35,7 +35,7 @@ The [trace](deep-results.json) includes corpus digests, indexed queries, selecte
 
 Enter a question such as “Can we achieve virtually unlimited, physically, affordable clean energy?” and choose **Explore**. Attachments are optional. For open questions, Studio shows the suggested search terms before contacting anyone. Choose **Search and preview** in public mode or **Search and start** locally. Use **Preview without search** or **Start offline** to skip external discovery. Questions with attached evidence and self-contained experiments use their existing checks.
 
-The browser sends search terms to OpenAlex and English Wikipedia. If those searches fail, are rate limited or return no relevant passages, it can also search Europe PMC for reusable abstracts. Each service sees its search terms and the network request. Check the terms for private details before searching. Each request has a nine-second deadline. If the first round fails, Studio tries shorter queries and an independent catalog. It keeps partial results, stops contacting rate-limited providers and can recover previously screened extracts from the same tab for identical terms for up to 30 minutes. If it cannot recover any, it prepares a research plan without claiming a factual answer. Cancelling a search leaves the public run unused.
+The browser sends search terms to OpenAlex and English Wikipedia. If those searches fail, are rate limited or return no relevant passages, it can also search Europe PMC for reusable abstracts. Each service sees its search terms and the network request. Check the terms for private details before searching. Each abstract or encyclopedia request has a nine-second deadline. If the first round fails, Studio tries shorter queries and an independent catalog. It keeps partial results, stops contacting rate-limited providers and can recover previously screened extracts from the same tab for identical terms for up to 30 minutes. If it cannot recover any, it prepares a research plan without claiming a factual answer. Cancelling a search leaves the public run unused.
 
 | Mode | Search time | Rounds | Maximum extracts |
 | --- | --- | --- | --- |
@@ -44,7 +44,18 @@ The browser sends search terms to OpenAlex and English Wikipedia. If those searc
 
 Expand **Review all search terms** to inspect the proposed searches. Keep the tab open. The [review](../web/research-review.js) starts a different lookup every 20 seconds. Slow or background tabs can take longer. The timer shows elapsed time and the bar counts completed rounds. The screen also shows the current query, records screened, distinct matches and any failed requests. The browser ranks complete sentences and flags measurements, possible exceptions and projections. Check the passages against the linked originals. The report draws on the saved extracts. A proposed comparison or scenario still needs an independent check. The public worker stays offline and checks the saved evidence after you approve publication.
 
-Web and Mac use the same search and recovery logic. Both platforms use [research abstracts](../web/source-search.js) marked CC BY or CC0 on OpenAlex or Europe PMC and versioned Wikipedia introductions. They filter duplicates and preserve attribution.
+### Checking publisher tables
+
+For a question with dates, Deep dive can also match the requested fields to a data catalog before the first abstract request. Review the displayed terms and provider first. The Web service receives those terms only when the lookup is selected. The data providers receive metadata, period, file and series requests. Names in a filing search are matched against the downloaded index. The catalog cannot read a Library or consult published answers. The offline choice skips retrieval.
+
+- The general annual comparison searches the World Bank’s current country and indicator dictionaries. It requires a unique match, the stated units and both endpoints. Compiled national indicators may use different definitions from a census.
+- Private foundation searches match names in annual IRS e-file indexes, then check calendar-year 990-PF filings, XML identity and Part I totals. This covers up to two organizations and two to five years. A missing or ambiguous filing leaves the comparison open.
+- Hourly comparisons use German grid load and available generation series from SMARD. Ranking uses local calendar boundaries and UTC intervals. Daily forecast comparisons check archived Cuban utility bulletins and distinguish transcribed values. Inconsistent arithmetic is reported separately.
+- Release comparisons discover suitable score tables through the Epoch AI catalog. A wait ends at the first qualifying release in the published table. A missing match keeps the average open. US economic comparisons use supported BEA and BLS fields via FRED and the latest matched quarter by default.
+
+Inspect **Sources and method** in the report for exact records and rows. Check whether the selected field, geography, dates and unit answer the question. Catalog coverage is limited. A failure leaves ordinary search available. A checked table takes precedence over text matches. Replaying the saved rows tests the arithmetic. It cannot authenticate a submitted document, establish causation or reveal a later revision. Check attribution and permission before publishing any extract.
+
+Web and the source checkout share search and recovery logic. Previously installed Mac builds may have older search code. Both platforms use [research abstracts](../web/source-search.js) marked CC BY or CC0 on OpenAlex or Europe PMC and versioned Wikipedia introductions. They filter duplicates and preserve attribution.
 
 ### Read and save the report
 

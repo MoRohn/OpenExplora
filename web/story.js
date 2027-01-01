@@ -36,7 +36,20 @@ function project(r) {
     result.exhibits.push({ id, claim: 'finding-' + id, name, kind, location, body, scope })
   }
 
-  if (p.method === 'classifier') {
+  if (p.observations === 'series/1') {
+    result.label = 'Deep research · measured comparison'
+    result.lead = last.observation
+    result.turn = last.artifact.evidence.join(' · ')
+    for (const [i, s] of r.sources.entries())
+      exhibit(
+        'input-' + i,
+        s.label,
+        s.kind,
+        s.locator,
+        s.text,
+        'Saved observations. Replay recomputes the comparison, not the authenticity of the publisher.',
+      )
+  } else if (p.method === 'classifier') {
     const a = last.artifact
     result.type = 'classifier'
     result.label = 'Nearest neighbor · separate test samples'

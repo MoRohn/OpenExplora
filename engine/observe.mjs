@@ -1,3 +1,4 @@
+import { measure } from '../web/measurements.js'
 import { researchOutline } from '../web/plans.js'
 import { classify } from './classifier.mjs'
 import { coverage } from './coverage.mjs'
@@ -104,6 +105,16 @@ export function observe(run, precomputed, at) {
     artifact,
     done,
   })
+  if (p.observations === 'series/1') {
+    const { count, answer, evidence, notes, checks } = measure(p.search, run.sources)
+    return i
+      ? event(answer, checks[0], { evidence, notes }, true)
+      : event(
+          'Checked ' + count + ' input rows against the measurement plan.',
+          'Recompute group comparisons from the saved rows.',
+          { count },
+        )
+  }
   if (p.method === 'classifier') return classify(run, event)
   if (p.method === 'coverage') return coverage(run, event)
   if (p.method === 'register') return register(run, event)

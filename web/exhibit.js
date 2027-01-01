@@ -1,3 +1,4 @@
+import { recordURL } from './measurements.js'
 import { displayStory } from './research-report.js'
 import { roleOf } from './provenance.js'
 import { sensitivity } from './outputs.js'
@@ -818,6 +819,73 @@ function planPage(brief, heading) {
 }
 export function briefHTML(brief, preview = true) {
   if (!brief) return ''
+  if (brief.observations) {
+    const h = preview ? 'h3' : 'h1'
+    const records = brief.sources
+      .map((s, i) => {
+        const url = recordURL(s.locator)
+        const cell = (x) => {
+          const value = String(x),
+            href = value.startsWith('https://') && recordURL(value.slice(8))
+          return (
+            '<td style="overflow-wrap:anywhere">' +
+            (href
+              ? '<a href="' +
+                esc(href) +
+                '" target="_blank" rel="noopener noreferrer">' +
+                esc(value) +
+                '</a>'
+              : esc(value)) +
+            '</td>'
+          )
+        }
+        const rows = JSON.parse(s.text)
+          .map((row) => '<tr>' + row.map(cell).join('') + '</tr>')
+          .join('')
+        const name = esc(s.label)
+        return (
+          '<section><h3>[' +
+          (i + 1) +
+          '] ' +
+          (url
+            ? '<a href="' +
+              esc(url) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              name +
+              ' ↗</a>'
+            : name) +
+          '</h3><p style="overflow-wrap:anywhere">' +
+          esc(s.locator) +
+          '</p><details><summary>Inspect saved rows</summary><div style="overflow:auto"><table><tbody>' +
+          rows +
+          '</tbody></table></div></details></section>'
+        )
+      })
+      .join('')
+    return (
+      '<section class="research-brief" aria-label="Research report"><div class="report-cover">' +
+      ridge +
+      '<div class="report-kicker">Deep dive · measured comparison</div><' +
+      h +
+      '>' +
+      esc(brief.question) +
+      '</' +
+      h +
+      '></div><section class="report-conclusion"><h2>Answer in brief</h2><p class="research-answer">' +
+      esc(brief.answer) +
+      '</p>' +
+      brief.paragraphs.map((t) => '<p>' + esc(t) + '</p>').join('') +
+      '</section><section class="report-evidence"><h2>How the numbers compare</h2><ul>' +
+      brief.observations.map((t) => '<li>' + esc(t) + '</li>').join('') +
+      '</ul></section><section class="report-checks"><h2>What still needs checking</h2><p>' +
+      esc(brief.action) +
+      '</p></section><section class="report-references"><h2>Sources and method</h2><p>' +
+      brief.count +
+      ' input rows. The calculations use the saved rows below. Open the publisher records to check their provenance.</p>' +
+      records +
+      '</section></section>'
+    )
+  }
   if (brief.outline) return planPage(brief, preview ? 'h3' : 'h1')
   const { findings, comparison, answer, paragraphs, coverage, sources, abstracts, checks } = brief
   const total = sources.length

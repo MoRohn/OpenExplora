@@ -1,3 +1,4 @@
+import { measure, measurementPlan } from './measurements.js'
 import { papers, articles, europe, usable, searchTerms, sourceURL } from './source-search.js'
 import { safety } from './safety.js'
 
@@ -352,7 +353,7 @@ export async function investigate(
   depth,
   signal,
   update,
-  { request = fetch, now = () => performance.now(), wait = pause, cache } = {},
+  { request = fetch, now = () => performance.now(), wait = pause, cache, lookupData } = {},
 ) {
   const query = searchTerms(question)
   if (!query || safety(question)) return { sources: [], paused: [], checked: 0, skipped: true }
@@ -363,6 +364,23 @@ export async function investigate(
     )
   )
     return { sources: [], paused: [], checked: 0, skipped: true }
+  const dataset = depth === 'deep' && lookupData && measurementPlan(query)
+  let observations = 0
+  const pending = dataset
+    ? lookupData(query, signal)
+        .then((result) => {
+          const computed = measure(query, result.sources)
+          if (computed.count !== result.checked || safety(result.sources))
+            throw Error('Invalid data')
+          observations = result.checked
+          return result
+        })
+        .catch(() => null)
+    : null
+  if (dataset) {
+    const notify = update
+    update = (step) => notify({ ...step, dataset: dataset.publisher, observations })
+  }
   const start = now(),
     terms = words(query),
     { years, names } = datedScope(question, terms),
@@ -501,6 +519,22 @@ export async function investigate(
     })
     if (limited.size === 3 || (!sources.length && consecutiveOutages >= 2)) break
   }
+  if (pending) {
+    const result = await pending
+    signal.throwIfAborted()
+    if (result)
+      return {
+        query,
+        sources: result.sources,
+        observations: true,
+        cached: result.cached,
+        checked: checked + result.checked,
+        failed,
+        paused: paused(),
+        requests: result.requests,
+        bytes: result.bytes,
+      }
+  }
   // Keep only screened public material in this tab, never uploads or private runs.
   const reused = !sources.length && reusable.length > 0
   if (reused) {
@@ -511,5 +545,14 @@ export async function investigate(
     if (cache.size >= 3) cache.delete(cache.keys().next().value)
     cache.set(query, { at: now(), sources: structuredClone(sources) })
   }
-  return { query, sources, reused, unavailable: failed > 0, checked, failed, paused: paused() }
+  return {
+    query,
+    sources,
+    reused,
+    dataGap: dataset?.publisher,
+    unavailable: failed > 0,
+    checked,
+    failed,
+    paused: paused(),
+  }
 }

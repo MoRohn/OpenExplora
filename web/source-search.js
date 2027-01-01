@@ -1,3 +1,4 @@
+import { recordURL } from './measurements.js'
 // Discovery happens in the foreground, before consent and the immutable run.
 // Only the terms displayed on the review screen go to the disclosed catalogues.
 import { safety } from './safety.js'
@@ -197,6 +198,7 @@ export async function europe(request, query, signal) {
 
 // Never turn arbitrary submitted locators into external links.
 export function sourceURL(locator) {
+  if (recordURL(locator)) return recordURL(locator)
   const ref = locator.split(' · ')[0]
   if (
     /^(?:openalex\.org\/W\d+|europepmc\.org\/articles\/PMC\d+|en\.wikipedia\.org\/w\/index\.php\?oldid=\d+)$/.test(

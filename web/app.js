@@ -1,3 +1,4 @@
+import { measurementPlan } from './measurements.js'
 import { displayStory } from './research-report.js'
 import { safety, messages } from './safety.js'
 import { investigate, researchBrief, researchPlan } from './research-review.js'
@@ -345,7 +346,20 @@ async function collectSources(input) {
     progress.querySelector('[role=timer]').textContent =
       Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
   }, 500)
-  const update = ({ round, total, task, phrase, checked, matched, done, top, failed, paused }) => {
+  const update = ({
+    round,
+    total,
+    task,
+    phrase,
+    checked,
+    matched,
+    done,
+    top,
+    failed,
+    paused,
+    dataset,
+    observations,
+  }) => {
     const bar = progress.querySelector('progress')
     bar.max = total
     bar.value = round - Number(!done)
@@ -362,14 +376,33 @@ async function collectSources(input) {
         : failed
           ? ' · Some requests failed'
           : '')
-    if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
+    if (dataset)
+      progress.querySelector('.research-top').textContent =
+        dataset +
+        ' · ' +
+        (observations
+          ? observations + ' rows checked. Reviewing related sources.'
+          : 'Checking for compatible data.')
+    else if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
   }
   try {
     const found = await investigate(input.question, input.plan.depth, controller.signal, update, {
       cache: searchCache,
+      lookupData: async (query, signal) => {
+        const response = await fetch('/api/measurements', {
+          method: 'POST',
+          headers: { 'X-OpenExplora': '1' },
+          body: JSON.stringify({ query }),
+          signal,
+          cache: 'no-store',
+        })
+        if (!response.ok) throw Error('Measurement catalog unavailable')
+        return response.json()
+      },
     })
     if (!dialog.open || !progress.isConnected || controller.signal.aborted) return
     input.sources = found.sources
+    if (found.observations) input.plan.observations = 'series/1'
     input.plan.search = found.sources.length ? found.query : null
     if (!found.sources.length) input.plan.recovery = 'outline/1'
     if (!demo) input.intakeMs = found.sources.map(() => null)
@@ -393,7 +426,7 @@ function previewSources(data) {
   if (data.plan.recovery) {
     const { outline } = researchBrief(data)
     return (
-      '<p>Search covers open abstracts and encyclopedia introductions. A missing match leaves original tables and filings unchecked.</p><h3>' +
+      '<p>No usable comparison was found. Relevant tables or filings may still exist outside the available catalogs.</p><h3>' +
       esc(outline.title) +
       '</h3><p>No verified extracts were available. This is a proposed test.</p><p>' +
       esc(outline.test) +
@@ -451,6 +484,17 @@ function preview(data, search) {
     '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. Publication is public and searchable. We delete it after 90 days without a view or other activity. Opening, replaying, verifying or continuing it restarts the clock. Withdraw from the result in this browser session, or choose Report publication to request removal. Saved copies may remain. One public run per regular session.</p>' +
       (search
         ? '<p class="research-stats">' +
+          (search.observations
+            ? (search.cached
+                ? 'Rechecked a recent table from the public catalog · Original lookup · '
+                : 'Structured data checked · ') +
+              search.requests +
+              (search.requests === 1 ? ' publisher request · ' : ' publisher requests · ') +
+              (search.bytes / 1048576).toFixed(2) +
+              ' MiB read · '
+            : search.dataGap
+              ? 'Could not verify a complete table from ' + esc(search.dataGap) + '. '
+              : '') +
           esc(search.checked) +
           ' records screened · ' +
           data.sources.length +
@@ -1198,6 +1242,11 @@ function review() {
       ? '<p class="notice">Deep Research will search for “' +
         esc(terms) +
         '” on OpenAlex and Wikipedia. If needed, Europe PMC receives shorter terms. ' +
+        (plan.depth === 'deep' && measurementPlan(terms)
+          ? 'OpenExplora also receives these reviewed terms to check ' +
+            esc(measurementPlan(terms).publisher) +
+            '. Publishers receive dataset and period requests only. '
+          : '') +
         (demo ? 'Review the findings before publishing.' : 'Results stay in your Library.') +
         '</p>' +
         detail(

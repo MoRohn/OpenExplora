@@ -35,6 +35,7 @@ export function worker(action, data, timeout = 10000, signal) {
               '--allow-fs-read=' + join(process.cwd(), 'web/plans.js'),
               '--allow-fs-read=' + join(process.cwd(), 'web/design.js'),
               '--allow-fs-read=' + join(process.cwd(), 'web/story.js'),
+              '--allow-fs-read=' + join(process.cwd(), 'web/measurements.js'),
             ]),
         '--max-old-space-size=96',
         planner ? 'engine/forecast.mjs' : 'engine/worker.mjs',

@@ -23,7 +23,7 @@ export function lanes(capacity, metrics) {
       process.execPath,
       [
         '--permission',
-        ...['engine', 'web/plans.js', 'web/design.js', 'web/story.js'].map(
+        ...['engine', 'web/plans.js', 'web/design.js', 'web/story.js', 'web/measurements.js'].map(
           (p) => '--allow-fs-read=' + join(process.cwd(), p),
         ),
         '--max-old-space-size=96',

@@ -1165,3 +1165,45 @@ test('a dated comparison does not add single-year trivia as a qualification', ()
     [0],
   )
 })
+test('partial comparisons expose cited leads without turning them into measurements', () => {
+  const question = 'How do express trains compare with local trains in fares and travel time?'
+  const sources = [
+    {
+      locator: 'Study 1',
+      label: 'Opinion',
+      text: 'The passengers in express trains preferred the window seats compared with local trains.',
+    },
+    {
+      locator: 'Study 2',
+      label: 'Transport data',
+      text: 'Express trains had significantly higher fares than local trains on the studied routes. Service schedules made travel time difficult to quantify.',
+    },
+  ]
+  const brief = researchBrief({
+    question,
+    plan: { search: searchTerms(question), depth: 'deep' },
+    sources,
+  })
+  assert.deepEqual(brief.findings, [])
+  assert.deepEqual(brief.measurements.figures, [])
+  assert.match(briefHTML(brief), /Related passages to check/)
+  assert.match(briefHTML(brief), /higher fares/)
+  assert.doesNotMatch(briefHTML(brief), /window seats/)
+})
+test('dated comparisons check coverage rather than an unasked causal effect', () => {
+  const question =
+    'How much did the population of Canada change between the 2016 and 2021 censuses?'
+  const read = (text) =>
+    researchBrief({
+      question,
+      plan: { search: searchTerms(question), depth: 'deep' },
+      sources: [{ locator: 'Table', label: 'Census', text }],
+    })
+  assert.match(
+    read(
+      "Canada's population grew by 5.24 percent between the 2016 and 2021 censuses.",
+    ).checks.join(' '),
+    /definitions/,
+  )
+  assert.match(briefHTML(read('The 2016 census covered the population of Canada.')), /Evidence gap/)
+})

@@ -148,7 +148,7 @@ function explicitComparison(question) {
     .map(clean)
     .filter((a) => a.length)
   if (!arms.every((a) => a.length) || !measures.length) return
-  return (text) =>
+  const direct = (text) =>
     arms.every((a) => overlap(a, text).length === a.length) &&
     measures.every((a) => overlap(a, text).length === a.length) &&
     /\b(?:compared|than|relative|versus|vs|difference|similar|higher|lower|more|less|increased|decreased|reduced|exceeded|outperformed)\b/i.test(
@@ -156,6 +156,42 @@ function explicitComparison(question) {
     ) &&
     !proposal.test(text) &&
     !designOnly.test(text)
+  // Rank incomplete evidence separately. These quotes must never enter
+  // the finding list, charts or a computed comparison.
+  function leads(sources) {
+    const metric = measures.flat()
+    const items = []
+    for (const [index, source] of sources.entries()) {
+      const scope = source.label + ' ' + source.text
+      const groups = (s) => arms.filter((a) => overlap(a, s).length).length
+      const covered = groups(scope)
+      if (!covered) continue
+      for (const { text } of passages(source, metric)) {
+        const hits = overlap(metric, text).filter((t) => t !== 'use')
+        if (
+          !hits.length ||
+          proposal.test(text) ||
+          designOnly.test(text) ||
+          /to evaluate|to compare|we investigate/i.test(text)
+        )
+          continue
+        if (
+          !/\b(?:higher|lower|longer|shorter|more|less|greater|outperformed|increased|decreased|reduced|exceeded|similar|compared|than)\b/i.test(
+            text,
+          )
+        )
+          continue
+        if (!groups(text) && !(covered === 2 && measured.test(text) && hits.length > 1)) continue
+        const score = hits.length * 2 + groups(text) + covered + (measured.test(text) ? 3 : 0)
+        items.push({ source, index, text, score, label: 'Partial evidence' })
+      }
+    }
+    return items
+      .sort((a, b) => b.score - a.score)
+      .filter((a, i, rows) => rows.findIndex((b) => a.text === b.text) === i)
+      .slice(0, 2)
+  }
+  return { direct, leads }
 }
 function relevantResult(text, terms) {
   if (proposal.test(text) || designOnly.test(text)) return false
@@ -300,7 +336,7 @@ export function researchBrief({ plan, sources, question }) {
     .filter(
       (row) => !pair || !/\bhow (?:much|many)\b/i.test(question || plan.search) || namedEffect(row),
     )
-    .filter((row) => !compare || compare(row.text))
+    .filter((row) => !compare || compare.direct(row.text))
     .filter((row) => powerQuestion(plan.search) || relevantResult(row.text, terms))
     .filter(
       (row) =>
@@ -925,7 +961,7 @@ function synthesize(brief, plan, sources, question) {
     }
   }
   const comparison = explicitComparison(question)
-  const unmatched = comparison && (open || !comparison(primary.text))
+  const unmatched = comparison && (open || !comparison.direct(primary.text))
   const unmeasured =
     unmatched ||
     (asksChange(query) && !findings.some((f) => observedTrend.test(f.text) && !f.projected)) ||
@@ -953,9 +989,14 @@ function synthesize(brief, plan, sources, question) {
       takeaway: '',
       measurements: { figures: [] },
       coverage: coverageFor(query, sources),
-      paragraphs: [
-        'A matching subject alone cannot establish a measured change. The extracts remain available for inspection.',
-      ],
+      leads: unmatched ? comparison.leads(sources) : [],
+      paragraphs: unmatched
+        ? [
+            'Related results can use different baselines or report only part of the comparison. Read each in its original context before using its figures.',
+          ]
+        : [
+            'A matching subject alone cannot establish a measured change. The extracts remain available for inspection.',
+          ],
       action: 'Find observations with a baseline, a comparison and units for the same outcome.',
       checks: [
         'Check whether the source measures the requested outcome or instead treats it as an input.',
@@ -995,13 +1036,14 @@ function synthesize(brief, plan, sources, question) {
         ),
     )
   const specific = question || query
-  const outline = asksChange(query)
-    ? {
-        test: 'Compare observations of the same measure and population at two dates.',
-        challenge:
-          'Check whether a change in coverage or definitions could explain the difference.',
-      }
-    : researchOutline(specific)
+  const outline =
+    years.length >= 2 || asksChange(query)
+      ? {
+          test: 'Compare observations of the same measure and population at two dates.',
+          challenge:
+            'Check whether a change in coverage or definitions could explain the difference.',
+        }
+      : researchOutline(specific)
   const paragraphs = []
   let answer
   if (power && absolute.test(query) && /\b(unlimited|infinite|limitless)\b/i.test(query)) {
@@ -1127,7 +1169,13 @@ function synthesize(brief, plan, sources, question) {
         ' also applies to the population or period you care about.',
     )
   if (!open && (!power || !absolute.test(query))) checks.push(outline.test)
-  checks.push(brief.action)
+  if (years.length < 2) checks.push(brief.action)
+  else
+    checks.push(
+      'Check the original values for ' +
+        years.join(' and ') +
+        '. Recompute the absolute and percentage changes using the starting value as the denominator.',
+    )
   if (plan.depth === 'deep') checks.push(outline.challenge)
   return {
     ...brief,

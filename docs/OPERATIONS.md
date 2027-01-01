@@ -146,7 +146,7 @@ Local compute reports can reconcile the sum of `attempts.ms` and `activity.ms` w
 
 For the public pilot, see [capacity measurements, incident response and recovery](RELIABILITY.md).
 
-### Permanent public archive
+### Public archive retention and removal after 90 idle days
 
 Before upgrading schema 1 or 2, take a verified snapshot and check the terms under which existing records were submitted. The earlier Web notice promised removal after 24 hours. Stop the switch if any such records remain and resolve permissions first. The hosted upgrade checks this after draining. Schema 3 preserves IDs, evidence, dates and ownership. Earlier binaries refuse to open it. Roll forward after a failed initial migration. Subsequent switches may roll back to another schema 3 build. Use the matching snapshot tool and restore only into an empty, isolated directory. With the public service stopped, rebuild the derived search index with `OE_DATA=/srv/openexplora-demo node server.mjs --public --reindex`. Never point this at a private Library.
 

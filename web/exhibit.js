@@ -870,9 +870,20 @@ export function briefHTML(brief, preview = true) {
     (total - abstracts === 1 ? 'source' : 'sources') +
     '</small></figure></div>' +
     measurements(brief.measurements) +
-    '<section class="report-evidence"><h2>What the evidence shows</h2>' +
+    '<section class="report-evidence"><h2>' +
+    (findings.length
+      ? 'What the evidence shows'
+      : brief.leads?.length
+        ? 'Related passages to check'
+        : 'Evidence gap') +
+    '</h2>' +
+    (findings.length
+      ? ''
+      : brief.leads?.length
+        ? '<p>These passages cover only part of the question. They are excluded from the answer and charts.</p>'
+        : '<p>No passage supported a finding on the requested terms. See Sources and method for the records checked.</p>') +
     (comparison ? '<p>' + esc(comparison) + '</p>' : '') +
-    findings
+    (findings.length ? findings : brief.leads || [])
       .map(
         ({ index, label, text, source, projected, setting }) =>
           '<section class="report-finding"><div><strong>' +

@@ -186,9 +186,20 @@ export function measurementPlan(query) {
     const cut = Math.floor(days / 2)
     const dates = tokens.filter((t) => /^\d{1,2}$/.test(t)).map(Number)
     // Only support the exact calendar partition used by the calculation.
-    if (dates.length ? dates.join() !== [1, cut, cut + 1, days].join() : !has(s, 'halves|half'))
+    // Search terms retain only the first occurrence of repeated counts.
+    const spans =
+      has(s, 'first') &&
+      has(s, 'last|final') &&
+      has(s, 'days') &&
+      dates[0] === cut &&
+      (dates.length === 1 ? days === 2 * cut : dates.length === 2 && dates[1] === days - cut)
+    if (
+      dates.length
+        ? !spans && dates.join() !== [1, cut, cut + 1, days].join()
+        : !has(s, 'halves|half')
+    )
       return null
-    return { ...plan, month, days, shortfall: has(s, 'shortfall|deficit') }
+    return { ...plan, month, days, shortfall: has(s, 'shortfall|deficit|supply gap|demand gap') }
   }
   if (kind === 'Hourly MWh') {
     if (!month || end || y < 2015 || has(s, 'coal|gas|nuclear|hydro|imports|exports')) return null
@@ -314,6 +325,7 @@ export function chartTerms(s) {
 // Separate comparison and output instructions from the requested metric.
 // Do not discard dimensions (e.g. age, denominator or fuel), or assume a
 // conversion. Only the publisher's own unit may be omitted from a match.
+const distanceRequest = /\bgap (?:between|across) (?:both |two )?(?:countries|nations|economies)\b/
 function comparisonTerms(p, unit) {
   let query = p.terms
     .join(' ')
@@ -322,7 +334,10 @@ function comparisonTerms(p, unit) {
       'change',
     )
     .replace(/\b(?:absolute )?(?:changes?|differences?)\b/g, 'change')
+    .replace(distanceRequest, ' ')
+    .replace(/\b(?:both|each) (?:produce|report|record)(?: in)?(?: years?)?\b/g, ' ')
     .replace(/\b(?:both|each) years?\b/g, ' ')
+
     .replace(/\b(?:which|show|each|country|added|more|or)\b/g, ' ')
     .replace(/\belectricity output\b/g, 'electricity generation')
     .replace(/\b(kilo|mega|giga|tera|peta)watt ?hours?\b/g, (_, prefix) => prefix[0] + 'wh')
@@ -336,7 +351,7 @@ function comparisonTerms(p, unit) {
         .filter((t) => t !== u)
         .join(' ')
   }
-  return chartTerms(query)
+  return chartTerms(query.replace(/\bmany\b/g, ' '))
 }
 export function chartCountries(p, title, entities, unit) {
   const terms = comparisonTerms(p, unit)
@@ -462,6 +477,30 @@ function chartComparison(p, sources) {
         amount +
         '.',
     )
+  function compareDistance(name, records) {
+    const [a, b] = [0, 1].map((i) =>
+      Math.abs((records[i][3] ?? records[i][4]) - (records[2 + i][3] ?? records[2 + i][4])),
+    )
+    evidence.push(
+      name +
+        ' absolute gap · ' +
+        show(a) +
+        ' → ' +
+        show(b) +
+        ' ' +
+        amount +
+        ' (' +
+        signed(b - a) +
+        ' ' +
+        amount +
+        ').',
+    )
+  }
+  const compareGaps = distanceRequest.test(p.terms.join(' '))
+  if (compareGaps) {
+    requireData(changes.length === 2)
+    compareDistance('Catalog', rows)
+  }
   if (changes.length === 2 && sources[0].locator.includes(' · field ')) {
     const gap = changes[0] - changes[1]
     const declines =
@@ -535,6 +574,7 @@ function chartComparison(p, sources) {
         )
       }
     }
+    if (compareGaps) compareDistance('Ember', data)
     if (differences) {
       caveat = ' Catalog and producer values differ.'
       verification =
@@ -1074,7 +1114,8 @@ export function measure(query, sources) {
           sign(a) +
           ' MW and demand by ' +
           sign(b) +
-          ' MW.',
+          ' MW.' +
+          (p.shortfall ? ' The supply gap changed by ' + sign(b - a) + ' MW.' : ''),
       )
     }
     const extra =

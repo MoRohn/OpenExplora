@@ -596,3 +596,43 @@ test('preserve conflicting peer releases and exclude both when each balances', a
   sources[1].text = JSON.stringify(trail)
   assert.throws(() => measure(q, sources))
 })
+
+test('separate intercountry gap instructions from metrics and measure both absolute distances across a crossover', async () => {
+  const prompt = annual + ' many tonnes each produce year gap between countries change'
+  const { sources } = await primary(prompt, series())
+  const rows = JSON.parse(sources[0].text)
+  rows[1][3] = rows[1][4] = 27
+  sources[0].text = JSON.stringify(rows)
+  assert.match(measure(prompt, sources).evidence.join(' '), /gap.*12 → 5 tonnes.*-7 tonnes/i)
+  for (const extra of ['wage gap', 'per hectare', 'seasonal'])
+    assert.throws(() => measure(prompt + ' ' + extra, sources))
+})
+
+test('recover gaps in a truncated search by paging from a dated neighboring post without relying on index terms', async () => {
+  const calls = []
+  const { sources } = await primary(q, {
+    request: async (url) => {
+      calls.push(url)
+      if (url.startsWith('https://t.me/s/' + channel + '?before=1452'))
+        return new Response(post(0) + post(1))
+      if (url.includes(channel) && !url.includes('before='))
+        return new Response(
+          dates
+            .slice(2)
+            .map((_, i) => post(i + 2))
+            .join(''),
+        )
+      return new Response('', { status: 404 })
+    },
+  })
+  assert.equal(JSON.parse(sources[0].text).filter((r) => r[4] === 'bulletin').length, 28)
+  assert.equal(calls.filter((u) => u.includes('?before=')).length, 1)
+})
+
+test('a repeated peak section with a different forecast cannot silently override the first', async () => {
+  const mixed = post(0).replace(
+    'UNE-MINEM',
+    'Se prevé para el pico una disponibilidad de 1300 MW con una demanda máxima de 2000 MW, para un déficit de 700 MW. UNE-MINEM',
+  )
+  await assert.rejects(lookup(mixed))
+})

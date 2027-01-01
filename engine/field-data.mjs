@@ -116,36 +116,36 @@ export function forecastFields(text, stamp, onChannel = false) {
     ].join('-')
   )
     return
-  const peak = Math.max(
-    norm.lastIndexOf('horario de maxima demanda'),
-    norm.lastIndexOf('hora pico'),
-    norm.lastIndexOf('horario pico'),
-    ...[
-      ...norm.matchAll(/\bpara el pico(?: nocturno)? se (?:preve|espera|estima|pronostica)\b/g),
-    ].map((m) => m.index),
-    ...[...norm.matchAll(/\bse (?:preve|espera|estima) para el pico(?: nocturno)?\b/g)].map(
-      (m) => m.index,
-    ),
-  )
-  if (peak < 0) return
-  const values = norm
-    .slice(peak, peak + 650)
-    .match(
-      /disponibilidad\D{1,28}(\d{1,2} ?\d{3}|\d{1,3})\s*mw.{0,32}?demanda\D{1,24}(\d{1,2} ?\d{3}|\d{1,3})\s*mw.{0,32}?deficit\D{1,24}(\d{1,2} ?\d{3}|\d{1,3})\s*mw/,
-    )
-  if (values) return { date, values: values.slice(1).map((n) => Number(n.replace(' ', ''))) }
+  const peak =
+    /\b(?:horario de maxima demanda|horario pico|hora pico|se (?:preve|espera|estima) para el pico(?: nocturno)?|para el pico(?: nocturno)? se (?:preve|espera|estima|pronostica))\b/g
+  const versions = new Map()
+  for (const section of norm.split(peak).slice(1)) {
+    const match = section
+      .slice(0, 650)
+      .match(
+        /disponibilidad\D{1,28}(\d{1,2} ?\d{3}|\d{1,3})\s*mw.{0,32}?demanda\D{1,24}(\d{1,2} ?\d{3}|\d{1,3})\s*mw.{0,32}?deficit\D{1,24}(\d{1,2} ?\d{3}|\d{1,3})\s*mw/,
+      )
+    if (!match) continue
+    const triple = match.slice(1).map((n) => Number(n.replace(' ', '')))
+    versions.set(triple.join(), triple)
+  }
+  const [values, second] = versions.values()
+  if (!values || (second && !onChannel)) return
+  valid(versions.size <= 2)
+  return second ? { date, values, second } : { date, values }
 }
 export async function utilityPosts(io, year, month) {
   const byDate = new Map()
   const period = months[month - 1] + '+' + year
   const hits = new Map()
+  const anchors = new Map()
   const total = new Date(Date.UTC(year, month, 0)).getUTCDate()
   let stopped = false
-  async function page(channel, query, directory) {
+  async function page(channel, query, directory, before) {
     const base = 't.me/s/' + channel
     let html
     try {
-      html = await io.text('https://' + base + '?q=' + query)
+      html = await io.text('https://' + base + (before ? '?before=' + before : '?q=' + query))
     } catch (e) {
       if (e.status === 429 || e.name === 'TimeoutError' || e.name === 'AbortError') stopped = true
       return
@@ -169,9 +169,21 @@ export async function utilityPosts(io, year, month) {
         Number(record.date.slice(5, 7)) !== month
       )
         continue
+      if (!directory) {
+        if (!anchors.has(channel)) anchors.set(channel, new Map())
+        anchors.get(channel).set(+record.date.slice(-2), +m[2])
+      }
       hits.set(channel, (hits.get(channel) || 0) + 1)
       const previous = byDate.get(record.date)
       // Syndication of one UNE release is not another measurement.
+      // If a post contains two peak sections, a separate posting must
+      // corroborate one. Keep the other reading on the competing link.
+      if (record.second) {
+        valid(previous)
+        const matches = (v) => v.every((n, i) => n === previous.values[i])
+        if (matches(record.values)) record.values = record.second
+        else valid(matches(record.second))
+      }
       const next = { ...record, ref: base + '/' + m[2], text, directory }
       if (!previous) byDate.set(record.date, next)
       else if (!previous.values.every((x, i) => x === next.values[i])) {
@@ -249,6 +261,27 @@ export async function utilityPosts(io, year, month) {
       remaining--
       await page(channel, '0' + day + '+de+' + months[month - 1] + '+de+' + year)
     }
+  // Date search can omit even a correctly dated post. Read the public
+  // timeline backwards from a verified later issue, within the same budget.
+  const tried = new Set()
+  for (let day = total - 1; day > 0 && !stopped && remaining; day--) {
+    if ([...byDate.keys()].some((d) => +d.slice(-2) === day)) continue
+    for (const channel of ranked) {
+      const later = [...anchors.get(channel)].filter(([n]) => n > day).sort(([a], [b]) => a - b)[0]
+      if (!later) continue
+      let before = later[1]
+      for (let i = 0; i < 5 && remaining && !stopped && before; i++) {
+        const key = channel + '/' + before
+        if (tried.has(key)) break
+        tried.add(key)
+        remaining--
+        const oldest = await page(channel, null, null, before)
+        if (!oldest || oldest >= before || anchors.get(channel).has(day)) break
+        before = oldest
+      }
+      if (anchors.get(channel).has(day)) break
+    }
+  }
   return byDate
 }
 

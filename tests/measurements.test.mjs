@@ -338,3 +338,13 @@ test('accept explicit calendar halves and compute the forecast shortfall on the 
   ])
     assert.equal(measurementPlan(query.replace('1 14 15 29', range)), null)
 })
+
+test('distinguish a calendar split from arbitrary day counts even when repeated words are deduplicated', () => {
+  const q =
+    'forecast cuba september 2023 electricity evening peak availability demand first 15 days versus last mean supply gap mw'
+  assert.equal(measurementPlan(q)?.shortfall, true)
+  assert.equal(measurementPlan(q.replace('last', 'last 15 days'))?.shortfall, true)
+  assert.equal(measurementPlan(q.replace('september', 'october')), null)
+  assert.equal(measurementPlan(q.replace('last', 'last 11')), null)
+  assert.equal(measurementPlan(q.replace('first', 'previous')), null)
+})

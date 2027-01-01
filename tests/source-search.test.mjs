@@ -1078,3 +1078,34 @@ test('dated recovery keeps discriminating concepts from the middle of the questi
       )
   }
 })
+test('a dated answer prefers the specified endpoints to a more detailed single-year breakdown', () => {
+  const question =
+    'How much did the population of Canada change between the 2016 and 2021 censuses?'
+  const brief = researchBrief({
+    question,
+    plan: { search: searchTerms(question), depth: 'deep' },
+    sources: [
+      {
+        label: 'Census',
+        text: "In 2021, 27 million people (71.9% of Canada's population) lived in a metropolitan area. Canada's population grew by 5.24 percent between the 2016 and 2021 censuses.",
+      },
+    ],
+  })
+  assert.match(brief.answer, /5.24 percent/)
+  assert.doesNotMatch(brief.answer, /71.9/)
+})
+test('a measure on a different process cannot substitute for the last outcome noun', () => {
+  const question = 'How does marine heat stress affect coral bleaching?'
+  const b = researchBrief({
+    question,
+    plan: { search: searchTerms(question), depth: 'deep' },
+    sources: [
+      {
+        label: 'Coral bleaching under heat stress',
+        text: 'Despite similar heat stress, we measured coral cover declining by 66% compared with the baseline. We found that marine heat stress increased coral bleaching across the monitored reefs.',
+      },
+    ],
+  })
+  assert.match(b.answer, /bleaching/i)
+  assert.doesNotMatch(b.answer, /66%/)
+})

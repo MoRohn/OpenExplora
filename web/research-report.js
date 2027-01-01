@@ -124,7 +124,7 @@ function quantified(text, pair) {
           (targets.length > 1 &&
             overlap(targets, around).length &&
             overlap([pair[0]], text).length &&
-            /\b(?:more|less|compared|than)\b/i.test(text))
+            /\b(?:more|less)\b.+\bthan\b/i.test(text))
         )
       },
     )
@@ -249,6 +249,13 @@ export function researchBrief({ plan, sources, question }) {
   if (!plan.search || !sources.length) return
   const terms = words(plan.search)
   const pair = relationship(terms)
+  const { years: requested } = datedScope(question || plan.search, terms)
+  const endpoints = (c) =>
+    requested.length > 1 &&
+    requested.every((t) => c.hits.includes(t)) &&
+    (observedTrend.test(c.text) ||
+      outcome.test(c.text) ||
+      /\b(?:percent|compared|from)\b/i.test(c.text))
   const namedEffect = (row) => {
     if (!pair || !quantified(row.text, pair)) return false
     const subject = terms.slice(0, terms.indexOf(pair[0]) + 1)
@@ -286,7 +293,14 @@ export function researchBrief({ plan, sources, question }) {
   const findings = []
   const add = (label, match) => {
     const best = candidates.find(
-      (c) => match(c) && !findings.some((f) => f.index === c.index || f.text === c.text),
+      (c) =>
+        match(c) &&
+        (!pair ||
+          !findings.length ||
+          c.hits.includes(pair[0]) ||
+          (overlap([pair[0]], c.source.label).length && c.hits.includes(outcomeKey(pair))) ||
+          /no significant|no difference|no measurable|inconclusive/i.test(c.text)) &&
+        !findings.some((f) => f.index === c.index || f.text === c.text),
     )
     if (best) {
       const setting = Array.from(segments.segment(best.source.text), (s) => s.segment.trim()).find(
@@ -357,6 +371,7 @@ export function researchBrief({ plan, sources, question }) {
     storage ||
     costBasis ||
     constraint ||
+    add('Key finding', endpoints) ||
     add('Key finding', namedEffect) ||
     add(
       'Key finding',
@@ -419,13 +434,49 @@ export function researchBrief({ plan, sources, question }) {
       !/^however,? this/i.test(c.text) &&
       (!power || balancing.test(c.text) || price.test(c.text)),
   )
+  if (pair) {
+    // An abbreviation counts only if this very extract defines it using
+    // the requested outcome words. Preserve the original quote.
+    const metric = pair.slice(1)
+    const initials = metric
+      .map((t) => t[0])
+      .join('')
+      .toUpperCase()
+    if (metric.length >= 2 && metric.every((t) => /^[a-z]+$/.test(t))) {
+      const definition = new RegExp('\\b' + metric.join('\\s+') + '\\s*\\(' + initials + '\\)', 'i')
+      for (let index = 0; index < sources.length; index++) {
+        const source = sources[index]
+        if (findings.some((f) => f.index === index) || !definition.test(source.text)) continue
+        const hit = passages(source, terms).find(
+          (p) =>
+            words(p.text).includes(initials.toLowerCase()) &&
+            measured.test(p.text) &&
+            observedTrend.test(p.text) &&
+            !proposal.test(p.text),
+        )
+        if (hit) {
+          findings.push({
+            ...hit,
+            index,
+            source,
+            label: 'Reported change in ' + metric.join(' ') + ' (' + initials + ')',
+            projected: scenario.test(hit.text),
+          })
+          break
+        }
+      }
+    }
+  }
   if (plan.depth === 'deep') {
     if (economic)
       add(
         'Cost under different assumptions',
         (c) => price.test(c.text) && measured.test(c.text) && (!power || delivered.test(c.text)),
       )
-    add('Assumptions and scenarios', (c) => scenario.test(c.text) && measured.test(c.text))
+    add(
+      'Assumptions and scenarios',
+      (c) => scenario.test(c.text) && measured.test(c.text) && (!pair || namedEffect(c)),
+    )
     add('A second perspective', (c) => caveat.test(c.text))
   }
   const target = plan.depth === 'deep' ? 7 : 4
@@ -802,7 +853,7 @@ function synthesize(brief, plan, sources, question) {
     years.length &&
     !findings.some(
       (f) =>
-        years.some((y) => overlap([y], f.text).length) &&
+        years.every((y) => overlap([y], f.text).length) &&
         (!names.length || overlap(names, f.source.text).length),
     )
   if (absent.length || disconnected) {
@@ -867,7 +918,9 @@ function synthesize(brief, plan, sources, question) {
       ],
       abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
     }
-  const measurements = open ? { figures: [] } : chartFor(findings)
+  const measurements = open
+    ? { figures: [] }
+    : chartFor(pair || years.length ? [primary] : findings)
   const coverage = coverageFor(query, sources)
   const abstracts = sources.filter((s) => s.kind === 'Research abstract').length
   const power = powerQuestion(query)
@@ -999,6 +1052,14 @@ function synthesize(brief, plan, sources, question) {
     !counter
   )
     paragraphs.push(brief.takeaway)
+  if (pair && !focus.hits.includes(outcomeKey(pair)) && quantified(focus.text, pair))
+    paragraphs.unshift(
+      'This comparison measures a related quantity. It does not directly estimate the requested change against a baseline without the intervention.',
+    )
+  if (/\b(?:applied to historical|extrapolat\w+|projected annual)\b/i.test(focus.source.text))
+    paragraphs.unshift(
+      'The source uses estimates or historical inputs. Check which values were measured directly before generalizing.',
+    )
   if (sources.length === 1)
     paragraphs.push(
       'Only one source met the search criteria. An independent account could change this conclusion.',

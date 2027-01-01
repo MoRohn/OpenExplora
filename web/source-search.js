@@ -166,7 +166,9 @@ export async function europe(request, query, signal) {
     const doi = /^10\.\d{4,9}\/[\w.()/:;-]{1,100}$/i.test(item.doi) ? ' · DOI ' + item.doi : ''
     return [
       {
-        label: clean(item.title).slice(0, 180),
+        label: clean(
+          item.title.replace(/<\/?(?:i|b|em|strong|sup|sub|italic|bold|u)>/gi, ''),
+        ).slice(0, 180),
         kind: 'Research abstract',
         locator:
           'europepmc.org/articles/' +

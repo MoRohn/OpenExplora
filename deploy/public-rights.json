@@ -1040,19 +1040,19 @@
       "groups": [
         "code"
       ],
-      "digest": "4b988044248c32d5c201e4816071b2983f30c9fb3fb78e4d337ef24542029a0c"
+      "digest": "f22acf17933f85f2b4108bd7dea78708a3a0adc95616872f8e2cc1d34792ef24"
     },
     "web/research-review.js": {
       "groups": [
         "code"
       ],
-      "digest": "d94075722ac64d78989874e46176c843711c566d31d62e32761c479c21fee26b"
+      "digest": "347a65b1b6986261e8155cfb223a477199a5ad5b1c7079307d645f5a0f22e909"
     },
     "web/research-report.js": {
       "groups": [
         "code"
       ],
-      "digest": "ff866839f3b55b0b256c7add7506e6daf5eb5fb18376df6bf5661216556bbf68"
+      "digest": "80ccbc4faa2e2648dd103fa4711ec9b4b3b43f160a674b4eb92e3e7a3f31b686"
     }
   }
 }

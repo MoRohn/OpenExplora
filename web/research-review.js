@@ -47,7 +47,8 @@ function datedConcepts(terms) {
 function alternatives(terms) {
   const concepts = datedConcepts(terms)
   if (concepts) {
-    const windows = [concepts.slice(-4), concepts.slice(0, 3)]
+    const dates = terms.filter((t) => /^(?:19|20)\d{2}$/.test(t))
+    const windows = [[...concepts.slice(0, 2), ...dates], concepts.slice(-4), concepts.slice(0, 3)]
     for (let i = 2; i < concepts.length - 1; i += 2) windows.push(concepts.slice(i, i + 3))
     windows.push([concepts[0], ...concepts.slice(-2)], concepts.slice(-2))
     return [...new Set(windows.map((row) => [...new Set(row)].join(' ')))]
@@ -210,7 +211,9 @@ export function researchPlan(query, depth) {
 // Rank evidence, not just titles. Retain original sentences (including qualifiers).
 function candidate(source, terms) {
   if (!usable(source) || safety(source)) return
-  const hits = overlap(terms, source.text)
+  // Parenthetical citations and supplier addresses cannot establish
+  // the setting of an experiment.
+  const hits = overlap(terms, source.text.replace(/\([^()]{0,150},[^()]{0,150}\)/g, ' '))
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
   const pair = relationship(terms)

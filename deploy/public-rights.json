@@ -1067,13 +1067,25 @@
       ]
     },
     "engine/primary.mjs": {
-      "digest": "b627a3ba986be582377c28b44a74b1184f69c200ce45d0327c7dd7bcda3b8bbd",
+      "digest": "c12fe98d846817f9d0213a3d628815097d73d00b71fb2fbcf73ae5e38659041d",
       "groups": [
         "code"
       ]
     },
     "web/measurements.js": {
-      "digest": "f658d3067bade089b92abf6da15f8f712e8a70275408f12124beffc26d3d5477",
+      "digest": "467c8fe841f1d1bfdf37877bb61d2c9bc025c3ad16d04161000f1dec1d3d0c96",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/chart-discovery.mjs": {
+      "digest": "4dbe542be0d674a661872e1ed7126aa484791ac6e30b45a04fb7169fcf5aa875",
+      "groups": [
+        "code"
+      ]
+    },
+    "engine/field-data.mjs": {
+      "digest": "5b9ea7a1d336cafc50e007c0b875449b4fdbb4387713ff9edc9a6a71f601de0e",
       "groups": [
         "code"
       ]

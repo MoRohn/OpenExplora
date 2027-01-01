@@ -1,5 +1,7 @@
 // Structured adapters. No URL, credentials or free-form search string from the
 // browser is forwarded. Only schema-checked identifiers and dates enter URLs.
+import { discover } from './chart-discovery.mjs'
+import { table, utilityPosts, forecastFields } from './field-data.mjs'
 import { createHash } from 'node:crypto'
 import {
   measurementPlan,
@@ -56,7 +58,14 @@ function reader(request, signal, stats) {
       await r.body?.cancel()
       throw Object.assign(Error('Publisher unavailable (' + r.status + ')'), { status: r.status })
     }
-    const limit = line ? 165_000_000 : range ? 24_000_000 : 2_000_000
+    const limit = line
+      ? 165_000_000
+      : range
+        ? 24_000_000
+        : url.startsWith('https://ourworldindata.org/') ||
+            url.startsWith('https://api.ourworldindata.org/')
+          ? 5_000_000
+          : 2_000_000
     const blocks = []
     const decoder = new TextDecoder()
     let n = 0,
@@ -235,19 +244,23 @@ async function grid(p, io) {
 async function forecasts(p, io) {
   const url = 'https://elalambique.net/datos/apagones-une.csv'
   const period = p.years[0] + '-' + pad(p.month)
-  const [header, ...lines] = (await io.text(url)).split(/\r?\n/)
-  const keys = header.split(',')
+  const fields = ['peak_available_mw', 'peak_demand_mw', 'peak_deficit_mw']
   const rows = new Map()
-  for (const line of lines) {
-    if (!line.startsWith(period + '-')) continue
-    const values = line.split(',')
-    const d = values[0]
-    check(!rows.has(d))
-    const numbers = ['available', 'demand', 'deficit'].map(
-      (k) => values[keys.indexOf('peak_' + k + '_mw')],
-    )
-    rows.set(d, [...numbers.map((x) => (x === '' ? null : number(x))), values.at(-1)])
+  try {
+    const csv = await io.text(url)
+    for (const row of table(csv, ['date', ...fields]).records) {
+      const d = row.date
+      if (!d.startsWith(period + '-')) continue
+      check(!rows.has(d))
+      rows.set(d, [...fields.map((k) => (row[k] === '' ? null : number(row[k]))), row.source_url])
+    }
+  } catch {
+    // Never mix partially parsed transcriptions with verified records.
+    // Every day must now be covered by an actual bulletin.
+    rows.clear()
   }
+  const posts = await utilityPosts(io, p.years[0], p.month)
+  let unavailable = false
   const data = [],
     trail = []
   for (let i = 1; i <= p.days; i++) {
@@ -255,30 +268,27 @@ async function forecasts(p, io) {
     const record = rows.get(d)
     const path =
       'https://www.cibercuba.com/apagones/sen/partes/' + d.replaceAll('-', '/') + '/original.json'
-    let bulletin
-    try {
-      bulletin = await io.json(path)
-    } catch (e) {
-      if (![404, 410].includes(e.status)) throw e
+    let bulletin = posts.get(d)
+    if (!bulletin && !unavailable) {
+      try {
+        const mirror = await io.json(path)
+        const parsed =
+          mirror.originKind === 'official_telegram' &&
+          typeof mirror.bodyText === 'string' &&
+          forecastFields(mirror.bodyText, mirror.publishedAt)
+        if (parsed?.date === d) bulletin = { ...parsed, text: mirror.bodyText, ref: path.slice(8) }
+      } catch (e) {
+        if (![404, 410].includes(e.status)) unavailable = true
+      }
     }
-    const matches = bulletin?.bodyText
-      ?.replace(/(?<=\d)\s+(?=\d)/g, '')
-      .match(
-        /disponibilidad\D{1,30}(\d+)\s*MW.{0,44}?demanda\D{1,24}(\d+)\s*MW.{0,44}?déficit\D{1,24}(\d+)\s*MW/is,
-      )
     let values = record?.slice(0, 3)
     let original = false,
       conflict
-    if (
-      matches &&
-      bulletin.originKind === 'official_telegram' &&
-      bulletin.publishedAt?.startsWith(d)
-    ) {
-      const fields = matches.slice(1).map(number)
-      if (values && values.some((v, j) => v !== null && v !== fields[j])) conflict = values
-      values = fields
+    if (bulletin) {
+      if (values && values.some((v, j) => v !== null && v !== bulletin.values[j])) conflict = values
+      values = bulletin.values
       original = true
-      trail.push([d, path.slice(8), digest(bulletin.bodyText)])
+      trail.push([d, bulletin.ref, digest(bulletin.text)])
     } else if (record) {
       // Retain plain references, never arbitrary URLs in a public extract.
       const ref = record[3]?.replace(/^https?:\/\//, '')
@@ -297,13 +307,15 @@ async function forecasts(p, io) {
     source(
       p,
       'UNE-MINEM · national peak forecasts · ' + period,
-      url,
+      rows.size ? url : 'https://' + trail[0][1],
       data,
-      'El Alambique table · date, available MW, demand MW, deficit MW, provenance',
+      'Date, available MW, demand MW, deficit MW, provenance, optional conflicting table values · see daily references',
     ),
     {
-      label: 'CiberCuba · official bulletin mirrors and other publication references by date',
-      locator: 'www.cibercuba.com/apagones/sen/partes/ · UNE-MINEM',
+      label:
+        'UNE-MINEM · dated utility posts, CiberCuba mirrors and table references · SHA256 of bulletin text',
+      locator:
+        trail.find((r) => r[2])[1] + ' · First dated bulletin. Follow each daily link below.',
       kind: 'Source trail',
       text: JSON.stringify(trail),
     },
@@ -312,17 +324,12 @@ async function forecasts(p, io) {
 async function economics(p, io) {
   const ids = [...new Set(p.fields.flatMap(([id, , , , den]) => (den ? [den, id] : [id])))].sort()
   const url = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=' + ids.join(',')
-  const [header, ...lines] = (await io.text(url)).trim().split(/\r?\n/)
-  const columns = header.split(',')
-  check(ids.every((id) => columns.includes(id)))
   const raw = []
-  for (const line of lines) {
-    const values = line.split(','),
-      d = values[0]
+  for (const row of table(await io.text(url), ['observation_date', ...ids]).records) {
+    const d = row.observation_date
     if (!p.years.includes(+d.slice(0, 4)) || !/^\d{4}-(01|04|07|10)-01$/.test(d)) continue
-    if (ids.some((id) => ['', '.'].includes(values[columns.indexOf(id)]))) continue
-    const value = (id) => number(values[columns.indexOf(id)])
-    raw.push([d, ...ids.map(value)])
+    if (ids.some((id) => ['', '.'].includes(row[id]))) continue
+    raw.push([d, ...ids.map((id) => number(row[id]))])
   }
   return [
     source(
@@ -360,21 +367,15 @@ async function histories(p, io) {
       ['frontier', all],
       ['challenger', open],
     ]) {
-      const [header, ...lines] = (await io.text(root + file)).trim().split(/\r?\n/)
-      check(
-        header ===
-          (tag === 'frontier'
-            ? 'Model,Organization,Release date,ECI score'
-            : 'Model,Organization,Release date,Parameters (billions),ECI score'),
-      )
-      const rows = lines.map((line) => {
-        const [name, org, date, ...rest] = line.split(',')
+      const cols = ['Model', 'Organization', 'Release date', 'ECI score']
+      if (tag === 'challenger') cols.push('Parameters (billions)')
+      const rows = Array.from(table(await io.text(root + file), cols).records, (row) => {
+        const [name, org, date, value] = cols.map((k) => row[k])
         if (tag === 'challenger') {
-          const params = number(rest.shift())
+          const params = number(row['Parameters (billions)'])
           check(params > 0 && params < Number(cap))
         }
-        const value = rest.shift()
-        check(!rest.length && name && org && /^\d{4}-\d\d-\d\d$/.test(date))
+        check(name && org && /^\d{4}-\d\d-\d\d$/.test(date))
         return [tag, name, date, number(value)]
       })
       datasets.push(
@@ -393,13 +394,23 @@ async function histories(p, io) {
   throw Error('No compatible score tables')
 }
 async function indicators(p, io) {
+  try {
+    return await worldBank(p, io)
+  } catch (error) {
+    if (error.status || error.name === 'TimeoutError' || error.cause?.code || error.noMatch)
+      return discover(p, io, source)
+    throw error
+  }
+}
+async function worldBank(p, io) {
   const base = 'https://api.worldbank.org/v2/'
   const [meta, places] = await io.json(base + 'country?format=json&per_page=400')
   check(meta.pages === 1 && places.length === meta.total)
   const countries = places.filter(
     (c) => c.region.id !== 'NA' && /^[A-Z]{3}$/.test(c.id) && countryMention(p, c.name),
   )
-  check(countries.length && countries.length <= 2)
+  if (!countries.length || countries.length > 2)
+    throw Object.assign(Error('No geography match'), { noMatch: true })
   countries.sort(
     (a, b) =>
       p.terms.indexOf(a.name.toLowerCase().split(' ')[0]) -
@@ -414,6 +425,7 @@ async function indicators(p, io) {
       v.name,
     ),
   )
+  if (!fields.length) throw Object.assign(Error('No indicator match'), { noMatch: true })
   check(
     fields.length === 1 ||
       (fields.length === 2 &&

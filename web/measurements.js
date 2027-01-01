@@ -59,7 +59,7 @@ const schema = [
   ],
   [
     'Daily forecasts',
-    'UNE-MINEM bulletins via CiberCuba and El Alambique',
+    'UNE-MINEM utility channels on Telegram, CiberCuba and El Alambique',
     [
       'cuba|cuban',
       'power|electricity|grid',
@@ -112,7 +112,7 @@ export function measurementPlan(query) {
   if (!matches.length && years.length === 2 && years[1] - years[0] < 50 && tokens.length >= 4) {
     return {
       kind: 'Annual indicator',
-      publisher: 'World Development Indicators catalog',
+      publisher: 'World Development Indicators and Our World in Data catalogs',
       years,
       terms: tokens.filter((t) => !/^\d{4}$/.test(t)),
     }
@@ -237,7 +237,7 @@ export function measurementPlan(query) {
   if (!selected.length && end && end - y < 50)
     return {
       kind: 'Annual indicator',
-      publisher: 'World Development Indicators catalog',
+      publisher: 'World Development Indicators and Our World in Data catalogs',
       years,
       terms: tokens.filter((t) => !/^\d{4}$/.test(t)),
     }
@@ -281,6 +281,153 @@ export function indicatorMatch(plan, countries, indicator) {
   const terms = parts(field).filter(significant)
   return terms.length > 0 && wanted.slice().sort().join(' ') === terms.sort().join(' ')
 }
+
+// Match all substantive terms, including population, denominator and scope.
+// This function is also used by offline replay, without a local country list.
+export function chartTerms(s) {
+  return parts(
+    s
+      .replace(/\bshare (?:of )?(?:the )?(?:individuals|people|population)\b/gi, 'share population')
+      .normalize('NFKD')
+      .replace(/\p{M}/gu, '')
+      .replace(/\bunited states\b/gi, 'usa')
+      .replace(/\bunited kingdom\b/gi, 'uk'),
+  ).filter(
+    (t) =>
+      !has(
+        t,
+        'annual|between|changed|change|increase|decrease|rise|fall|compare|compared|versus|vs|much|level|levels|over|period|during|and|of|the|in|at|for|to|by|did|how|from',
+      ),
+  )
+}
+export function chartCountries(p, title, entities) {
+  const terms = chartTerms(p.terms.join(' '))
+  const metric = chartTerms(title)
+  if (!metric.length || !metric.every((t) => terms.includes(t))) return
+  const rest = terms.filter((t) => !metric.includes(t))
+  if (!rest.length) return
+  const possible = entities
+    .map((c) => ({ ...c, tokens: chartTerms(c.name) }))
+    .filter((c) => c.tokens.length && has(rest.join(' '), c.tokens.join(' ')))
+  const countries = possible.filter(
+    (c) =>
+      !possible.some(
+        (b) => b.tokens.length > c.tokens.length && has(b.tokens.join(' '), c.tokens.join(' ')),
+      ),
+  )
+  if (!countries.length || countries.length > 2) return
+  if (
+    countries.flatMap((c) => c.tokens).length !== rest.length ||
+    !rest.every((t) => countries.some((c) => c.tokens.includes(t)))
+  )
+    return
+  return countries.sort((a, b) => rest.indexOf(a.tokens[0]) - rest.indexOf(b.tokens[0]))
+}
+function chartComparison(p, sources) {
+  requireData(
+    p.kind === 'Annual indicator' && sources.length === 2 && sources[1].kind === 'Source trail',
+  )
+  const rows = JSON.parse(sources[0].text),
+    trail = JSON.parse(sources[1].text)
+  requireData(
+    Array.isArray(rows) &&
+      [2, 4].includes(rows.length) &&
+      Array.isArray(trail) &&
+      trail.length === 1 &&
+      Array.isArray(trail[0]) &&
+      trail[0].every((t) => typeof t === 'string' && t.length <= 600),
+  )
+  const [title, unit, id, producer, citation, metaURL, ...links] = trail[0]
+  requireData(
+    title &&
+      unit &&
+      producer &&
+      citation &&
+      recordURL(metaURL) &&
+      metaURL.startsWith('ourworldindata.org/grapher/') &&
+      metaURL.endsWith('.metadata.json') &&
+      /^\d+$/.test(id),
+  )
+  const endpoint = 'api.ourworldindata.org/v1/indicators/' + id
+  const left = rows[0][3] !== null,
+    right = rows[0][4] !== null
+  const expected = [
+    ...(left ? [metaURL.replace('.metadata.json', '.csv')] : []),
+    ...(right ? [endpoint + '.data.json'] : []),
+  ]
+  requireData(
+    expected.length &&
+      JSON.stringify(links) === JSON.stringify(expected) &&
+      links.every(recordURL) &&
+      sources[0].locator.split(' · ')[0] === links[0] &&
+      sources[1].locator.split(' · ')[0] === endpoint + '.metadata.json',
+  )
+  const countries = chartCountries(
+    p,
+    title,
+    rows.filter((r, i) => i % 2 === 0).map(([name, code]) => ({ name, code })),
+  )
+  requireData(
+    countries?.length === rows.length / 2 &&
+      new Set(countries.map((c) => c.code)).size === countries.length,
+  )
+  const evidence = [],
+    changes = []
+  const show = (v) => String(+v.toPrecision(10))
+  const signed = (v) => (v > 0 ? '+' : '') + show(v)
+  const amount = /^%(?: |$)/.test(unit) ? 'percentage points' : unit
+  const levels = countries.map(({ name, code }, i) => {
+    const [a, b] = p.years.map((year, j) => {
+      const row = rows[2 * i + j]
+      const [label, region, t, x, y] = row
+      requireData(
+        Array.isArray(row) &&
+          row.length === 5 &&
+          label === name &&
+          region === code &&
+          /^[A-Z0-9_]{2,24}$/.test(code) &&
+          t === year,
+      )
+      requireData(
+        (left ? numeric([x]) : x === null) &&
+          (right ? numeric([y]) : y === null) &&
+          (!left || !right || x === y),
+      )
+      return x ?? y
+    })
+    changes.push(b - a)
+    evidence.push(name + ' · ' + show(a) + ' → ' + show(b) + ' ' + unit + '.')
+    return name + ' ' + signed(b - a) + ' ' + amount
+  })
+  if (changes.length === 2)
+    evidence.push(
+      'Difference in changes, first minus second, ' +
+        signed(changes[0] - changes[1]) +
+        ' ' +
+        amount +
+        '.',
+    )
+  return {
+    answer: title + ' · ' + p.years.join('–') + ' changes. ' + levels.join(', ') + '.',
+    notes: [
+      'The World Bank lookup did not produce a usable match. This comparison uses Our World in Data. Source attribution · ' +
+        producer +
+        ' · ' +
+        citation +
+        '.',
+      left && right
+        ? 'CSV and indicator JSON agree for every endpoint. Both representations share one underlying series.'
+        : 'Only ' +
+          (left ? 'CSV' : 'indicator JSON') +
+          ' was available. The second representation could not be checked.',
+    ],
+    evidence,
+    count: rows.length,
+    checks: [
+      'Compare the series with the originating release. Check definitions and intervening years before inferring a trend.',
+    ],
+  }
+}
 function rowsFor(sources, kind) {
   return sources
     .filter((s) => s.kind === kind)
@@ -296,6 +443,7 @@ const date = (stamp) => new Date(stamp).toISOString().slice(0, 10)
 export function measure(query, sources) {
   const p = measurementPlan(query)
   requireData(p)
+  if (sources[0]?.kind === 'Chart series') return chartComparison(p, sources)
   requireData(sources.every((s) => s.kind === p.kind || s.kind === 'Source trail'))
   for (const s of sources)
     if (s.kind === 'Source trail') {
@@ -559,6 +707,45 @@ export function measure(query, sources) {
           ' MW for supply and ' +
           sign(b) +
           ' MW for demand.',
+      )
+    }
+    const trail = sources.find((s) => s.kind === 'Source trail')
+    if (
+      sources[0].locator?.includes('see daily references') ||
+      trail?.label?.startsWith('UNE-MINEM · dated') ||
+      (trail && JSON.parse(trail.text).some((r) => r[1]?.startsWith('t.me/')))
+    ) {
+      requireData(trail && sources.length === 2)
+      const refs = JSON.parse(trail.text)
+      requireData(
+        refs.length === rows.length &&
+          refs.every(
+            ([d, ref, hash], i) =>
+              d === rows[i][0] &&
+              (rows[i][4] === 'transcription'
+                ? hash === undefined
+                : /^[a-f0-9]{64}$/.test(hash) &&
+                  recordURL(ref) &&
+                  (ref.startsWith('t.me/') ||
+                    ref ===
+                      'www.cibercuba.com/apagones/sen/partes/' +
+                        d.replaceAll('-', '/') +
+                        '/original.json')),
+          ),
+      )
+      const direct = refs.filter((r) => r[1].startsWith('t.me/') && r[2]).length
+      const archived = refs.filter((r) => r[2]).length - direct
+      if (!sources[0].locator?.startsWith('elalambique.net/')) {
+        requireData(refs.every((r) => r[2]))
+        notes.push('No usable secondary table was available for comparison.')
+      }
+      notes.push(
+        direct +
+          ' dated utility bulletins found in public channels, ' +
+          archived +
+          ' in the mirror and ' +
+          (refs.length - archived - direct) +
+          ' from the table alone. Copies of a UNE release share one origin.',
       )
     }
     if (secondary.length)
@@ -848,6 +1035,18 @@ export function measure(query, sources) {
 // as live records. Never follow an arbitrary URL supplied by a source.
 export function recordURL(locator) {
   const ref = locator.split(' · ')[0]
+  if (
+    /^(?:ourworldindata\.org\/grapher\/[a-z0-9-]{2,110}\.(?:csv|metadata\.json)|api\.ourworldindata\.org\/v1\/indicators\/\d{1,16}\.(?:metadata|data)\.json)$/.test(
+      ref,
+    )
+  )
+    return 'https://' + ref
+  if (
+    /^t\.me\/s\/(?:EmpresaElectricaDeLaHabana|elecholguin|electrico1895|empresa_electrica|informateessp)\/\d{1,12}$/.test(
+      ref,
+    )
+  )
+    return 'https://' + ref
   if (
     /^earthquake\.usgs\.gov\/fdsnws\/event\/1\/query\?format=geojson&starttime=\d{4}-\d\d-\d\d&endtime=\d{4}-\d\d-\d\d&minmagnitude=\d{1,2}(?:\.\d)?&eventtype=earthquake$/.test(
       ref,

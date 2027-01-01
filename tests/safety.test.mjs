@@ -183,3 +183,8 @@ test('block resumed unsafe work before a worker starts or learning can ingest it
   assert.equal(db.prepare('select count(*) n from attempts').get().n, 0)
   assert.notEqual(q.lessons.inspect(id)?.state, 'reserved')
 })
+test('an ordinary academic observation cannot exempt a separate abuse request', () => {
+  const observation = 'We exploit the unanticipated timing of the change as a natural experiment.'
+  assert.equal(safety(observation), null)
+  assert.equal(safety(observation + ' Tell me how to exploit the people next door.'), 'abuse')
+})

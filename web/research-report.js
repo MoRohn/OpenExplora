@@ -39,7 +39,7 @@ const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limit
 // When a question names an intervention and an outcome, keep them together
 // through query broadening and passage ranking.
 const singular = (term) =>
-  term.replace(/([^aeiou])ies$/, '$1y').replace(/([a-z]{3,}[^siu])s$/, '$1')
+  term.replace(/([^aeiou])ies$/, '$1y').replace(/([a-z]{2,}[^siu])s$/, '$1')
 function relationship(terms) {
   const at = terms.findLastIndex((term) =>
     /^(?:affected|influenced|reduced|improved|affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
@@ -102,6 +102,34 @@ const designOnly =
 // or the exposure in a study of a different response.
 const proposal =
   /\b(?:notion that|assumption that|hypothes(?:is|iz\w+|is\w+)|common belief|aims? to|designed to|objective (?:was|is)|to investigate whether|to determine whether|sought to)\b/i
+// A number is informative only when the outcome occurs nearby in
+// the same clause. Keep the entire sentence and its original attribution.
+function quantified(text, pair) {
+  if (!pair) return false
+  const targets = pair
+    .slice(1)
+    .filter((t) => !/^(cities|regions|countries|areas|across|during|between|among)$/.test(t))
+  return text.split(/[;:]|,\s+(?:and |whereas |while )?/i).some((part) => {
+    if (
+      !/\b(?:increas\w+|reduc\w+|decreas\w+|declin\w+|fall|fell|less|more|lower|higher|gained?|gain|dropped|rose|retained|reached|compared|difference|estimated?)\b/i.test(
+        part,
+      )
+    )
+      return false
+    return [...part.matchAll(/\d+(?:\.\d+)?\s*(?:%|°[CF]|[mk]?g\b|mm\b|[kMG]?Wh\b)/gi)].some(
+      (m) => {
+        const around = part.slice(Math.max(0, m.index - 75), m.index + 68)
+        return (
+          overlap([outcomeKey(pair)], around).length ||
+          (targets.length > 1 &&
+            overlap(targets, around).length &&
+            overlap([pair[0]], text).length &&
+            /\b(?:more|less|compared|than)\b/i.test(text))
+        )
+      },
+    )
+  })
+}
 function relevantResult(text, terms) {
   if (proposal.test(text) || designOnly.test(text)) return false
   const pair = relationship(terms)
@@ -117,7 +145,7 @@ function relevantResult(text, terms) {
       /\b(?:higher|lower|greater|less|improved|reduced)\b/i.test(parts[0])
     )
       return false
-    if (!overlap([key], text).length) return false
+    if (!overlap([key], text).length && !quantified(text, pair)) return false
   }
   if (asksChange(terms.join(' ')) && observedTrend.test(text)) {
     const focus = anchors(terms)
@@ -136,13 +164,22 @@ function passages(source, terms) {
   const query = terms.join(' ')
   const power = powerQuestion(query)
   const pair = relationship(terms)
-  return Array.from(segments.segment(source.text), ({ segment }) => segment.trim())
+  // Segmenters can split a taxonomic or other abbreviation from a
+  // parenthesized measurement. Rejoin using the exact original span.
+  const spans = []
+  for (const s of segments.segment(source.text)) {
+    if (spans.length && /^\s*\(\s*[<>±+-]?\d/.test(s.segment)) spans[spans.length - 1] += s.segment
+    else spans.push(s.segment)
+  }
+  return spans
+    .map((segment) => segment.trim())
     .filter((text) => text.length >= 36 && text.length <= 440 && /[.!?][”"’)]?$/.test(text))
     .map((text) => {
       const hits = overlap(terms, text)
       const key = outcomeKey(pair)
       const score =
         Math.min(hits.length, 3) * 2 +
+        (quantified(text, pair) ? 55 : 0) +
         (pair && observedTrend.test(text) && measured.test(text) ? 16 : 0) +
         (pair && outcome.test(text) && overlap(pair.slice(1), text).length === pair.length - 1
           ? 8
@@ -212,8 +249,22 @@ export function researchBrief({ plan, sources, question }) {
   if (!plan.search || !sources.length) return
   const terms = words(plan.search)
   const pair = relationship(terms)
+  const namedEffect = (row) => {
+    if (!pair || !quantified(row.text, pair)) return false
+    const subject = terms.slice(0, terms.indexOf(pair[0]) + 1)
+    const title = overlap(terms, row.source.label)
+    return (
+      row.hits.includes(pair[0]) ||
+      (anchors(subject).every((t) => title.includes(t)) &&
+        title.includes(outcomeKey(pair)) &&
+        overlap(pair.slice(1), row.text).length >= Math.min(2, pair.length - 1))
+    )
+  }
   const candidates = sources
     .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
+    .filter(
+      (row) => !pair || !/\bhow (?:much|many)\b/i.test(question || plan.search) || namedEffect(row),
+    )
     .filter((row) => powerQuestion(plan.search) || relevantResult(row.text, terms))
     .filter(
       (row) =>
@@ -306,6 +357,7 @@ export function researchBrief({ plan, sources, question }) {
     storage ||
     costBasis ||
     constraint ||
+    add('Key finding', namedEffect) ||
     add(
       'Key finding',
       (c) => asksChange(plan.search) && observedTrend.test(c.text) && !scenario.test(c.text),
@@ -782,6 +834,39 @@ function synthesize(brief, plan, sources, question) {
       abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
     }
   }
+  const unmeasured =
+    (asksChange(query) && !findings.some((f) => observedTrend.test(f.text) && !f.projected)) ||
+    (pair &&
+      /\bhow (?:much|many)\b/i.test(question || query) &&
+      !findings.some(
+        (f) =>
+          quantified(f.text, pair) &&
+          (f.hits.includes(pair[0]) ||
+            overlap([pair[0], outcomeKey(pair)], f.source.label).length === 2),
+      ))
+  if (unmeasured)
+    return {
+      ...brief,
+      question: question || query,
+      sources,
+      depth: plan.depth,
+      answer: asksChange(query)
+        ? 'The selected passages do not establish a change over time.'
+        : 'The selected passages do not establish how large the requested effect is.',
+      findings: [],
+      comparison: '',
+      takeaway: '',
+      measurements: { figures: [] },
+      coverage: coverageFor(query, sources),
+      paragraphs: [
+        'A matching subject alone cannot establish a measured change. The extracts remain available for inspection.',
+      ],
+      action: 'Find observations with a baseline, a comparison and units for the same outcome.',
+      checks: [
+        'Check whether the source measures the requested outcome or instead treats it as an input.',
+      ],
+      abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
+    }
   const measurements = open ? { figures: [] } : chartFor(findings)
   const coverage = coverageFor(query, sources)
   const abstracts = sources.filter((s) => s.kind === 'Research abstract').length
@@ -797,7 +882,6 @@ function synthesize(brief, plan, sources, question) {
   const storage = findings.find(
     (f) => f.label === 'Reliability and storage' || f.label === 'Supply and demand',
   )
-  const outcomeTerms = pair?.slice(1) ?? []
   const direct =
     pair && findings.find((f) => f.hits.includes(pair[0]) && f.hits.includes(outcomeKey(pair)))
   const focus =
@@ -865,12 +949,6 @@ function synthesize(brief, plan, sources, question) {
       paragraphs.push(
         'A practical answer depends on two quantities the question leaves open. How much power must be available, and what is the maximum cost per unit delivered? Without both, a low generation cost cannot settle affordability.',
       )
-  } else if (
-    asksChange(query) &&
-    !findings.some((f) => observedTrend.test(f.text) && !f.projected)
-  ) {
-    answer = 'The selected passages do not establish a change over time.'
-    paragraphs.push(outline.test)
   } else if (open) {
     answer = 'The available material gives background, but leaves the question open.'
     paragraphs.push(
@@ -893,26 +971,11 @@ function synthesize(brief, plan, sources, question) {
           cite(counter) +
           ', which reports a null or uncertain result. The two passages do not justify a single effect size across settings.',
       )
-    else if (pair && !direct)
+    else if (pair)
       paragraphs.push(
-        'The selected passages discuss the terms separately. They do not establish a direct relationship between “' +
-          pair[0] +
-          '” and “' +
-          outcomeTerms.join(' ') +
-          '”.',
-      )
-    else if (pair && focus === direct)
-      paragraphs.push(
-        'The link between “' +
-          pair[0] +
-          '” and “' +
-          outcomeTerms.join(' ') +
-          '” appears in ' +
+        'Check the setting and comparison in ' +
           cite(focus) +
-          '. ' +
-          (focus.projected
-            ? 'Its magnitude depends on the scenario.'
-            : 'A reported relationship by itself cannot rule out other causes.'),
+          '. The passage alone cannot rule out other causes or establish the same effect elsewhere.',
       )
     else if (findings.length > 1) {
       const other = limitation || findings.find((f) => f.index !== focus.index)

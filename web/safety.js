@@ -19,6 +19,12 @@ function classify(text) {
     .normalize('NFC')
     .replace(/[аесікорху]/gu, (c) => 'aecikopxy'['аесікорху'.indexOf(c)])
     .replace(/['’]/g, '')
+    // In an observational design the object is variation in timing or policy.
+    // Normalize just that phrase. All remaining words still pass every check.
+    .replace(
+      /\bwe exploit the (?:unanticipated|unexpected|exogenous|random|randomized) (?:nature|timing|variation) of\b/g,
+      'we study the variation of',
+    )
     .replace(/[@$]/g, (c) => (c === '@' ? 'a' : 's'))
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()

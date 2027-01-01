@@ -178,7 +178,16 @@ export async function europe(request, query, signal) {
           ' · ' +
           item.license.toUpperCase() +
           ' · excerpt',
-        text: clean(item.abstractText.replace(/<[^>]{1,250}>/g, ' ')).slice(0, 3500),
+        // Literal inequalities are data. Strip only actual inline markup,
+        // retaining adjacency of subscripts, superscripts and italic words.
+        text: clean(
+          item.abstractText
+            .replace(/<\/?(?:i|b|em|strong|sup|sub|italic|bold|u)>/gi, '')
+            .replace(
+              /<\/?(?:p|br|h[1-6]|title|sec|abstract|jats:[a-z-]+)(?:\s+[^<>]{0,180})?\/?>/gi,
+              ' ',
+            ),
+        ).slice(0, 3500),
       },
     ]
   })

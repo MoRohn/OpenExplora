@@ -976,3 +976,70 @@ test('a place and a month cannot qualify an unrelated measurement', async () => 
   )
   assert.equal(result.sources.length, 0)
 })
+test('open abstracts preserve inequalities beside formatting, and screen scientific uses in context', async () => {
+  const q = 'How has London’s congestion charge affected traffic?'
+  const result = await findSources(q, 'deep', signal, async (url) =>
+    url.hostname !== 'www.ebi.ac.uk'
+      ? new Response(null, { status: 429 })
+      : Response.json({
+          resultList: {
+            result: [
+              {
+                title: 'London congestion charge and traffic',
+                pmcid: 'PMC35',
+                authorString: 'Author',
+                license: 'cc by',
+                abstractText:
+                  'We exploit the unanticipated nature of a policy change as a natural experiment. In the new zone, traffic declined by 4.9% after the congestion charge. Both differences (P < 0.05 and P < 0.01) held after accounting for CO<sub>2</sub> readings.',
+              },
+            ],
+          },
+        }),
+  )
+  assert.equal(result.sources.length, 1)
+  assert.match(result.sources[0].text, /P < 0.05 and P < 0.01.*CO2 readings/)
+})
+test('an effect must concern the measured variable, not incidental exposures or other quantities', () => {
+  const report = (question, search, text) =>
+    researchBrief({ question, plan: { search, depth: 'deep' }, sources: [{ text, label: search }] })
+  const stream = report(
+    'How do barriers affect summer flows?',
+    'barriers affect summer flows',
+    'The observations suggest that barrier development may influence summer flows through seasonal buffering of extremes.',
+  )
+  assert.doesNotMatch(stream.paragraphs.join(' '), /terms separately/)
+  const crop = report(
+    'How do cover crops affect soil organic carbon?',
+    'cover crops affect soil organic carbon',
+    'In deeper soil, one treatment increased organic carbon content by 22.43% to 10.59 g/kg. Discussion The increased carbon input from cover crops optimized soil structure and increased porosity by 4%.',
+  )
+  assert.match(crop.answer, /22.43/)
+  const storm = report(
+    'How much do green roofs reduce stormwater runoff?',
+    'much green roofs reduce stormwater runoff',
+    'Green roofs may improve water quality in stormwater runoff by removing pollutants. The green roof retained more stormwater per annum (64%) than the roof planted with Sedum spp. (54%).',
+  )
+  assert.match(storm.answer, /64%.*54%/)
+  const street = report(
+    'How much do street trees reduce summer air temperatures?',
+    'much street trees reduce summer air temperatures',
+    'Street and park trees often endure harsher conditions, including increased temperatures and drier soil and air, than those found in urban forests.',
+  )
+  assert.doesNotMatch(street.answer, /endure/)
+  assert.deepEqual(street.measurements.figures, [])
+})
+test('nearby figures from a different treatment cannot replace the intervention', () => {
+  const q = 'How much do street trees reduce summer air temperatures?'
+  const r = researchBrief({
+    question: q,
+    plan: { depth: 'deep', search: searchTerms(q) },
+    sources: [
+      {
+        label: 'Effects of a hot exhaust on street trees',
+        text: 'The exhaust created a distinct local environment at the plot scale, with higher air temperature (+6.3 °C) in the afternoon.',
+      },
+    ],
+  })
+  assert.doesNotMatch(r.answer, /6.3/)
+  assert.deepEqual(r.measurements.figures, [])
+})

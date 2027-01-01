@@ -65,7 +65,6 @@ const schema = [
       'power|electricity|grid',
       'forecast|forecasts|projected',
       'demand|supply|availability|capacity',
-      'halves|half',
     ],
   ],
   [
@@ -182,8 +181,14 @@ export function measurementPlan(query) {
     return { ...plan, names, grants: has(s, 'grants') }
   }
   if (kind === 'Daily forecasts') {
-    if (!month || end || has(s, 'morning|midday|actual|shortfall')) return null
-    return { ...plan, month, days: new Date(Date.UTC(y, month, 0)).getUTCDate() }
+    if (!month || end || has(s, 'morning|midday|actual|outage duration|median')) return null
+    const days = new Date(Date.UTC(y, month, 0)).getUTCDate()
+    const cut = Math.floor(days / 2)
+    const dates = tokens.filter((t) => /^\d{1,2}$/.test(t)).map(Number)
+    // Only support the exact calendar partition used by the calculation.
+    if (dates.length ? dates.join() !== [1, cut, cut + 1, days].join() : !has(s, 'halves|half'))
+      return null
+    return { ...plan, month, days, shortfall: has(s, 'shortfall|deficit') }
   }
   if (kind === 'Hourly MWh') {
     if (!month || end || y < 2015 || has(s, 'coal|gas|nuclear|hydro|imports|exports')) return null
@@ -285,10 +290,14 @@ export function indicatorMatch(plan, countries, indicator) {
 // Match all substantive terms, including population, denominator and scope.
 // This function is also used by offline replay, without a local country list.
 export function chartTerms(s) {
+  // A verb may separate the metric from its fuel in a question.
+  if (/\belectricity\b/i.test(s)) {
+    s = s.replace(/\bgenerate(?:d|s)?\b/gi, 'generation')
+    if (/\bgeneration\b/i.test(s)) s = s.replace(/\b([a-z]+) power\b/gi, '$1')
+  }
   return parts(
     s
       .replace(/\belectricity production\b/gi, 'electricity generation')
-      .replace(/\belectricity generation from ([a-z]+) power$/i, 'electricity generation from $1')
       .replace(/\bshare (?:of )?(?:the )?(?:individuals|people|population)\b/gi, 'share population')
       .normalize('NFKD')
       .replace(/\p{M}/gu, '')
@@ -455,14 +464,20 @@ function chartComparison(p, sources) {
     )
   if (changes.length === 2 && sources[0].locator.includes(' · field ')) {
     const gap = changes[0] - changes[1]
+    const declines =
+      changes.every((v) => v <= 0) &&
+      p.terms.includes('decline') &&
+      !has(p.terms.join(' '), 'smaller|smallest')
     evidence.push(
       Math.abs(gap) < 1e-10
         ? 'The changes are equal.'
-        : countries[gap > 0 ? 0 : 1].name +
+        : countries[(declines ? -gap : gap) > 0 ? 0 : 1].name +
             (changes.every((v) => v >= 0)
               ? ' had the larger increase by '
               : changes.every((v) => v <= 0)
-                ? ' had the smaller decline by '
+                ? declines
+                  ? ' had the larger decline by '
+                  : ' had the smaller decline by '
                 : ' had the larger net change by ') +
             show(Math.abs(gap)) +
             ' ' +
@@ -554,7 +569,11 @@ function chartComparison(p, sources) {
     evidence,
     count: rows.length,
     checks: [
-      'Compare the series with the originating release. Check definitions and intervening years before inferring a trend.',
+      // Older single-series receipts include the original replay instruction.
+      (sources[2] && sources[0].locator.includes(' · field ')
+        ? ''
+        : 'Compare the series with the originating release. ') +
+        'Check definitions and intervening years before inferring a trend.',
     ],
   }
 }
@@ -776,6 +795,7 @@ export function measure(query, sources) {
       omitted = [],
       secondary = [],
       differ = []
+    const disputed = []
     const clean = rows.filter(([d, a, b, deficit, source, table], i) => {
       if (source === 'missing') {
         requireData(
@@ -789,6 +809,11 @@ export function measure(query, sources) {
       requireData(
         d === date(Date.UTC(y, p.month - 1, i + 1)) && numeric([a, b, deficit]) && a >= 0 && b > 0,
       )
+      if (source === 'disputed') {
+        requireData(b - a === deficit)
+        disputed.push(d)
+        return false
+      }
       requireData(['bulletin', 'transcription'].includes(source))
       if (table) {
         requireData(
@@ -814,9 +839,12 @@ export function measure(query, sources) {
       clean.filter((r) => +r[0].slice(-2) > cut),
     ]
     requireData(groups.every((g) => g.length >= cut * 0.8))
-    const gaps = [1, 2].map((index, i) => {
+    const labels = ['Available supply', 'Demand']
+    if (p.shortfall) labels.push('Forecast shortfall')
+    const gaps = labels.map((label, i) => {
+      const index = i + 1
       const [a, b] = groups.map((g) => avg(g.map((r) => r[index])))
-      evidence.push(['Available supply', 'Demand'][i] + ': ' + fmt(a) + ' → ' + fmt(b) + ' MW')
+      evidence.push(label + ': ' + fmt(a) + ' → ' + fmt(b) + ' MW')
       return b - a
     })
     answer =
@@ -825,6 +853,15 @@ export function measure(query, sources) {
       ' MW for available supply and ' +
       sign(gaps[1]) +
       ' MW for demand, second period minus first.'
+    if (p.shortfall)
+      answer +=
+        gaps[2] === 0
+          ? ' The mean forecast shortfall was unchanged.'
+          : ' The mean forecast shortfall ' +
+            (gaps[2] < 0 ? 'narrowed' : 'widened') +
+            ' by ' +
+            fmt(Math.abs(gaps[2])) +
+            ' MW.'
     notes.push(
       'Local days 1–' +
         cut +
@@ -836,11 +873,14 @@ export function measure(query, sources) {
         groups.map((g) => g.length).join(' and ') +
         ' usable forecasts). These are national forecasts, not actual household outage durations.',
     )
-    if (missing.length) {
+    if (missing.length || disputed.length) {
       requireData(
         groups[1].length >= (p.days - cut) * 0.8 &&
           rows.filter((r) => r[4] === 'bulletin').length >= p.days * 0.75,
       )
+    }
+    if (disputed.length) answer = 'Excluding disputed days. ' + answer
+    if (missing.length) {
       count -= missing.length
       answer = 'Observed days only. ' + answer
       notes.push(
@@ -851,7 +891,10 @@ export function measure(query, sources) {
       const sizes = groups.map(
         (g, k) => g.length + missing.filter((d) => Number(+d.slice(-2) > cut) === k).length,
       )
-      for (const [j, label] of ['Supply', 'Demand'].entries()) {
+      for (const [j, label] of (p.shortfall
+        ? ['Supply', 'Demand', 'Shortfall']
+        : ['Supply', 'Demand']
+      ).entries()) {
         const values = clean.map((r) => r[1 + j])
         const bounds = groups.map((g, k) => {
           const sum = g.reduce((n, r) => n + r[1 + j], 0)
@@ -876,13 +919,13 @@ export function measure(query, sources) {
           avg(
             rows
               .slice(cut)
-              .filter((r) => r[4] !== 'missing')
+              .filter((r) => !['missing', 'disputed'].includes(r[4]))
               .map((r) => r[i]),
           ) -
           avg(
             rows
               .slice(0, cut)
-              .filter((r) => r[4] !== 'missing')
+              .filter((r) => !['missing', 'disputed'].includes(r[4]))
               .map((r) => r[i]),
           ),
       )
@@ -897,6 +940,7 @@ export function measure(query, sources) {
     const trail = sources.find((s) => s.kind === 'Source trail')
     if (
       missing.length ||
+      disputed.length ||
       sources[0].locator?.includes('see daily references') ||
       trail?.label?.startsWith('UNE-MINEM · dated') ||
       (trail && JSON.parse(trail.text).some((r) => r[1]?.startsWith('t.me/')))
@@ -908,7 +952,8 @@ export function measure(query, sources) {
         const [d, ref, hash, directory, alt, altHash, altDirectory, ...raw] = entry
         const [day, a, b, deficit, origin] = rows[i]
         requireData(d === day && ref)
-        if (origin !== 'bulletin') {
+        if (origin === 'disputed') requireData(entry.length === 10)
+        if (origin !== 'bulletin' && origin !== 'disputed') {
           requireData(
             entry.length === 2 && (origin !== 'missing' || ref === 'No verified forecast'),
           )
@@ -938,6 +983,45 @@ export function measure(query, sources) {
               verified(alt, altHash, altDirectory) &&
               raw.every((v) => /^\d{1,5}$/.test(v)),
           )
+          if (origin === 'disputed') {
+            const other = raw.map(Number)
+            const first = [a, b, deficit]
+            requireData(
+              other[1] - other[0] === other[2] &&
+                other.some((n, j) => n !== first[j]) &&
+                ref.startsWith('t.me/') &&
+                ref.split('/')[2] !== alt.split('/')[2],
+            )
+            notes.push(
+              'Both versions on ' +
+                d +
+                ' balance. The date is excluded. Supply, demand and deficit in MW were ' +
+                first.join(', ') +
+                ' versus ' +
+                other.join(', ') +
+                '.',
+            )
+            const k = Number(i >= cut)
+            const scenario = (values) =>
+              values.map((v, j) => {
+                const g = groups[k]
+                return sign(
+                  gaps[j] + ((k ? 1 : -1) * (v - avg(g.map((r) => r[j + 1])))) / (g.length + 1),
+                )
+              })
+            evidence.push(
+              'Restoring only ' +
+                d +
+                ' with each version gives changes in ' +
+                labels.join(', ').toLowerCase() +
+                ' (MW) of ' +
+                [first, other]
+                  .map((v) => scenario(v.slice(0, labels.length)).join(', '))
+                  .join(' versus ') +
+                '.',
+            )
+            continue
+          }
           requireData(b - a === deficit && Number(raw[1]) - Number(raw[0]) !== Number(raw[2]))
           notes.push(
             'Competing bulletin on ' +

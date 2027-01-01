@@ -314,3 +314,27 @@ test('country pairs keep annual rate definitions separate and compare percentage
   assert.match(answer, /national estimate/)
   assert.match(answer, /modeled ILO estimate/)
 })
+
+test('accept explicit calendar halves and compute the forecast shortfall on the same pairs', () => {
+  const query =
+    'cuba february 2020 average forecast electricity supply demand evening peak compare 1 14 15 29 shortfall'
+  const rows = Array.from({ length: 29 }, (_, i) => [
+    '2020-02-' + String(i + 1).padStart(2, '0'),
+    i < 14 ? 30 : 50,
+    80,
+    i < 14 ? 50 : 30,
+    'bulletin',
+  ])
+  const result = measure(query, records('Daily forecasts', rows))
+  assert.match(result.answer, /shortfall narrowed by 20 MW/i)
+  assert.match(result.evidence.join(' '), /50 → 30 MW/)
+  for (const range of [
+    '1 14 15 28',
+    '1 13 14 29',
+    '1 14 16 29',
+    '1 14 15 29 actual',
+    '1 14 15 29 midday',
+    '',
+  ])
+    assert.equal(measurementPlan(query.replace('1 14 15 29', range)), null)
+})

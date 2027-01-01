@@ -545,3 +545,54 @@ test('distinguish comparative phrasing from an unsupported qualifier', async () 
     assert.throws(() => measure(annual + ' ' + suffix, sources))
   }
 })
+
+test('resolve generation verbs against publisher titles and name the larger absolute decline', async () => {
+  const prompt =
+    'much electricity italy portugal each generate wind power 2000 2008 twh country had larger absolute decline'
+  const request = async (url, opts) => {
+    const res = await series().request(url, opts)
+    if (!res.ok) return res
+    const data = (await res.text())
+      .replaceAll('pear-harvest', 'electricity-by-source')
+      .replaceAll('Pear harvest', 'Electricity generation from wind')
+      .replaceAll('tonnes', 'terawatt-hours')
+    return new Response(data)
+  }
+  const { sources } = await primary(prompt, { request })
+  const r = JSON.parse(sources[0].text)
+  r[1][3] = r[1][4] = 7
+  sources[0].text = JSON.stringify(r)
+  sources[0].locator = sources[0].locator.replace(' · entity', ' · field Wind · entity')
+  assert.match(measure(prompt, sources).evidence.join(' '), /Italy had the larger decline by 3/)
+  for (const extra of ['installed capacity', 'per household', 'offshore'])
+    assert.throws(() => measure(prompt + ' ' + extra, sources))
+})
+
+test('preserve conflicting peer releases and exclude both when each balances', async () => {
+  const run = () =>
+    primary(q, {
+      request: async (url) => {
+        if (url.includes(channel))
+          return new Response(
+            dates
+              .map((_, i) => post(i))
+              .join('')
+              .replaceAll('Se estima para el horario de máxima demanda', 'Para el pico se espera'),
+          )
+        if (url.includes('/elecholguin?'))
+          return new Response(
+            post(0, 1300, 0, 'elecholguin').replace('horario de máxima demanda', 'horario pico'),
+          )
+        return new Response('', { status: 404 })
+      },
+    })
+  const { sources } = await run()
+  assert.equal(JSON.parse(sources[0].text)[0][4], 'disputed')
+  const result = measure(q, sources)
+  assert.match(result.notes.join(' '), /both.*balance.*excluded/i)
+  assert.match(result.answer, /0 MW for available/)
+  const trail = JSON.parse(sources[1].text)
+  trail[0].splice(4)
+  sources[1].text = JSON.stringify(trail)
+  assert.throws(() => measure(q, sources))
+})

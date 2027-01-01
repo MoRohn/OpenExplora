@@ -119,6 +119,10 @@ export function forecastFields(text, stamp, onChannel = false) {
   const peak = Math.max(
     norm.lastIndexOf('horario de maxima demanda'),
     norm.lastIndexOf('hora pico'),
+    norm.lastIndexOf('horario pico'),
+    ...[
+      ...norm.matchAll(/\bpara el pico(?: nocturno)? se (?:preve|espera|estima|pronostica)\b/g),
+    ].map((m) => m.index),
     ...[...norm.matchAll(/\bse (?:preve|espera|estima) para el pico(?: nocturno)?\b/g)].map(
       (m) => m.index,
     ),
@@ -174,7 +178,19 @@ export async function utilityPosts(io, year, month) {
         // Only a unique arithmetically consistent version can resolve a
         // disagreement. Preserve the other release. Never vote by repost.
         const balances = ({ values: [a, b, d] }) => b - a === d
-        valid(previous.ref !== next.ref && balances(previous) !== balances(next))
+        valid(previous.ref !== next.ref)
+        if (balances(previous) === balances(next)) {
+          // A second internally consistent regional copy is not a
+          // correction. Never select a version by counting syndications.
+          valid(balances(next) && previous.ref.split('/')[2] !== channel)
+          if (previous.alternative) {
+            valid(
+              previous.disputed &&
+                previous.alternative.values.every((x, i) => x === next.values[i]),
+            )
+          } else byDate.set(record.date, { ...previous, alternative: next, disputed: true })
+          continue
+        }
         const [chosen, alternative] = balances(previous) ? [previous, next] : [next, previous]
         valid(
           !chosen.alternative ||

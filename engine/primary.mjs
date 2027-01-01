@@ -309,7 +309,7 @@ async function forecasts(p, io) {
     data.push([
       d,
       ...values,
-      original ? 'bulletin' : 'transcription',
+      bulletin?.disputed ? 'disputed' : original ? 'bulletin' : 'transcription',
       ...(conflict ? [conflict] : []),
     ])
   }

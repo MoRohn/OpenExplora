@@ -193,7 +193,15 @@ function candidate(source, terms) {
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
   const pair = relationship(terms)
-  if (pair && (!coverage.has(pair[0]) || !coverage.has(outcomeKey(pair)))) return
+  if (pair) {
+    const subject = terms.slice(0, terms.indexOf(pair[0]) + 1)
+    if (
+      !coverage.has(pair[0]) ||
+      !coverage.has(outcomeKey(pair)) ||
+      !anchors(subject).every((t) => coverage.has(t))
+    )
+      return
+  }
   const power = powerQuestion(terms.join(' '))
   if (!pair && !power && terms.length >= 4 && !anchors(terms).every((t) => coverage.has(t))) return
   const encyclopedia = source.kind === 'Encyclopedia introduction'
@@ -333,6 +341,14 @@ export async function investigate(
   const start = now(),
     terms = words(query),
     { years, names } = datedScope(question, terms),
+    measures = terms.filter(
+      (t) =>
+        t.length > 1 &&
+        !names.includes(t) &&
+        !/^(?:\d+|average|much|many|less|more|first|last|second|other|all|between|during|compare[ds]?|change[ds]?|daily|hourly|weekly|annual|monthly|versus|same|different|period|year|day|month|half|halves|take|direction)$/.test(
+          t,
+        ),
+    ),
     seen = new Set(),
     pool = []
   let checked = 0,
@@ -371,6 +387,13 @@ export async function investigate(
         years.length &&
         (!overlap(years, source.text).length ||
           (names.length && !overlap(names, source.text).length))
+      )
+        continue
+      if (
+        years.length &&
+        measures.length &&
+        overlap(measures, source.text + ' ' + source.label).length <
+          Math.ceil(measures.length * 0.6)
       )
         continue
       const item = candidate(source, terms)

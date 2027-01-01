@@ -898,3 +898,81 @@ test('fallback terms keep subjects instead of bare dates, orphan words and broke
       }
   }
 })
+test('the whole intervention is required under throttling and hypotheses are not outcomes', async () => {
+  const q = 'How has London’s congestion charge affected traffic?'
+  const results = [
+    [
+      'Court charges',
+      'The most common traffic offense was speeding in the county, while the most frequent court charge was a juvenile traffic offense.',
+    ],
+    [
+      'London congestion charge',
+      'The London congestion charge aims to reduce traffic by 30% in the city. Traffic entering the charging zone fell by 8% relative to the preceding year.',
+    ],
+  ]
+  const result = await findSources(q, 'deep', signal, async (url) =>
+    url.hostname !== 'www.ebi.ac.uk'
+      ? new Response(null, { status: 429 })
+      : Response.json({
+          resultList: {
+            result: results.map(([title, abstractText], i) => ({
+              pmcid: 'PMC' + i,
+              title,
+              abstractText,
+              authorString: 'Author',
+              license: 'cc by',
+            })),
+          },
+        }),
+  )
+  assert.deepEqual(
+    result.sources.map((s) => s.label),
+    ['London congestion charge'],
+  )
+  const report = (search, text) =>
+    researchBrief({ plan: { search, depth: 'deep' }, sources: [{ text, label: search }] })
+  assert.match(report(result.query, results[1][1]).answer, /8%/)
+  assert.match(
+    report(
+      'beaver dams affect stream temperature',
+      'An assumption that beaver dams increase stream temperature by 4 °C is common. Mean stream temperature below the dams declined by 0.2 °C in summer.',
+    ).answer,
+    /0.2/,
+  )
+  assert.doesNotMatch(
+    report(
+      'seoul cycling culture changed city',
+      'Seoul cycling tours took place in spring. Cortisol levels increased by 40% after the expedition.',
+    ).answer,
+    /40%/,
+  )
+  assert.doesNotMatch(
+    report(
+      'street trees reduce air temperature',
+      'However, street trees had higher water use efficiency as air temperatures increased on hot days.',
+    ).answer,
+    /higher water/,
+  )
+})
+test('a place and a month cannot qualify an unrelated measurement', async () => {
+  const q = 'In Germany in December 2026 how did daily wind and solar generation compare?'
+  const result = await findSources(q, 'deep', signal, async (url) =>
+    url.hostname !== 'www.ebi.ac.uk'
+      ? new Response(null, { status: 429 })
+      : Response.json({
+          resultList: {
+            result: [
+              {
+                title: 'Daily emergency dispatch in Germany',
+                abstractText:
+                  'In December 2026 daily emergency dispatch in Germany increased by 9% compared to the same month in the previous year.',
+                pmcid: 'PMC10',
+                authorString: 'Author',
+                license: 'cc by',
+              },
+            ],
+          },
+        }),
+  )
+  assert.equal(result.sources.length, 0)
+})

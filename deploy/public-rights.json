@@ -1046,13 +1046,13 @@
       "groups": [
         "code"
       ],
-      "digest": "83968a56e976e70daf9bef6dd8836217b7ae04840bdf6b89de9c5104cae8d6f7"
+      "digest": "99a7b0b581a556cf2827ff8daea0dd194f17eb855874a0c8ba58e5062143909d"
     },
     "web/research-report.js": {
       "groups": [
         "code"
       ],
-      "digest": "0fe9204fd976a6ed860b47b7d2c0ce4fe57f0970fb99a32138e109df99e60e7e"
+      "digest": "a009290acc63afabfd8f37707edc4c126b482adbe090a1ff876bd16569673df8"
     }
   }
 }

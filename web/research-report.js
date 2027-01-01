@@ -98,6 +98,39 @@ const observedTrend =
 const asksChange = (q) => /\b(?:changed|changes|trends?|evolved)\b/i.test(q)
 const designOnly =
   /\b(?:we (?:used|measured|monitored|collected)|aim(?:s|ed)? to|seek[s]? to|was measured (?:at|using)|were measured (?:at|using))\b/i
+// Distinguish an observed outcome from a hypothesis, an objective,
+// or the exposure in a study of a different response.
+const proposal =
+  /\b(?:notion that|assumption that|hypothes(?:is|iz\w+|is\w+)|common belief|aims? to|designed to|objective (?:was|is)|to investigate whether|to determine whether|sought to)\b/i
+function relevantResult(text, terms) {
+  if (proposal.test(text) || designOnly.test(text)) return false
+  const pair = relationship(terms)
+  if (pair) {
+    const key = outcomeKey(pair)
+    const parts = text.split(
+      /\b(?:as|when|with increasing|in response to|under rising|due to higher)\b/i,
+    )
+    if (
+      parts.length > 1 &&
+      !overlap([key], parts[0]).length &&
+      parts.slice(1).some((p) => overlap([key], p).length) &&
+      /\b(?:higher|lower|greater|less|improved|reduced)\b/i.test(parts[0])
+    )
+      return false
+    if (!overlap([key], text).length) return false
+  }
+  if (asksChange(terms.join(' ')) && observedTrend.test(text)) {
+    const focus = anchors(terms)
+    if (
+      !overlap(focus, text).length &&
+      !/\b(?:over (?:a |the )?(?:past |last )?(?:decade|years?|century)|since (?:19|20)\d{2})\b/i.test(
+        text,
+      )
+    )
+      return false
+  }
+  return true
+}
 const segments = new Intl.Segmenter('en', { granularity: 'sentence' })
 function passages(source, terms) {
   const query = terms.join(' ')
@@ -110,6 +143,10 @@ function passages(source, terms) {
       const key = outcomeKey(pair)
       const score =
         Math.min(hits.length, 3) * 2 +
+        (pair && observedTrend.test(text) && measured.test(text) ? 16 : 0) +
+        (pair && outcome.test(text) && overlap(pair.slice(1), text).length === pair.length - 1
+          ? 8
+          : 0) +
         (asksChange(query) && observedTrend.test(text) && !scenario.test(text) ? 25 : 0) +
         (pair &&
         /\b(?:increase[ds]?|decrease[ds]?|warm(?:ing|er|ed)|cool(?:ing|er|ed)|reduce[ds]?|gain|declin\w+)\b/i.test(
@@ -177,7 +214,7 @@ export function researchBrief({ plan, sources, question }) {
   const pair = relationship(terms)
   const candidates = sources
     .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
-    .filter((row) => !pair || row.hits.includes(outcomeKey(pair)))
+    .filter((row) => powerQuestion(plan.search) || relevantResult(row.text, terms))
     .filter(
       (row) =>
         !asksChange(plan.search) ||
@@ -278,7 +315,7 @@ export function researchBrief({ plan, sources, question }) {
       (c) =>
         c.hits.length &&
         !designOnly.test(c.text) &&
-        (outcome.test(c.text) || measured.test(c.text)),
+        (outcome.test(c.text) || measured.test(c.text) || observedTrend.test(c.text)),
     ) ||
     add(
       'Explanation',
@@ -678,7 +715,13 @@ export function datedScope(question, terms) {
         ...new Set(
           (question.replace(/\bU\.?S\b\.?/g, 'USA').match(/\b[A-Z][a-zA-Z]{1,}\b/g) || [])
             .map((t) => t.toLowerCase())
-            .filter((t) => terms.includes(t)),
+            .filter(
+              (t) =>
+                terms.includes(t) &&
+                !/^(?:january|february|march|april|may|june|july|august|september|october|november|december)$/.test(
+                  t,
+                ),
+            ),
         ),
       ]
     : []
@@ -739,7 +782,7 @@ function synthesize(brief, plan, sources, question) {
       abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
     }
   }
-  const measurements = chartFor(findings)
+  const measurements = open ? { figures: [] } : chartFor(findings)
   const coverage = coverageFor(query, sources)
   const abstracts = sources.filter((s) => s.kind === 'Research abstract').length
   const power = powerQuestion(query)
@@ -757,7 +800,8 @@ function synthesize(brief, plan, sources, question) {
   const outcomeTerms = pair?.slice(1) ?? []
   const direct =
     pair && findings.find((f) => f.hits.includes(pair[0]) && f.hits.includes(outcomeKey(pair)))
-  const focus = direct || primary
+  const focus =
+    primary.label === 'Key finding' && !proposal.test(primary.text) ? primary : direct || primary
   const counter =
     direct &&
     !/no significant|no difference|no measurable|inconclusive/i.test(focus.text) &&
@@ -857,7 +901,7 @@ function synthesize(brief, plan, sources, question) {
           outcomeTerms.join(' ') +
           '”.',
       )
-    else if (pair)
+    else if (pair && focus === direct)
       paragraphs.push(
         'The link between “' +
           pair[0] +

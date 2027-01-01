@@ -752,7 +752,7 @@ async function api(req, res, url) {
     return changed
   }
   if (path === '/api/verify') {
-    const result = verify(pack(db.get(body.id)))
+    const result = await verify(pack(db.get(body.id)))
     if (demo && result.verified) db.activity(body.id)
     return result
   }

@@ -75,7 +75,8 @@ function input(question, mode = 'deep', web = true) {
     sources,
     plan: withDirection(routePlan(question, sources), mode, web),
     ticket: randomUUID(),
-    retention: 'inactive-90d', consent: true,
+    retention: 'inactive-90d',
+    consent: true,
   }
 }
 for (const web of [true, false]) {
@@ -106,7 +107,10 @@ for (const web of [true, false]) {
       const cookie = info.headers.get('set-cookie').split(';')[0]
       const { revision } = await info.json()
       if (web) {
-        for (const [path, limit] of [['valley', 260000], ['han-river', 410000]]) {
+        for (const [path, limit] of [
+          ['valley', 260000],
+          ['han-river', 410000],
+        ]) {
           const asset = await fetch(origin + '/assets/' + revision + '/brand/' + path + '.webp')
           assert.equal(asset.headers.get('content-type'), 'image/webp')
           assert.match(asset.headers.get('cache-control'), /immutable/)
@@ -138,7 +142,27 @@ for (const web of [true, false]) {
           await blocked(path, { record: { question: harms[2] } })
       assert.deepEqual(await (await fetch(origin + '/api/runs')).json(), [])
       if (web) assert.equal((await request('run', { ...clean, retention: undefined })).status, 400)
-      assert.equal((await request('run', clean)).status, 200)
+      const submitted = await request('run', clean)
+      assert.equal(submitted.status, 200)
+      if (web) {
+        const { id } = await submitted.json()
+        const db = new DatabaseSync(join(dir, 'public', 'archive.sqlite'), { readOnly: true })
+        t.after(() => db.close())
+        db.exec('PRAGMA busy_timeout=3000')
+        const activity = () =>
+          db.prepare('SELECT last_activity t FROM publications WHERE run=?').get(id).t
+        const start = activity()
+        let record
+        for (let i = 0; i < 200; i++) {
+          record = (await (await fetch(origin + '/api/runs/' + id + '?poll=1')).json()).pkg.record
+          if (record.status === 'complete') break
+          await new Promise((resolve) => setTimeout(resolve, 50))
+        }
+        assert.equal(record.status, 'complete')
+        assert.equal(activity(), start)
+        assert.ok((await (await request('verify', { id })).json()).verified)
+        assert.ok(activity() > start, 'successful verification records activity')
+      }
     },
   )
 }

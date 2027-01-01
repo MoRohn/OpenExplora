@@ -326,7 +326,9 @@ async function api(req, res, url) {
         demo,
         revision,
         availability: publicService?.message(),
-        ...(demo ? { retention: 'permanent', receiptHours: 24, archiveSchema: 2 } : {}),
+        ...(demo
+          ? { retention: 'inactive-90d', receiptHours: 24, archiveSchema: 3, inactivityDays: 90 }
+          : {}),
         publication: demo ? db.receipt(owner) : null,
         artifact,
         editions,
@@ -350,6 +352,8 @@ async function api(req, res, url) {
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
       requireThat(r, 'Exploration not found.')
+      if (demo && !url.searchParams.has('poll'))
+        requireThat(db.activity(r.id), 'Publication unavailable.')
       return {
         pkg: pack(r),
         ...(!demo
@@ -383,6 +387,13 @@ async function api(req, res, url) {
   const buf = Buffer.concat(chunks)
   if (!demo && path === '/api/ocr') return metered(() => ocr(buf), 'ocr')
   const body = guard(JSON.parse(buf))
+  if (demo && path === '/api/activity') {
+    requireThat(
+      ['carry', 'portable', 'replay', 'outputs'].includes(body.action) && db.activity(body.id),
+      'Publication unavailable.',
+    )
+    return { recorded: true }
+  }
   if (demo && path === '/api/report') {
     if (db.report(body.id)) notify('report', body.id)
     return { reported: true }
@@ -466,8 +477,11 @@ async function api(req, res, url) {
     return result
   }
   if (path === '/api/run') {
-    if (demo) requireThat(body.retention === 'permanent',
-      'Publication terms changed. Reload and review permanent publication before submitting.')
+    if (demo)
+      requireThat(
+        body.retention === 'inactive-90d',
+        'Publication terms changed. Reload and review the 90-day inactivity policy before submitting.',
+      )
     // Only a local, explicitly linked predecessor can supply follow-up context.
     if (!demo && typeof body.question === 'string') {
       for (const id of [body.parent, body.revisionOf]) {
@@ -737,7 +751,11 @@ async function api(req, res, url) {
     wake()
     return changed
   }
-  if (path === '/api/verify') return verify(pack(db.get(body.id)))
+  if (path === '/api/verify') {
+    const result = verify(pack(db.get(body.id)))
+    if (demo && result.verified) db.activity(body.id)
+    return result
+  }
   if (!demo) {
     if (path === '/api/cohort') {
       const { annualAudit } = await import('./engine/cohort.mjs')
@@ -1077,8 +1095,8 @@ const service = http.createServer(async (req, res) => {
     stream.pipe(res)
   } catch (e) {
     if (e.safety) {
-      res.writeHead(422, {'Content-Type':'application/json','Cache-Control':'no-store'})
-      res.end(JSON.stringify({error:e.message, safety:e.safety}))
+      res.writeHead(422, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      res.end(JSON.stringify({ error: e.message, safety: e.safety }))
       return
     }
     const busy = e.message === 'The demo is busy. Try later.'

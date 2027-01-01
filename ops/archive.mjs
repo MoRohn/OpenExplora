@@ -33,7 +33,7 @@ function inspect(file, dir) {
     const schema = db.prepare('pragma user_version').get().user_version
     if (
       db.prepare('pragma integrity_check').get().integrity_check !== 'ok' ||
-      ![1, 2].includes(schema)
+      ![1, 2, 3].includes(schema)
     )
       throw Error('Unsupported or unhealthy archive')
     const receipts = db.prepare('select count(*) n,max(created) latest from receipts').get()
@@ -86,7 +86,7 @@ export async function snapshot(publicDir, destination, release) {
 export function restore(snapshot, empty) {
   const meta = JSON.parse(readFileSync(join(snapshot, 'snapshot.json')))
   const file = join(snapshot, 'archive.sqlite')
-  if (meta.version !== 1 || meta.schema !== 2 || digest(file) !== meta.sha256)
+  if (meta.version !== 1 || meta.schema !== 3 || digest(file) !== meta.sha256)
     throw Error('Incompatible snapshot')
   mkdirSync(empty, { mode: 0o700 })
   const target = join(empty, 'archive.sqlite')

@@ -54,7 +54,7 @@ function input(i) {
       question: d.question,
       sources: d.sources,
       plan: withDirection(plan, mode, true),
-      retention: 'permanent', consent: true,
+      retention: 'inactive-90d', consent: true,
       ticket: crypto.randomUUID(),
     },
   }

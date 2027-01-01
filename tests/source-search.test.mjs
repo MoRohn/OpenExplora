@@ -686,3 +686,135 @@ test('reverse effects, subject modifiers and negations cannot set a directional 
     assert.doesNotMatch(brief.answer, /findings link|different directions/)
   }
 })
+
+test('a possessive does not displace the topic or the end of a comparison', () => {
+  const terms = searchTerms('How has Seoul’s cycling culture changed the city?')
+  assert.equal(terms, 'seoul cycling culture changed city')
+  assert.ok(researchPlan(terms, 'deep').filter((s) => s.phrase.includes('cycling')).length >= 8)
+  assert.match(
+    searchTerms(
+      'How did charitable spending compare with donations received at the Susan Thompson Buffett and Howard G. Buffett foundations from 2023 to 2025?',
+    ),
+    /howard.*2023.*2025/,
+  )
+})
+test('a matching setting is not a matching outcome', () => {
+  const sources = [
+    [
+      'Beaver dams and stream temperature',
+      'Stream reaches downstream of dams exhibited an average decrease of 2.3°C during summer base-flow conditions.',
+    ],
+    [
+      'Beaver dams and fish',
+      'Fish abundance in the stream showed no significant changes upstream of the dams.',
+    ],
+    [
+      'Beaver dams and mountain stream temperatures',
+      'At the reach scale, temperatures were found to increase by 0.38 °C (3.8 %).',
+    ],
+  ].map(([label, text], i) => ({
+    label,
+    text,
+    locator: 'openalex.org/W' + i,
+    kind: 'Research abstract',
+  }))
+  const brief = researchBrief({
+    sources,
+    plan: { search: 'beaver dams affect stream temperature', depth: 'deep' },
+  })
+  assert.ok(!brief.findings.some((f) => f.index === 1))
+  assert.ok(brief.findings.some((f) => f.index === 2))
+  assert.doesNotMatch(brief.paragraphs.join(' '), /null or uncertain/)
+})
+test('non-comparable strata cannot be reduced to a pooled headline', () => {
+  const story = {
+    type: 'matched',
+    unit: 'MW',
+    groups: ['Early', 'Late'],
+    title: 'Pooled',
+    lead: 'One difference',
+    comparisons: [
+      { name: 'Overall', delta: 5 },
+      { name: 'Supply', delta: 20 },
+      { name: 'Demand', delta: -10 },
+    ],
+  }
+  const shown = displayStory({ plan: {} }, story)
+  assert.match(shown.title, /opposite|different directions/i)
+  assert.match(shown.lead, /Supply.*20.*Demand.*10/)
+  assert.equal(story.title, 'Pooled')
+})
+
+test('a dated comparison cannot be settled by a measurement outside the requested period', () => {
+  const question = 'How did city water use compare in 2023 and 2025?'
+  const brief = researchBrief({
+    question,
+    plan: { search: searchTerms(question), depth: 'deep' },
+    sources: [
+      {
+        label: 'City water use',
+        locator: 'openalex.org/W10',
+        kind: 'Research abstract',
+        text: 'City water use increased by 15% from 2017 through 2018, according to meter readings.',
+      },
+    ],
+  })
+  assert.match(brief.answer, /2023.*2025/)
+  assert.doesNotMatch(brief.answer, /15%/)
+  assert.match(briefHTML(brief), /2023.*2025/)
+})
+test('a report without the topic does not headline an incidental measurement', () => {
+  const brief = researchBrief({
+    plan: { search: 'seoul s cycling culture changed city', depth: 'deep' },
+    sources: [
+      {
+        label: 'Seoul',
+        locator: 'openalex.org/W10',
+        kind: 'Research abstract',
+        text: 'The population of Seoul peaked at over 10 million in the city and has decreased since 2014.',
+      },
+    ],
+  })
+  assert.doesNotMatch(brief.answer, /population/)
+  assert.match(brief.answer, /cycling/)
+})
+test('past-tense effects reject namesakes and avoid detached quantities and method-only results', () => {
+  function review(search, texts) {
+    return researchBrief({
+      plan: { depth: 'deep', search },
+      sources: texts.map((text, i) => ({ label: search, locator: 'openalex.org/W' + i, text })),
+    })
+  }
+  const b = review('london congestion charge affected traffic', [
+    'The London congestion charge reduced traffic in the central zone after implementation.',
+    'In the London network upgrade, blockchain fees decreased by 13% on average.',
+  ])
+  assert.deepEqual(
+    b.findings.map((f) => f.index),
+    [0],
+  )
+  const water = review('barriers affect river temperature', [
+    'We used temperature sensors to measure river temperature at 400 m intervals near barriers.',
+    'River temperature below barriers increased by 1.2 °C in July at this site.',
+  ])
+  assert.match(water.findings[0].text, /1.2/)
+  const soil = review('cover crops affect organic carbon', [
+    'The study found an increase in organic carbon under cover crops of 0.96 Mg C per hectare per year.',
+  ])
+  assert.deepEqual(soil.measurements.figures, [])
+  assert.doesNotMatch(soil.action, /disposal/)
+})
+test('a change question favors observed trends over a single snapshot and avoids a malformed intervention', () => {
+  const b = researchBrief({
+    question: 'How has cycling culture changed the city?',
+    plan: { search: 'cycling culture changed city', depth: 'deep' },
+    sources: [
+      {
+        label: 'Cycling culture',
+        text: 'Cycling culture was studied in the city where bikes accounted for 2.5% of trips. Cycling increased rapidly over the decade mainly for leisure activities.',
+      },
+    ],
+  })
+  assert.match(b.answer, /leisure/)
+  assert.doesNotMatch(b.checks.join(' '), /without.*How has/)
+})

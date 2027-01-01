@@ -85,7 +85,7 @@ const job = {
   sources,
   plan: { ...routePlan(studyQuestion, sources), city: seoulEvidence, window: 'all' },
   ticket: crypto.randomUUID(),
-  retention: 'permanent', consent: true,
+  retention: 'inactive-90d', consent: true,
 }
 await request('/api/run', 400, job, cookie, 'https://other.invalid')
 await request('/api/run', 413, 'X'.repeat(262143), cookie)

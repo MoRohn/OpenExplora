@@ -438,7 +438,7 @@ function previewSources(data) {
 function preview(data, search) {
   if (data.plan.method === 'figure' || data.plan.study)
     throw Error('This method needs the private Studio. Your public run is unused.')
-  const body = { ...data, retention: 'permanent', consent: true, ticket: crypto.randomUUID() }
+  const body = { ...data, retention: 'inactive-90d', consent: true, ticket: crypto.randomUUID() }
   if (new Blob([JSON.stringify(body)]).size > 262144)
     throw Error('Reduce the public extracts to under 256 KiB.')
   if (
@@ -448,7 +448,7 @@ function preview(data, search) {
     publication = body
   modal(
     'Publication preview',
-    '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. Publication is permanent and searchable. Withdraw from the result in this browser session, or choose Report publication to request removal. Saved copies may remain. One public run per regular session.</p>' +
+    '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. Publication is public and searchable. We delete it after 90 days without a view or other activity. Opening, replaying, verifying or continuing it restarts the clock. Withdraw from the result in this browser session, or choose Report publication to request removal. Saved copies may remain. One public run per regular session.</p>' +
       (search
         ? '<p class="research-stats">' +
           esc(search.checked) +
@@ -474,7 +474,7 @@ function preview(data, search) {
       '</div>' +
       coverageWarnings(sources) +
       detail('Exact outgoing material', json(publication)) +
-      '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and agree to permanent, searchable publication.</label>' +
+      '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and agree to searchable publication with deletion after 90 days of inactivity.</label>' +
       primary('publish-confirm', 'Publish and run') +
       btn('close', 'Keep editing'),
   )
@@ -544,7 +544,7 @@ function sessionLabel(receipt) {
     '</div><div class="privacy">' +
     (receipt?.withdrawn || receipt?.run
       ? 'You’ve used this session’s public run. Explore privately in the Mac app.'
-      : 'No account or Mac needed. Your question, sources and results will stay public and searchable indefinitely.') +
+      : 'No account or Mac needed. Your question, sources and results will stay public and searchable until deleted after 90 days without a view or other activity.') +
     '</div>'
   )
 }
@@ -1779,7 +1779,7 @@ function finished(r, s) {
     editionPanel(current.dated, { id: r.id }) +
     (current.recall ? archiveCard(current.recall) : '') +
     sourceReview(r) +
-    (research ? '' : story(s, current.pkg.challenge, !demo)) +
+    (research ? '' : story(displayStory(r, s), current.pkg.challenge, !demo)) +
     (s.type === 'coverage'
       ? desk.challenge(s.decision.artifact) + desk.keep(r, current) + timeline(r)
       : '') +
@@ -2178,7 +2178,7 @@ function renderRun() {
 }
 async function loadRun(id, first = false) {
   clearTimeout(poll)
-  const data = await api('runs/' + id)
+  const data = await api('runs/' + id + (demo && !first ? '?poll=1' : ''))
   if (location.hash.split('/')[1] !== id) return
   document.body.className = ''
   if (
@@ -2213,7 +2213,7 @@ async function loadRun(id, first = false) {
     if (!first && (!focused || retained))
       screenTitle(story ? 'Finding' : 'Exploration ' + record.status)
     const message = story
-      ? 'Exploration complete. ' + story.title
+      ? 'Exploration complete. ' + displayStory(record, story).title
       : 'Exploration ' +
         record.status +
         '. ' +
@@ -2244,7 +2244,9 @@ async function loadRun(id, first = false) {
 async function library() {
   modal(
     demo ? 'Public archive' : 'Library',
-    (demo ? '<p>Publications stay searchable indefinitely. Open a result to withdraw your own in this session or use Report publication to request removal.</p>' : '<div id="continuity"></div>') +
+    (demo
+      ? '<p>Publications stay searchable until deleted after 90 days without a view or other activity. Open a result to withdraw your own in this session or use Report publication to request removal.</p>'
+      : '<div id="continuity"></div>') +
       '<input id="search" type="search" aria-label="Search Explorations" placeholder="Search questions and findings"><div id="entries"></div>' +
       (!demo ? btn('import', 'Import a package', 'Upload') : ''),
   )
@@ -2253,30 +2255,37 @@ async function library() {
   let request = 0
   const refresh = async (offset = 0) => {
     const seq = ++request
-    const {items: runs, more} = await api('runs?offset=' + offset + '&q=' + encodeURIComponent(search.value))
+    const { items: runs, more } = await api(
+      'runs?offset=' + offset + '&q=' + encodeURIComponent(search.value),
+    )
     if (!entries.isConnected || request !== seq) return
-    entries.innerHTML = (runs
-          .map((r) =>
-            btn(
-              'open:' + r.id,
-              '<span><b>' +
-                esc(r.question) +
-                '</b><small>' +
-                esc(r.status) +
-                ' · ' +
-                new Date(r.updated).toLocaleString() +
-                '</small></span>' +
-                icon('ChevronRight'),
-              r.parent ? 'GitFork' : 'NotebookTabs',
-              'entry',
-            ),
-          )
-          .join('') || (more ? '<p>No matches on this page.</p>' : '<p>No matching Explorations yet.</p>')) +
+    entries.innerHTML =
+      (runs
+        .map((r) =>
+          btn(
+            'open:' + r.id,
+            '<span><b>' +
+              esc(r.question) +
+              '</b><small>' +
+              esc(r.status) +
+              ' · ' +
+              new Date(r.updated).toLocaleString() +
+              '</small></span>' +
+              icon('ChevronRight'),
+            r.parent ? 'GitFork' : 'NotebookTabs',
+            'entry',
+          ),
+        )
+        .join('') ||
+        (more ? '<p>No matches on this page.</p>' : '<p>No matching Explorations yet.</p>')) +
       (offset ? '<button type="button" id="previous-page">Previous page</button>' : '') +
       (more ? '<button type="button" id="next-page">Next page</button>' : '')
-    const page = (next) => { search.focus(); refresh(next) }
-    if (offset) $('#previous-page').onclick = () => page(offset-100)
-    if (more) $('#next-page').onclick = () => page(offset+100)
+    const page = (next) => {
+      search.focus()
+      refresh(next)
+    }
+    if (offset) $('#previous-page').onclick = () => page(offset - 100)
+    if (more) $('#next-page').onclick = () => page(offset + 100)
   }
   await updates()
   search.oninput = () => refresh()
@@ -2467,7 +2476,7 @@ async function settings() {
   if (demo)
     return modal(
       'Public web',
-      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. Records stay searchable indefinitely. Use Report publication to request removal or withdraw your own from its result. Copies can remain with recipients.</p>' +
+      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. Records stay searchable until deleted after 90 days without a view or other activity. Use Report publication to request removal or withdraw your own from its result. Copies can remain with recipients.</p>' +
         btn('library', 'Public archive', 'Library'),
     )
   const h = info.hardware,
@@ -2662,6 +2671,8 @@ async function act(id) {
   const [action, x] = id.split(':'),
     i = Number(x),
     r = current?.pkg.record
+  if (demo && r && ['carry', 'portable', 'replay', 'outputs'].includes(action))
+    api('activity', { id: r.id, action }).catch((e) => toast(e.message))
   switch (action) {
     case 'skip-main':
       main.focus()
@@ -3048,7 +3059,7 @@ async function act(id) {
         'How to explore',
         '<p>Ask a question or pick an example. OpenExplora chooses a check from your question and sources. Pick how far to explore. Check assumptions and source extracts before starting.</p><p>Open a calculation to see the data. Replay walks the saved timeline. Verify recomputes it.</p>' +
           (demo
-            ? '<p>Use Public archive to reopen a result and Outputs to download it. Anyone can keep published material, including incomplete attempts. Publications remain searchable indefinitely.</p><p>Use Report publication on a result to flag a problem or request removal. You can withdraw your own publication in this browser session.</p>' +
+            ? '<p>Use Public archive to reopen a result and Outputs to download it. Anyone can keep published material, including incomplete attempts. Publications remain searchable until deleted after 90 days without a view or other activity.</p><p>Use Report publication on a result to flag a problem or request removal. You can withdraw your own publication in this browser session.</p>' +
               btn('library', 'Public archive', 'Library')
             : '<p>Fork keeps both versions. Open Library to return to a run.</p>') +
           '<small>Use ⌘ or Ctrl + Enter to review.</small>' +

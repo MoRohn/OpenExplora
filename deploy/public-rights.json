@@ -450,7 +450,7 @@
       ]
     },
     "engine/queue.mjs": {
-      "digest": "869fc71d12bb0c67201dfdcbf058502b8bb5ba2781ca5953c8fed68fd1e80109",
+      "digest": "35a4e7fb1204a6e2195f0b8c9cbef3f9a08a115710f640d8f1801e79e8fcfab1",
       "groups": [
         "code"
       ]
@@ -553,7 +553,7 @@
       ]
     },
     "server.mjs": {
-      "digest": "b3435ee9ee45055b4cdb7720948ef7000d3127810e446d0984080eefe4cb0501",
+      "digest": "97e2061454453bf8e3ede07243941c22ad23ff3cf0b6f5a718cea6d083f1f53c",
       "groups": [
         "code"
       ]
@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "aecce9198592720c67ac3219ec2b2c67ba1309ed2131d7850683f48b60bb813e",
+      "digest": "62560cee3c19654434f0033e0e0f3a6a7a3a138b249823721738e04aafd3ca77",
       "groups": [
         "code",
         "fixtures"
@@ -783,7 +783,7 @@
       ]
     },
     "web/field-desk.js": {
-      "digest": "b461e1a9b89a0249cc78f2e71cccc0f222901dcc38cba9ef2205b7c321b4a1eb",
+      "digest": "b3fdc1ac627b1c49facf743b9c8a17712f1027bd67183d36944d0f565c1413e2",
       "groups": [
         "code",
         "seoul"
@@ -1040,19 +1040,19 @@
       "groups": [
         "code"
       ],
-      "digest": "0abb7298da66b42943f149c53df3d661962fcff337ac956a28a213a19bb7ff63"
+      "digest": "3ed11df4160c67762be8006bb723c7ac36c060b8de0376a9ed7b9e067ae7ed3d"
     },
     "web/research-review.js": {
       "groups": [
         "code"
       ],
-      "digest": "07d377c689e6035ad29e9a251581518f056e7d21174b62400f3063996ae2cef6"
+      "digest": "1159eba79944dce6fce2e66fcb6b3582564db20447e6ea0dab88d315d0247124"
     },
     "web/research-report.js": {
       "groups": [
         "code"
       ],
-      "digest": "df34ec778ec77b9dbbc7da20affbdbe1965b9ef56987143457851be6ca79abf2"
+      "digest": "b849585535c7b34f22e7c1f8024e0475da1022688be7b1b543d9de598fe4dc8c"
     }
   }
 }

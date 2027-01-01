@@ -25,7 +25,7 @@
 
 [**Open the web Studio**](https://openexplora.com/) · [Try the Seoul Demo](https://openexplora.com/#demo) · [Get OpenExplora for Mac](https://github.com/MoRohn/OpenExplora/releases/tag/v0.1.0)
 
-Start with the illustrated Demo to explore the data without publishing. On the web, a submitted Exploration remains public and searchable indefinitely. Withdraw your own from its result in the publishing session or choose **Report publication** to request removal. Others may retain copies. For a private Library, use Standard or Lite on an Apple silicon Mac or run Studio from source.
+Start with the illustrated Demo to explore the data without publishing. On the web, a submitted Exploration remains public and searchable until deleted after 90 days without a view or other activity. Withdraw your own from its result in the publishing session or choose **Report publication** to request removal. Others may retain copies. For a private Library, use Standard or Lite on an Apple silicon Mac or run Studio from source.
 
 Run the local Studio with **Node.js 24.14 or later**. The examples include their data and need no install step, account, API key or model.
 

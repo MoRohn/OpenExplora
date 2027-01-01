@@ -75,7 +75,7 @@ function input(question, mode = 'deep', web = true) {
     sources,
     plan: withDirection(routePlan(question, sources), mode, web),
     ticket: randomUUID(),
-    retention: 'permanent', consent: true,
+    retention: 'inactive-90d', consent: true,
   }
 }
 for (const web of [true, false]) {

@@ -12,8 +12,15 @@ const filler = new Set(
 const tokens = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
 export function searchTerms(question) {
   if (restricted.test(question)) return ''
-  const terms = [...new Set(tokens(question).filter((w) => !filler.has(w)))]
-  const query = terms.slice(0, 8).join(' ').slice(0, 140).trim()
+  const terms = [
+    ...new Set(
+      tokens(question.replace(/\bUS\b/g, 'USA').replace(/['’]s\b/gi, '')).filter(
+        (w) => !filler.has(w),
+      ),
+    ),
+  ]
+  // Keep the comparator and period in longer questions within the existing wire limit.
+  const query = terms.join(' ').slice(0, 140).trim()
   return safety(query) ? '' : query
 }
 

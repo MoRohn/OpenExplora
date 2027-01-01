@@ -101,8 +101,8 @@ if test "$actual" != empty; then
  trap rollback ERR HUP INT TERM
  compose kill -s SIGUSR2 explorer
  compose exec -T explorer node -e 'const {DatabaseSync}=require("node:sqlite"),d=new DatabaseSync(process.env.OE_DATA+"/public/archive.sqlite",{readOnly:true});let n=0;const timer=setInterval(()=>{if(!d.prepare("SELECT count(*) n FROM attempts WHERE outcome=?").get("active").n)clearInterval(timer);else if(++n>=100)process.exit(1)},250)'
- if python3 -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["schema"] != 1)' "$base/releases/$actual/manifest.json"; then
-  # The prior consent notice guaranteed expiry. Abort if a publication arrived.
+ if python3 -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["schema"] >= 3)' "$base/releases/$actual/manifest.json"; then
+  # Check prior publication permissions before changing retention. Abort if a publication arrived.
   compose exec -T explorer node -e 'const {DatabaseSync}=require("node:sqlite"),d=new DatabaseSync(process.env.OE_DATA+"/public/archive.sqlite",{readOnly:true});if(d.prepare("SELECT count(*) n FROM runs").get().n)throw Error("Review legacy publication permissions before migration")'
   migrating=1
  fi

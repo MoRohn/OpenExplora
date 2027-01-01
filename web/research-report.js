@@ -37,7 +37,7 @@ const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limit
 const singular = (term) => term.replace(/([a-z]{3,}[^siu])s$/, '$1')
 function relationship(terms) {
   const at = terms.findLastIndex((term) =>
-    /^(?:affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
+    /^(?:affected|influenced|reduced|improved|affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
       term,
     ),
   )
@@ -53,10 +53,41 @@ function relationship(terms) {
   return [terms[at - 1], ...(outcomes.length ? outcomes : terms.slice(at + 1))]
 }
 
+// Ignore context words when identifying the measure. A shared setting alone
+// cannot establish a conflicting outcome (e.g. counts versus temperature).
+export function outcomeKey(pair) {
+  return (
+    pair
+      ?.slice(1)
+      .filter(
+        (t) =>
+          !/^(?:cities|countries|regions|areas|places|settings|locations|groups|during|across|among|after|before|compared|between|over|under|\d+)$/i.test(
+            t,
+          ),
+      )
+      .at(-1) || pair?.[1]
+  )
+}
+export function anchors(terms) {
+  return terms
+    .filter(
+      (t) =>
+        t.length > 1 &&
+        !/^(?:\d+|much|many|change[ds]?|compare[ds]?|different|between|versus|during|after|before|average|first|second|overall|other|more|less|than|take|impact|effect|relationship)$/i.test(
+          t,
+        ),
+    )
+    .slice(0, 2)
+}
 const overlap = (terms, text) => {
   const tokens = new Set(words(text).map(singular))
   return terms.filter((t) => tokens.has(singular(t)))
 }
+const observedTrend =
+  /\b(?:increased|decreased|grew|declined|rose|fell|doubled|tripled|shifted|expanded|dropped|remained stable)\b/i
+const asksChange = (q) => /\b(?:changed|changes|trends?|evolved)\b/i.test(q)
+const designOnly =
+  /\b(?:we (?:used|measured|monitored|collected)|aim(?:s|ed)? to|seek[s]? to|was measured (?:at|using)|were measured (?:at|using))\b/i
 const segments = new Intl.Segmenter('en', { granularity: 'sentence' })
 function passages(source, terms) {
   const query = terms.join(' ')
@@ -66,11 +97,20 @@ function passages(source, terms) {
     .filter((text) => text.length >= 36 && text.length <= 440 && /[.!?][”"’)]?$/.test(text))
     .map((text) => {
       const hits = overlap(terms, text)
+      const key = outcomeKey(pair)
       const score =
         Math.min(hits.length, 3) * 2 +
-        (pair && hits.includes(pair[0]) && pair.slice(1).some((term) => hits.includes(term))
-          ? 14
-          : 0) +
+        (asksChange(query) && observedTrend.test(text) && !scenario.test(text) ? 25 : 0) +
+        (pair &&
+        /\b(?:increase[ds]?|decrease[ds]?|warm(?:ing|er|ed)|cool(?:ing|er|ed)|reduce[ds]?|gain|declin\w+)\b/i.test(
+          text,
+        )
+          ? 10
+          : 0) -
+        (designOnly.test(text) && !observedTrend.test(text) ? 35 : 0) +
+        (pair && hits.includes(pair[0]) && hits.includes(key) ? 14 : 0) +
+        (pair && hits.includes(key) && measured.test(text) ? 12 : 0) +
+        (!pair && !power && anchors(terms).every((t) => hits.includes(t)) ? 8 : 0) +
         (power && delivered.test(text) && priceRate.test(text) ? 12 : 0) +
         (power && /emissions?/i.test(text) && measured.test(text) ? 8 : 0) +
         (power && potential.test(text) && quantity.test(text) ? 14 : 0) +
@@ -118,10 +158,16 @@ export function researchBrief({ plan, sources, question }) {
   const pair = relationship(terms)
   const candidates = sources
     .flatMap((source, index) => passages(source, terms).map((row) => ({ ...row, index, source })))
-    .filter((row) => !pair || pair.some((term) => row.hits.includes(term)))
+    .filter((row) => !pair || row.hits.includes(outcomeKey(pair)))
+    .filter(
+      (row) =>
+        !asksChange(plan.search) ||
+        anchors(terms).every((t) => overlap([t], row.source.text + ' ' + row.source.label).length),
+    )
     .filter(
       (row) =>
         row.hits.length ||
+        (asksChange(plan.search) && observedTrend.test(row.text)) ||
         (powerQuestion(plan.search)
           ? generation.test(row.text) ||
             price.test(row.text) ||
@@ -204,7 +250,17 @@ export function researchBrief({ plan, sources, question }) {
     storage ||
     costBasis ||
     constraint ||
-    add('Key finding', (c) => c.hits.length && (outcome.test(c.text) || measured.test(c.text))) ||
+    add(
+      'Key finding',
+      (c) => asksChange(plan.search) && observedTrend.test(c.text) && !scenario.test(c.text),
+    ) ||
+    add(
+      'Key finding',
+      (c) =>
+        c.hits.length &&
+        !designOnly.test(c.text) &&
+        (outcome.test(c.text) || measured.test(c.text)),
+    ) ||
     add(
       'Explanation',
       (c) =>
@@ -326,6 +382,7 @@ export function researchBrief({ plan, sources, question }) {
     [/\b(efficien\w+|performance|accuracy)\b/i, 'performance'],
     [/\b(time|duration|years?|months?|long.term)\b/i, 'time frame'],
   ]
+    .filter(([pattern]) => power || pattern.test(plan.search))
     .map(([pattern, label]) => ({
       label,
       refs: findings.filter((f) => pattern.test(f.text)).map((f) => f.index + 1),
@@ -351,7 +408,7 @@ export function researchBrief({ plan, sources, question }) {
     gaps.push(
       'Compare the full cost per unit against the same alternative, in the same year and currency.',
     )
-  if (green)
+  if (green && power)
     gaps.push(
       'Check whether the estimates include production, operation and disposal under the same assumptions.',
     )
@@ -401,6 +458,16 @@ function chartFor(findings) {
   for (const f of findings) {
     const numbers = [...f.text.matchAll(value)]
     if (!numbers.length) continue
+    // A prefix such as "0.96 Mg" may actually be a flux or rate. Leave
+    // complex units and magnitudes in the sentence with their denominator.
+    if (
+      numbers.some(
+        (n) =>
+          /(?:million|billion|[mk]?g)$/i.test(n[0]) ||
+          /^\s*(?:\/|per\b|[⁻−]1)/i.test(f.text.slice(n.index + n[0].length)),
+      )
+    )
+      continue
     const first = numbers[0]
     const qualifier =
       f.text
@@ -484,7 +551,7 @@ function direction(f, subject, target) {
 function relationshipAnswer(findings, pair, query) {
   if (!pair) return
   const parts = query.split(
-    /\s+(?:affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent)s?\s+/i,
+    /\s+(?:affected|influenced|reduced|improved|affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent)s?\s+/i,
   )
   if (parts.length !== 2) return
   const rows = findings
@@ -592,6 +659,39 @@ function synthesize(brief, plan, sources, question) {
     cite = (f) => '[' + (f.index + 1) + ']'
   const limitation = findings.find((f) => f.label === 'Limits and exceptions')
   const open = /^(?:Background|Context)$/.test(primary.label)
+  // Search snippets and publication years are not observations of a period.
+  // Check the extracts themselves before proposing a dated comparison.
+  const years = [...new Set((question || query).match(/\b(?:19|20)\d{2}\b/g) || [])]
+  const required = [
+    ...years,
+    ...(terms.length >= 4 && !pair && !powerQuestion(query) ? anchors(terms) : []),
+  ]
+  const absent = required.filter((t) => !sources.some((s) => overlap([t], s.text).length))
+  if (absent.length) {
+    return {
+      ...brief,
+      question: question || query,
+      sources,
+      depth: plan.depth,
+      answer:
+        'The extracts do not establish this comparison. The text does not mention ' +
+        absent.join(', ') +
+        '.',
+      findings: [],
+      comparison: '',
+      takeaway: '',
+      measurements: { figures: [] },
+      coverage: coverageFor(query, sources),
+      paragraphs: [
+        'The records below are leads only. A publication date or a matching title does not verify an observation.',
+      ],
+      checks: [
+        'Look for a primary record that measures the requested outcome on the same basis across both settings.',
+      ],
+      action: 'Check the original tables for ' + absent.join(', ') + '.',
+      abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
+    }
+  }
   const measurements = chartFor(findings)
   const coverage = coverageFor(query, sources)
   const abstracts = sources.filter((s) => s.kind === 'Research abstract').length
@@ -609,8 +709,7 @@ function synthesize(brief, plan, sources, question) {
   )
   const outcomeTerms = pair?.slice(1) ?? []
   const direct =
-    pair &&
-    findings.find((f) => f.hits.includes(pair[0]) && outcomeTerms.some((t) => f.hits.includes(t)))
+    pair && findings.find((f) => f.hits.includes(pair[0]) && f.hits.includes(outcomeKey(pair)))
   const focus = direct || primary
   const counter =
     direct &&
@@ -618,13 +717,19 @@ function synthesize(brief, plan, sources, question) {
     findings.find(
       (f) =>
         f.index !== focus.index &&
-        outcomeTerms.some((t) => f.hits.includes(t)) &&
+        f.hits.includes(outcomeKey(pair)) &&
         /\b(?:no significant|did not (?:change|increase|decrease|affect|reduce|find)|no evidence|no measurable|no difference|inconclusive)\b/i.test(
           f.text,
         ),
     )
   const specific = question || query
-  const outline = researchOutline(specific)
+  const outline = asksChange(query)
+    ? {
+        test: 'Compare observations of the same measure and population at two dates.',
+        challenge:
+          'Check whether a change in coverage or definitions could explain the difference.',
+      }
+    : researchOutline(specific)
   const paragraphs = []
   let answer
   if (power && absolute.test(query) && /\b(unlimited|infinite|limitless)\b/i.test(query)) {
@@ -669,6 +774,12 @@ function synthesize(brief, plan, sources, question) {
       paragraphs.push(
         'A practical answer depends on two quantities the question leaves open. How much power must be available, and what is the maximum cost per unit delivered? Without both, a low generation cost cannot settle affordability.',
       )
+  } else if (
+    asksChange(query) &&
+    !findings.some((f) => observedTrend.test(f.text) && !f.projected)
+  ) {
+    answer = 'The selected passages do not establish a change over time.'
+    paragraphs.push(outline.test)
   } else if (open) {
     answer = 'The available material gives background, but leaves the question open.'
     paragraphs.push(
@@ -774,6 +885,38 @@ function synthesize(brief, plan, sources, question) {
 }
 
 export function displayStory(r, s) {
+  if (s?.type === 'matched' && s.comparisons?.length > 2) {
+    const rows = s.comparisons.slice(1)
+    const split = rows.some((row) => row.delta > 0) && rows.some((row) => row.delta < 0)
+    if (
+      rows.every((row) => Number.isFinite(row.delta)) &&
+      (split || rows.every((row) => row.delta > 0) || rows.every((row) => row.delta < 0)) &&
+      (split || Math.sign(s.comparisons[0].delta) === Math.sign(rows[0].delta))
+    ) {
+      return {
+        ...s,
+        title: split
+          ? 'The differences point in opposite directions.'
+          : s.groups[0] +
+            (rows[0].delta > 0 ? ' averaged more than ' : ' averaged less than ') +
+            s.groups[1] +
+            ' in every group.',
+        lead:
+          s.groups[0] +
+          ' minus ' +
+          s.groups[1] +
+          ' in ' +
+          s.unit +
+          '. ' +
+          rows
+            .map(
+              (row) => row.name + ' ' + (row.delta > 0 ? '+' : '') + Number(row.delta.toFixed(2)),
+            )
+            .join(', ') +
+          (split ? '. The pooled mean hides this split.' : '.'),
+      }
+    }
+  }
   if (!s || s.brief || s.type !== 'review' || (!r.plan?.search && !s.outline)) return s
   const brief = researchBrief(r)
   if (!brief) return s

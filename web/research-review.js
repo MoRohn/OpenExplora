@@ -19,6 +19,8 @@ import {
   absolute,
   singular,
   relationship,
+  outcomeKey,
+  anchors,
   overlap,
   passages,
 } from './research-report.js'
@@ -56,8 +58,13 @@ export function researchPlan(query, depth) {
     terms.length > 4
       ? [...terms.slice(0, 2), ...terms.slice(-2)].join(' ')
       : terms.slice(-3).join(' ')
-  const core =
-    terms.length > 4 ? [terms[0], ...terms.slice(-2)].join(' ') : terms.slice(-2).join(' ')
+  const pair = relationship(terms)
+  const focus = anchors(terms)
+  const core = pair
+    ? [...new Set([terms[0], ...pair])].join(' ')
+    : terms.length > 4
+      ? [...new Set([...focus, ...terms.slice(-2)])].join(' ')
+      : terms.slice(-2).join(' ')
   const first = terms.slice(0, 3).join(' ')
   const economic = cost.test(query)
   const extent = /\b(unlimited|infinite|scal\w+|enough|possible|potential|capacity)\b/i.test(query)
@@ -76,7 +83,10 @@ export function researchPlan(query, depth) {
       'Test a different explanation',
       [first, terms.length > 3 && terms.at(-1), 'evidence'].filter(Boolean).join(' '),
     ],
-    ['Check trade-offs', core + (green ? ' life cycle emissions' : ' risks benefits')],
+    [
+      'Check trade-offs',
+      core + (green && powerQuestion(query) ? ' life cycle emissions' : ' risks benefits'),
+    ],
     ['Compare across settings', topic + ' case studies'],
     ['Look for repeated findings', core + ' meta analysis'],
     ['Check changes over time', core + ' longitudinal trends'],
@@ -128,6 +138,11 @@ export function researchPlan(query, depth) {
     questions[10] = ['Check transmission costs', 'renewable power transmission costs']
     questions[12] = ['Check the cost of reliable supply', 'low carbon electricity firm capacity']
   }
+  if (!encyclopedia.length && terms.length > 3 && focus.length === 2) {
+    // Search unadorned concepts as well as the full question and review phrases.
+    questions[2][1] = pair ? core : focus.join(' ')
+    questions[4][1] = [...new Set([...focus, ...terms.slice(2, 4)])].join(' ')
+  }
   const broaden = encyclopedia.length
     ? [
         'renewable electricity cost',
@@ -155,8 +170,9 @@ function candidate(source, terms) {
   const title = overlap(terms, source.label)
   const coverage = new Set([...title, ...hits])
   const pair = relationship(terms)
-  if (pair && (!coverage.has(pair[0]) || !pair.slice(1).some((term) => coverage.has(term)))) return
+  if (pair && (!coverage.has(pair[0]) || !coverage.has(outcomeKey(pair)))) return
   const power = powerQuestion(terms.join(' '))
+  if (!pair && !power && terms.length >= 4 && !anchors(terms).every((t) => coverage.has(t))) return
   const encyclopedia = source.kind === 'Encyclopedia introduction'
   const direct = generation.test(source.label) || /clean energy/i.test(source.label)
   if (

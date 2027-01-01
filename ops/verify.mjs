@@ -38,8 +38,9 @@ assert.equal(health.status, 'ready')
 assert.equal(info.revision, process.env.EXPECTED_REVISION)
 assert.equal(health.revision, info.revision)
 assert.equal(info.demo, true)
-assert.equal(info.retention, 'permanent')
-assert.equal(info.archiveSchema, 2)
+assert.equal(info.retention, 'inactive-90d')
+assert.equal(info.archiveSchema, 3)
+assert.equal(info.inactivityDays, 90)
 assert.deepEqual(
   info.editions.map((e) => e.title),
   ['Standard', 'Lite'],

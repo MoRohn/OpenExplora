@@ -35,7 +35,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 try {
   const remote = await start(true),
     local = await start(false)
-  const d = { ...samples[0], plan: infer(samples[0].question, []), retention: 'permanent', consent: true }
+  const d = { ...samples[0], plan: infer(samples[0].question, []), retention: 'inactive-90d', consent: true }
   await assert.rejects(remote('run', { ...d, consent: false }))
   await assert.rejects(remote('run', { ...d, question: 'user@example.org' }))
   const now = performance.now()
@@ -62,7 +62,7 @@ try {
   assert.equal((await local('verify', imported)).cases, 8007)
   assert.deepEqual(snapshot.record.steps, pkg.record.steps)
   await assert.rejects(local('import', { ...pkg, sha256: 'edited' }))
-  const deep = { ...revised, plan: infer(revised.question, revised.sources), retention: 'permanent', consent: true }
+  const deep = { ...revised, plan: infer(revised.question, revised.sources), retention: 'inactive-90d', consent: true }
   await assert.rejects(remote('related', { query: 'M17' }))
   await assert.rejects(remote('lesson', { id, action: 'promote' }))
   await assert.rejects(remote('catalog', { query: 'test' }))

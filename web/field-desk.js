@@ -188,7 +188,7 @@ export function fieldDesk({
           )
         : '') +
       (demo
-        ? '<p class="brief-note">Your question, selected logs, calculations and any failures will stay public and searchable indefinitely. Withdraw in this session or use Report publication to request removal. Others may keep copies. Review the exact material next.</p>'
+        ? '<p class="brief-note">Your question, selected logs, calculations and any failures will stay public and searchable until deleted after 90 days without a view or other activity. Withdraw in this session or use Report publication to request removal. Others may keep copies. Review the exact material next.</p>'
         : options(
             'pursuit',
             'When should we revisit this?',

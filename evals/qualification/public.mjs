@@ -40,7 +40,7 @@ try {
         })
         return { status: r.status, ...(await r.json()) }
       }, x)
-    const d = { ...input(uat, name), retention: 'permanent', consent: true, ticket: crypto.randomUUID() }
+    const d = { ...input(uat, name), retention: 'inactive-90d', consent: true, ticket: crypto.randomUUID() }
     const denied = structuredClone(d)
     denied.sources[0].locator = 'https://invalid.example/unsafe'
     assert.equal((await api(first, denied)).status, 400)

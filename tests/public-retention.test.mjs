@@ -125,7 +125,8 @@ test('legacy publication, ordinary and operator entries survive restart, rebuild
   const local = queue((await import('node:fs')).mkdirSync(privateDir, { recursive: true }), 'test')
   const draft = local.create({ ...input(), question: 'A private draft canary' })
   local.close()
-  for (const delta of [day + 1, 30 * day, 366 * day]) {
+  for (const delta of [day + 1, 30 * day, ...Array(5).fill(70 * day)]) {
+    for (const item of [...originals, extra]) assert.ok(q.activity(item.id))
     h.advance(delta)
     q.expire()
     q = h.open()
@@ -158,7 +159,7 @@ test('legacy publication, ordinary and operator entries survive restart, rebuild
   q.rebuildPublic()
   const saved = join(root, 'backup')
   const meta = await snapshot(root, saved, 'test')
-  assert.equal(meta.schema, 2)
+  assert.equal(meta.schema, 3)
   const result = restore(saved, h.dir)
   assert.equal(result.verified, 2)
   const recovered = queue(h.dir, 'test', true)
@@ -173,4 +174,57 @@ test('legacy publication, ordinary and operator entries survive restart, rebuild
   } finally {
     recovered.close()
   }
+})
+test('90 idle days recycle ordinary and curated work, without deleting shared evidence', async (t) => {
+  const h = fixture(t),
+    a = input(),
+    b = input(),
+    operator = hash('editor')
+  let q = h.open()
+  h.permit(operator, [b])
+  const old = q.create(a, 'ordinary'),
+    kept = q.create(b, operator)
+  while (await q.tick()) {}
+  const path = join(h.root, q.get(old.id).sources[0].sha256)
+  h.advance(90 * day - 1)
+  q.expire()
+  assert.equal(q.list(a.question).length, 2)
+  assert.ok(q.get(old.id))
+  q.rebuildPublic()
+  assert.equal(q.activity(kept.id), true)
+  h.advance(1)
+  q = h.open()
+  assert.equal(q.activity(old.id), false)
+  assert.equal(q.get(old.id), null)
+  assert.deepEqual(
+    q.list(a.question).map((v) => v.id),
+    [kept.id],
+  )
+  q.expire()
+  assert.equal(q.get(old.id), null)
+  assert.deepEqual(
+    q.list(a.question).map((v) => v.id),
+    [kept.id],
+  )
+  assert.throws(() => q.create(a, 'ordinary'), /used/)
+  assert.ok(readFileSync(path).length)
+  h.advance(89 * day)
+  assert.equal(q.report(kept.id), true)
+  h.advance(89 * day)
+  assert.equal(q.report(kept.id), false)
+  h.advance(day)
+  q.expire()
+  assert.throws(() => readFileSync(path), /ENOENT/)
+  q = h.open()
+  q.rebuildPublic()
+  assert.deepEqual(q.list(), [])
+  assert.equal(q.get(kept.id), null)
+  assert.equal(
+    h.db
+      .prepare(
+        'SELECT count(*) n FROM publications WHERE last_activity IS NOT NULL OR retry IS NOT NULL',
+      )
+      .get().n,
+    0,
+  )
 })

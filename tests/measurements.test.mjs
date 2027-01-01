@@ -348,3 +348,20 @@ test('distinguish a calendar split from arbitrary day counts even when repeated 
   assert.equal(measurementPlan(q.replace('last', 'last 11')), null)
   assert.equal(measurementPlan(q.replace('first', 'previous')), null)
 })
+
+test('a deficit question by itself means demand minus supply on the same days, separate from interruptions', () => {
+  const q = 'cuba forecast electricity evening peak deficit halves april 2024'
+  const rows = Array.from({ length: 30 }, (_, i) => [
+    '2024-04-' + String(i + 1).padStart(2, '0'),
+    40,
+    i < 15 ? 80 : 70,
+    i < 15 ? 40 : 30,
+    'bulletin',
+  ])
+  rows[9][3] = 55
+  const result = measure(q, records('Daily forecasts', rows))
+  assert.match(result.evidence.join(' '), /first half.*higher/i)
+  assert.match(result.evidence.join(' '), /demand minus supply.*-10 MW.*-11 MW/i)
+  assert.equal(measurementPlan(q.replace('deficit', 'shortfall')).shortfall, true)
+  assert.equal(measurementPlan(q.replace('deficit', 'outage duration')), null)
+})

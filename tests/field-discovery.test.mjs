@@ -636,3 +636,26 @@ test('a repeated peak section with a different forecast cannot silently override
   )
   await assert.rejects(lookup(mixed))
 })
+
+test('an alternate national heading requires a full peak triple on the trusted channel', async () => {
+  const item = post(0)
+    .replace('Situación del SEN', 'Actualización del Sistema Electroenergético Nacional')
+    .replace('UNE-MINEM', '')
+  const first = async (html) => JSON.parse((await lookup(html)).sources[0].text)[0][4]
+  assert.equal(await first(item), 'bulletin')
+  assert.equal(await first(item.replace('Nacional', 'Provincial')), 'transcription')
+  assert.equal(await first(item.replace('déficit', 'afectación')), 'transcription')
+})
+
+test('a third active channel can fill a dated gap without exhausting the refinement budget', async () => {
+  const order = [channel, 'elecholguin', 'electrico1895']
+  const { sources } = await primary(q, {
+    request: async (url) => {
+      const c = order.find((k) => url.includes('/' + k + '?'))
+      if (!c || url.includes('before=')) return new Response('', { status: 404 })
+      if (c === order[2] && url.includes('?q=10+de+')) return new Response(post(9, 1200, 9, c))
+      return new Response(dates.map((_, i) => (i === 9 ? '' : post(i, 1200, i, c))).join(''))
+    },
+  })
+  assert.equal(JSON.parse(sources[0].text)[9][4], 'bulletin')
+})

@@ -64,7 +64,7 @@ const schema = [
       'cuba|cuban',
       'power|electricity|grid',
       'forecast|forecasts|projected',
-      'demand|supply|availability|capacity',
+      'demand|supply|availability|capacity|shortfall|deficit',
     ],
   ],
   [
@@ -505,7 +505,7 @@ function chartComparison(p, sources) {
     const gap = changes[0] - changes[1]
     const declines =
       changes.every((v) => v <= 0) &&
-      p.terms.includes('decline') &&
+      has(p.terms.join(' '), 'decline|decrease|fall') &&
       !has(p.terms.join(' '), 'smaller|smallest')
     evidence.push(
       Math.abs(gap) < 1e-10
@@ -902,6 +902,14 @@ export function measure(query, sources) {
             ' by ' +
             fmt(Math.abs(gaps[2])) +
             ' MW.'
+    if (p.shortfall && gaps[2] !== 0)
+      evidence.push(
+        'The ' +
+          (gaps[2] < 0 ? 'first' : 'second') +
+          ' half had the higher mean forecast deficit by ' +
+          fmt(Math.abs(gaps[2])) +
+          ' MW. This is demand minus available supply.',
+      )
     notes.push(
       'Local days 1–' +
         cut +
@@ -954,7 +962,7 @@ export function measure(query, sources) {
     }
     if (omitted.length) {
       notes.push('Excluded inconsistent deficits in MW on ' + omitted.join(', ') + '.')
-      const [a, b] = [1, 2].map(
+      const [a, b, printed] = [1, 2, 3].map(
         (i) =>
           avg(
             rows
@@ -976,6 +984,14 @@ export function measure(query, sources) {
           sign(b) +
           ' MW for demand.',
       )
+      if (p.shortfall)
+        evidence.push(
+          'Including those days, the change in demand minus supply is ' +
+            sign(b - a) +
+            ' MW. The change using printed deficits is ' +
+            sign(printed) +
+            ' MW.',
+        )
     }
     const trail = sources.find((s) => s.kind === 'Source trail')
     if (

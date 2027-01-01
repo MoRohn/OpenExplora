@@ -98,11 +98,15 @@ export function forecastFields(text, stamp, onChannel = false) {
   const header = norm
     .slice(0, 280)
     .match(
-      /(?:situacion del sen para el |estado del sistema electrico nacional \(sen\) [–-] )(\d\d?) de ([a-z]+) de(?:l)? (\d{4})\b/,
+      /(?:situacion del sen para el |actualizacion del sistema electroenergetico nacional para el |estado del sistema electrico nacional \(sen\) [–-] )(\d\d?) de ([a-z]+) de(?:l)? (\d{4})\b/,
     )
   if (
     !header ||
-    (!(onChannel && norm.slice(0, 100).includes('nota informativa')) &&
+    (!(
+      onChannel &&
+      (norm.slice(0, 100).includes('nota informativa') ||
+        header[0].startsWith('actualizacion del sistema electroenergetico nacional '))
+    ) &&
       !/une\s*[-–]\s*minem|union electrica \(une\)/.test(norm))
   )
     return
@@ -236,10 +240,10 @@ export async function utilityPosts(io, year, month) {
   }
   // Some indexes expose only the most recent posts. Refine by national
   // subject, then day on channels that actually carried the report.
-  const ranked = [...hits.keys()]
+  const active = [...hits.keys()]
     .filter((c) => channels.includes(c))
     .sort((a, b) => hits.get(b) - hits.get(a))
-    .slice(0, 2)
+  const ranked = active.slice(0, 2)
   let remaining = 24
   for (const suffix of ['SEN', ...Array.from({ length: total }, (_, i) => total - i)]) {
     for (const channel of ranked) {
@@ -261,6 +265,15 @@ export async function utilityPosts(io, year, month) {
       remaining--
       await page(channel, '0' + day + '+de+' + months[month - 1] + '+de+' + year)
     }
+  // A new heading can change which channels rank first. Try the remaining
+  // active indexes for unresolved days, reserving room for a timeline scan.
+  for (const c of active.slice(2)) {
+    for (let day = 1; day <= total && !stopped && remaining > 5; day++) {
+      if ([...byDate.keys()].some((d) => +d.slice(-2) === day)) continue
+      remaining--
+      await page(c, day + '+de+' + months[month - 1] + '+de+' + year)
+    }
+  }
   // Date search can omit even a correctly dated post. Read the public
   // timeline backwards from a verified later issue, within the same budget.
   const tried = new Set()

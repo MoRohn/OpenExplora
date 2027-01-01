@@ -130,6 +130,33 @@ function quantified(text, pair) {
     )
   })
 }
+// Parse the original wording before the search tokenizer drops shared nouns
+// and prepositions. A passage about either group in isolation is insufficient.
+function explicitComparison(question) {
+  const match = question?.match(
+    /^how (?:do|does|did|would) (.+?) compare (?:with|to) (.+?) (?:in terms of|in|for|on) (.+)/i,
+  )
+  if (!match) return
+  const clean = (s) =>
+    words(s).filter((t) => !/^(?:the|a|an|and|of|to|their|its|overall|average|total)$/.test(t))
+  const left = clean(match[1]),
+    right = clean(match[2])
+  const distinct = (a, b) => a.filter((t) => !overlap([t], b.join(' ')).length)
+  const arms = [distinct(left, right), distinct(right, left)]
+  const measures = match[3]
+    .split(/\band\b/i)
+    .map(clean)
+    .filter((a) => a.length)
+  if (!arms.every((a) => a.length) || !measures.length) return
+  return (text) =>
+    arms.every((a) => overlap(a, text).length === a.length) &&
+    measures.every((a) => overlap(a, text).length === a.length) &&
+    /\b(?:compared|than|relative|versus|vs|difference|similar|higher|lower|more|less|increased|decreased|reduced|exceeded|outperformed)\b/i.test(
+      text,
+    ) &&
+    !proposal.test(text) &&
+    !designOnly.test(text)
+}
 function relevantResult(text, terms) {
   if (proposal.test(text) || designOnly.test(text)) return false
   const pair = relationship(terms)
@@ -250,6 +277,7 @@ export function researchBrief({ plan, sources, question }) {
   const terms = words(plan.search)
   const pair = relationship(terms)
   const { years: requested } = datedScope(question || plan.search, terms)
+  const compare = explicitComparison(question)
   const endpoints = (c) =>
     requested.length > 1 &&
     requested.every((t) => c.hits.includes(t)) &&
@@ -272,6 +300,7 @@ export function researchBrief({ plan, sources, question }) {
     .filter(
       (row) => !pair || !/\bhow (?:much|many)\b/i.test(question || plan.search) || namedEffect(row),
     )
+    .filter((row) => !compare || compare(row.text))
     .filter((row) => powerQuestion(plan.search) || relevantResult(row.text, terms))
     .filter(
       (row) =>
@@ -295,6 +324,16 @@ export function researchBrief({ plan, sources, question }) {
     const best = candidates.find(
       (c) =>
         match(c) &&
+        (!findings.length || requested.length < 2 || endpoints(c)) &&
+        (!findings.length ||
+          !pair ||
+          !['Limits and exceptions', 'A second perspective', 'Additional evidence'].includes(
+            label,
+          ) ||
+          anchors(terms.slice(0, terms.indexOf(pair[0]) + 1)).every(
+            (t) => overlap([t], c.source.label + ' ' + c.text).length,
+          ) ||
+          /no significant|no difference|no measurable|inconclusive/i.test(c.text)) &&
         (!pair ||
           !findings.length ||
           c.hits.includes(pair[0]) ||
@@ -885,7 +924,10 @@ function synthesize(brief, plan, sources, question) {
       abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
     }
   }
+  const comparison = explicitComparison(question)
+  const unmatched = comparison && (open || !comparison(primary.text))
   const unmeasured =
+    unmatched ||
     (asksChange(query) && !findings.some((f) => observedTrend.test(f.text) && !f.projected)) ||
     (pair &&
       /\bhow (?:much|many)\b/i.test(question || query) &&
@@ -901,9 +943,11 @@ function synthesize(brief, plan, sources, question) {
       question: question || query,
       sources,
       depth: plan.depth,
-      answer: asksChange(query)
-        ? 'The selected passages do not establish a change over time.'
-        : 'The selected passages do not establish how large the requested effect is.',
+      answer: unmatched
+        ? 'I could not verify both alternatives and the requested measures in one comparison. Check the original tables for matching groups and units.'
+        : asksChange(query)
+          ? 'The selected passages do not establish a change over time.'
+          : 'The selected passages do not establish how large the requested effect is.',
       findings: [],
       comparison: '',
       takeaway: '',

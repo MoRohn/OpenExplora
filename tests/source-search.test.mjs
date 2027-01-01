@@ -1109,3 +1109,59 @@ test('a measure on a different process cannot substitute for the last outcome no
   assert.match(b.answer, /bleaching/i)
   assert.doesNotMatch(b.answer, /66%/)
 })
+test('explicit comparisons require the requested alternatives and outcome together', () => {
+  for (const [question, unrelated, relevant] of [
+    [
+      'How do electric cars compare with gasoline cars in life cycle greenhouse gas emissions?',
+      'A study measured positive attitudes for electric cars compared with gasoline cars. Electric cars accounted for 20% of sales.',
+      'Electric cars had 35% lower life cycle greenhouse gas emissions than gasoline cars in this study.',
+    ],
+    [
+      'How does drip irrigation compare with flood irrigation for water use and crop yield?',
+      'Drip irrigation on canal dates did not affect yield and reduced irrigation by 106 mm.',
+      'Compared with flood irrigation, drip irrigation reduced water use by 12% and increased crop yield by 4%.',
+    ],
+    [
+      'How does rail compare with air travel for travel time?',
+      'Rail ticket sales increased by 15% compared with air travel.',
+      'Rail reduced travel time by 18% compared with air travel.',
+    ],
+  ]) {
+    const read = (...texts) =>
+      researchBrief({
+        question,
+        plan: { search: searchTerms(question), depth: 'deep' },
+        sources: texts.map((text, i) => ({ text, label: 'Study ' + i })),
+      })
+    assert.deepEqual(
+      read(unrelated).findings.map((f) => f.text),
+      [],
+    )
+    assert.deepEqual(
+      read(unrelated, relevant).findings.map((f) => f.text),
+      [relevant],
+    )
+  }
+})
+test('a dated comparison does not add single-year trivia as a qualification', () => {
+  const question =
+    'How much did the population of Canada change between the 2016 and 2021 censuses?'
+  const b = researchBrief({
+    question,
+    plan: { search: searchTerms(question), depth: 'deep' },
+    sources: [
+      {
+        label: 'Population of Canada',
+        text: "Canada's population grew by 5.24 percent between the 2016 and 2021 censuses.",
+      },
+      {
+        label: 'Population of Canada by metro area',
+        text: 'However, the Toronto metro population was significantly higher than the local estimate in 2021.',
+      },
+    ],
+  })
+  assert.deepEqual(
+    b.findings.map((f) => f.index),
+    [0],
+  )
+})

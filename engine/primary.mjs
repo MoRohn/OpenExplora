@@ -192,7 +192,7 @@ async function grid(p, io) {
       const url = base + id + '_DE_hour_' + stamp + '.json'
       const { series } = await io.json(url)
       check(Array.isArray(series) && series[0]?.[0] === stamp)
-      urls.push([url, digest(JSON.stringify(series))])
+      urls.push([url.slice(8), digest(JSON.stringify(series))])
       for (const [t, v] of series)
         if (t >= p.start && t < p.stop) {
           check(!values.has(t) && typeof v === 'number')
@@ -218,7 +218,7 @@ async function grid(p, io) {
   return [
     ...sources,
     {
-      label: 'SMARD · hourly series URLs and SHA256 of the series arrays',
+      label: 'SMARD · hourly series references and SHA256 of the series arrays',
       locator:
         'www.smard.de/en/downloadcenter/download-market-data/ · Bundesnetzagentur · CC BY 4.0',
       kind: 'Source trail',
@@ -272,8 +272,12 @@ async function forecasts(p, io) {
       if (values && values.some((v, j) => v !== null && v !== fields[j])) conflict = values
       values = fields
       original = true
-      trail.push([d, path, digest(bulletin.bodyText)])
-    } else if (record) trail.push([d, record[3]])
+      trail.push([d, path.slice(8), digest(bulletin.bodyText)])
+    } else if (record) {
+      // Retain plain references, never arbitrary URLs in a public extract.
+      const ref = record[3]?.replace(/^https?:\/\//, '')
+      trail.push([d, ref || 'Table only'])
+    }
     check(values && values.every(Number.isFinite))
     data.push([
       d,
@@ -282,7 +286,7 @@ async function forecasts(p, io) {
       ...(conflict ? [conflict] : []),
     ])
   }
-  check(data.filter((r) => r.at(-1) === 'bulletin').length >= p.days * 0.75)
+  check(data.filter((r) => r[4] === 'bulletin').length >= p.days * 0.75)
   return [
     source(
       p,
@@ -292,7 +296,7 @@ async function forecasts(p, io) {
       'El Alambique table · date, available MW, demand MW, deficit MW, provenance',
     ),
     {
-      label: 'CiberCuba · official bulletin mirrors and other publication URLs by date',
+      label: 'CiberCuba · official bulletin mirrors and other publication references by date',
       locator: 'www.cibercuba.com/apagones/sen/partes/ · UNE-MINEM',
       kind: 'Source trail',
       text: JSON.stringify(trail),
@@ -374,7 +378,7 @@ async function histories(p, io) {
             (tag === 'frontier' ? 'leading models' : 'open weights below ' + cap + 'B parameters'),
           root + file,
           rows,
-          'Adapted under CC BY 4.0 · class, model, release date, ECI · ' + root + path,
+          'Adapted under CC BY 4.0 · class, model, release date, ECI · ' + root.slice(8) + path,
         ),
       )
     }
@@ -456,6 +460,11 @@ export async function primary(
   const stats = { requests: 0, bytes: 0 }
   const sources = await adapters[plan.kind](plan, reader(request, signal, stats))
   const result = measure(query, sources)
-  check(!safety(sources))
+  check(
+    !safety(sources) &&
+      !/https?:\/\/|@|(?:password|secret|token|api.?key)\s*[:=]|sk-[\w-]{12,}|BEGIN .*PRIVATE KEY/i.test(
+        JSON.stringify(sources),
+      ),
+  )
   return { sources, checked: result.count, ...stats }
 }

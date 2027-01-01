@@ -213,3 +213,46 @@ test('single flight coalesces concurrent lookups and caches only successful data
   assert.equal(n, 2)
   await assert.rejects(lookup('x'.repeat(2048)))
 })
+
+test('publisher trails remain publishable and only approved references become links', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'oe-citations-'))
+  const db = queue(dir, 'test', true)
+  t.after(() => {
+    db.close()
+    rmSync(dir, { recursive: true, force: true })
+  })
+  const question =
+    'In Germany from April 2 to 3, 2022, how did solar share compare in the four busiest hours versus other hours?'
+  const query = searchTerms(question),
+    stamp = Date.UTC(2022, 3, 1, 22)
+  const { sources } = await primary(query, {
+    request: async (url) =>
+      url.endsWith('index_hour.json')
+        ? Response.json({ timestamps: [stamp] })
+        : Response.json({
+            series: Array.from({ length: 48 }, (_, i) => [
+              stamp + i * 3600000,
+              url.includes('/410/') ? 120 : 50,
+            ]),
+          }),
+  })
+  const plan = {
+    ...withDirection(routePlan(question, []), 'deep', true),
+    search: query,
+    observations: 'series/1',
+  }
+  const input = { question, plan, sources, consent: true, ticket: crypto.randomUUID() }
+  assert.doesNotMatch(JSON.stringify(sources), /https?:\/\//)
+  assert.match(briefHTML(researchBrief(input)), /href="https:\/\/www\.smard\.de\/app\/chart_data\//)
+  assert.throws(
+    () =>
+      db.create(
+        { ...input, sources: sources.map((s) => ({ ...s, locator: 'https://example.org' })) },
+        'restricted',
+      ),
+    /Remove links/,
+  )
+  const r = db.create(input, 'visitor')
+  while (await db.tick()) {}
+  assert.equal(verify(pack(db.get(r.id))).verified, 2)
+})

@@ -826,7 +826,7 @@ export function briefHTML(brief, preview = true) {
         const url = recordURL(s.locator)
         const cell = (x) => {
           const value = String(x),
-            href = value.startsWith('https://') && recordURL(value.slice(8))
+            href = recordURL(value)
           return (
             '<td style="overflow-wrap:anywhere">' +
             (href

@@ -770,7 +770,7 @@
       ]
     },
     "web/exhibit.js": {
-      "digest": "e3193641e409d7d4c4af890de9b95c8e94811e7b51f277c4765a8822891cbf5e",
+      "digest": "5dc41295b5f2b08bd99ed0eb0ff35f09d3abf1984a8974fa05ca6f767f285bba",
       "groups": [
         "code"
       ]
@@ -1067,7 +1067,7 @@
       ]
     },
     "engine/primary.mjs": {
-      "digest": "2e9364ac968946294bde3e2a2d947a6298b04b77cee35bbb9cff002a08712168",
+      "digest": "92fbeeeb64340c547500d775d75b4b57e48bb8660b1b2a66567695227766d9e2",
       "groups": [
         "code"
       ]

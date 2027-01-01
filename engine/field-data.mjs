@@ -1,3 +1,4 @@
+import { regionalChannels, utilityDirectory } from '../web/measurements.js'
 // A record iterator keeps memory proportional to one row. Do not guess column
 // positions after a format change or tolerate ambiguous headers.
 function valid(ok) {
@@ -65,7 +66,7 @@ export function table(input, required = []) {
 // Telegram's public channel archive contains unrelated local notices. A post
 // must identify the issuing channel, the national report and its local date.
 export const channels = [
-  'EmpresaElectricaDeLaHabana',
+  utilityDirectory,
   'elecholguin',
   'electrico1895',
   'empresa_electrica',
@@ -118,6 +119,9 @@ export function forecastFields(text, stamp, onChannel = false) {
   const peak = Math.max(
     norm.lastIndexOf('horario de maxima demanda'),
     norm.lastIndexOf('hora pico'),
+    ...[...norm.matchAll(/\bse (?:preve|espera|estima) para el pico(?: nocturno)?\b/g)].map(
+      (m) => m.index,
+    ),
   )
   if (peak < 0) return
   const values = norm
@@ -133,7 +137,7 @@ export async function utilityPosts(io, year, month) {
   const hits = new Map()
   const total = new Date(Date.UTC(year, month, 0)).getUTCDate()
   let stopped = false
-  async function page(channel, query) {
+  async function page(channel, query, directory) {
     const base = 't.me/s/' + channel
     let html
     try {
@@ -164,8 +168,20 @@ export async function utilityPosts(io, year, month) {
       hits.set(channel, (hits.get(channel) || 0) + 1)
       const previous = byDate.get(record.date)
       // Syndication of one UNE release is not another measurement.
-      if (previous) valid(previous.values.every((x, i) => x === record.values[i]))
-      else byDate.set(record.date, { ...record, ref: base + '/' + m[2], text })
+      const next = { ...record, ref: base + '/' + m[2], text, directory }
+      if (!previous) byDate.set(record.date, next)
+      else if (!previous.values.every((x, i) => x === next.values[i])) {
+        // Only a unique arithmetically consistent version can resolve a
+        // disagreement. Preserve the other release. Never vote by repost.
+        const balances = ({ values: [a, b, d] }) => b - a === d
+        valid(previous.ref !== next.ref && balances(previous) !== balances(next))
+        const [chosen, alternative] = balances(previous) ? [previous, next] : [next, previous]
+        valid(
+          !chosen.alternative ||
+            chosen.alternative.values.every((x, i) => x === alternative.values[i]),
+        )
+        byDate.set(record.date, { ...chosen, alternative })
+      }
     }
     return blocks.length >= 20 ? oldest : undefined
   }
@@ -174,9 +190,28 @@ export async function utilityPosts(io, year, month) {
     const oldest = await page(channel, period)
     if (oldest && !stopped) await page(channel, period + '&before=' + oldest)
   }
+  // Discover peer channels from the latest public directory, accepting
+  // only reviewed, public destinations. Never request URLs from the page.
+  if (byDate.size < total && !stopped) {
+    let index
+    try {
+      index = await io.text('https://t.me/s/' + utilityDirectory + '?q=canales+provincia')
+    } catch (e) {
+      if (e.status === 429 || e.name === 'TimeoutError') stopped = true
+    }
+    const list = directoryLinks(index || '')
+    if (list)
+      for (const peer of list.peers) {
+        if (stopped || byDate.size === total) break
+        await page(peer, period + '+SEN', list.ref)
+      }
+  }
   // Some indexes expose only the most recent posts. Refine by national
   // subject, then day on channels that actually carried the report.
-  const ranked = [...hits.keys()].sort((a, b) => hits.get(b) - hits.get(a)).slice(0, 2)
+  const ranked = [...hits.keys()]
+    .filter((c) => channels.includes(c))
+    .sort((a, b) => hits.get(b) - hits.get(a))
+    .slice(0, 2)
   let remaining = 24
   for (const suffix of ['SEN', ...Array.from({ length: total }, (_, i) => total - i)]) {
     for (const channel of ranked) {
@@ -190,5 +225,37 @@ export async function utilityPosts(io, year, month) {
       )
     }
   }
+  // Some archives index a leading zero as part of the token.
+  for (let day = 1; day < 10; day++)
+    for (const channel of ranked) {
+      if (stopped || !remaining) return byDate
+      if ([...byDate.keys()].some((d) => +d.slice(-2) === day)) break
+      remaining--
+      await page(channel, '0' + day + '+de+' + months[month - 1] + '+de+' + year)
+    }
   return byDate
+}
+
+function directoryLinks(html) {
+  let newest
+  for (const block of html.split(/\sdata-post="/).slice(1)) {
+    const id = /^([a-z0-9_]+)\/(\d{1,12})"/i.exec(block)
+    if (!id || id[1] !== utilityDirectory || +id[2] <= newest?.number) continue
+    const body = block.match(
+      /<div class="tgme_widget_message_text\b[^>]{0,120}>([\s\S]{1,24000}?)<\/div>/,
+    )?.[1]
+    if (!body || !/(?:canales.*provinci|provinci.*canales)/i.test(plain(body))) continue
+    const links = new Set(
+      [...body.matchAll(/<a\s[^>]{0,200}?\bhref="https:\/\/t\.me\/([a-zA-Z0-9_]{4,40})\/?"/g)].map(
+        (m) => m[1],
+      ),
+    )
+    if (channels.filter((c) => links.has(c)).length < 3) continue
+    newest = {
+      number: +id[2],
+      ref: 't.me/s/' + utilityDirectory + '/' + id[2],
+      peers: [...links].filter((c) => regionalChannels.includes(c)),
+    }
+  }
+  return newest
 }

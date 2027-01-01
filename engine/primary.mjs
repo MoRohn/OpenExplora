@@ -258,7 +258,7 @@ async function forecasts(p, io) {
     }
   } catch {
     // Never mix partially parsed transcriptions with verified records.
-    // Every day must now be covered by an actual bulletin.
+    // Each included day must now have a dated bulletin.
     rows.clear()
   }
   const posts = await utilityPosts(io, p.years[0], p.month)
@@ -290,13 +290,22 @@ async function forecasts(p, io) {
       if (values && values.some((v, j) => v !== null && v !== bulletin.values[j])) conflict = values
       values = bulletin.values
       original = true
-      trail.push([d, bulletin.ref, digest(bulletin.text)])
-    } else if (record) {
+      const other = bulletin.alternative
+      const row = [d, bulletin.ref, digest(bulletin.text)]
+      if (bulletin.directory || other) row.push(bulletin.directory || '')
+      if (other)
+        row.push(other.ref, digest(other.text), other.directory || '', ...other.values.map(String))
+      trail.push(row)
+    } else if (record && values.every(Number.isFinite)) {
       // Retain plain references, never arbitrary URLs in a public extract.
       const ref = record[3]?.replace(/^https?:\/\//, '')
       trail.push([d, ref || 'Table only'])
     }
-    check(values && values.every(Number.isFinite))
+    if (!values?.every(Number.isFinite)) {
+      trail.push([d, 'No verified forecast'])
+      data.push([d, null, null, null, 'missing'])
+      continue
+    }
     data.push([
       d,
       ...values,
@@ -309,7 +318,7 @@ async function forecasts(p, io) {
     source(
       p,
       'UNE-MINEM · national peak forecasts · ' + period,
-      rows.size ? url : 'https://' + trail[0][1],
+      rows.size ? url : 'https://' + trail.find((r) => r[2])[1],
       data,
       'Date, available MW, demand MW, deficit MW, provenance, optional conflicting table values · see daily references',
     ),

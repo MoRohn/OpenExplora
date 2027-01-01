@@ -367,3 +367,181 @@ test('look through a moved producer file and expose differences even when both c
     }
   }
 })
+
+test('discover regional publishers via an issuer directory and retain the evidence chain', async () => {
+  const who = 'eecav'
+  const dir =
+    '<div data-post="' +
+    channel +
+    '/765"><div class="tgme_widget_message_text">Canales informativos por provincias ' +
+    [who, 'elecholguin', 'empresa_electrica', 'electrico1895', 'Impostor']
+      .map((k) => '<a href="https://t.me/' + k + '">' + k + '</a>')
+      .join(' ') +
+    '</div><time datetime="2023-01-01T17:00:00Z"></time></div>'
+  for (const spoof of [false, true]) {
+    const requests = []
+    const { sources } = await primary(q, {
+      request: async (url) => {
+        requests.push(url)
+        if (url.includes('canales'))
+          return new Response(spoof ? dir.replace(channel, 'Wrong') : dir)
+        if (url.includes(channel))
+          return new Response(
+            dates
+              .slice(1)
+              .map((_, i) => post(i + 1))
+              .join(''),
+          )
+        if (url.includes('/' + who + '?'))
+          return new Response(
+            post(0, 1200, 0, who).replace(
+              'Se estima para el horario de máxima demanda',
+              'Se espera para el pico',
+            ),
+          )
+        return new Response('', { status: 404 })
+      },
+    })
+    const refs = JSON.parse(sources[1].text)
+    assert.ok(!requests.some((u) => u.includes('Impostor')))
+    if (spoof) assert.equal(JSON.parse(sources[0].text)[0][4], 'missing')
+    else {
+      assert.equal(recordURL(refs[0][1]), 'https://t.me/s/' + who + '/1450')
+      assert.equal(recordURL(refs[0][3]), 'https://t.me/s/' + channel + '/765')
+      refs[0].pop()
+      sources[1].text = JSON.stringify(refs)
+      assert.throws(() => measure(q, sources))
+    }
+  }
+})
+test('report genuine gaps separately from contradictory arithmetic without averaging nulls', async () => {
+  const run = (missing) =>
+    primary(q, {
+      request: async (url) =>
+        url.includes(channel)
+          ? new Response(
+              dates
+                .map((_, i) => (missing.includes(i) ? '' : post(i, i < 14 ? 1200 : 1100)))
+                .join('')
+                .replace('déficit de 800', 'déficit de 890'),
+            )
+          : new Response('', { status: 404 }),
+    })
+  const { sources } = await run([0, 15])
+  const result = measure(q, sources)
+  assert.match(result.answer, /observed/i)
+  assert.match(result.answer, /-100 MW/)
+  assert.match(result.notes.join(' '), /2021-02-01.*2021-02-16/)
+  assert.match(result.evidence.join(' '), /printed gives -100 MW/)
+  assert.equal(result.count, 26)
+  await assert.rejects(run([0, 1, 2]))
+})
+
+test('keep a contradictory bulletin as evidence when only one version balances, regardless of order', async () => {
+  const bad = post(0, 1100).replace('900 MW', '800 MW')
+  for (const pair of [bad + post(0), post(0) + bad]) {
+    const { sources } = await lookup(pair)
+    const result = measure(q, sources)
+    assert.equal(JSON.parse(sources[0].text)[0][1], 1200)
+    assert.match(result.notes.join(' '), /competing bulletin.*1100/i)
+    const refs = JSON.parse(sources[1].text)
+    assert.ok(refs[0].includes('t.me/s/' + channel + '/1350'))
+    refs[0][4] = 't.me/s/Unknown/1350'
+    sources[1].text = JSON.stringify(refs)
+    assert.throws(() => measure(q, sources))
+  }
+})
+test('select a specific column by metadata across unfamiliar shapes without losing scope or units', async () => {
+  for (const shape of [
+    'wide',
+    'jsonRows',
+    'reordered',
+    'ambiguous',
+    'wrongId',
+    'different',
+    'wrongUnit',
+    'mixed',
+  ]) {
+    const run = () =>
+      primary(annual, {
+        request: async (url, o) => {
+          const res = await series().request(url, o)
+          if (!res.ok) return res
+          if (url.endsWith('sitemap.xml'))
+            return new Response('<loc>https://ourworldindata.org/grapher/harvest-by-type</loc>')
+          if (url.endsWith('.metadata.json')) {
+            const m = await res.json()
+            if (m.chart) {
+              const pear = m.columns['Pear harvest']
+              m.columns = {
+                'Apple harvest': {
+                  ...pear,
+                  titleShort: 'Apple harvest',
+                  owidVariableId: 13,
+                  fullMetadata: pear.fullMetadata.replace('14', '13'),
+                },
+                ...m.columns,
+              }
+              if (shape === 'ambiguous') m.columns['Apple harvest'].titleShort = 'Pear harvest'
+            } else m.display = { name: 'Pears' }
+            return Response.json(m)
+          }
+          if (url.endsWith('.data.json')) {
+            if (!['jsonRows', 'wrongId', 'mixed'].includes(shape)) return res
+            const { values, years, entities } = await res.json()
+            return Response.json({
+              indicatorId: shape === 'wrongId' ? 18 : 14,
+              records: values.map((value, i) =>
+                i === 3 && shape === 'mixed'
+                  ? { value, period: years[i], id: entities[i] }
+                  : { value, year: years[i], entityId: entities[i] },
+              ),
+            })
+          }
+          return new Response(
+            'Apples;ISO3;' +
+              (shape === 'wrongUnit' ? 'Pears (kg)' : 'Pears') +
+              ';Country;Year\n99;ITA;11;Italy;2000\n80;ITA;14;Italy;2008\n90;PRT;23;Portugal;2000\n90;PRT;' +
+              (shape === 'different' ? 20 : 22) +
+              ';Portugal;2008\n',
+          )
+        },
+      })
+    if (['wide', 'jsonRows', 'reordered'].includes(shape)) {
+      const { sources } = await run()
+      assert.match(measure(annual, sources).answer, /Italy.*\+3.*Portugal.*-1/)
+      assert.match(sources[0].locator, /Pears/)
+    } else await assert.rejects(run(), shape)
+  }
+})
+
+test('accept display instructions and compatible unit spellings while rejecting conversions or scope changes', async () => {
+  const prompt =
+    'which country added more pear harvest italy portugal show each country both years absolute changes tonnes 2000 2008'
+  const { sources } = await primary(prompt, series())
+  assert.match(measure(prompt, sources).answer, /Italy.*\+3/)
+  for (const variant of ['kg', 'tonnes capita', 'tonnes monthly', 'tonnes organic', 'percent']) {
+    await assert.rejects(primary(prompt.replace('tonnes', variant), series()))
+  }
+})
+
+test('distinguish comparative phrasing from an unsupported qualifier', async () => {
+  const { sources } = await primary(annual, series())
+  for (const suffix of [
+    'saw greater increase',
+    'experienced larger decline',
+    'had smaller absolute change',
+    'recorded biggest decrease',
+  ]) {
+    const result = measure(annual + ' ' + suffix, sources)
+    assert.match(result.answer, /Italy.*\+3/)
+  }
+  for (const suffix of [
+    'greater than median',
+    'growth rate',
+    'adult population',
+    'per household',
+  ]) {
+    assert.throws(() => measure(annual + ' ' + suffix, sources))
+  }
+})

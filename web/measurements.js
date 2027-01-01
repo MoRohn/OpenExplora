@@ -287,6 +287,8 @@ export function indicatorMatch(plan, countries, indicator) {
 export function chartTerms(s) {
   return parts(
     s
+      .replace(/\belectricity production\b/gi, 'electricity generation')
+      .replace(/\belectricity generation from ([a-z]+) power$/i, 'electricity generation from $1')
       .replace(/\bshare (?:of )?(?:the )?(?:individuals|people|population)\b/gi, 'share population')
       .normalize('NFKD')
       .replace(/\p{M}/gu, '')
@@ -300,8 +302,35 @@ export function chartTerms(s) {
       ),
   )
 }
-export function chartCountries(p, title, entities) {
-  const terms = chartTerms(p.terms.join(' '))
+// Separate comparison and output instructions from the requested metric.
+// Do not discard dimensions (e.g. age, denominator or fuel), or assume a
+// conversion. Only the publisher's own unit may be omitted from a match.
+function comparisonTerms(p, unit) {
+  let query = p.terms
+    .join(' ')
+    .replace(
+      /\b(?:(?:saw|recorded|experienced|had|showed) )?(?:greater|greatest|smaller|smallest|larger|largest|bigger|biggest|higher|lower) (?:absolute )?(?:increase|decrease|decline|rise|fall|change|difference)s?\b/g,
+      'change',
+    )
+    .replace(/\b(?:absolute )?(?:changes?|differences?)\b/g, 'change')
+    .replace(/\b(?:both|each) years?\b/g, ' ')
+    .replace(/\b(?:which|show|each|country|added|more|or)\b/g, ' ')
+    .replace(/\belectricity output\b/g, 'electricity generation')
+    .replace(/\b(kilo|mega|giga|tera|peta)watt ?hours?\b/g, (_, prefix) => prefix[0] + 'wh')
+  if (unit) {
+    const u = unit
+      .toLowerCase()
+      .replace(/^(kilo|mega|giga|tera|peta)watt[- ]?hours?$/, (_, prefix) => prefix[0] + 'wh')
+    if (/^[a-z]+$/.test(u))
+      query = query
+        .split(' ')
+        .filter((t) => t !== u)
+        .join(' ')
+  }
+  return chartTerms(query)
+}
+export function chartCountries(p, title, entities, unit) {
+  const terms = comparisonTerms(p, unit)
   const metric = chartTerms(title)
   if (!metric.length || !metric.every((t) => terms.includes(t))) return
   const rest = terms.filter((t) => !metric.includes(t))
@@ -382,6 +411,7 @@ function chartComparison(p, sources) {
     p,
     title,
     rows.filter((r, i) => i % 2 === 0).map(([name, code]) => ({ name, code })),
+    unit,
   )
   requireData(
     countries?.length === rows.length / 2 &&
@@ -423,6 +453,23 @@ function chartComparison(p, sources) {
         amount +
         '.',
     )
+  if (changes.length === 2 && sources[0].locator.includes(' · field ')) {
+    const gap = changes[0] - changes[1]
+    evidence.push(
+      Math.abs(gap) < 1e-10
+        ? 'The changes are equal.'
+        : countries[gap > 0 ? 0 : 1].name +
+            (changes.every((v) => v >= 0)
+              ? ' had the larger increase by '
+              : changes.every((v) => v <= 0)
+                ? ' had the smaller decline by '
+                : ' had the larger net change by ') +
+            show(Math.abs(gap)) +
+            ' ' +
+            amount +
+            '.',
+    )
+  }
   let verification =
     'The producer file remains unchecked. Check the upstream release before using exact figures.'
   let caveat = ''
@@ -725,10 +772,20 @@ export function measure(query, sources) {
     ]
   } else if (p.kind === 'Daily forecasts') {
     requireData(rows.length === p.days)
-    const omitted = [],
+    const missing = [],
+      omitted = [],
       secondary = [],
       differ = []
     const clean = rows.filter(([d, a, b, deficit, source, table], i) => {
+      if (source === 'missing') {
+        requireData(
+          rows[i].length === 5 &&
+            d === date(Date.UTC(y, p.month - 1, i + 1)) &&
+            [a, b, deficit].every((x) => x === null),
+        )
+        missing.push(d)
+        return false
+      }
       requireData(
         d === date(Date.UTC(y, p.month - 1, i + 1)) && numeric([a, b, deficit]) && a >= 0 && b > 0,
       )
@@ -779,10 +836,55 @@ export function measure(query, sources) {
         groups.map((g) => g.length).join(' and ') +
         ' usable forecasts). These are national forecasts, not actual household outage durations.',
     )
+    if (missing.length) {
+      requireData(
+        groups[1].length >= (p.days - cut) * 0.8 &&
+          rows.filter((r) => r[4] === 'bulletin').length >= p.days * 0.75,
+      )
+      count -= missing.length
+      answer = 'Observed days only. ' + answer
+      notes.push(
+        'No verified peak forecast on ' +
+          missing.join(', ') +
+          '. These dates are excluded. The observed days may be unrepresentative.',
+      )
+      const sizes = groups.map(
+        (g, k) => g.length + missing.filter((d) => Number(+d.slice(-2) > cut) === k).length,
+      )
+      for (const [j, label] of ['Supply', 'Demand'].entries()) {
+        const values = clean.map((r) => r[1 + j])
+        const bounds = groups.map((g, k) => {
+          const sum = g.reduce((n, r) => n + r[1 + j], 0)
+          return [Math.min(...values), Math.max(...values)].map(
+            (v) => (sum + (sizes[k] - g.length) * v) / sizes[k],
+          )
+        })
+        evidence.push(
+          label +
+            ' change excluding inconsistent days, if missing days fell within the observed range, ' +
+            sign(bounds[1][0] - bounds[0][1]) +
+            ' to ' +
+            sign(bounds[1][1] - bounds[0][0]) +
+            ' MW. This scenario assumes missing days stayed within the observed extremes.',
+        )
+      }
+    }
     if (omitted.length) {
       notes.push('Excluded inconsistent deficits in MW on ' + omitted.join(', ') + '.')
       const [a, b] = [1, 2].map(
-        (i) => avg(rows.slice(cut).map((r) => r[i])) - avg(rows.slice(0, cut).map((r) => r[i])),
+        (i) =>
+          avg(
+            rows
+              .slice(cut)
+              .filter((r) => r[4] !== 'missing')
+              .map((r) => r[i]),
+          ) -
+          avg(
+            rows
+              .slice(0, cut)
+              .filter((r) => r[4] !== 'missing')
+              .map((r) => r[i]),
+          ),
       )
       evidence.push(
         'Including inconsistent days as printed gives ' +
@@ -794,32 +896,64 @@ export function measure(query, sources) {
     }
     const trail = sources.find((s) => s.kind === 'Source trail')
     if (
+      missing.length ||
       sources[0].locator?.includes('see daily references') ||
       trail?.label?.startsWith('UNE-MINEM · dated') ||
       (trail && JSON.parse(trail.text).some((r) => r[1]?.startsWith('t.me/')))
     ) {
       requireData(trail && sources.length === 2)
       const refs = JSON.parse(trail.text)
-      requireData(
-        refs.length === rows.length &&
-          refs.every(
-            ([d, ref, hash], i) =>
-              d === rows[i][0] &&
-              (rows[i][4] === 'transcription'
-                ? hash === undefined
-                : /^[a-f0-9]{64}$/.test(hash) &&
-                  recordURL(ref) &&
-                  (ref.startsWith('t.me/') ||
-                    ref ===
-                      'www.cibercuba.com/apagones/sen/partes/' +
-                        d.replaceAll('-', '/') +
-                        '/original.json')),
-          ),
-      )
+      requireData(refs.length === rows.length)
+      for (const [i, entry] of refs.entries()) {
+        const [d, ref, hash, directory, alt, altHash, altDirectory, ...raw] = entry
+        const [day, a, b, deficit, origin] = rows[i]
+        requireData(d === day && ref)
+        if (origin !== 'bulletin') {
+          requireData(
+            entry.length === 2 && (origin !== 'missing' || ref === 'No verified forecast'),
+          )
+          continue
+        }
+        function verified(link, sha, index) {
+          if (!/^[a-f0-9]{64}$/.test(sha) || recordURL(link) !== 'https://' + link) return false
+          if (link.startsWith('t.me/')) {
+            if (!regionalChannels.includes(link.split('/')[2])) return !index
+            return (
+              index?.startsWith('t.me/s/' + utilityDirectory + '/') &&
+              recordURL(index) === 'https://' + index
+            )
+          }
+          return (
+            !index &&
+            link ===
+              'www.cibercuba.com/apagones/sen/partes/' + d.replaceAll('-', '/') + '/original.json'
+          )
+        }
+        requireData(verified(ref, hash, directory))
+        if (entry.length > 4) {
+          requireData(
+            entry.length === 10 &&
+              alt !== ref &&
+              alt.startsWith('t.me/') &&
+              verified(alt, altHash, altDirectory) &&
+              raw.every((v) => /^\d{1,5}$/.test(v)),
+          )
+          requireData(b - a === deficit && Number(raw[1]) - Number(raw[0]) !== Number(raw[2]))
+          notes.push(
+            'Competing bulletin on ' +
+              d +
+              ' lists ' +
+              raw.join(', ') +
+              ' MW for supply, demand and deficit. Only ' +
+              [a, b, deficit].join(', ') +
+              ' MW balances. Both posts are linked.',
+          )
+        }
+      }
       const direct = refs.filter((r) => r[1].startsWith('t.me/') && r[2]).length
       const archived = refs.filter((r) => r[2]).length - direct
       if (!sources[0].locator?.startsWith('elalambique.net/')) {
-        requireData(refs.every((r) => r[2]))
+        requireData(refs.every((r, i) => r[2] || rows[i][4] === 'missing'))
         notes.push('No usable secondary table was available for comparison.')
       }
       notes.push(
@@ -827,7 +961,7 @@ export function measure(query, sources) {
           ' dated utility bulletins found in public channels, ' +
           archived +
           ' in the mirror and ' +
-          (refs.length - archived - direct) +
+          (refs.length - archived - direct - missing.length) +
           ' from the table alone. Copies of a UNE release share one origin.',
       )
     }
@@ -859,6 +993,19 @@ export function measure(query, sources) {
           ' MW.',
       )
     }
+    const extra =
+      trail &&
+      JSON.parse(trail.text).filter(
+        (r) => r.length >= 4 && regionalChannels.includes(r[1]?.split('/')[2]),
+      )
+    if (extra?.length)
+      notes.push(
+        'The utility directory led to ' +
+          extra.length +
+          ' additional dated bulletin' +
+          (extra.length === 1 ? '' : 's') +
+          '. The fourth field on each of those rows links to the directory.',
+      )
     checks = [
       'Compare the forecasts with the next day’s reported peak. Check disputed readings against the original releases.',
     ]
@@ -1116,6 +1263,22 @@ export function measure(query, sources) {
 
 // Links in imported records must obey the same origin and path restrictions
 // as live records. Never follow an arbitrary URL supplied by a source.
+// New regional channels need both a reviewed identifier and a live issuer
+// directory reference. These names alone do not trigger retrieval.
+export const utilityDirectory = 'EmpresaElectricaDeLaHabana'
+export const regionalChannels = [
+  'EmpresaElectricaPROficial',
+  'EEArtemisa',
+  'electricamayabeque',
+  'EmpresaElectricaMatanzas',
+  'empresaelectricacienfuegos1',
+  'electricass',
+  'eecav',
+  'eleclastunas',
+  'UNE_EEG',
+  'electricastgo',
+  'EmpresaElectricaGuantanamo',
+]
 export function recordURL(locator) {
   const ref = locator.split(' · ')[0]
   if (
@@ -1130,6 +1293,8 @@ export function recordURL(locator) {
     )
   )
     return 'https://' + ref
+  const post = /^t\.me\/s\/([a-zA-Z0-9_]+)\/\d{1,12}$/.exec(ref)
+  if (post && regionalChannels.includes(post[1])) return 'https://' + ref
   if (
     /^t\.me\/s\/(?:EmpresaElectricaDeLaHabana|elecholguin|electrico1895|empresa_electrica|informateessp)\/\d{1,12}$/.test(
       ref,

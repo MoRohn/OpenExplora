@@ -14,7 +14,11 @@ function rank(p, map) {
   for (const [, slug] of map.matchAll(
     /<loc>https:\/\/ourworldindata\.org\/grapher\/([a-z0-9-]{2,110})<\/loc>/g,
   )) {
-    const terms = chartTerms(slug.replace(/-per-country$/, '').replaceAll('-', ' '))
+    const terms = chartTerms(
+      slug
+        .replace(/-(?:per-country|by-(?:source|type|category|sector|fuel|crop))$/, '')
+        .replaceAll('-', ' '),
+    )
     // Slugs can differ from the formal name. Search nearby titles too,
     // but never treat a partial match here as a verified variable.
     const overlap = terms.filter((w) => words.includes(w)).length
@@ -40,32 +44,65 @@ function parseValue(v) {
   requireField(Number.isFinite(Number(v)))
   return Number(v)
 }
-function extract(format, data, keys, labels) {
+// Resolve roles by header, never by position. Multiple bindings to one
+// role are ambiguous, even when the first requested value happens to match.
+function field(header, aliases) {
+  const names = header.filter((k) => aliases.includes(k))
+  requireField(names.length === 1)
+  return names[0]
+}
+function extract(format, data, keys, labels, variable) {
   const result = Array(keys.length).fill(null)
   function record(i, v) {
     requireField(result[i] === null)
     result[i] = parseValue(v)
   }
   if (format === 'CSV') {
-    const { header, records } = table(data, ['Entity', 'Code', 'Year'])
-    requireField(header.length === 4 && labels.includes(header[3]))
+    const { header, records } = table(data)
+    const entity = field(header, ['Entity', 'Country', 'Country name'])
+    const code = field(header, ['Code', 'ISO3', 'ISO 3 code', 'Country code'])
+    const year = field(header, ['Year', 'year'])
+    const value = field(header, labels)
+    requireField(new Set([entity, code, year, value]).size === 4)
     for (const row of records) {
       const index = keys.findIndex(
-        ([c, y]) => (c.code === row.Code || c.name === row.Entity) && String(y) === row.Year,
+        ([c, y]) => (c.code === row[code] || c.name === row[entity]) && String(y) === row[year],
       )
       if (index < 0) continue
       const [c] = keys[index]
-      requireField(c.code === row.Code && c.name === row.Entity)
-      record(index, row[header[3]])
+      requireField(c.code === row[code] && c.name === row[entity])
+      record(index, row[value])
     }
+    result.field = value
   } else {
-    const { values, entities, years } = JSON.parse(data)
-    requireField(
-      [values, entities, years].every((a) => Array.isArray(a) && a.length === values.length),
-    )
-    for (let i = 0; i < values.length; i++) {
-      const index = keys.findIndex(([c, y]) => c.id === entities[i] && y === years[i])
-      if (index >= 0) record(index, values[i])
+    const raw = JSON.parse(data)
+    function add(id, y, v) {
+      requireField(Number.isSafeInteger(id) && Number.isInteger(y))
+      const index = keys.findIndex(([c, t]) => c.id === id && y === t)
+      if (index >= 0) record(index, v)
+    }
+    requireField(raw.indicatorId === undefined || raw.indicatorId === variable)
+    if (Array.isArray(raw) || Array.isArray(raw.records)) {
+      const records = Array.isArray(raw) ? raw : raw.records
+      requireField(
+        (Array.isArray(raw) || (!raw.values && !raw.entities && !raw.years)) &&
+          records.length > 0 &&
+          records.length <= 150000,
+      )
+      for (const r of records) {
+        requireField(
+          r !== null &&
+            Object.hasOwn(r, 'value') &&
+            (r.indicatorId === undefined || r.indicatorId === variable),
+        )
+        add(r.entityId, r.year, r.value)
+      }
+    } else {
+      const { values, entities, years } = raw
+      requireField(
+        [values, entities, years].every((a) => Array.isArray(a) && a.length === values.length),
+      )
+      for (let i = 0; i < values.length; i++) add(entities[i], years[i], values[i])
     }
   }
   requireField(result.every((v) => v !== null))
@@ -171,54 +208,72 @@ export async function discover(p, io, source) {
       if (e.status === 429) throw e
       continue
     }
-    if (chart?.chart?.originalChartUrl !== root || Object.keys(chart.columns ?? {}).length !== 1)
-      continue
-    const [[name, column]] = Object.entries(chart.columns)
-    const { titleShort, unit, owidVariableId: id } = column
-    if (!Number.isSafeInteger(id) || id <= 0 || !unit || !titleShort || !chart.chart.citation)
-      continue
-    const endpoint = 'https://api.ourworldindata.org/v1/indicators/' + id
-    if (column.fullMetadata !== endpoint + '.metadata.json') continue
-    const metadata = await optional(io, endpoint + '.metadata.json')
-    if (metadata === null) continue
-    const meta = JSON.parse(metadata)
-    if (
-      meta.id !== id ||
-      meta.unit !== unit ||
-      (column.shortUnit && meta.shortUnit !== column.shortUnit) ||
-      meta.name !== name ||
-      meta.nonRedistributable !== false
+    if (chart?.chart?.originalChartUrl !== root) continue
+    const columns = Object.entries(chart.columns ?? {})
+    if (!columns.length || columns.length > 128) continue
+    const terms = chartTerms(p.terms.join(' '))
+    const relevant = columns.filter(([key, col]) =>
+      [key, col?.titleShort].some((label) => {
+        if (typeof label !== 'string') return false
+        const tokens = chartTerms(label)
+        return tokens.length && tokens.every((t) => terms.includes(t))
+      }),
     )
-      continue
-    const labels = [titleShort, name]
-    if (chart.chart.title?.toLowerCase() === titleShort.replace(/^Total /i, '').toLowerCase())
-      labels.push(chart.chart.title)
-    const entities = meta.dimensions?.entities?.values || []
-    const title = labels.find((label) => chartCountries(p, label, entities))
-    if (!title) continue
-    const countries = chartCountries(p, title, entities)
-    if (
-      !countries ||
-      !countries.every((c) => Number.isInteger(c.id) && /^[A-Z0-9_]{2,24}$/.test(c.code))
-    )
-      continue
-    if (!Array.isArray(meta.origins)) continue
-    const producers = [...new Set(meta.origins.map((o) => o.producer).filter(Boolean))]
-    if (!producers.length) continue
-    matches.set(id, {
-      root,
-      unit,
-      id,
-      display: meta.display?.name,
-      origin: { shortUnit: meta.shortUnit, shortName: meta.shortName, origins: meta.origins },
-      title,
-      titleShort,
-      name,
-      endpoint,
-      countries,
-      producers,
-      citation: chart.chart.citation,
-    })
+    if (!relevant.length && columns.length > 1) continue
+    if (relevant.length > 1)
+      requireField(new Set(relevant.map(([, c]) => c.titleShort)).size === relevant.length)
+    if (relevant.length > 8) continue
+    for (const [name, column] of relevant.length ? relevant : columns) {
+      const { titleShort, unit, owidVariableId: id } = column
+      if (!Number.isSafeInteger(id) || id <= 0 || !unit || !titleShort || !chart.chart.citation)
+        continue
+      const endpoint = 'https://api.ourworldindata.org/v1/indicators/' + id
+      if (column.fullMetadata !== endpoint + '.metadata.json') continue
+      const metadata = await optional(io, endpoint + '.metadata.json')
+      if (metadata === null) continue
+      const meta = JSON.parse(metadata)
+      if (
+        meta.id !== id ||
+        meta.unit !== unit ||
+        (column.shortUnit && meta.shortUnit !== column.shortUnit) ||
+        meta.name !== name ||
+        meta.nonRedistributable !== false
+      )
+        continue
+      const labels = [titleShort, name]
+      if (
+        columns.length === 1 &&
+        chart.chart.title?.toLowerCase() === titleShort.replace(/^Total /i, '').toLowerCase()
+      )
+        labels.push(chart.chart.title)
+      const entities = meta.dimensions?.entities?.values || []
+      const title = labels.find((label) => chartCountries(p, label, entities, unit))
+      if (!title) continue
+      const countries = chartCountries(p, title, entities, unit)
+      if (
+        !countries ||
+        !countries.every((c) => Number.isInteger(c.id) && /^[A-Z0-9_]{2,24}$/.test(c.code))
+      )
+        continue
+      if (!Array.isArray(meta.origins)) continue
+      const producers = [...new Set(meta.origins.map((o) => o.producer).filter(Boolean))]
+      if (!producers.length) continue
+      matches.set(id, {
+        root,
+        unit,
+        id,
+        display: meta.display?.name,
+        origin: { shortUnit: meta.shortUnit, shortName: meta.shortName, origins: meta.origins },
+        title,
+        titleShort,
+        name,
+        endpoint,
+        countries,
+        producers,
+        wide: columns.length > 1,
+        citation: chart.chart.citation,
+      })
+    }
   }
   requireField(matches.size === 1)
   const [
@@ -228,6 +283,7 @@ export async function discover(p, io, source) {
       id,
       display,
       origin,
+      wide,
       title,
       titleShort,
       name,
@@ -243,8 +299,9 @@ export async function discover(p, io, source) {
   const csv = await optional(io, csvURL)
   const left = csv === null ? null : extract('CSV', csv, keys, [name, titleShort, title, display])
   const json = await optional(io, jsonURL)
-  const right = json === null ? null : extract('JSON', json, keys)
+  const right = json === null ? null : extract('JSON', json, keys, undefined, id)
   requireField(left || right)
+  if (wide) requireField(left && right && left.field.length <= 80)
   const rows = keys.map(([c, y], i) => [c.name, c.code, y, left?.[i] ?? null, right?.[i] ?? null])
   const info = [
     [
@@ -272,7 +329,11 @@ export async function discover(p, io, source) {
       title + ' · ' + unit,
       left ? csvURL : jsonURL,
       rows,
-      'Our World in Data · entity, code, year, CSV value, indicator JSON value. A blank means the format was unavailable.',
+      wide
+        ? 'Our World in Data · field ' +
+            left.field +
+            ' · entity, code, year, CSV value, indicator JSON value.'
+        : 'Our World in Data · entity, code, year, CSV value, indicator JSON value. A blank means the format was unavailable.',
     ),
     source(
       { kind: 'Source trail' },

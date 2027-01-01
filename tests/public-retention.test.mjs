@@ -228,3 +228,31 @@ test('90 idle days recycle ordinary and curated work, without deleting shared ev
     0,
   )
 })
+test('public search tolerates possessives and separated keywords, keeping all terms required', async (t) => {
+  const h = fixture(t),
+    q = h.open()
+  const a = q.create(
+    { ...input(), question: 'How has Seoul’s cycling culture changed the city?' },
+    'A',
+  )
+  const b = q.create({ ...input(), question: 'Has Oslo expanded the cycling network?' }, 'B')
+  while (await q.tick()) {}
+  for (const phrase of [
+    'Seoul cycling',
+    'cycling Seoul',
+    'Seoul’s city',
+    'Seoul cycl',
+    '"Seoul" cycling',
+  ])
+    assert.deepEqual(
+      q.list(phrase).map((v) => v.id),
+      [a.id],
+      phrase,
+    )
+  assert.deepEqual(
+    q.list('Oslo cycling').map((v) => v.id),
+    [b.id],
+  )
+  assert.deepEqual(q.list('Oslo Seoul'), [])
+  assert.deepEqual(q.list('Seoul OR Oslo'), [])
+})

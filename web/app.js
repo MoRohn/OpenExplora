@@ -22,7 +22,7 @@ import {
   evidence,
 } from './exhibit.js'
 import paths from './vendor/icons.js'
-import { researchOutline, samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
+import { samples, methods, problemFor, prepared, seoulEvidence } from './plans.js'
 import { extract } from './intake.js'
 const $ = (q) => document.querySelector(q),
   main = $('main'),
@@ -391,9 +391,9 @@ function originalLink(locator) {
 }
 function previewSources(data) {
   if (data.plan.recovery) {
-    const outline = researchOutline(data.question)
+    const { outline } = researchBrief(data)
     return (
-      '<h3>' +
+      '<p>Search covers open abstracts and encyclopedia introductions. A missing match leaves original tables and filings unchecked.</p><h3>' +
       esc(outline.title) +
       '</h3><p>No verified extracts were available. This is a proposed test.</p><p>' +
       esc(outline.test) +

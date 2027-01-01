@@ -818,3 +818,83 @@ test('a change question favors observed trends over a single snapshot and avoids
   assert.match(b.answer, /leisure/)
   assert.doesNotMatch(b.checks.join(' '), /without.*How has/)
 })
+test('incidental dates and measures in unrelated records cannot stand in for named subjects', () => {
+  const question =
+    'How did charitable spending compare with donations received at the Susan Thompson Buffett and Howard G. Buffett foundations from 2023 to 2025?'
+  const terms = searchTerms(question)
+  const brief = researchBrief({
+    question,
+    plan: { search: terms, depth: 'deep' },
+    sources: [
+      {
+        label: 'A regional food study',
+        text: 'In 2023 and 2025, charitable spending on food increased by 9% among participating households.',
+      },
+    ],
+  })
+  assert.doesNotMatch(brief.answer, /9%/)
+  assert.match(brief.answer, /buffett/i)
+  const queries = researchPlan(terms, 'deep').map((s) => s.articleQuery)
+  assert.ok(
+    queries.some((q) => q.includes('howard') && q.includes('buffett') && !q.includes('2025')),
+  )
+})
+test('screen dated subjects before showing a leading source, even under throttling', async () => {
+  const question = 'How did Metro water consumption compare in 2023 and 2025?'
+  const titles = []
+  const result = await investigate(
+    question,
+    'deep',
+    signal,
+    (x) => {
+      if (x.top) titles.push(x.top)
+    },
+    {
+      wait: async () => {},
+      request: async (url) =>
+        url.hostname === 'api.openalex.org'
+          ? new Response(null, { status: 429 })
+          : url.hostname === 'www.ebi.ac.uk'
+            ? Response.json({ resultList: { result: [] } })
+            : Response.json({
+                query: {
+                  pages: [
+                    {
+                      title: 'Metro water consumption',
+                      lastrevid: 741,
+                      index: 1,
+                      extract:
+                        'According to published district accounts, Metro water consumption increased by 28% in the two years ending in 2009.',
+                    },
+                    {
+                      title: 'Metro water accounts',
+                      lastrevid: 742,
+                      index: 2,
+                      extract:
+                        'According to published district accounts, Metro water consumption decreased from 100 kg in 2023 to 85 kg in 2025.',
+                    },
+                  ],
+                },
+              }),
+    },
+  )
+  assert.deepEqual(
+    result.sources.map((s) => s.label),
+    ['Metro water accounts'],
+  )
+  assert.deepEqual([...new Set(titles)], ['Metro water accounts'])
+})
+test('fallback terms keep subjects instead of bare dates, orphan words and broken plurals', () => {
+  for (const q of [
+    'How has Seoul’s cycling culture changed the city?',
+    'How much did U.S. wind electricity generation change between 2013 and 2023?',
+    'How much do street trees reduce summer air temperatures in cities?',
+  ]) {
+    const plan = researchPlan(searchTerms(q), 'deep')
+    for (const s of plan)
+      for (const query of [s.alternative, s.articleQuery, s.phrase]) {
+        assert.doesNotMatch(query, /^(?:changed city|much u|2013 2023)$|\bcitie\b|\bu s\b/)
+        assert.ok(query.split(' ').length > 0)
+      }
+  }
+})

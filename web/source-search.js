@@ -14,7 +14,7 @@ export function searchTerms(question) {
   if (restricted.test(question)) return ''
   const terms = [
     ...new Set(
-      tokens(question.replace(/\bUS\b/g, 'USA').replace(/['’]s\b/gi, '')).filter(
+      tokens(question.replace(/\bU\.?S\b\.?/g, 'USA').replace(/['’]s\b/gi, '')).filter(
         (w) => !filler.has(w),
       ),
     ),

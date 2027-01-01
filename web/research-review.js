@@ -21,6 +21,7 @@ import {
   relationship,
   outcomeKey,
   anchors,
+  datedScope,
   overlap,
   passages,
 } from './research-report.js'
@@ -35,11 +36,27 @@ function alternatives(terms) {
         t,
       ),
   )
-  const subject = content.length ? content : terms
+  const concrete = content.filter(
+    (t) =>
+      t.length > 1 &&
+      !/^(?:\d+|much|many|changed?|changes|compare[ds]?|more|less|than|other|take|during|after|before|between|across|versus|average|first|second)$/.test(
+        t,
+      ),
+  )
+  const subject = concrete.length ? concrete : terms
   const pair = relationship(terms)
+  const undated = subject.filter((t) => !/^\d+$/.test(t) && t.length > 1)
   const pairs = [
+    ...(terms.some((t) => /^(19|20)\d{2}$/.test(t))
+      ? [undated.slice(-4), undated.slice(-3), [...anchors(terms), ...undated.slice(-2)]]
+      : []),
     ...(pair
-      ? [[terms[0], ...pair], [terms[0], ...pair.map(singular)], pair, pair.map(singular)]
+      ? [
+          [anchors(terms)[0] || terms[0], ...pair],
+          [anchors(terms)[0] || terms[0], ...pair.map(singular)],
+          pair,
+          pair.map(singular),
+        ]
       : []),
     subject.slice(-2),
     subject.slice(0, 2),
@@ -53,7 +70,8 @@ function alternatives(terms) {
 // Every outgoing phrase is determined before the first request. Never turn retrieved
 // text, user files or a URL embedded in an abstract into a follow-up query.
 export function researchPlan(query, depth) {
-  const terms = query.split(' ')
+  const terms = query.split(' ').filter((t) => !/^(?:much|many)$/.test(t))
+  if (!terms.length) terms.push(query)
   const topic =
     terms.length > 4
       ? [...terms.slice(0, 2), ...terms.slice(-2)].join(' ')
@@ -61,9 +79,14 @@ export function researchPlan(query, depth) {
   const pair = relationship(terms)
   const focus = anchors(terms)
   const core = pair
-    ? [...new Set([terms[0], ...pair])].join(' ')
+    ? [...new Set([anchors(terms)[0] || terms[0], ...pair])].join(' ')
     : terms.length > 4
-      ? [...new Set([...focus, ...terms.slice(-2)])].join(' ')
+      ? [
+          ...new Set([
+            ...focus,
+            ...terms.filter((t) => !/^\d+$/.test(t) && t.length > 1).slice(-2),
+          ]),
+        ].join(' ')
       : terms.slice(-2).join(' ')
   const first = terms.slice(0, 3).join(' ')
   const economic = cost.test(query)
@@ -309,6 +332,7 @@ export async function investigate(
     return { sources: [], paused: [], checked: 0, skipped: true }
   const start = now(),
     terms = words(query),
+    { years, names } = datedScope(question, terms),
     seen = new Set(),
     pool = []
   let checked = 0,
@@ -323,12 +347,12 @@ export async function investigate(
     for (const [key, entry] of cache) if (now() - entry.at >= 30 * 60 * 1000) cache.delete(key)
   const stored = cache?.get(query)
   const reusable = stored && now() - stored.at < 30 * 60 * 1000 ? stored.sources : []
-  const names = new Map([
+  const providersByName = new Map([
     [papers, 'OpenAlex'],
     [articles, 'Wikipedia'],
     [europe, 'Europe PMC'],
   ])
-  const paused = () => [...limited].map((lookup) => names.get(lookup))
+  const paused = () => [...limited].map((lookup) => providersByName.get(lookup))
   const accept = (rows) => {
     for (const source of rows) {
       if (!source) continue
@@ -341,6 +365,14 @@ export async function investigate(
       const doi = source.locator.match(/ · DOI (\S+)/)?.[1]
       if (doi) keys.push(doi.toLowerCase())
       if (!keys[0] || keys.some((k) => seen.has(k))) continue
+      // A year in the catalog metadata is not an observation. Keep
+      // annual records separately so the final synthesis can check both.
+      if (
+        years.length &&
+        (!overlap(years, source.text).length ||
+          (names.length && !overlap(names, source.text).length))
+      )
+        continue
       const item = candidate(source, terms)
       if (!item) continue
       keys.forEach((k) => seen.add(k))

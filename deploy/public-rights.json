@@ -450,7 +450,7 @@
       ]
     },
     "engine/queue.mjs": {
-      "digest": "35a4e7fb1204a6e2195f0b8c9cbef3f9a08a115710f640d8f1801e79e8fcfab1",
+      "digest": "dbf5af05f798885d3e32fdbf3686ed6b92600afcc05cf3feeb75682640606a7c",
       "groups": [
         "code"
       ]
@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "62560cee3c19654434f0033e0e0f3a6a7a3a138b249823721738e04aafd3ca77",
+      "digest": "0bff77a1beb8971706818afa8d2287b14e36319e4231225427388d555f30b900",
       "groups": [
         "code",
         "fixtures"
@@ -1040,19 +1040,19 @@
       "groups": [
         "code"
       ],
-      "digest": "3ed11df4160c67762be8006bb723c7ac36c060b8de0376a9ed7b9e067ae7ed3d"
+      "digest": "3f34c5a7e09ad97082ffb03a4aaada27df0e3e3d165cc31a033395f967677793"
     },
     "web/research-review.js": {
       "groups": [
         "code"
       ],
-      "digest": "1159eba79944dce6fce2e66fcb6b3582564db20447e6ea0dab88d315d0247124"
+      "digest": "83968a56e976e70daf9bef6dd8836217b7ae04840bdf6b89de9c5104cae8d6f7"
     },
     "web/research-report.js": {
       "groups": [
         "code"
       ],
-      "digest": "b849585535c7b34f22e7c1f8024e0475da1022688be7b1b543d9de598fe4dc8c"
+      "digest": "0fe9204fd976a6ed860b47b7d2c0ce4fe57f0970fb99a32138e109df99e60e7e"
     }
   }
 }

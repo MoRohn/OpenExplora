@@ -1,7 +1,11 @@
 // Offline analysis shared by preview, saved results and the portable checker.
 // All charts and claims derive from the retained passages. Never change the signed record.
 import { researchOutline } from './plans.js'
-const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []
+const words = (s) =>
+  s
+    .replace(/\bU\.?S\b\.?/g, 'USA')
+    .toLowerCase()
+    .match(/[\p{L}\p{N}]+/gu) || []
 const measured =
   /\d(?:[.,]\d+)?\s*(?:%|°|per\b|million|billion|times|fold|[kmgpt]?(?:wh?|g|m|l|hz)\b|hours?|days?|years?|usd)|[$€£]\s*\d/i
 const outcome =
@@ -34,14 +38,20 @@ const absolute = /\b(unlimited|infinite|always|never|everywhere|guaranteed|limit
 
 // When a question names an intervention and an outcome, keep them together
 // through query broadening and passage ranking.
-const singular = (term) => term.replace(/([a-z]{3,}[^siu])s$/, '$1')
+const singular = (term) =>
+  term.replace(/([^aeiou])ies$/, '$1y').replace(/([a-z]{3,}[^siu])s$/, '$1')
 function relationship(terms) {
   const at = terms.findLastIndex((term) =>
     /^(?:affected|influenced|reduced|improved|affect|change|influence|increase|decrease|lower|raise|reduce|improve|cause|prevent|versus|vs)s?$/.test(
       term,
     ),
   )
-  if (at < 1 || at >= terms.length - 1) return
+  if (
+    at < 1 ||
+    at >= terms.length - 1 ||
+    /^(?:between|from|since|over|during|in|after|before|\d+)$/.test(terms[at + 1])
+  )
+    return
   const outcomes = terms
     .slice(at + 1)
     .filter(
@@ -141,6 +151,15 @@ function passages(source, terms) {
 export function researchBrief({ plan, sources, question }) {
   if (plan.recovery === 'outline/1' && !sources.length) {
     const outline = researchOutline(question)
+    const { years } = datedScope(question, [])
+    if (years.length) {
+      outline.test =
+        'Find dated measurements for ' +
+        years.join(' and ') +
+        '. Check units, coverage and denominators in the original tables before comparing groups or periods.'
+      outline.challenge =
+        'Repeat the comparison after removing the largest observation or shifting the dates. Check whether the conclusion changes.'
+    }
     return {
       outline,
       question,
@@ -650,6 +669,22 @@ function coverageFor(query, sources) {
   }))
 }
 
+export function datedScope(question, terms) {
+  const years = [...new Set(question.match(/\b(?:19|20)\d{2}\b/g) || [])]
+  // Use only terms already visible in the approved query. A matching year
+  // and outcome from a different named subject cannot answer the question.
+  const names = years.length
+    ? [
+        ...new Set(
+          (question.replace(/\bU\.?S\b\.?/g, 'USA').match(/\b[A-Z][a-zA-Z]{1,}\b/g) || [])
+            .map((t) => t.toLowerCase())
+            .filter((t) => terms.includes(t)),
+        ),
+      ]
+    : []
+  return { years, names }
+}
+
 function synthesize(brief, plan, sources, question) {
   const { findings } = brief
   const query = plan.search,
@@ -661,21 +696,33 @@ function synthesize(brief, plan, sources, question) {
   const open = /^(?:Background|Context)$/.test(primary.label)
   // Search snippets and publication years are not observations of a period.
   // Check the extracts themselves before proposing a dated comparison.
-  const years = [...new Set((question || query).match(/\b(?:19|20)\d{2}\b/g) || [])]
+  const { years, names } = datedScope(question || query, terms)
   const required = [
     ...years,
+    ...names.filter((t) => !anchors(terms).includes(t) || pair || powerQuestion(query)),
     ...(terms.length >= 4 && !pair && !powerQuestion(query) ? anchors(terms) : []),
   ]
   const absent = required.filter((t) => !sources.some((s) => overlap([t], s.text).length))
-  if (absent.length) {
+  const disconnected =
+    years.length &&
+    !findings.some(
+      (f) =>
+        years.some((y) => overlap([y], f.text).length) &&
+        (!names.length || overlap(names, f.source.text).length),
+    )
+  if (absent.length || disconnected) {
+    const missing = absent.length ? absent : years
     return {
       ...brief,
       question: question || query,
       sources,
       depth: plan.depth,
       answer:
-        'The extracts do not establish this comparison. The text does not mention ' +
-        absent.join(', ') +
+        'The extracts do not establish this comparison. ' +
+        (absent.length
+          ? 'The text does not mention '
+          : 'No selected finding connects the requested subject to ') +
+        missing.join(', ') +
         '.',
       findings: [],
       comparison: '',
@@ -688,7 +735,7 @@ function synthesize(brief, plan, sources, question) {
       checks: [
         'Look for a primary record that measures the requested outcome on the same basis across both settings.',
       ],
-      action: 'Check the original tables for ' + absent.join(', ') + '.',
+      action: 'Check the original tables for ' + missing.join(', ') + '.',
       abstracts: sources.filter((s) => s.kind === 'Research abstract').length,
     }
   }

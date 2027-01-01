@@ -582,6 +582,12 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     })
   }
   function list(q = '', offset = 0, limit = 100) {
+    // Quote each public keyword as data. Punctuation (including possessives)
+    // and intervening words shouldn't make a publication impossible to find.
+    const keywords = isPublic && q ? q.match(/[\p{L}\p{N}]+/gu) : null
+    const match = keywords
+      ? keywords.map((word) => '"' + word + '"').join(' AND ') + '*'
+      : q && '"' + q.replaceAll('"', '""') + '"*'
     const sql = `SELECT runs.id,question,summary,json_extract(record,'$.status') status,updated,json_extract(record,'$.parent') parent FROM runs JOIN library ON runs.id=library.id `
     return db
       .prepare(
@@ -593,12 +599,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           (q ? 'AND library MATCH ? ' : '') +
           'ORDER BY updated DESC,runs.id DESC LIMIT ? OFFSET ?',
       )
-      .all(
-        ...(isPublic ? [clock() - idleWindow] : []),
-        ...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []),
-        limit,
-        offset,
-      )
+      .all(...(isPublic ? [clock() - idleWindow] : []), ...(q ? [match] : []), limit, offset)
   }
   const owns = (id, owner) =>
     !isPublic || db.prepare('SELECT owner FROM runs WHERE id=?').get(id)?.owner === owner

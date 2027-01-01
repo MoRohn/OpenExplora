@@ -75,7 +75,7 @@ function input(question, mode = 'deep', web = true) {
     sources,
     plan: withDirection(routePlan(question, sources), mode, web),
     ticket: randomUUID(),
-    consent: true,
+    retention: 'permanent', consent: true,
   }
 }
 for (const web of [true, false]) {
@@ -137,6 +137,7 @@ for (const web of [true, false]) {
         for (const path of ['import', 'model', 'memory', 'inspect'])
           await blocked(path, { record: { question: harms[2] } })
       assert.deepEqual(await (await fetch(origin + '/api/runs')).json(), [])
+      if (web) assert.equal((await request('run', { ...clean, retention: undefined })).status, 400)
       assert.equal((await request('run', clean)).status, 200)
     },
   )

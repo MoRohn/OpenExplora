@@ -326,6 +326,7 @@ async function api(req, res, url) {
         demo,
         revision,
         availability: publicService?.message(),
+        ...(demo ? { retention: 'permanent', receiptHours: 24, archiveSchema: 2 } : {}),
         publication: demo ? db.receipt(owner) : null,
         artifact,
         editions,
@@ -340,7 +341,13 @@ async function api(req, res, url) {
         model: demo ? null : model.status(),
       }
     if (!demo && path === '/api/continuity') return db.archive.summary()
-    if (path === '/api/runs') return db.list(url.searchParams.get('q')?.slice(0, 150)).filter(item => !safety(item))
+    if (path === '/api/runs') {
+      const offset = Number(url.searchParams.get('offset'))
+      requireThat(Number.isSafeInteger(offset) && offset >= 0, 'Invalid archive page.')
+      const rows = db.list(url.searchParams.get('q')?.slice(0, 150), offset)
+      const items = rows.filter(item => !safety(item))
+      return url.searchParams.has('offset') ? {items,more: rows.length === 100} : items
+    }
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
       requireThat(r, 'Exploration not found.')
@@ -460,6 +467,8 @@ async function api(req, res, url) {
     return result
   }
   if (path === '/api/run') {
+    if (demo) requireThat(body.retention === 'permanent',
+      'Publication terms changed. Reload and review permanent publication before submitting.')
     // Only a local, explicitly linked predecessor can supply follow-up context.
     if (!demo && typeof body.question === 'string') {
       for (const id of [body.parent, body.revisionOf]) {
@@ -1093,6 +1102,9 @@ const service = http.createServer(async (req, res) => {
 if (process.argv.includes('--disable-memory')) {
   requireThat(!demo, 'Local archive only')
   db.rebuildMemory(true)
+  db.close()
+} else if (demo && process.argv.includes('--reindex')) {
+  db.rebuildPublic()
   db.close()
 } else if (process.argv.includes('--reindex')) {
   requireThat(!demo, 'Local archive only')

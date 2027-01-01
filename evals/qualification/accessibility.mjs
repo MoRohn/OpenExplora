@@ -269,7 +269,7 @@ for (const [key, engine, width, depth] of matrix) {
       await click(review)
       await scan('preview')
       assert.equal(await p.locator('.public-summary strong').innerText(), original)
-      assert.match(await p.locator('#publication-notice').innerText(), /24 hours.*copies/)
+      assert.match(await p.locator('#publication-notice').innerText(), /permanent and searchable.*copies/)
       await click(p.locator('dialog details summary').last())
       await scan('outgoing')
       await click(p.locator('dialog details summary').last())

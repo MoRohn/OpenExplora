@@ -143,7 +143,8 @@ test('repeated worker loss is bounded, report is idempotent and withdrawal does 
   assert.deepEqual(h.q.receipt('one'), { withdrawn: true })
   h.advance(86400000)
   h.q.expire()
-  assert.ok(h.q.create(d, 'one').id !== id)
+  assert.throws(() => h.q.create(d, 'one'), /used/)
+  assert.ok(h.q.create(d, 'new session').id !== id)
 })
 test('an expired lease is accounted for even when the public deadline is missed', async (t) => {
   const h = fixture(t),

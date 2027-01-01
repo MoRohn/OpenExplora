@@ -107,7 +107,7 @@ function job(i) {
     sources: d.sources,
     plan,
     ticket: crypto.randomUUID(),
-    consent: true,
+    retention: 'permanent', consent: true,
   }
 }
 async function replay(id) {

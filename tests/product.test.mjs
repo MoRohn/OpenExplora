@@ -118,8 +118,9 @@ test('public admission survives retry, restart and withdrawal with time and capa
   assert.throws(() => q.create(d, 'one'))
   now += 86400000
   q.expire()
-  assert.equal(q.list().length, 0)
-  assert.ok(q.create(d, 'one'))
+  assert.equal(q.list().length, 3)
+  assert.throws(() => q.create(d, 'one'), /used/)
+  assert.ok(q.create(d, 'new session'))
 })
 test('the same method tests a prediction in November and wakes only for corrections to that series', async (t) => {
   let [q, reset] = open(t)

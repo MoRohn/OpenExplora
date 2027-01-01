@@ -10,7 +10,7 @@ try {
       `
     SELECT r.id, json_extract(r.record,'$.status') AS status, c.reports AS reported,
       r.updated, count(a.id) AS attempts, coalesce(sum(a.ms),0) AS chargedMs
-    FROM runs r JOIN receipts c ON c.run=r.id
+    FROM runs r JOIN publications c ON c.run=r.id
     LEFT JOIN attempts a ON a.run=r.id
     WHERE c.reports>0 OR json_extract(r.record,'$.status') IN ('stopped','failed','queued','waiting')
     GROUP BY r.id ORDER BY r.updated DESC`,

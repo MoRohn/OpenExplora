@@ -53,7 +53,7 @@ const job = (i) => {
       city: seoulEvidence,
       window: ['all', 'morning', 'evening'][Math.floor(i / 3) % 3],
     },
-    consent: true,
+    retention: 'permanent', consent: true,
     ticket: randomUUID(),
   }
 }
@@ -100,7 +100,7 @@ try {
   report.p50 = sorted[2]
   report.p95 = sorted.at(-1)
   report.legacy = await finish(
-    await admit({ ...samples[0], plan: infer(samples[0].question, []), consent: true }),
+    await admit({ ...samples[0], plan: infer(samples[0].question, []), retention: 'permanent', consent: true }),
   )
   const burst = await Promise.all(Array.from({ length: 16 }, (_, i) => admit(job(i))))
   report.busy = burst.filter((x) => x.status === 503).length

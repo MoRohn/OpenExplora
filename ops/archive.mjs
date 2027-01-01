@@ -30,13 +30,14 @@ function inspect(file, dir) {
     verified = 0,
     newest = 0
   try {
+    const schema = db.prepare('pragma user_version').get().user_version
     if (
       db.prepare('pragma integrity_check').get().integrity_check !== 'ok' ||
-      db.prepare('pragma user_version').get().user_version !== 1
+      ![1, 2].includes(schema)
     )
       throw Error('Unsupported or unhealthy archive')
     const receipts = db.prepare('select count(*) n,max(created) latest from receipts').get()
-    newest = receipts.latest
+    newest = db.prepare('select max(updated) t from runs').get().t ?? receipts.latest
     for (const { record } of db.prepare('select record from runs').iterate()) {
       const r = JSON.parse(record)
       if (r.visibility !== 'public') throw Error('This tool accepts public records only')
@@ -52,7 +53,7 @@ function inspect(file, dir) {
         if (dir) writeFileSync(join(dir, s.sha256), s.text, { mode: 0o600 })
       }
     }
-    return { records, verified, receipts: receipts.n, newest }
+    return { schema, records, verified, receipts: receipts.n, newest }
   } finally {
     db.close()
   }
@@ -71,7 +72,6 @@ export async function snapshot(publicDir, destination, release) {
   }
   const meta = {
     version: 1,
-    schema: 1,
     release,
     saved: Date.now(),
     sha256: digest(target),
@@ -86,13 +86,14 @@ export async function snapshot(publicDir, destination, release) {
 export function restore(snapshot, empty) {
   const meta = JSON.parse(readFileSync(join(snapshot, 'snapshot.json')))
   const file = join(snapshot, 'archive.sqlite')
-  if (meta.version !== 1 || meta.schema !== 1 || digest(file) !== meta.sha256)
+  if (meta.version !== 1 || meta.schema !== 2 || digest(file) !== meta.sha256)
     throw Error('Incompatible snapshot')
   mkdirSync(empty, { mode: 0o700 })
   const target = join(empty, 'archive.sqlite')
   copyFileSync(file, target)
   const result = inspect(target, empty)
   if (
+    result.schema !== meta.schema ||
     result.records !== meta.records ||
     result.verified !== meta.verified ||
     result.receipts !== meta.receipts

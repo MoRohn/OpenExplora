@@ -4,14 +4,14 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'ops'))
 from compatibility import check
 
-record = dict(commit='a'*40, revision='b'*64, format='openexplora-site/1', schema=1,
-              reads=[1], records=[1, 2, 3, 4, 5], config=1, version='0.1.0',
+record = dict(commit='a'*40, revision='b'*64, format='openexplora-site/1', schema=2, policy=dict(retention="permanent"),
+              reads=[1, 2], records=[1, 2, 3, 4, 5], config=1, version='0.1.0',
               mac=dict(version='0.1.0', format='openexplora-mac/1',
                        editions={k: dict(sha256=v*64, accepted=True, bytes=32)
                                  for k, v in [('Standard', '1'), ('Lite', '2')]}))
 for old in [None, record]:
     check(record, record['commit'], record['revision'], old)
-for field, value in [('config', 2), ('reads', [2]), ('schema', 2), ('records', [1]),
+for field, value in [('config', 2), ('reads', [1]), ('schema', 1), ('records', [1]),
                      ('revision', 'outdated'), ('commit', 'different'), ('mac', None)]:
     bad = deepcopy(record)
     if field == 'mac':

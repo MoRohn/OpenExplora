@@ -1,3 +1,5 @@
+import { compose } from '../web/story.js'
+import { researchBrief } from '../web/research-report.js'
 import { guard, safety } from '../web/safety.js'
 import { lanes } from './lanes.mjs'
 import { allowance } from './governor.mjs'
@@ -114,7 +116,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   const eligible = policy.pressure || ((mode) => pressure(dir, mode))
   const db = new DatabaseSync(join(dir, 'archive.sqlite'))
   const version = db.prepare('PRAGMA user_version').get().user_version
-  if (version > 1) {
+  if (version > (isPublic ? 2 : 1)) {
     db.close()
     throw Error(
       'This Library needs a newer OpenExplora. Open the newer edition or restore a matching backup.',
@@ -125,17 +127,15 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
  CREATE VIRTUAL TABLE IF NOT EXISTS library USING fts5(id UNINDEXED,question,summary);
  CREATE INDEX IF NOT EXISTS ready ON runs(json_extract(record,'$.status'),updated);
  CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY, ms REAL);`)
-  if (isPublic)
-    db.exec(`PRAGMA secure_delete=ON;
- CREATE TABLE IF NOT EXISTS receipts(owner TEXT PRIMARY KEY,run TEXT UNIQUE,ticket TEXT,fingerprint TEXT,created INTEGER,reports INTEGER DEFAULT 0);
- CREATE INDEX IF NOT EXISTS receipt_age ON receipts(created);
- INSERT OR IGNORE INTO receipts(owner,run,created) SELECT owner,id,updated FROM runs;`)
+  if (isPublic) db.exec('PRAGMA secure_delete=ON')
   if (!isPublic)
     db.exec(
       'CREATE TABLE IF NOT EXISTS requests(ticket TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, run TEXT UNIQUE NOT NULL); CREATE TRIGGER IF NOT EXISTS release_ticket AFTER DELETE ON runs BEGIN DELETE FROM requests WHERE run=old.id; END;',
     )
   const receipt = (owner) => {
-    const found = sql('SELECT run,created FROM receipts WHERE owner=?').get(owner)
+    const found = sql(
+      'SELECT run,created FROM publications WHERE owner=? ORDER BY created DESC,rowid DESC LIMIT 1',
+    ).get(owner)
     return found && !get(found.run) ? { withdrawn: true } : found
   }
   const get = (id) =>
@@ -145,7 +145,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
   const archive = continuity(db, get, { ...policy, off: isPublic })
   const retrieval = isPublic ? null : archiveSearch(db, get, ledger)
   const graph = isPublic ? null : evidenceGraph(db, get)
-  if (!version) db.exec('PRAGMA user_version=1')
+  if (!version && !isPublic) db.exec('PRAGMA user_version=1')
   const sql = (s) => db.prepare(s)
   const tx = (f) => {
     if (db.isTransaction) return f()
@@ -158,6 +158,82 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       db.exec('ROLLBACK')
       throw e
     }
+  }
+  // Public schema 2 is deliberately unreadable by the old expiry worker.
+  // A publication owns its attribution, moderation state and retry proof.
+  // Only transient admission counters are aged out.
+  function indexRecord(r) {
+    const brief = isPublic && r.status === 'complete' ? researchBrief(r) : null
+    const story = isPublic && r.status === 'complete' ? compose(r) : null
+    const summary = isPublic
+      ? [
+          ...r.steps.map((s) => s.observation),
+          story?.title,
+          story?.lead,
+          brief?.answer,
+          ...(brief?.paragraphs || []),
+          ...(brief?.findings || []).map((f) => f.text),
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : r.steps.at(-1)?.observation || ''
+    sql('INSERT INTO library VALUES(?,?,?)').run(r.id, r.question, summary)
+  }
+  function rebuildPublic() {
+    requireThat(isPublic, 'Public archive only.')
+    tx(() => {
+      db.exec('DELETE FROM library')
+      for (const row of sql('SELECT record FROM runs').iterate()) {
+        const r = JSON.parse(row.record)
+        requireThat(r.visibility === 'public', 'Unexpected private record.')
+        indexRecord(r)
+      }
+    })
+  }
+  if (isPublic && version < 2)
+    tx(() => {
+      db.exec(`CREATE TABLE IF NOT EXISTS receipts(owner TEXT PRIMARY KEY,run TEXT UNIQUE,ticket TEXT,fingerprint TEXT,created INTEGER,reports INTEGER DEFAULT 0);
+      CREATE TABLE publications(run TEXT PRIMARY KEY,owner TEXT,created INTEGER,retry TEXT,reports INTEGER DEFAULT 0,collection TEXT UNIQUE);
+      CREATE INDEX by_publisher ON publications(owner,created);
+      ALTER TABLE receipts RENAME TO legacy;
+      CREATE TABLE receipts(run TEXT PRIMARY KEY,owner TEXT,created INTEGER);`)
+      const insert = sql(
+        'INSERT INTO publications(run,owner,created,retry,reports) VALUES(?,?,?,?,?)',
+      )
+      for (const c of sql('SELECT * FROM legacy').iterate())
+        insert.run(
+          c.run,
+          c.owner,
+          c.created,
+          c.ticket ? hash(c.ticket + c.fingerprint) : null,
+          c.reports,
+        )
+      db.exec(`INSERT OR IGNORE INTO publications(run,owner,created) SELECT id,owner,updated FROM runs;
+      INSERT INTO receipts SELECT run,owner,created FROM legacy;
+      DROP TABLE legacy;
+      CREATE INDEX receipt_age ON receipts(created);`)
+      rebuildPublic()
+      db.exec('PRAGMA user_version=2')
+    })
+  // A local operator may authorize a fixed list for one existing session.
+  // No grant is accepted from the request or included in the public record.
+  function collectionKey(owner, d) {
+    if (d.plan.depth !== 'deep' || !d.sources.length) return null
+    try {
+      const grant = JSON.parse(fs.readFileSync(join(dir, 'collection.json'), 'utf8'))
+      const key = hash(d.question)
+      if (
+        grant.owner === owner &&
+        Number.isSafeInteger(grant.expires) &&
+        grant.expires > clock() &&
+        grant.expires <= clock() + 86400000 &&
+        Array.isArray(grant.questions) &&
+        grant.questions.length <= 10 &&
+        grant.questions.includes(key)
+      )
+        return key
+    } catch {}
+    return null
   }
   const spend = (ms) =>
     sql('INSERT INTO usage VALUES(?,?) ON CONFLICT(day) DO UPDATE SET ms=ms+excluded.ms').run(
@@ -281,11 +357,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         'INSERT INTO runs VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET record=excluded.record,updated=excluded.updated',
       ).run(r.id, JSON.stringify(r), owner, clock())
       db.prepare('DELETE FROM library WHERE id=?').run(r.id)
-      db.prepare('INSERT INTO library VALUES(?,?,?)').run(
-        r.id,
-        r.question,
-        r.steps.at(-1)?.observation || '',
-      )
+      indexRecord(r)
       if (safety(r)) {
         knowledge.remove(r.id)
         retrieval?.remove(r.id)
@@ -309,7 +381,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     })
   }
   function create(input, owner = '', model = null, history = null, review = null, request = null) {
-    guard([input,model,history,review])
+    guard([input, model, history, review])
     // A question can stand alone. Preserve older plans verbatim during replay.
     const plan = { ...input.plan, brief: true }
     if (plan.method === 'evidence' && !input.sources?.length) plan.search = null
@@ -330,6 +402,8 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         ),
         'Missing or invalid resource usage',
       )
+    let collection = null,
+      retry = null
     if (isPublic) {
       requireThat(
         !history &&
@@ -360,19 +434,21 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         'Remove links, identifiers and secrets. Use local mode for restricted data.',
       )
       if (d.plan.method === 'evidence')
-        requireThat(d.sources.every((s) => s.text.trim()), 'Remove empty extracts before publishing.')
+        requireThat(
+          d.sources.every((s) => s.text.trim()),
+          'Remove empty extracts before publishing.',
+        )
       requireThat(!input.ticket || /^[a-f0-9-]{36}$/.test(input.ticket), 'Bad request ticket.')
-      const seen = sql('SELECT * FROM receipts WHERE owner=?').get(owner)
-      if (
-        seen &&
-        input.ticket &&
-        seen.ticket === input.ticket &&
-        seen.fingerprint === hash(JSON.stringify([d, input.parent ?? null])) &&
-        get(seen.run)
-      )
-        return get(seen.run)
+      retry = input.ticket
+        ? hash(input.ticket + hash(JSON.stringify([d, input.parent ?? null])))
+        : null
+      const prior =
+        retry && sql('SELECT run FROM publications WHERE owner=? AND retry=?').get(owner, retry)
+      if (prior && get(prior.run)) return get(prior.run)
+      collection = collectionKey(owner, d)
+      const seen = receipt(owner)
       requireThat(
-        !seen && !db.prepare('SELECT 1 FROM runs WHERE owner=?').get(owner),
+        collection ? !sql('SELECT 1 FROM publications WHERE collection=?').get(collection) : !seen,
         'This session has used its public Exploration.',
       )
       requireThat(
@@ -460,14 +536,16 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     if (history?.series) r.series = history.series
     if (history?.lineage) r.lineage = history.lineage
     return tx(() => {
-      if (isPublic)
-        sql('INSERT INTO receipts(owner,run,ticket,fingerprint,created) VALUES(?,?,?,?,?)').run(
-          owner,
+      if (isPublic) {
+        sql('INSERT INTO publications(run,owner,created,retry,collection) VALUES(?,?,?,?,?)').run(
           r.id,
-          input.ticket || null,
-          hash(JSON.stringify([d, input.parent ?? null])),
+          owner,
           clock(),
+          retry,
+          collection,
         )
+        sql('INSERT INTO receipts(owner,run,created) VALUES(?,?,?)').run(owner, r.id, clock())
+      }
       if (request)
         sql('INSERT INTO requests(ticket,fingerprint,run) VALUES(?,?,?)').run(
           request.key,
@@ -482,16 +560,16 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       return save(r, owner)
     })
   }
-  function list(q = '') {
+  function list(q = '', offset = 0) {
     const sql = `SELECT runs.id,question,summary,json_extract(record,'$.status') status,updated,json_extract(record,'$.parent') parent FROM runs JOIN library ON runs.id=library.id `
     return db
       .prepare(
         sql +
           "WHERE NOT EXISTS (SELECT 1 FROM coverage WHERE run=runs.id AND status='failed') " +
           (q ? 'AND library MATCH ? ' : '') +
-          'ORDER BY updated DESC LIMIT 100',
+          'ORDER BY updated DESC,runs.id DESC LIMIT 100 OFFSET ?',
       )
-      .all(...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []))
+      .all(...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []), offset)
   }
   const owns = (id, owner) =>
     !isPublic || db.prepare('SELECT owner FROM runs WHERE id=?').get(id)?.owner === owner
@@ -616,7 +694,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
         day = new Date(clock()).toISOString().slice(0, 10)
       if (safety(r)) {
         pool?.stop(r.id)
-        sql("UPDATE runs SET record=json_set(record,'$.status','stopped','$.reason','Safety review required') WHERE id=?").run(r.id)
+        sql(
+          "UPDATE runs SET record=json_set(record,'$.status','stopped','$.reason','Safety review required') WHERE id=?",
+        ).run(r.id)
         ledger?.revoke(r.id)
         return true
       }
@@ -812,8 +892,9 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
             }
           }
           latest.status = timedOut ? 'stopped' : 'failed'
-          latest.reason = e.safety ? 'Stopped for safety review.' :
-            latest.status === 'stopped'
+          latest.reason = e.safety
+            ? 'Stopped for safety review.'
+            : latest.status === 'stopped'
               ? 'Time budget reached'
               : isPublic
                 ? 'The worker could not finish this test.'
@@ -882,6 +963,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     get,
     control,
     list,
+    rebuildPublic,
     tick,
     owns,
     receipt,
@@ -890,16 +972,13 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     },
     report(id) {
       requireThat(isPublic && get(id), 'Publication unavailable.')
-      return sql('UPDATE receipts SET reports=1 WHERE run=? AND reports=0').run(id).changes === 1
+      return (
+        sql('UPDATE publications SET reports=1 WHERE run=? AND reports=0').run(id).changes === 1
+      )
     },
     expire() {
       if (!isPublic) return
-      for (const { run } of sql('SELECT run FROM receipts WHERE created<=?').all(
-        clock() - 86400000,
-      )) {
-        this.remove(run)
-        sql('DELETE FROM receipts WHERE run=?').run(run)
-      }
+      sql('DELETE FROM receipts WHERE created<=?').run(clock() - 86400000)
     },
     stats() {
       const q = sql(
@@ -941,6 +1020,7 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
           if (withdraw && r.id === id)
             for (const s of r.intake ? [r.intake] : r.sources)
               sql('INSERT OR IGNORE INTO denied VALUES(?)').run(s.sha256)
+          if (isPublic) sql('UPDATE publications SET reports=0,retry=NULL WHERE run=?').run(r.id)
           archive.clearIndex(r.id)
           ledger?.revoke(r.id, true)
           graph?.remove(r.id)

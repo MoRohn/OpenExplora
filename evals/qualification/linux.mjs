@@ -43,7 +43,7 @@ const db=()=>new DatabaseSync(process.env.OE_DATA+'/public/archive.sqlite',{read
 const say=x=>console.log(JSON.stringify(x))
 const job=(i=0)=>{
  const sources=[studySource(['2018-04','2018-05','2018-10'][i%3])]
- return {question:studyQuestion,sources,plan:{...routePlan(studyQuestion,sources),city:seoulEvidence,window:'all'},ticket:crypto.randomUUID(),consent:true}
+ return {question:studyQuestion,sources,plan:{...routePlan(studyQuestion,sources),city:seoulEvidence,window:'all'},ticket:crypto.randomUUID(),retention:'permanent',consent:true}
 }
 async function finish(id,t){
  while(Date.now()-t<60000){

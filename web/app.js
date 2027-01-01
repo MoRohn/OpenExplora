@@ -438,7 +438,7 @@ function previewSources(data) {
 function preview(data, search) {
   if (data.plan.method === 'figure' || data.plan.study)
     throw Error('This method needs the private Studio. Your public run is unused.')
-  const body = { ...data, consent: true, ticket: crypto.randomUUID() }
+  const body = { ...data, retention: 'permanent', consent: true, ticket: crypto.randomUUID() }
   if (new Blob([JSON.stringify(body)]).size > 262144)
     throw Error('Reduce the public extracts to under 256 KiB.')
   if (
@@ -448,7 +448,7 @@ function preview(data, search) {
     publication = body
   modal(
     'Publication preview',
-    '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. The archive removes them after 24 hours. Saved copies may remain. This is your one public run.</p>' +
+    '<p id="publication-notice">Anyone can read and keep your question, sources, extracts, plan, observations and failures. Publication is permanent and searchable. Withdraw from the result in this browser session, or choose Report publication to request removal. Saved copies may remain. One public run per regular session.</p>' +
       (search
         ? '<p class="research-stats">' +
           esc(search.checked) +
@@ -474,7 +474,7 @@ function preview(data, search) {
       '</div>' +
       coverageWarnings(sources) +
       detail('Exact outgoing material', json(publication)) +
-      '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and want to publish it.</label>' +
+      '<label class="row"><input type="checkbox" id="consent" aria-describedby="publication-notice">I cleared this material for public reuse and agree to permanent, searchable publication.</label>' +
       primary('publish-confirm', 'Publish and run') +
       btn('close', 'Keep editing'),
   )
@@ -544,7 +544,7 @@ function sessionLabel(receipt) {
     '</div><div class="privacy">' +
     (receipt?.withdrawn || receipt?.run
       ? 'You’ve used this session’s public run. Explore privately in the Mac app.'
-      : 'No account or Mac needed. Your question, sources and results will be public. Download a copy to keep.') +
+      : 'No account or Mac needed. Your question, sources and results will stay public and searchable indefinitely.') +
     '</div>'
   )
 }
@@ -2244,15 +2244,18 @@ async function loadRun(id, first = false) {
 async function library() {
   modal(
     demo ? 'Public archive' : 'Library',
-    (demo ? '' : '<div id="continuity"></div>') +
+    (demo ? '<p>Publications stay searchable indefinitely. Open a result to withdraw your own in this session or use Report publication to request removal.</p>' : '<div id="continuity"></div>') +
       '<input id="search" type="search" aria-label="Search Explorations" placeholder="Search questions and findings"><div id="entries"></div>' +
       (!demo ? btn('import', 'Import a package', 'Upload') : ''),
   )
-  const refresh = async () => {
-    const runs = await api('runs?q=' + encodeURIComponent($('#search').value))
-    if ($('#entries'))
-      $('#entries').innerHTML =
-        runs
+  const entries = $('#entries')
+  const search = $('#search')
+  let request = 0
+  const refresh = async (offset = 0) => {
+    const seq = ++request
+    const {items: runs, more} = await api('runs?offset=' + offset + '&q=' + encodeURIComponent(search.value))
+    if (!entries.isConnected || request !== seq) return
+    entries.innerHTML = (runs
           .map((r) =>
             btn(
               'open:' + r.id,
@@ -2268,10 +2271,15 @@ async function library() {
               'entry',
             ),
           )
-          .join('') || '<p>No matching Explorations yet.</p>'
+          .join('') || (more ? '<p>No matches on this page.</p>' : '<p>No matching Explorations yet.</p>')) +
+      (offset ? '<button type="button" id="previous-page">Previous page</button>' : '') +
+      (more ? '<button type="button" id="next-page">Next page</button>' : '')
+    const page = (next) => { search.focus(); refresh(next) }
+    if (offset) $('#previous-page').onclick = () => page(offset-100)
+    if (more) $('#next-page').onclick = () => page(offset+100)
   }
   await updates()
-  $('#search').oninput = refresh
+  search.oninput = () => refresh()
   await refresh()
 }
 function download(name, data) {
@@ -2459,7 +2467,7 @@ async function settings() {
   if (demo)
     return modal(
       'Public web',
-      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. Records expire after 24 hours. Use Report publication or withdraw your own from its result. Copies can remain with recipients.</p>' +
+      '<p>One public Exploration per browser session. Everyone can inspect the question, evidence extracts and results, including stopped or failed attempts. Records stay searchable indefinitely. Use Report publication to request removal or withdraw your own from its result. Copies can remain with recipients.</p>' +
         btn('library', 'Public archive', 'Library'),
     )
   const h = info.hardware,
@@ -3040,7 +3048,7 @@ async function act(id) {
         'How to explore',
         '<p>Ask a question or pick an example. OpenExplora chooses a check from your question and sources. Pick how far to explore. Check assumptions and source extracts before starting.</p><p>Open a calculation to see the data. Replay walks the saved timeline. Verify recomputes it.</p>' +
           (demo
-            ? '<p>Use Public archive to reopen a result and Outputs to download it. Anyone can keep published material, including incomplete attempts. Records leave this archive after 24 hours.</p><p>Use Report publication on a result to flag a problem. You can withdraw your own publication in this browser session.</p>' +
+            ? '<p>Use Public archive to reopen a result and Outputs to download it. Anyone can keep published material, including incomplete attempts. Publications remain searchable indefinitely.</p><p>Use Report publication on a result to flag a problem or request removal. You can withdraw your own publication in this browser session.</p>' +
               btn('library', 'Public archive', 'Library')
             : '<p>Fork keeps both versions. Open Library to return to a run.</p>') +
           '<small>Use ⌘ or Ctrl + Enter to review.</small>' +

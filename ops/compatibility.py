@@ -11,7 +11,7 @@ def check(current, expected, revision, previous=None):
             raise ValueError("Incompatible site, configuration, schema or Mac release")
 
     require(current["commit"] == expected and current["format"] == "openexplora-site/1")
-    require(current["schema"] == current["config"] == 1 and current["revision"] == revision)
+    require(current["schema"] == 2 and current["config"] == 1 and current["policy"]["retention"] == "permanent" and current["revision"] == revision)
     require(re.fullmatch("[a-f0-9]{64}", revision))
     pair = current["mac"]
     require(pair["format"] == "openexplora-mac/1" and pair["version"] == current["version"])
@@ -20,7 +20,8 @@ def check(current, expected, revision, previous=None):
         require(item["accepted"] is True and item["bytes"] > 0)
         require(re.fullmatch("[0-9a-f]{64}", item["sha256"]))
     if previous is not None:
-        require(previous["schema"] in current["reads"] and current["schema"] in previous["reads"])
+        require(previous["schema"] in current["reads"])
+        require(previous["schema"] == 1 or current["schema"] in previous["reads"])
         require(previous["config"] == current["config"])
         require(previous["records"] == current["records"])
         old = previous["mac"]

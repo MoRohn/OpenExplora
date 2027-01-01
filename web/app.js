@@ -382,7 +382,9 @@ async function collectSources(input) {
         ' · ' +
         (observations
           ? observations + ' rows checked. Reviewing related sources.'
-          : 'Checking for compatible data.')
+          : observations === null
+            ? 'No complete table available. Reviewing related sources.'
+            : 'Checking for compatible data.')
     else if (top) progress.querySelector('.research-top').textContent = 'Leading source · ' + top
   }
   try {

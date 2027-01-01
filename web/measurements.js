@@ -39,6 +39,16 @@ const fields = [
 ]
 const schema = [
   [
+    'Event counts',
+    'USGS · FDSN event catalog',
+    [
+      'earthquakes|earthquake|quakes|seismic events',
+      'worldwide|global|globally|world',
+      'magnitude',
+      'count|number|many|frequency|total',
+    ],
+  ],
+  [
     'Annual returns',
     'IRS · Form 990-PF',
     [
@@ -113,6 +123,50 @@ export function measurementPlan(query) {
   if (months.filter((m) => tokens.includes(m)).length > 1) return null
   const month = months.findIndex((x) => tokens.includes(x)) + 1
   const [y, end] = years
+  if (kind === 'Event counts') {
+    // A lower bound and an unambiguous UTC window are mandatory.
+    const magnitude = s.match(/\bmagnitude (\d)(?: (\d))?\b/)
+    if (
+      !magnitude ||
+      !end ||
+      has(
+        s,
+        'over|above|less|below|stronger than|under|maximum|except|excluding|only|near|region|depth',
+      ) ||
+      !has(s, 'higher|greater|more|stronger|least|minimum')
+    )
+      return null
+    const threshold = Number(magnitude[1] + '.' + (magnitude[2] || 0))
+    const quarter = tokens.find((t) => /^q[1-4]$/.test(t))
+    let startMonth = 0,
+      length = 12
+    if (month) {
+      if (
+        has(s, 'months|half|quarter|through|until') ||
+        tokens.some((t, i) => i === tokens.indexOf(months[month - 1]) + 1 && /^\d{1,2}$/.test(t))
+      )
+        return null
+      startMonth = month - 1
+      length = 1
+    } else if (quarter) {
+      startMonth = (Number(quarter[1]) - 1) * 3
+      length = 3
+    } else if (has(s, 'first half|second half|last half')) {
+      length = 6
+      startMonth = has(s, 'first half') ? 0 : 6
+    } else if (tokens.includes('months')) {
+      const value = tokens[tokens.indexOf('months') - 1]
+      length = Number(value) || numbers.indexOf(value)
+      if (length < 1 || length > 12 || !has(s, 'first|last')) return null
+      startMonth = has(s, 'first') ? 0 : 12 - length
+    } else if (has(s, 'days|week|weeks|quarter|half|spring|summer|fall|winter')) return null
+    if (threshold < 5 || threshold > 10) return null
+    return {
+      ...plan,
+      threshold,
+      windows: years.map((t) => [Date.UTC(t, startMonth, 1), Date.UTC(t, startMonth + length, 1)]),
+    }
+  }
   if (kind === 'Annual returns') {
     if (y < 2021 || !end || end - y > 4) return null
     const names = tokens.filter(
@@ -204,21 +258,28 @@ const sign = (n) => (n > 0 ? '+' : '') + fmt(n)
 function requireData(condition) {
   if (!condition) throw Error('Incomplete or inconsistent observations')
 }
-// Require an unambiguous, complete indicator name from publisher metadata.
-// Never infer a unit, assign a partial country name or select a related series.
-export function indicatorMatch(plan, country, indicator) {
-  const ignore =
-    'between|changed|change|increase|decrease|rise|fall|compare|compared|versus|much|level|levels|rate of change|over|period|during|world|bank|indicator|data|total|and|of|the|in|at|per|for|to|by'
-  const keep = (t) => !has(t, ignore)
-  const terms = plan.terms.filter(keep)
-  const cn = parts(country).filter(keep)
-  const names = parts(indicator.replace(/\(years\)$/i, '')).filter(keep)
-  if (!names.length || !cn.length || !has(terms.join(' '), cn.join(' '))) return false
-  const wanted = terms.filter((t) => !cn.includes(t))
-  return (
-    wanted.length === names.length &&
-    wanted.slice().sort().join(' ') === names.slice().sort().join(' ')
-  )
+// Match the complete metric and geography. Retain both national and
+// modelled estimates only when the publisher specifies the same denominator.
+const ignore =
+  'between|changed|change|increase|decrease|rise|fall|compare|compared|versus|much|level|levels|over|period|during|world|bank|indicator|data|total|and|of|the|in|at|for|to|by'
+const significant = (t) => !has(t, ignore)
+export function countryMention(p, country) {
+  const place = parts(country).filter(significant).join(' ')
+  return place && has(p.terms.filter(significant).join(' '), place)
+}
+export function indicatorBase(label) {
+  return label.replace(/ \((?:national|modeled ILO) estimate\)$/i, '')
+}
+export function indicatorMatch(plan, countries, indicator) {
+  if (!countries.every((name) => countryMention(plan, name))) return false
+  const names = countries.flatMap(parts)
+  const wanted = plan.terms.filter((t) => significant(t) && !names.includes(t))
+  const base = indicatorBase(indicator)
+  const rate = /^([^(),]+), total \(% of [^()]+\)$/i.exec(base)
+  const field =
+    rate && wanted.includes('rate') ? rate[1] + ' rate' : base.replace(/\(years\)$/i, '')
+  const terms = parts(field).filter(significant)
+  return terms.length > 0 && wanted.slice().sort().join(' ') === terms.sort().join(' ')
 }
 function rowsFor(sources, kind) {
   return sources
@@ -257,41 +318,113 @@ export function measure(query, sources) {
     evidence = [],
     count = rows.length
   if (p.kind === 'Annual indicator') {
-    const [[country, name, id]] = rows
+    const series = Map.groupBy(rows, (r) => r[2])
+    const countries = [...new Set(rows.map((r) => r[0]))]
     requireData(
-      rows.length === 2 &&
-        [country, name, id].every((x) => typeof x === 'string' && x.length <= 150) &&
-        indicatorMatch(p, country, name),
+      countries.length <= 2 &&
+        series.size <= 2 &&
+        new Set(rows.map((r) => r[1])).size === series.size,
     )
-    const [a, b] = rows.map(([c, n, i, t, value], j) => {
-      requireData(c === country && n === name && i === id && t === p.years[j] && numeric([value]))
-      return value
-    })
-    answer =
-      country +
-      ' · ' +
-      name +
-      ' moved from ' +
-      fmt(a) +
-      ' in ' +
-      y +
-      ' to ' +
-      fmt(b) +
-      ' in ' +
-      end +
-      '.'
-    evidence.push(
-      'Difference in published units ' +
-        sign(b - a) +
-        '.' +
-        (a > 0 ? ' Relative change ' + sign(100 * (b / a - 1)) + '%.' : ''),
-    )
+    requireData(new Set(rows.map((r) => indicatorBase(r[1]))).size === 1)
+    const summaries = []
+    for (const [id, items] of series) {
+      const name = items[0][1]
+      requireData(
+        [...countries, name, id].every((x) => typeof x === 'string' && x.length <= 150) &&
+          indicatorMatch(p, countries, name) &&
+          items.length === 2 * countries.length,
+      )
+      const points = name.includes('%')
+      const unit = points ? ' percentage points' : ' in published units'
+      const deltas = []
+      const show = (n) => String(+n.toFixed(3))
+      const signed = (n) => (n > 0 ? '+' : '') + show(n)
+      for (const country of countries) {
+        const records = items.filter((r) => r[0] === country)
+        requireData(records.length === 2)
+        const [a, b] = records.map(([, n, , t, value], j) => {
+          requireData(n === name && t === p.years[j] && numeric([value]))
+          return value
+        })
+        const levels = ' moved from ' + show(a) + ' in ' + y + ' to ' + show(b) + ' in ' + end
+        evidence.push(country + ' · ' + id + levels + '. Difference ' + signed(b - a) + unit + '.')
+        deltas.push(b - a)
+        if (countries.length === 1) summaries.push(country + ' · ' + name + levels + '.')
+      }
+      if (countries.length === 2) {
+        summaries.push(
+          name +
+            ' · ' +
+            countries.map((c, j) => c + ' ' + signed(deltas[j]) + unit).join(', ') +
+            '.',
+        )
+        evidence.push(
+          'Difference in changes (' +
+            countries.join(' minus ') +
+            ') ' +
+            signed(deltas[0] - deltas[1]) +
+            unit +
+            '.',
+        )
+      }
+    }
+    answer = (countries.length === 2 ? y + '–' + end + ' changes. ' : '') + summaries.join(' ')
     notes.push(
-      'These are endpoints of the World Bank’s compiled annual series ' +
-        id +
-        '. The two values cannot establish a continuous trend or its cause. Check rounding against the saved values.',
+      'World Bank annual indicators. These two endpoints cannot establish a continuous trend or its cause. Check rounding against the saved values.',
     )
+    if (series.size > 1)
+      notes.push('Definitions share underlying data. Keep modeled and national estimates separate.')
     checks = ['Compare definitions, revisions and interim observations against national releases.']
+  } else if (p.kind === 'Event counts') {
+    const ids = new Set()
+    const totals = p.windows.map(([start, stop], i) => {
+      const period = rows.filter((r) => r[0] === p.years[i])
+      const header = period.shift()
+      requireData(
+        header?.length === 4 &&
+          header[1] === start &&
+          header[2] === stop &&
+          header[3] === period.length,
+      )
+      for (const [, id, time, magnitude] of period) {
+        requireData(
+          typeof id === 'string' &&
+            /^[a-z0-9_-]{1,60}$/i.test(id) &&
+            !ids.has(id) &&
+            numeric([time, magnitude]) &&
+            time >= start &&
+            time < stop &&
+            magnitude >= p.threshold,
+        )
+        ids.add(id)
+      }
+      evidence.push(
+        date(start) +
+          ' through ' +
+          date(stop - day) +
+          ' UTC · ' +
+          period.length +
+          ' events, including ' +
+          period.filter((r) => r[3] === p.threshold).length +
+          ' exactly at the threshold.',
+      )
+      return period.length
+    })
+    requireData(ids.size + 2 === rows.length)
+    answer =
+      'Worldwide earthquakes of magnitude ' +
+      p.threshold +
+      ' or greater. ' +
+      p.years.map((yr, i) => yr + ' recorded ' + totals[i]).join(' and ') +
+      '. The difference was ' +
+      sign(totals[1] - totals[0]) +
+      ' events.'
+    notes.push(
+      'The USGS event list agrees with its count endpoint. Both draw on one catalog. Aftershocks count separately, and magnitudes can be revised.',
+    )
+    checks = [
+      'Recount after excluding events exactly at the magnitude cutoff. Test a longer interval before inferring a trend.',
+    ]
   } else if (p.kind === 'Hourly MWh') {
     requireData(rows.length === (p.stop - p.start) / 3600000)
     const data = rows
@@ -715,7 +848,13 @@ export function measure(query, sources) {
 // as live records. Never follow an arbitrary URL supplied by a source.
 export function recordURL(locator) {
   const ref = locator.split(' · ')[0]
-  return /^(?:api\.worldbank\.org\/v2\/country\/[A-Z]{3}\/indicator\/[A-Z0-9.]+\?date=\d{4}:\d{4}&format=json|apps\.irs\.gov\/pub\/epostcard\/990\/xml\/\d{4}\/\d{4}_TEOS_XML_\d{2}[A-Za-z]\.zip|www\.smard\.de\/(?:en\/downloadcenter\/download-market-data\/|app\/chart_data\/\d+\/DE\/\d+_DE_hour_\d+\.json)|fred\.stlouisfed\.org\/graph\/fredgraph\.csv\?id=[A-Z0-9,]+|epoch\.ai\/data\/charts\/[a-z0-9-]+\/[a-z0-9_-]+\.csv|elalambique\.net\/datos\/apagones-une\.csv|www\.cibercuba\.com\/apagones\/sen\/partes\/(?:\d{4}\/\d\d\/\d\d\/original\.json)?)$/.test(
+  if (
+    /^earthquake\.usgs\.gov\/fdsnws\/event\/1\/query\?format=geojson&starttime=\d{4}-\d\d-\d\d&endtime=\d{4}-\d\d-\d\d&minmagnitude=\d{1,2}(?:\.\d)?&eventtype=earthquake$/.test(
+      ref,
+    )
+  )
+    return 'https://' + ref
+  return /^(?:api\.worldbank\.org\/v2\/country\/[A-Z]{3}(?:;[A-Z]{3})?\/indicator\/[A-Z0-9.]+\?date=\d{4}:\d{4}&format=json|apps\.irs\.gov\/pub\/epostcard\/990\/xml\/\d{4}\/\d{4}_TEOS_XML_\d{2}[A-Za-z]\.zip|www\.smard\.de\/(?:en\/downloadcenter\/download-market-data\/|app\/chart_data\/\d+\/DE\/\d+_DE_hour_\d+\.json)|fred\.stlouisfed\.org\/graph\/fredgraph\.csv\?id=[A-Z0-9,]+|epoch\.ai\/data\/charts\/[a-z0-9-]+\/[a-z0-9_-]+\.csv|elalambique\.net\/datos\/apagones-une\.csv|www\.cibercuba\.com\/apagones\/sen\/partes\/(?:\d{4}\/\d\d\/\d\d\/original\.json)?)$/.test(
     ref,
   )
     ? 'https://' + ref

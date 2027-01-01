@@ -375,7 +375,10 @@ export async function investigate(
           observations = result.checked
           return result
         })
-        .catch(() => null)
+        .catch(() => {
+          observations = null
+          return null
+        })
     : null
   if (dataset) {
     const notify = update

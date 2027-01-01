@@ -256,3 +256,61 @@ test('publisher trails remain publishable and only approved references become li
   while (await db.tick()) {}
   assert.equal(verify(pack(db.get(r.id))).verified, 2)
 })
+
+test('dated event counts check the event list against an independent count and reject duplicates', async () => {
+  const q = searchTerms(
+    'How many earthquakes worldwide of magnitude 7 or higher in the second half of 2006 versus 2011?',
+  )
+  let bad = false
+  const request = async (url) => {
+    assert.match(url, /starttime=(2006|2011)-07-01/)
+    assert.match(url, /minmagnitude=7&eventtype=earthquake/)
+    const y = Number(url.match(/starttime=(\d+)/)[1])
+    if (url.includes('/count?')) return new Response('2')
+    const features = [1, 2].map((n) => ({
+      id: 'event' + y + (bad ? 0 : n),
+      properties: { mag: 7 + n / 10, time: Date.UTC(y, 8, n), type: 'earthquake' },
+    }))
+    return Response.json({ type: 'FeatureCollection', features, metadata: { count: 2 } })
+  }
+  const { sources } = await primary(q, { request })
+  assert.match(measure(q, sources).answer, /2006.*2.*2011.*2/)
+  bad = true
+  await assert.rejects(primary(q, { request }))
+})
+test('country pairs keep annual rate definitions separate and compare percentage point changes', async () => {
+  const q = searchTerms(
+    'How did the participation rate change in Finland compared with Sweden between 2008 and 2017?',
+  )
+  const places = ['Finland', 'Sweden'].map((name, i) => ({
+    name,
+    id: ['FIN', 'SWE'][i],
+    region: { id: 'EU' },
+  }))
+  const series = ['national estimate', 'modeled ILO estimate'].map((type, i) => ({
+    id: 'JOB.' + i,
+    name: 'Participation, total (% of population) (' + type + ')',
+  }))
+  const request = async (url) => {
+    if (url.includes('/country?')) return Response.json([{ total: 2, pages: 1 }, places])
+    if (url.includes('/source/')) return Response.json([{ total: 2, pages: 1 }, series])
+    const f = series.find((x) => url.includes(x.id))
+    return Response.json([
+      { pages: 1, sourceid: '2' },
+      places.flatMap((c, i) =>
+        ['2008', '2017'].map((date, j) => ({
+          countryiso3code: c.id,
+          indicator: { id: f.id, value: f.name },
+          date,
+          value: 50 + (i + 1) * j,
+        })),
+      ),
+    ])
+  }
+  const result = await primary(q, { request })
+  assert.equal(result.sources.length, 2)
+  const answer = measure(q, result.sources).answer
+  assert.match(answer, /Finland.*\+1.*Sweden.*\+2.*percentage points/)
+  assert.match(answer, /national estimate/)
+  assert.match(answer, /modeled ILO estimate/)
+})

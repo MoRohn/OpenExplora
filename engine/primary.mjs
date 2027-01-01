@@ -1,7 +1,13 @@
 // Structured adapters. No URL, credentials or free-form search string from the
 // browser is forwarded. Only schema-checked identifiers and dates enter URLs.
 import { createHash } from 'node:crypto'
-import { measurementPlan, measure, indicatorMatch } from '../web/measurements.js'
+import {
+  measurementPlan,
+  measure,
+  indicatorMatch,
+  indicatorBase,
+  countryMention,
+} from '../web/measurements.js'
 import { filing } from './filings.mjs'
 import { safety } from '../web/safety.js'
 const digest = (b) => createHash('sha256').update(b).digest('hex')
@@ -391,59 +397,107 @@ async function indicators(p, io) {
   const [meta, places] = await io.json(base + 'country?format=json&per_page=400')
   check(meta.pages === 1 && places.length === meta.total)
   const countries = places.filter(
-    (c) =>
-      c.region.id !== 'NA' &&
-      /^[A-Z]{3}$/.test(c.id) &&
-      c.name
-        .toLowerCase()
-        .split(' ')
-        .some((t) => p.terms.includes(t)),
+    (c) => c.region.id !== 'NA' && /^[A-Z]{3}$/.test(c.id) && countryMention(p, c.name),
   )
-  check(countries.length && countries.length < 30)
+  check(countries.length && countries.length <= 2)
+  countries.sort(
+    (a, b) =>
+      p.terms.indexOf(a.name.toLowerCase().split(' ')[0]) -
+      p.terms.indexOf(b.name.toLowerCase().split(' ')[0]),
+  )
   const [catalog, series] = await io.json(base + 'source/2/indicator?format=json&per_page=2000')
   check(catalog.pages === 1 && catalog.total === series.length)
-  const candidates = countries.flatMap((c) =>
-    series.filter((v) => indicatorMatch(p, c.name, v.name)).map((v) => [c, v]),
-  )
-  check(candidates.length === 1)
-  const [[country, field]] = candidates
-  check(/^[A-Z0-9.]{2,60}$/.test(field.id))
-  const url =
-    base +
-    'country/' +
-    country.id +
-    '/indicator/' +
-    field.id +
-    '?date=' +
-    p.years.join(':') +
-    '&format=json'
-  const [response, records] = await io.json(url)
-  check(response.pages === 1 && response.sourceid === '2')
-  const rows = p.years.map((y) => {
-    const matches = records.filter((r) => r.date === String(y))
-    check(matches.length === 1)
-    const [r] = matches
-    check(
-      r.indicator.id === field.id &&
-        r.indicator.value === field.name &&
-        r.countryiso3code === country.id &&
-        !r.obs_status,
-    )
-    return [country.name, field.name, field.id, y, r.value]
-  })
-  return [
-    source(
+  const fields = series.filter((v) =>
+    indicatorMatch(
       p,
-      country.name + ' · ' + field.name,
-      url,
-      rows,
-      'World Bank · World Development Indicators · ' +
-        response.lastupdated +
-        ' · country, indicator, code, year, value. Check original provider terms.',
+      countries.map((c) => c.name),
+      v.name,
     ),
-  ]
+  )
+  check(
+    fields.length === 1 ||
+      (fields.length === 2 &&
+        fields[0].name !== fields[1].name &&
+        indicatorBase(fields[0].name) === indicatorBase(fields[1].name)),
+  )
+  const sources = []
+  for (const field of fields) {
+    check(/^[A-Z0-9.]{2,60}$/.test(field.id))
+    const url =
+      base +
+      'country/' +
+      countries.map((c) => c.id).join(';') +
+      '/indicator/' +
+      field.id +
+      '?date=' +
+      p.years.join(':') +
+      '&format=json'
+    const [response, records] = await io.json(url)
+    check(response.pages === 1 && response.sourceid === '2')
+    const rows = countries.flatMap((country) =>
+      p.years.map((y) => {
+        const matches = records.filter(
+          (r) => r.date === String(y) && r.countryiso3code === country.id,
+        )
+        check(matches.length === 1)
+        const [r] = matches
+        check(r.indicator.id === field.id && r.indicator.value === field.name && !r.obs_status)
+        return [country.name, field.name, field.id, y, r.value]
+      }),
+    )
+    sources.push(
+      source(
+        p,
+        countries.map((c) => c.name).join(' and ') + ' · ' + field.name,
+        url,
+        rows,
+        'World Bank · World Development Indicators · ' +
+          response.lastupdated +
+          ' · country, indicator, code, year, value. Check original provider terms.',
+      ),
+    )
+  }
+  return sources
+}
+async function events(p, io) {
+  const base = 'https://earthquake.usgs.gov/fdsnws/event/1/'
+  const date = (t) => new Date(t).toISOString().slice(0, 10)
+  const sources = []
+  for (const [i, [start, stop]] of p.windows.entries()) {
+    const params = new URLSearchParams({
+      starttime: date(start),
+      endtime: date(stop),
+      minmagnitude: String(p.threshold),
+      eventtype: 'earthquake',
+    })
+    const n = number((await io.text(base + 'count?' + params)).trim())
+    check(Number.isInteger(n) && n >= 0 && n <= 799)
+    const url = base + 'query?format=geojson&' + params
+    const { type, features, metadata } = await io.json(url)
+    check(type === 'FeatureCollection' && features.length === n && metadata.count === n)
+    const year = p.years[i]
+    const rows = [
+      [year, start, stop, n],
+      ...features.map(({ id, properties: v }) => {
+        check(v.type === 'earthquake')
+        return [year, id, v.time, v.mag]
+      }),
+    ]
+    for (let j = 0; j < rows.length; j += 320)
+      sources.push(
+        source(
+          p,
+          'USGS · global seismic catalog · ' + year + ' · row ' + (j + 1),
+          url,
+          rows.slice(j, j + 320),
+          'First row per window gives year, start, exclusive end and publisher count. Then year, event ID, UTC ms, magnitude.',
+        ),
+      )
+  }
+  return sources
 }
 const adapters = {
+  'Event counts': events,
   'Annual indicator': indicators,
   'Annual returns': returns,
   'Daily forecasts': forecasts,

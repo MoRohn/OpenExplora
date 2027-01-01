@@ -565,7 +565,7 @@
       ]
     },
     "web/app.js": {
-      "digest": "88769db98d75782c5dc5028b815fc020ce20b69fc40f2b86555b2cdfadaee3ae",
+      "digest": "166cd6386aa41b413cbc55f44ab112a17956c699fafaa58fae308931b7af0fa1",
       "groups": [
         "code",
         "fixtures"
@@ -1046,7 +1046,7 @@
       "groups": [
         "code"
       ],
-      "digest": "d9956bd71dc4b21693242719ef09376dea22d0946e3bab97d9070091319d74ac"
+      "digest": "d1d4d1f3959079967a71e64824bcc2aa9d19c43ffc2ef6ed2102b95aa03c839f"
     },
     "web/research-report.js": {
       "groups": [
@@ -1067,13 +1067,13 @@
       ]
     },
     "engine/primary.mjs": {
-      "digest": "92fbeeeb64340c547500d775d75b4b57e48bb8660b1b2a66567695227766d9e2",
+      "digest": "b627a3ba986be582377c28b44a74b1184f69c200ce45d0327c7dd7bcda3b8bbd",
       "groups": [
         "code"
       ]
     },
     "web/measurements.js": {
-      "digest": "da4405c580b7f345be520f3cea450182f077b820aec9ac614e8977d9da20426b",
+      "digest": "f658d3067bade089b92abf6da15f8f712e8a70275408f12124beffc26d3d5477",
       "groups": [
         "code"
       ]

@@ -560,16 +560,16 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
       return save(r, owner)
     })
   }
-  function list(q = '', offset = 0) {
+  function list(q = '', offset = 0, limit = 100) {
     const sql = `SELECT runs.id,question,summary,json_extract(record,'$.status') status,updated,json_extract(record,'$.parent') parent FROM runs JOIN library ON runs.id=library.id `
     return db
       .prepare(
         sql +
           "WHERE NOT EXISTS (SELECT 1 FROM coverage WHERE run=runs.id AND status='failed') " +
           (q ? 'AND library MATCH ? ' : '') +
-          'ORDER BY updated DESC,runs.id DESC LIMIT 100 OFFSET ?',
+          'ORDER BY updated DESC,runs.id DESC LIMIT ? OFFSET ?',
       )
-      .all(...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []), offset)
+      .all(...(q ? ['"' + q.replaceAll('"', '""') + '"*'] : []), limit, offset)
   }
   const owns = (id, owner) =>
     !isPublic || db.prepare('SELECT owner FROM runs WHERE id=?').get(id)?.owner === owner
@@ -963,6 +963,10 @@ export function queue(dir, revision, isPublic = false, policy = {}) {
     get,
     control,
     list,
+    page(q, offset) {
+      const rows = list(q, offset, 101)
+      return { items: rows.slice(0, 100).filter((row) => !safety(row)), more: rows.length > 100 }
+    },
     rebuildPublic,
     tick,
     owns,

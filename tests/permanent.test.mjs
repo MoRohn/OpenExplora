@@ -83,6 +83,9 @@ test('over a thousand sessions survive admission recycling and page beyond 100',
   }
   q = h.open()
   assert.ok(h.db.prepare('select count(*) n from receipts').get().n < 1000)
+  assert.equal(q.page(d.question, 904).more, true)
+  assert.equal(q.page(d.question, 905).more, false)
+  assert.equal(q.page(d.question, 905).items.length, 100)
   const found = new Set()
   for (let i = 0; i < 1100; i += 100) for (const row of q.list(d.question, i)) found.add(row.id)
   assert.equal(found.size, 1005)

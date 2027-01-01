@@ -344,9 +344,8 @@ async function api(req, res, url) {
     if (path === '/api/runs') {
       const offset = Number(url.searchParams.get('offset'))
       requireThat(Number.isSafeInteger(offset) && offset >= 0, 'Invalid archive page.')
-      const rows = db.list(url.searchParams.get('q')?.slice(0, 150), offset)
-      const items = rows.filter(item => !safety(item))
-      return url.searchParams.has('offset') ? {items,more: rows.length === 100} : items
+      const page = db.page(url.searchParams.get('q')?.slice(0, 150), offset)
+      return url.searchParams.has('offset') ? page : page.items
     }
     if (path.startsWith('/api/runs/')) {
       const r = db.get(path.split('/').pop())
